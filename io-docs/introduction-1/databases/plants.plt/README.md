@@ -13,7 +13,7 @@ description: >-
 - `carbon = 2`: **58 columns**; the three lignin columns go in 54–56, between `ero_biofac` and `vclass`. A line without them stops the run.
 - An older 54-column file without `vclass` is still accepted with carbon off: `vclass` becomes `none`, and columns 28, 50, 52 and 53 are replaced by defaults, with one warning in `diagnostics.out`.
 
-Columns 28, 50, 52 and 53 changed meaning from SWAT+ main (`usle_c_min`, `frac_sw_gro`, `rsd_pctcov`, `rsd_covfac`). A 55-column file in the old order is **not** detected and is read with the old values in the new columns. A main-format file with lignin columns (57 columns) stops the run.
+Columns 28, 50, 52 and 53 changed meaning from SWAT+ main (`usle_c_min`, `frac_sw_gro`, `rsd_pctcov`, `rsd_covfac`). A 55-column file in the old order is **not** detected and is read with the old values in the new columns. A main-format file with lignin columns (57 columns) stops the run. SWAT+ Editor (main `6ce225dc` and dev `4f0dbed9`) still writes the 54-column main layout, so with carbon off an Editor-written file runs on SWAT+ dev with the defaults in columns 28, 50, 52 and 53.
 {% endhint %}
 
 {% hint style="info" %}

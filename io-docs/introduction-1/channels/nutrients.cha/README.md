@@ -4,6 +4,10 @@ description: This file controls the channel nutrient properties.
 
 # nutrients.cha
 
+{% hint style="warning" %}
+On SWAT+ dev the in-stream QUAL2E kinetics in `ch_watqual4` have no effect. The routine passes a residence time of `min(1, travel time / 24)` days and a time step of 1 day ([`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L93-L95)). Dev's `wq_semianalyt` returns the inflow concentration whenever the residence time is not longer than the time step, and `wq_k2m` returns 0 ([`wq_semianalyt.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wq_semianalyt.f90#L45-L58), [`wq_k2m.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wq_k2m.f90#L43-L56)). That is always the case here, so algae, CBOD, dissolved oxygen, organic N, NH3, NO2, NO3 and organic P leave the reach at their inflow concentrations ([calls](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L213-L313)), and the rate coefficients in this file do not change them. SWAT+ main computed the semianalytic solution. This is a suspected model defect found by source reading.
+{% endhint %}
+
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [name](name.md) | Name of the channel nutrient record | string | n/a | n/a | n/a |

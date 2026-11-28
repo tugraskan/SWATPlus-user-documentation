@@ -14,3 +14,9 @@ Selects the method used to obtain daily potential evapotranspiration in [`et_pot
 | 1 | Penman-Monteith method |
 | 2 | Hargreaves method |
 | 3 | Read daily PET values from **pet.cli** |
+
+The method also sets potential plant transpiration. On SWAT+ dev, with `pet = 1` the Penman-Monteith canopy value from [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/et_pot.f90#L254-L256) is kept; for the other methods [`et_act.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/et_act.f90#L113-L120) sets it from the community leaf area index:
+
+$$E_{p,\max} = \min\!\left(\frac{\text{LAI}}{3}\,E_0,\; E_0\right)$$
+
+where $E_{p,\max}$ is potential plant transpiration (mm), $\text{LAI}$ is the community leaf area index, and $E_0$ is PET after canopy evaporation (mm). SWAT+ main applied this LAI equation for every method, replacing the Penman-Monteith value.

@@ -16,4 +16,4 @@ description: This file contains the wetland hydrology parameters.
 | [vol\_area\_co](vol_area_co.md) | Volume surface area coefficient for HRU impoundment | real | n/a | 1.0 |  |
 | [vol\_dp\_a](vol_dp_a.md) | Volume depth coefficient for HRU impoundment | real | n/a | 1.0 |  |
 | [vol\_dp\_b](vol_dp_b.md) | Volume depth coefficient for HRU impoundment | real | n/a | 1.0 |  |
-| [hru\_frac](hru_frac.md) | Fraction of HRU that drains into wetland (read but not used by SWAT+ main (6f515368)) | real | fraction | 0.5 |  |
+| [hru\_frac](hru_frac.md) | Fraction of HRU that drains into wetland (read but not used by SWAT+ main (6f515368) and dev (aa4179fe)) | real | fraction | 0.5 |  |

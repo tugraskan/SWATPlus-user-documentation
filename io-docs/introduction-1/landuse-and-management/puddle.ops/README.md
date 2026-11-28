@@ -17,11 +17,11 @@ SWAT+ looks for `puddle.ops` in the simulation working directory (loaded in [`pr
 | [name](name.md) | Puddling operation name | string | n/a | — | — |
 | [wet\_hc](wet_hc.md) | Hydraulic conductivity after puddling | real | mm/h | — | — |
 | [sed](sed.md) | Sediment concentration after puddling | real | ppm | — | — |
-| [orgn](orgn.md) | Organic nitrogen concentration (read but not used in main 6f515368) | real | ppm | — | — |
-| [sedp](sedp.md) | Organic phosphorus concentration (read but not used in main 6f515368) | real | ppm | — | — |
-| [no3](no3.md) | Nitrate nitrogen concentration (read but not used in main 6f515368) | real | ppm | — | — |
-| [solp](solp.md) | Soluble phosphorus concentration (read but not used in main 6f515368) | real | ppm | — | — |
-| [nh3](nh3.md) | Ammonia concentration (read but not used in main 6f515368) | real | ppm | — | — |
-| [no2](no2.md) | Nitrite concentration (read but not used in main 6f515368) | real | ppm | — | — |
+| [orgn](orgn.md) | Organic nitrogen concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
+| [sedp](sedp.md) | Organic phosphorus concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
+| [no3](no3.md) | Nitrate nitrogen concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
+| [solp](solp.md) | Soluble phosphorus concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
+| [nh3](nh3.md) | Ammonia concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
+| [no2](no2.md) | Nitrite concentration (read but not used in main 6f515368 and dev aa4179fe) | real | ppm | — | — |
 
 **Type note:** `string` means Fortran `character`; `integer` and `real` use the same names in Fortran.

@@ -12,4 +12,4 @@ This file defines conservation-practice USLE P factors and maximum slope lengths
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [name](name_consp.md) | Name of the conservation practice | string | n/a | n/a | n/a |
 | [usle\_p](usle_p.md) | USLE P factor | real | none | 1.0 | 0.0-1.0 |
-| [slp\_len\_max](slp_len_max.md) | Maximum slope length (does not alter `usle_ls` in main 6f515368) | real | m | 1.0 |  |
+| [slp\_len\_max](slp_len_max.md) | Maximum slope length (does not alter `usle_ls` in main 6f515368 and dev aa4179fe) | real | m | 1.0 |  |

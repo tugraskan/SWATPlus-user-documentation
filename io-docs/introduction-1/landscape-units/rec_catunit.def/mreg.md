@@ -8,4 +8,4 @@ description: "Number of regions"
 
 Total number of point-source cataloging units defined in [`rec_catunit.def`](README.md) (`integer`, dimensionless, default `0`), stored in `db_mx%rec_out`.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations).*

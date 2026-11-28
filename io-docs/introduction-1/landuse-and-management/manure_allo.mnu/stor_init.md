@@ -1,5 +1,5 @@
 ---
-description: "Initial manure storage at the source object (read but not used in main 6f515368)"
+description: "Initial manure storage at the source object (read but not used in main 6f515368 and dev aa4179fe)"
 ---
 
 # stor\_init

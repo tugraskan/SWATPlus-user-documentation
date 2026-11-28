@@ -11,7 +11,7 @@ Record name or selector used by some actions; enter `null` otherwise. A name tha
 | Action | Entry |
 | ------ | ----- |
 | `harvest`, `harvest_kill` | [harv.ops](../../management-practices/harv.ops/) record |
-| `fertilize`, `fert_future`, `pest_apply` | [chem_app.ops](../../management-practices/chem_app.ops/) record |
+| `fertilize`, `fert_future`, `manure`, `pest_apply` | [chem_app.ops](../../management-practices/chem_app.ops/) record (`manure` on SWAT+ dev only) |
 | `plant` | Transplant record, optional |
 | `lu_change` | `landuse.lum` record |
 | `snow_change` | `snow.sno` record |

@@ -7,10 +7,10 @@ Point source and inlet inputs supply external water, sediment, organic/mineral, 
 * [**recall.rec**](recall.rec/README.md) lists organic/mineral point-source and inlet records and their time-step types.
 * [**recall\_db.rec**](recall_db.rec/README.md) maps named recall database records to constituent-group names for reservoir decision tables and water allocation.
 * [**'om\_filename'.rec**](filename.rec/README.md) supplies time-series water, sediment, nutrient, oxygen, and temperature data for `type` 0–3 records in `recall.rec`.
-* [**salt\_recall.rec**](salt_recall.rec/README.md) and [**'salt\_filename'.rec**](salt_filename.rec/README.md) define the salt-ion recall index and time-series format (reader not called in SWAT+ main `6f515368`).
-* [**cs\_recall.rec**](cs_recall.rec/README.md) and [**'cst\_filename'.rec**](cst_filename.rec/README.md) define the general-constituent recall index and time-series format (reader not called in SWAT+ main `6f515368`).
+* [**salt\_recall.rec**](salt_recall.rec/README.md) and [**'salt\_filename'.rec**](salt_filename.rec/README.md) define the salt-ion recall index and time-series format (reader not called in SWAT+ main `6f515368` and dev `aa4179fe`).
+* [**cs\_recall.rec**](cs_recall.rec/README.md) and [**'cst\_filename'.rec**](cst_filename.rec/README.md) define the general-constituent recall index and time-series format (reader not called in SWAT+ main `6f515368` and dev `aa4179fe`).
 * [**pest.com**](pest.com/README.md) and [**'pest\_filename'.rec**](pest_filename.rec.md) define the provisional pesticide recall index and time-series format.
-* [**'path\_filename'.rec**](path_filename.rec.md) and [**'hmet\_filename'.rec**](hmet_filename.rec.md) document the absence of time-series recall readers for pathogens and heavy metals in SWAT+ main (`6f515368`).
+* [**'path\_filename'.rec**](path_filename.rec.md) and [**'hmet\_filename'.rec**](hmet_filename.rec.md) document the absence of time-series recall readers for pathogens and heavy metals in SWAT+ main (`6f515368`) and dev (`aa4179fe`).
 
 ## Export-Coefficient (Constant) Inputs
 

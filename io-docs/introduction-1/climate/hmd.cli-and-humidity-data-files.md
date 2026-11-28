@@ -6,7 +6,7 @@ description: >-
 
 # hmd.cli and hmd data files
 
-The **relative humidity data files** contain the observed relative humidity input data. Use the exact filename listed in the corresponding climate list. A common extension is .hmd. There must be one file per station used in the simulation. As in all SWAT+ input files, the first line in the relative humidity data files is reserved for user comments. The second line contains the column headers for the third line, which lists basic information about the station.
+The **relative humidity data files** contain the observed relative humidity input data. Use the exact filename listed in the corresponding climate list. A common extension is .hmd. There must be one file per station used in the simulation. On SWAT+ dev each listed file is opened with `status='old'` ([`cli_hmeas.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_hmeas.f90#L66-L70)), so a name that matches no file in the working directory (or in the `hmd` directory row of [file.cio](../master-file-file.cio.md)) stops the run with an open error. SWAT+ main instead created an empty file and stopped reading the remaining station files without a message. As in all SWAT+ input files, the first line in the relative humidity data files is reserved for user comments. The second line contains the column headers for the third line, which lists basic information about the station.
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

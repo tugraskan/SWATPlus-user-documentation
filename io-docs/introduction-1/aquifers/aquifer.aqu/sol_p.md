@@ -12,4 +12,4 @@ $$
 P_{\text{out}} = \frac{V_{\text{in}} \times c_{P}}{1000}
 $$
 
-where $P_{\text{out}}$ is the soluble P load (kg), $V_{\text{in}}$ is the water entering the aquifer that day (recharge inflow, m³), and $c_{P}$ is _sol\_p_. In SWAT+ main (6f515368), the groundwater P load therefore scales with the day's recharge inflow volume, not with the computed groundwater flow.
+where $P_{\text{out}}$ is the soluble P load (kg), $V_{\text{in}}$ is the water entering the aquifer that day (recharge inflow, m³), and $c_{P}$ is _sol\_p_. In SWAT+ main (6f515368) and dev (aa4179fe), the groundwater P load therefore scales with the day's recharge inflow volume, not with the computed groundwater flow.

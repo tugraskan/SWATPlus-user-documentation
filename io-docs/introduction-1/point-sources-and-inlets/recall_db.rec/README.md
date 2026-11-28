@@ -13,9 +13,9 @@ The record `name` can be referenced by a reservoir release decision-table action
 | [id](id-recall_db.rec.md) | ID of the recall database record | integer | n/a | — | — |
 | [name](name.md) | Name of the recall database record; referenced by reservoir decision-table `file_pointer` | string | n/a | — | — |
 | [om\_name](om_name.md) | Organic/mineral constituent name matched in water-allocation concentration tables | string | n/a | — | — |
-| [pest\_name](pest_name.md) | Pesticide constituent name; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [path\_name](path_name.md) | Pathogen constituent name; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [hmet\_name](hmet_name.md) | Heavy-metal constituent name; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [salt\_name](salt_name.md) | Salt constituent name; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [cst\_name](cst_name.md) | General constituent name; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [descrip](descrip.md) | Description of the recall database record; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
+| [pest\_name](pest_name.md) | Pesticide constituent name; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [path\_name](path_name.md) | Pathogen constituent name; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [hmet\_name](hmet_name.md) | Heavy-metal constituent name; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [salt\_name](salt_name.md) | Salt constituent name; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [cst\_name](cst_name.md) | General constituent name; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [descrip](descrip.md) | Description of the recall database record; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |

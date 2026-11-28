@@ -18,7 +18,7 @@ The first two lines contain a title and column headings. Each following row cont
 
 **Type note:** `string` means Fortran `character`; `integer` and `real` use the same names in Fortran.
 
-The list file starts with a title and header. Each referenced file starts with a title, header and station metadata row, followed by daily observations. See [cli_petmeas.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L78-L83) and [cli_petmeas.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L112-L124).
+The list file starts with a title and header. Each referenced file starts with a title, header and station metadata row, followed by daily observations. On SWAT+ dev each referenced file is opened with `status='old'` ([`cli_petmeas.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L67-L71)), so a missing file stops the run with an open error; SWAT+ main created an empty file and stopped reading the remaining station files without a message. See [cli_petmeas.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L78-L83) and [cli_petmeas.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L112-L124).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --- | --- | --- | --- | --- | --- |

@@ -65,7 +65,7 @@ The user is advised to print only those outputs that are needed for model evalua
 | aqu\_cs         | Aquifer constituent output                                     |
 | channel\_cs     | Channel constituent output                                     |
 | res\_cs         | Reservoir constituent output (also gates wetland constituent files in [`header_const.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/header_const.f90#L882-L978) and [`wet_cs_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wet_cs_output.f90#L43)) |
-| wetland\_cs     | Parsed into `pco%cs_wet` but not read by output writers in SWAT+ main (`6f515368`); wetland constituent output is gated by `res_cs` |
+| wetland\_cs     | Parsed into `pco%cs_wet` but not read by output writers in SWAT+ main (`6f515368`) and dev (`aa4179fe`); wetland constituent output is gated by `res_cs` |
 | lsu\_cb\_gl | LSU-area-weighted carbon gain/loss |
 | lsu\_cb\_trf | LSU-area-weighted carbon transformations |
 | lsu\_cb\_plt | LSU-area-weighted plant carbon state |

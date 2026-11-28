@@ -8,4 +8,4 @@ description: "Name of the pesticide input source linked to this wetland"
 
 Name of the pesticide input record linked to this wetland.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed from `wetland.wet_cs` into memory but is not crosswalked or simulated for wetlands).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed from `wetland.wet_cs` into memory but is not crosswalked or simulated for wetlands).*

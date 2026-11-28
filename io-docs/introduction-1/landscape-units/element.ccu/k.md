@@ -8,4 +8,4 @@ description: "Record number"
 
 Element index (`integer`, dimensionless, range `1..imax`) indexing `ccu_elem(i)` and referenced by [`elem_cnt`](../ch_catunit.def/elem_cnt.md) in [`ch_catunit.def`](../ch_catunit.def/README.md) and [`ch_reg.def`](../ch_reg.def/README.md).
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory and used only to index `ccu_elem` for unreferenced `ccu_out` and unread `ccu_cal` arrays).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory and used only to index `ccu_elem` for unreferenced `ccu_out` and unread `ccu_cal` arrays).*

@@ -58,7 +58,7 @@ Read into `in_con` ([`readcio_read.f90`](https://github.com/swat-model/swatplus/
 3. [`rout_unit.con`](connectivity/hru.con/README.md)
 4. [`gwflow.con`](connectivity/hru.con/README.md) *(read when `sp_ob%gwflow > 0`; see [GWFlow](modflow.md) for the `.gw` files opened directly from the working directory)*
 5. [`aquifer.con`](connectivity/hru.con/README.md)
-6. `aquifer2d.con` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_con%aqu2d_con` but is not used in simulation calculations).*
+6. `aquifer2d.con` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_con%aqu2d_con` but is not used in simulation calculations).*
 7. [`channel.con`](connectivity/hru.con/README.md) *(read when `sp_ob%chan > 0` for legacy SWAT channels)*
 8. [`reservoir.con`](connectivity/hru.con/README.md)
 9. [`recall.con`](connectivity/hru.con/README.md)
@@ -100,7 +100,7 @@ Read into `in_ru` ([`readcio_read.f90`](https://github.com/swat-model/swatplus/b
 1. [`rout_unit.def`](routing-units/untitled-1/README.md)
 2. [`rout_unit.ele`](routing-units/untitled-2/README.md)
 3. [`rout_unit.rtu`](routing-units/untitled/README.md)
-4. `rout_unit.dr` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_ru%ru_dr` but is not used in simulation calculations).*
+4. `rout_unit.dr` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_ru%ru_dr` but is not used in simulation calculations).*
 
 #### HRU
 
@@ -152,7 +152,7 @@ Read into `in_herd` ([`readcio_read.f90`](https://github.com/swat-model/swatplus
 2. `herd.hrd`
 3. `ranch.hrd`
 
-*(Note: In SWAT+ main (6f515368), all three `herd` slots are parsed into `in_herd` but are not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), all three `herd` slots are parsed into `in_herd` but are not used in simulation calculations).*
 
 #### Water Allocation
 
@@ -197,8 +197,8 @@ Read into `in_parmdb` ([`readcio_read.f90`](https://github.com/swat-model/swatpl
 3. [`tillage.til`](databases/tillage.til/README.md)
 4. [`pesticide.pes`](databases/pesticide.pes/README.md)
 5. [`pathogens.pth`](databases/pathogens.pth/README.md) *(read by [`path_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/path_parm_read.f90#L20-L25))*
-6. `metals.mtl` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_parmdb%hmetcom_db` but is not used in simulation calculations).*
-7. `salt.slt` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_parmdb%saltcom_db` but is not used in simulation calculations; active salt inputs are opened by fixed filename from the working directory).*
+6. `metals.mtl` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_parmdb%hmetcom_db` but is not used in simulation calculations).*
+7. `salt.slt` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_parmdb%saltcom_db` but is not used in simulation calculations; active salt inputs are opened by fixed filename from the working directory).*
 8. [`urban.urb`](databases/urban.urb/README.md)
 9. [`septic.sep`](databases/septic.sep/README.md)
 10. [`snow.sno`](hydrology/snow.sno/README.md)
@@ -250,9 +250,9 @@ Read into `in_init` ([`readcio_read.f90`](https://github.com/swat-model/swatplus
 6. [`path_hru.ini`](initialization/path_hru.ini/README.md)
 7. [`path_water.ini`](initialization/path_water.ini/README.md)
 8. [`hmet_hru.ini`](initialization/hmet_hru.ini/README.md) *(parsed into memory by [`hmet_hru_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hmet_hru_aqu_read.f90#L21-L24), not used in simulation calculations)*
-9. `hmet_water.ini` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_init%hmet_water` but is not used in simulation calculations).*
-10. `salt_hru.ini` *(Note: In SWAT+ main (6f515368), this `file.cio` slot `in_init%salt_soil` is not used; [`salt_hru.ini`](initialization/salt_hru.ini/README.md) is opened directly by fixed filename in the working directory).*
-11. `salt_water.ini` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_init%salt_water` but is not used in simulation calculations).*
+9. `hmet_water.ini` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_init%hmet_water` but is not used in simulation calculations).*
+10. `salt_hru.ini` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this `file.cio` slot `in_init%salt_soil` is not used; [`salt_hru.ini`](initialization/salt_hru.ini/README.md) is opened directly by fixed filename in the working directory).*
+11. `salt_water.ini` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_init%salt_water` but is not used in simulation calculations).*
 
 #### Soils
 
@@ -279,7 +279,7 @@ Read into `in_regs` ([`readcio_read.f90`](https://github.com/swat-model/swatplus
 2. [`ls_unit.def`](landscape-units/ls_unit.def/README.md)
 3. [`ls_reg.ele`](landscape-units/ls_reg.ele/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in `6f515368`)*
 4. [`ls_reg.def`](landscape-units/ls_reg.def/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in `6f515368`)*
-5. `ls_cal.reg` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_regs%cal_lcu` but is not used in simulation calculations).*
+5. `ls_cal.reg` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_regs%cal_lcu` but is not used in simulation calculations).*
 6. `ch_catunit.ele` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_regs%ele_cha` but is not used in simulation calculations; [`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_elements.f90#L145) opens fixed-name [`element.ccu`](landscape-units/element.ccu/README.md) instead).*
 7. [`ch_catunit.def`](landscape-units/ch_catunit.def/README.md)
 8. [`ch_reg.def`](landscape-units/ch_reg.def/README.md)
@@ -313,7 +313,7 @@ On SWAT+ dev each of these rows is read as a whole line by `read_cio_path` ([`re
 * A missing trailing separator is added: `\` when the `OS` environment variable contains `Windows`, otherwise `/`. `null` and an empty value are left as they are.
 * The run stops with an error if the line is longer than 1024 characters, a quote is not closed, or the path is longer than 256 characters.
 
-Each climate reader then opens `TRIM(ADJUSTL(in_path_*)) // filename` (e.g., [`cli_pmeas.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_pmeas.f90#L73-L76)).
+Each climate reader then opens `TRIM(ADJUSTL(in_path_*)) // filename` (e.g., [`cli_pmeas.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_pmeas.f90#L73-L77)). On SWAT+ dev the open uses `status='old'`, so a wrong directory or a missing station file stops the run with an open error.
 
 Although `in_path_pet%peti` is declared in [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/input_file_module.f90#L311-L314) and checked in [`cli_petmeas.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_petmeas.f90#L67-L70), [`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/readcio_read.f90#L89-L98) has no row for it, so PET data files are always opened from the working directory.
 

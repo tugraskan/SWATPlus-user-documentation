@@ -26,7 +26,7 @@ The first two lines contain a title and column headings. Each following row cont
 | [p_sol_part](p_sol_part.md) | Instream transformation coefficient converting soluble phosphorus to particulate phosphorus | real | none | 0.01 | — |
 | [n_dep_enr](n_dep_enr.md) | Enrichment factor for nitrogen in deposition | real | none | 0.5 | — |
 | [p_dep_enr](p_dep_enr.md) | Enrichment factor for phosphorus in deposition | real | none | 0.5 | — |
-| [arc_len_fr](arc_len_fr.md) | Fraction of the channel arc length over which bank erosion is permitted to occur (unused in bank erosion at 6f515368) | real | fraction | 1.2 | — |
+| [arc_len_fr](arc_len_fr.md) | Fraction of the channel arc length over which bank erosion is permitted to occur (unused in bank erosion in main 6f515368 and dev aa4179fe) | real | fraction | 1.2 | — |
 | [bed_exp](bed_exp.md) | Exponential coefficient controlling bed erosion rate for the channel reach (used on SWAT+ dev; overwritten to 1.0 on main) | real | none | 1.5 | — |
 | [wash_bed_fr](wash_bed_fr.md) | Intended washload fraction; actually multiplies bank-erosion channel deposition and bed erosion | real | fraction | 0.1 | — |
 

@@ -15,6 +15,6 @@ For `type = 4`, [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [num](num.md) | Recall input record number | integer | n/a | — | — |
-| [name](name.md) | User label for the recall input; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
+| [name](name.md) | User label for the recall input; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
 | [type](type.md) | Recall type: `0`=subdaily, `1`=daily, `2`=monthly, `3`=yearly, `4`=EXCO/average-annual constant | integer | n/a | 0 | 0–4 |
 | [fname](fname.md) | Time-series filename for types `0`–`3`; EXCO database record name for type `4` | string | n/a | — | — |

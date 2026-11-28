@@ -8,7 +8,7 @@ description: Irrigation application amount
 
 Irrigation application amount (`mm`; table default `0.0`, Fortran derived-type initial `25.4`). SWAT+ uses `amt_mm` along three active pathways:
 
-**Scheduled manual irrigation:** In [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_sched.f90#L361-L362) and [`#L574-L575`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_sched.f90#L575-L576), SWAT+ computes applied water and irrigation runoff as:
+**Scheduled manual irrigation:** In [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_sched.f90#L361-L362) and [`#L575-L576`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_sched.f90#L575-L576), SWAT+ computes applied water and irrigation runoff as:
 
 $$I_{\text{app}} = A_{\text{mm}} \cdot E_{\text{irr}} \cdot (1 - f_{\text{surq}}), \qquad I_{\text{run}} = A_{\text{mm}} \cdot f_{\text{surq}}$$
 

@@ -1,6 +1,6 @@
 # Water Allocation
 
-In SWAT+ main (`6f515368`), water-allocation inputs are split between two `file.cio`-selected routing files and twelve auxiliary `.wal` files opened directly from the simulation working directory.
+In SWAT+ main (`6f515368`) and dev (`aa4179fe`), water-allocation inputs are split between two `file.cio`-selected routing files and twelve auxiliary `.wal` files opened directly from the simulation working directory.
 
 ## Files Selected via `file.cio`
 
@@ -21,5 +21,5 @@ Opened by hardcoded filename from [`main.f90.in`](https://github.com/swat-model/
 - [water_hru_irr.wal](water_hru_irr.wal/README.md): irrigation HRU groups and demand decision tables.
 
 {% hint style="warning" %}
-Several `.wal` and `.wro` readers in `6f515368` have loop-exit, file-existence guard, or call-order quirks (documented on each file's page).
+Several `.wal` and `.wro` readers in main `6f515368` have loop-exit, file-existence guard, or call-order quirks; some are fixed on dev `aa4179fe`. Each file's page says which.
 {% endhint %}

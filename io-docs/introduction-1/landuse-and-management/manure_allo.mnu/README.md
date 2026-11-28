@@ -22,8 +22,8 @@ After the title and allocation count, enter each allocation-object block: object
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
-| [name](name.md) | Record name (read but not used in main 6f515368) | string | n/a | — | — |
-| [rule\_typ](rule_typ.md) | Allocation rule type (read but not used in main 6f515368) | string | n/a | — | — |
+| [name](name.md) | Record name (read but not used in main 6f515368 and dev aa4179fe) | string | n/a | — | — |
+| [rule\_typ](rule_typ.md) | Allocation rule type (read but not used in main 6f515368 and dev aa4179fe) | string | n/a | — | — |
 | [src\_obs](src_obs.md) | Number of source objects providing manure to this allocation object | integer | n/a | — | — |
 | [trn\_obs](trn_obs.md) | Number of demand objects receiving manure from this allocation object | integer | n/a | — | — |
 
@@ -34,10 +34,10 @@ After the title and allocation count, enter each allocation-object block: object
 | [k](k.md) | Source or receiving-object record number | integer | n/a | — | — |
 | [mois\_typ](mois_typ.md) | Manure moisture-type selector (`wet` or `dry`; output label only) | string | n/a | — | — |
 | [manure\_typ](manure_typ.md) | Manure type name referencing an entry in `fertilizer.frt` | string | n/a | — | — |
-| [lat](lat.md) | Latitude of the source object (read but not used in main 6f515368) | real | — | — | — |
-| [long](long.md) | Longitude of the source object (read but not used in main 6f515368) | real | — | — | — |
-| [stor\_init](stor_init.md) | Initial manure storage at the source object (read but not used in main 6f515368) | real | tons | — | — |
-| [stor\_max](stor_max.md) | Maximum manure storage capacity at the source object (read but not used in main 6f515368) | real | tons | — | — |
+| [lat](lat.md) | Latitude of the source object (read but not used in main 6f515368 and dev aa4179fe) | real | — | — | — |
+| [long](long.md) | Longitude of the source object (read but not used in main 6f515368 and dev aa4179fe) | real | — | — | — |
+| [stor\_init](stor_init.md) | Initial manure storage at the source object (read but not used in main 6f515368 and dev aa4179fe) | real | tons | — | — |
+| [stor\_max](stor_max.md) | Maximum manure storage capacity at the source object (read but not used in main 6f515368 and dev aa4179fe) | real | tons | — | — |
 | [prod\_mon](prod_mon.md) | Average monthly manure production (12 monthly values per row) | real | tons/month | — | — |
 
 ## Receiving objects
@@ -48,6 +48,6 @@ After the title and allocation count, enter each allocation-object block: object
 | [ob\_typ](ob_typ.md) | Type of demand object receiving manure (`hru` for application) | string | n/a | — | — |
 | [ob\_num](ob_num.md) | Number identifying the demand object of the specified type | integer | n/a | — | — |
 | [dtbl](dtbl.md) | Name of the decision table governing manure or fertilizer application | string | n/a | — | — |
-| [right](right.md) | Manure right designation (`sr` or `jr`) (read but not used in main 6f515368) | string | n/a | — | — |
+| [right](right.md) | Manure right designation (`sr` or `jr`) (read but not used in main 6f515368 and dev aa4179fe) | string | n/a | — | — |
 
 **Type note:** `string` means Fortran `character`; `integer` and `real` use the same names in Fortran.

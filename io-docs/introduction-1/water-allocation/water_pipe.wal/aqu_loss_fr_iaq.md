@@ -8,4 +8,4 @@ description: "Loss fraction applied to each linked aquifer"
 
 Array of `num_aqu` seepage loss fractions (`fraction`) appended to the pipe row.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations).*

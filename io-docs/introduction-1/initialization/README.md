@@ -14,7 +14,7 @@ In [`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9
 * [**path\_water.ini**](path_water.ini/) — initial pathogen levels in channel and reservoir water and benthic sediment.
 * [**hmet\_hru.ini**](hmet_hru.ini/) — initial heavy-metal values for HRU soil and plants (parsed into memory, but not used in simulation calculations).
 
-Note that [**plant.ini**](../landuse-and-management/plant.ini/) (also listed on the `init` row of `file.cio`) is documented under [Landuse and Management](../landuse-and-management/), and that the `hmet_water` (`hmet_water.ini`) and `salt_water` (`salt_water.ini`) slots in `input_init` have no reader routines in SWAT+ main (`6f515368`).
+Note that [**plant.ini**](../landuse-and-management/plant.ini/) (also listed on the `init` row of `file.cio`) is documented under [Landuse and Management](../landuse-and-management/), and that the `hmet_water` (`hmet_water.ini`) and `salt_water` (`salt_water.ini`) slots in `input_init` have no reader routines in SWAT+ main (`6f515368`) and dev (`aa4179fe`).
 
 ## Constituent and salt files in the working directory
 

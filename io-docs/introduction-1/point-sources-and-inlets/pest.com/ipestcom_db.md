@@ -8,4 +8,4 @@ description: "Pesticide database record identifier in pest.com"
 
 Integer pesticide database identifier (`0` by default) read on its own row before each block of recall entries in `pest.com`.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations. Because `db_mx%pestcom` is never set, the row is not read at all; see [pest.com](README.md)).*

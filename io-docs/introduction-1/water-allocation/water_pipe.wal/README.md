@@ -16,7 +16,7 @@ SWAT+ looks for `water_pipe.wal` in the simulation working directory; it is not 
 
 # water_pipe.wal
 
-After the title, pipe count, and headings, each pipe iteration in the `6f515368` reader consumes a per-pipe header line and two data rows.
+After the title, pipe count, and headings, each pipe iteration in the reader (main `6f515368` and dev `aa4179fe`) consumes a per-pipe header line and two data rows.
 
 ## Number of records
 

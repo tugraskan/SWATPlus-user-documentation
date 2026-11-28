@@ -1,5 +1,5 @@
 ---
-description: C-factor method selector (overwritten with 1 in main 6f515368)
+description: C-factor method selector (not used on dev aa4179fe; overwritten with 1 in main 6f515368)
 ---
 
 # c\_fact

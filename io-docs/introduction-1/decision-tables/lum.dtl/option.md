@@ -2,15 +2,16 @@
 
 **Code reference:** `dtbl_lum(i)%act(iac)%option` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/conditional_module.f90#L21)).
 
-Text selector whose meaning follows the [action type](act_typ.md). An unmatched name gives no warning.
+Text selector whose meaning follows the [action type](act_typ.md). An unmatched name gives no warning, except on SWAT+ dev for the irrigation, fertilizer and manure records listed under [act\_typ](act_typ.md).
 
 | Action | Option |
 | ------ | ------ |
 | `plant`, `harvest`, `harvest_kill`, `kill` | Plant name in the HRU's community; `harvest`, `harvest_kill`, and `kill` also accept `all` |
-| `irrigate`, `irr_demand` | [irr.ops](../../management-practices/irr.ops/README.md) record |
+| `irrigate`, `irr_demand`, `irr_wallo` | [irr.ops](../../management-practices/irr.ops/README.md) record |
 | `fertilize`, `fert_future` | Fertilizer name |
+| `manure` | [manure\_db.frt](../../databases/manure_db.frt/README.md) record (SWAT+ dev) |
 | `manure_demand` | Chemical application record |
-| `till` | Tillage name |
+| `till`, `tillage` | Tillage name (`tillage` is looked up on SWAT+ dev only) |
 | `pest_apply` | Pesticide name |
 | `graze`, `burn`, `puddle` | Grazing, fire, or puddle operation record |
 | `weir_height` | `wet` for an HRU wetland; anything else sets a reservoir weir |

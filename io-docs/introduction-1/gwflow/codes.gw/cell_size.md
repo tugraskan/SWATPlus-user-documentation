@@ -8,4 +8,4 @@ description: "Cell size; not used by the model"
 
 Side length of a structured-grid cell. SWAT+ Editor writes it for structured grids and 0 otherwise.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).* Cell areas come from the `area` column of [cells.gw](../cells.gw/area.md).
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations).* Cell areas come from the `area` column of [cells.gw](../cells.gw/area.md).

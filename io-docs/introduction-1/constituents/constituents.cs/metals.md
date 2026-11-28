@@ -8,4 +8,4 @@ description: "Names of the simulated heavy metals"
 
 One name per heavy metal. There is no heavy-metal database to match against.
 
-*(Note: In SWAT+ 62.0.1 (6f515368), the names are read into memory but are not used in simulation calculations. Only the count and the order matter: values in other files are assigned by position.)*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), the names are read into memory but are not used in simulation calculations. Only the count and the order matter: values in other files are assigned by position.)*

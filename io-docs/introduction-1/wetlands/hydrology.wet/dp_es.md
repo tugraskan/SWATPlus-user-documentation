@@ -14,6 +14,6 @@ $$V_{\text{evol}} = \text{area} \times \text{depth} \times 10$$
 
 where $V_{\text{evol}}$ is emergency storage capacity in $\text{m}^3$ (`wet_ob%evol`), $\text{area}$ is HRU area in hectares (`hru%area_ha`), and $\text{depth}$ is the emergency spillway depth in millimeters (`dp_es`).
 
-*(Note: In SWAT+ main (6f515368), the model assumes for simplicity that the entire HRU is impounded, so [`hru_es`](hru_es.md) is not multiplied into this volume calculation).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), the model assumes for simplicity that the entire HRU is impounded, so [`hru_es`](hru_es.md) is not multiplied into this volume calculation).*
 
 The calculated emergency volume defines the threshold above which impounded water spills over the emergency spillway into the downstream network. Under normal wetland configurations, `dp_es` should be greater than [`dp_ps`](dp_ps.md).

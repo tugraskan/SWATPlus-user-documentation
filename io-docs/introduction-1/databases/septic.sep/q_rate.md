@@ -12,4 +12,4 @@ McCray et al. (2005) proposed 0.227 m3/capita/day as the median value for the Un
 
 > McCray et al. (2005)
 
-SWAT+ main (6f515368) reads this value from `septic.sep` but does not use it in model calculations.
+SWAT+ main (6f515368; unchanged on dev aa4179fe) reads this value from `septic.sep` but does not use it in model calculations.

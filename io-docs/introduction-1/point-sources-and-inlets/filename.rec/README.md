@@ -20,10 +20,10 @@ Line 1 contains a file title ([`recall_read.f90`](https://github.com/swat-model/
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [jday](jday.md) | Julian day (subdaily step index for `type = 0`; day of year for `type = 1`) | integer | n/a | — | 1–366 |
 | [mo](mo.md) | Calendar month | integer | n/a | — | 1–12 |
-| [day\_mo](day_mo.md) | Day of month; read but not used in SWAT+ main (`6f515368`) | integer | n/a | — | 1–31 |
+| [day\_mo](day_mo.md) | Day of month; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | integer | n/a | — | 1–31 |
 | [yr](yr.md) | Calendar year | integer | yr | — | — |
-| [ob\_typ](ob_typ.md) | Object type label; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
-| [ob\_name](ob_name.md) | Object name label; read but not used in SWAT+ main (`6f515368`) | string | n/a | — | — |
+| [ob\_typ](ob_typ.md) | Object type label; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
+| [ob\_name](ob_name.md) | Object name label; read but not used in SWAT+ main (`6f515368`) and dev (`aa4179fe`) | string | n/a | — | — |
 | [flo](flo.md) | Water flow (`m^3` per step for `type` `1`–`3`; `m^3/s` for subdaily `type = 0`; negative values divert from channel) | real | `m^3` or `m^3/s` | 0 | — |
 | [sed](sed.md) | Sediment load | real | metric tons | 0 | — |
 | [orgn](orgn.md) | Organic nitrogen load | real | kg N | 0 | — |

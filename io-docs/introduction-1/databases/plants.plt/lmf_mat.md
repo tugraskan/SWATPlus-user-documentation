@@ -6,6 +6,8 @@ description: Leaf mass fraction of above-ground biomass at maturity
 
 **Code reference:** `pldb(ic)%lmf_mat` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L64), [default](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L23), [calibration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cal_parm_select.f90#L92-L94)).
 
+File heading: `leaf_bm_fr` (SWAT+ dev example files and the reference database; SWAT+ reads the column by position).
+
 Column 28. Fraction of above-ground biomass that is leaf when the plant is mature (default 0.03; values ≤ 0 are replaced by 0.03). [`pl_partition.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_partition.f90#L38-L49) starts the leaf fraction at 0.5 and lowers it to `lmf_mat`:
 
 $$

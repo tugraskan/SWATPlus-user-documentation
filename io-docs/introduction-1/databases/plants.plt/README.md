@@ -11,6 +11,7 @@ description: >-
 
 - `carbon` in codes.bsn not 2: **55 columns**, ending `rt_depco`, `aeration`, `ero_rsdfac`, `ero_biofac`, `vclass`, `description`. Leave the lignin columns out; a number in column 54 stops the run.
 - `carbon = 2`: **58 columns**; the three lignin columns go in 54–56, between `ero_biofac` and `vclass`. A line without them stops the run.
+- The SWAT+ dev example files and the dev branch of the [SWAT+ Authoritative Reference Database](https://github.com/tugraskan/SWATPLUS-Authoritative-Reference-Database/tree/dev) head columns 28, 52, 53 and the class column `leaf_bm_fr`, `rsd_cov`, `bio_cov` and `class`; the table below uses the Fortran names. Values are read by position, so the headings are not checked.
 - An older 54-column file without `vclass` is still accepted with carbon off: `vclass` becomes `none`, and columns 28, 50, 52 and 53 are replaced by defaults, with one warning in `diagnostics.out`.
 
 Columns 28, 50, 52 and 53 changed meaning from SWAT+ main (`usle_c_min`, `frac_sw_gro`, `rsd_pctcov`, `rsd_covfac`). A 55-column file in the old order is **not** detected and is read with the old values in the new columns. A main-format file with lignin columns (57 columns) stops the run. SWAT+ Editor (main `6ce225dc` and dev `4f0dbed9`) still writes the 54-column main layout, so with carbon off an Editor-written file runs on SWAT+ dev with the defaults in columns 28, 50, 52 and 53.
@@ -49,7 +50,7 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [frac_p_50](frac_p_50.md) | Normal fraction of P in plant at 50% maturity | real | kg P/kg biomass | 0.0004 | 0.0002-0.007 |
 | [frac_p_mat](frac_p_mat.md) | Normal fraction of P in plant at maturity | real | kg P/kg biomass | 0.0003 | 0.0003-0.0004 |
 | [harv_idx_ws](harv_idx_ws.md) | Harvest index that represents the lowest harvest index expected due to water stress | real | (kg/ha)/(kg/ha) | 0.01 | -0.2-1.1 |
-| [lmf_mat](lmf_mat.md) | Leaf mass fraction of above-ground biomass at maturity | real | fraction | 0.03 |  |
+| [lmf_mat](lmf_mat.md) | Leaf mass fraction of above-ground biomass at maturity (file heading `leaf_bm_fr`) | real | fraction | 0.03 |  |
 | [stcon_max](stcon_max.md) | Maximum stomatal conductance | real | m/s | 0.002 | 0.0-0.50 |
 | [vpd](vpd.md) | Vapor pressure deficit corresponding to the 2nd point on the stomatal conductance curve | real | kPa | 4.0 | 1.5-6.0 |
 | [frac_stcon](frac_stcon.md) | Fraction of maximum stomatal conductance corresponding to the 2nd point on the stomatal conductance curve | real | fraction | 0.75 | 0.0-1.0 |
@@ -62,8 +63,8 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [yrs_mat](yrs_mat.md) | Years to maturity | integer | years | 10 | 0-100 |
 | [bm_tree_max](bm_tree_max.md) | Above-ground biomass threshold used in year-end mortality (not restricted to trees) | real | metric tons/ha | 1000.0 | 0.0-5000.0 |
 | [ext_co](ext_co.md) | Light extinction coefficient | real | none | 0.65 | 0.0-2.0 |
-| [leaf_tov_min](leaf_tov_min.md) | Perennial leaf turnover rate with minimum stress | real | months | 12.0 |  |
-| [leaf_tov_max](leaf_tov_max.md) | Perennial leaf turnover rate with maximum stress | real | months | 3.0 |  |
+| [leaf_tov_min](leaf_tov_min.md) | Perennial leaf turnover rate with minimum stress (file heading `leaf_tov_mn`) | real | months | 12.0 |  |
+| [leaf_tov_max](leaf_tov_max.md) | Perennial leaf turnover rate with maximum stress (file heading `leaf_tov_mx`) | real | months | 3.0 |  |
 | [bm_dieoff](bm_dieoff.md) | Fraction used in year-end biomass mortality (not applied at dormancy) | real | fraction | 1.0 | 0.0-1.0 |
 | [rt_st_beg](rt_st_beg.md) | Root fraction of total biomass at the beginning of growth | real | fraction | 0. |  |
 | [rt_st_end](rt_st_end.md) | Root fraction of total biomass at the end of growth | real | fraction | 0. |  |
@@ -73,12 +74,12 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [frac_lai2](frac_lai2.md) | Fraction of the maximum leaf area index corresponding to the 2nd point on the leaf area development curve | real | fraction | 0.0 | 0.0-1.0 |
 | [rt_depco](rt_depco.md) | Root depth rate coefficient for non-annual plants | real | 1/year | 0.2 |  |
 | [aeration](untitled-4.md) | Aeration stress factor | real | none | 0.2 |  |
-| [ero_rsdfac](ero_rsdfac.md) | Residue cover factor in the USLE C factor equation | real | none | 0.75 |  |
-| [ero_biofac](ero_biofac.md) | Biomass cover factor in the USLE C factor equation | real | none | 0.2 |  |
+| [ero_rsdfac](ero_rsdfac.md) | Residue cover factor in the USLE C factor equation (file heading `rsd_cov`) | real | none | 0.75 |  |
+| [ero_biofac](ero_biofac.md) | Biomass cover factor in the USLE C factor equation (file heading `bio_cov`) | real | none | 0.2 |  |
 | [avg_lig_frac](avg_lig_frac.md) | Average lignin fraction of residue; `carbon = 2` only (read but not used) | real | fraction | — |  |
 | [ab_lig_frac](ab_lig_frac.md) | Lignin fraction of above-ground residue; `carbon = 2` only | real | fraction | 0.12 |  |
 | [bg_lig_frac](bg_lig_frac.md) | Lignin fraction of below-ground residue; `carbon = 2` only | real | fraction | 0.12 |  |
-| [vclass](vclass.md) | Vegetation class (read but not used) | string | n/a | n/a |  |
+| [vclass](vclass.md) | Vegetation class (read but not used) (file heading `class`) | string | n/a | n/a |  |
 | [description](description.md) | Description of the plant; when `event` in codes.bsn is not 0, one more column follows with the plant class | string | n/a | n/a |  |
 
 The file has a title line and a column-header line, then one record per plant. Values are read in the order above, not by header name. Several columns replace a value of 0 at initialization; see the attribute pages.

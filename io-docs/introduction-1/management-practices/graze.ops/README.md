@@ -13,7 +13,7 @@ The parameter values of the pre-defined grazing operations are very rough estima
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [name](name_graze.md) | Grazing operation name | string | n/a | n/a | n/a |
-| [fert](fertnm.md) | Fertilizer database name for manure deposited during grazing | string | n/a | n/a | n/a |
+| [fert](fertnm.md) | Manure record for manure deposited during grazing: a manure\_db.frt name on SWAT+ dev (a fertilizer.frt name on main) | string | n/a | n/a | n/a |
 | [bm\_eat](eat.md) | Dry weight of biomass removed by grazing daily | real | (kg/ha)/day | 0.0 | 0.0-500.0 |
 | [bm\_tramp](tramp.md) | Intended daily dry biomass removal by trampling (calculated trampling fraction is reset to zero in main 6f515368 and dev aa4179fe) | real | (kg/ha)/day | 0.0 | 0.0-500.0 |
 | [man\_amt](manure.md) | Dry weight of manure deposited daily | real | (kg/ha)/day | 0.0 | 0.0-500.0 |

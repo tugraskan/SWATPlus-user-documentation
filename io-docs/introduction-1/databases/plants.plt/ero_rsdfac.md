@@ -6,6 +6,8 @@ description: Residue cover factor in the USLE C factor equation
 
 **Code reference:** `pldb(ic)%ero_rsdfac` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L95), [default](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L30)).
 
+File heading: `rsd_cov` (SWAT+ dev example files and the reference database; SWAT+ reads the column by position).
+
 Column 52. Weight of above-ground residue in the daily USLE C factor (default 0.75; values ≤ 0 are replaced by 0.75). [`ero_cfactor.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ero_cfactor.f90#L54-L71) computes:
 
 $$

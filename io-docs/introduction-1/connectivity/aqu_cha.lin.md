@@ -28,5 +28,5 @@ Do not also send the `tot` hydrograph of a listed aquifer to these channels in a
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ main (6f515368), the channel length used here is [looked up in hyd-sed-lte.cha](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu2d_init.f90#L35-L37) with the channel's `lcha` number from chandeg.con, instead of through channel-lte.cha. The length is the intended one only when both point to the same record.
+In SWAT+ main (6f515368) and dev (aa4179fe), the channel length used here is [looked up in hyd-sed-lte.cha](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu2d_init.f90#L35-L37) with the channel's `lcha` number from chandeg.con, instead of through channel-lte.cha. The length is the intended one only when both point to the same record.
 {% endhint %}

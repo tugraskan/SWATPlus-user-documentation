@@ -6,7 +6,7 @@ description: Height of weir above reservoir bottom
 
 **Code reference:** `res_weir(ires)%h` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reservoir_data_module.f90#L142)).
 
-Weir-crest height above the impoundment bottom (`m`; Fortran struct default: `0.0`). In SWAT+ main (`6f515368`), `res_weir%h` is read during wetland initialization in [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wet_initial.f90#L139-L142), setting `wet_ob%weir_hgt` and overriding wetland principal-spillway volume:
+Weir-crest height above the impoundment bottom (`m`; Fortran struct default: `0.0`). In SWAT+ main (`6f515368`) and dev (`aa4179fe`), `res_weir%h` is read during wetland initialization in [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wet_initial.f90#L139-L142), setting `wet_ob%weir_hgt` and overriding wetland principal-spillway volume:
 
 $$V_{\text{pvol}} = 10000 \cdot A_{\text{hru}} \cdot h$$
 

@@ -16,7 +16,7 @@ Opened by hardcoded filename from [`main.f90.in`](https://github.com/swat-model/
 - [wtps_wuses.wal](wtps_wuses.wal/README.md): active water treatment plant and water-use object lists.
 - [om_treat.wal](om_treat.wal/README.md), [om_use.wal](om_use.wal/README.md), [om_osrc.wal](om_osrc.wal/README.md): named organic/mineral flow-fraction and concentration records for treatment plants, water uses, and outside sources.
 - [water_treat.wal](water_treat.wal/README.md), [water_use.wal](water_use.wal/README.md), [outside_src.wal](outside_src.wal/README.md): water treatment plant, water-use, and outside-source definitions.
-- [outside_rcv.wal](outside_rcv.wal/README.md): outside-basin receiving objects (reader in [`water_orcv_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_orcv_read.f90#L1-L54) is not called in `6f515368`).
+- [outside_rcv.wal](outside_rcv.wal/README.md): outside-basin receiving objects (reader in [`water_orcv_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_orcv_read.f90#L1-L54) is not called in main `6f515368` and dev `aa4179fe`).
 - [water_tower.wal](water_tower.wal/README.md), [water_pipe.wal](water_pipe.wal/README.md), [water_canal.wal](water_canal.wal/README.md): conveyance and storage objects.
 - [water_hru_irr.wal](water_hru_irr.wal/README.md): irrigation HRU groups and demand decision tables.
 

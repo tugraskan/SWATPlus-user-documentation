@@ -8,7 +8,7 @@ description: Area of the Landscape Unit in hectares
 
 Area of the Landscape Unit in hectares (`real`, `ha`, struct default `0.0`).
 
-In SWAT+ main (`6f515368`), `lsu_out%area_ha` is only referenced in the uncalled routine [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L196) to compute HRU areas in a calibration region:
+In SWAT+ main (`6f515368`) and dev (`aa4179fe`), `lsu_out%area_ha` is only referenced in the uncalled routine [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L196) to compute HRU areas in a calibration region:
 
 $$A_{\text{reg,hru}} = f_{\text{ru}} \cdot A_{\text{lsu}}$$
 

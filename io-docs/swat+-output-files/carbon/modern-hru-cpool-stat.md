@@ -8,7 +8,7 @@ The daily, monthly, and yearly files show the pool values on the reporting date.
 
 ## Column order
 
-The output controller calls the writer once per full HRU, and the writer loops over every full HRU on each call. With multiple full HRUs, the file repeats the full set of rows at each reporting event. [Output controller](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L470), [Writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/soil_nutcarb_write.f90#L92)
+On SWAT+ dev the output controller calls the writer once per reporting event, after the HRU loop, and the writer loops over every full HRU, so each HRU appears once per event. In SWAT+ main the call sat inside the HRU loop, so with multiple full HRUs the full set of rows repeated once per HRU at each reporting event. [Output controller](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L503-L519), [Writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/soil_nutcarb_write.f90#L92)
 
 Each row has `7 + 11 × N` columns. After the identifiers, the writer emits all layers of each block below before starting the next block.
 

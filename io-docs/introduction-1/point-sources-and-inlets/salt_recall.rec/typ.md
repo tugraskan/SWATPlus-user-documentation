@@ -17,4 +17,4 @@ where $M_{\text{ch}}$ is `ch_water(ichan)%salt(isalt)` (`kg`), $V_{\text{ch}}$ i
 * `3`: Yearly time series (`hd_salt(1, nbyr)`).
 * `4`: Constant / average-annual record ([`recall_salt.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_salt.f90#L100-L110); [`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_salt.f90#L113) skips opening a time-series file when `typ == 4`).
 
-Although [`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_salt.f90#L169-L197) includes `typ == 0` checks, it has no subdaily allocation branch (`#L129-L151`) and `recall_read_salt` is not called in SWAT+ main (`6f515368`).
+Although [`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_salt.f90#L169-L197) includes `typ == 0` checks, it has no subdaily allocation branch (`#L129-L151`) and `recall_read_salt` is not called in SWAT+ main (`6f515368`) and dev (`aa4179fe`).

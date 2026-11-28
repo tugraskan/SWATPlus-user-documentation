@@ -277,10 +277,10 @@ Read into `in_regs` ([`readcio_read.f90`](https://github.com/swat-model/swatplus
 
 1. [`ls_unit.ele`](landscape-units/ls_unit.ele/README.md)
 2. [`ls_unit.def`](landscape-units/ls_unit.def/README.md)
-3. [`ls_reg.ele`](landscape-units/ls_reg.ele/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in `6f515368`)*
-4. [`ls_reg.def`](landscape-units/ls_reg.def/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in `6f515368`)*
+3. [`ls_reg.ele`](landscape-units/ls_reg.ele/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in main `6f515368` and dev `aa4179fe`)*
+4. [`ls_reg.def`](landscape-units/ls_reg.def/README.md) *(reader [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L1-L205) is uncalled in main `6f515368` and dev `aa4179fe`)*
 5. `ls_cal.reg` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_regs%cal_lcu` but is not used in simulation calculations).*
-6. `ch_catunit.ele` *(Note: In SWAT+ main (6f515368), this slot is parsed into `in_regs%ele_cha` but is not used in simulation calculations; [`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_elements.f90#L145) opens fixed-name [`element.ccu`](landscape-units/element.ccu/README.md) instead).*
+6. `ch_catunit.ele` *(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this slot is parsed into `in_regs%ele_cha` but is not used in simulation calculations; [`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_elements.f90#L145) opens fixed-name [`element.ccu`](landscape-units/element.ccu/README.md) instead).*
 7. [`ch_catunit.def`](landscape-units/ch_catunit.def/README.md)
 8. [`ch_reg.def`](landscape-units/ch_reg.def/README.md)
 9. [`aqu_catunit.ele`](landscape-units/aqu_catunit.ele/README.md)

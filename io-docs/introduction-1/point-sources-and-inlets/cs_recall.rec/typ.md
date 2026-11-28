@@ -17,4 +17,4 @@ where $M_{\text{ch}}$ is `ch_water(ichan)%cs(ics)` (`kg`), $V_{\text{ch}}$ is `c
 * `3`: Yearly time series (`hd_cs(1, nbyr)`).
 * `4`: Constant / average-annual record ([`recall_cs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_cs.f90#L88-L95); [`recall_read_cs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_cs.f90#L112) skips opening a time-series file when `typ == 4`).
 
-Although [`recall_read_cs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_cs.f90#L168-L196) includes `typ == 0` checks, it has no subdaily allocation branch (`#L128-L150`) and `recall_read_cs` is not called in SWAT+ main (`6f515368`).
+Although [`recall_read_cs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_read_cs.f90#L168-L196) includes `typ == 0` checks, it has no subdaily allocation branch (`#L128-L150`) and `recall_read_cs` is not called in SWAT+ main (`6f515368`) and dev (`aa4179fe`).

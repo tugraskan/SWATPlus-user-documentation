@@ -12,4 +12,4 @@ In [`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9
 
 $$\text{NO}_{3,\text{tile}} = C_{\text{NO3}}\,\beta_{\text{tile}}\,Q_{\text{tile}}$$
 
-where $C_{\text{NO3}}$ is the mobile-water nitrate concentration (`kg/ha/mm`) summed from the tile layer downward and $Q_{\text{tile}}$ is tile flow (`mm`). Despite the `lchtile` name, SWAT+ main (`6f515368`) does not apply this factor to bottom-layer percolation leaching ([`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nlch.f90#L140-L148)).
+where $C_{\text{NO3}}$ is the mobile-water nitrate concentration (`kg/ha/mm`) summed from the tile layer downward and $Q_{\text{tile}}$ is tile flow (`mm`). Despite the `lchtile` name, SWAT+ main (`6f515368`; unchanged on dev `aa4179fe`) does not apply this factor to bottom-layer percolation leaching ([`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nlch.f90#L140-L148)).

@@ -39,4 +39,4 @@ After the title, region count, and headings, enter each region definition and it
 | [astress](astress.md) | Target water aeration stress sum (parsed but unused) | real | — | 0 | — |
 | [tstress](tstress.md) | Target temperature stress sum (parsed but unused) | real | — | 0 | — |
 
-In SWAT+ main (`6f515368`), [`calsoft_plant.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/calsoft_plant.f90#L49-L516) calibrates `epco`, `pest_stress`, `lai_pot`, and `harv_idx` strictly against `yield`; `npp`, `lai_mx`, `wstress`, `astress`, and `tstress` are not used.
+In SWAT+ main (`6f515368`) and dev (`aa4179fe`), [`calsoft_plant.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/calsoft_plant.f90#L49-L516) calibrates `epco`, `pest_stress`, `lai_pot`, and `harv_idx` strictly against `yield`; `npp`, `lai_mx`, `wstress`, `astress`, and `tstress` are not used.

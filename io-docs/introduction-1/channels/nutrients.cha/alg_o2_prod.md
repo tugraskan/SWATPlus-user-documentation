@@ -19,4 +19,4 @@ where:
 - $\alpha_3$ is `alg_o2_prod` (`mg O2/mg alg`), and
 - $M_{\text{alg,1}}$ is the algal growth biomass term (`alg_m1`).
 
-However, from source reading at `6f515368`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L278-L280) omits `alg_m_o2` from the dissolved oxygen source/sink term `factm`, so `alg_o2_prod` does not affect simulated dissolved oxygen.
+However, from source reading at `6f515368` and `aa4179fe`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L278-L280) omits `alg_m_o2` from the dissolved oxygen source/sink term `factm`, so `alg_o2_prod` does not affect simulated dissolved oxygen.

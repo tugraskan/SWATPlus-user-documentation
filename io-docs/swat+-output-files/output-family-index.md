@@ -1,6 +1,6 @@
 # Output Family Index
 
-This index maps filename families in SWAT+ revision `6f515368` to their reference pages. The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
+This index maps filename families in SWAT+ dev `aa4179fe` to their reference pages (the families are those of main `6f515368` except where a row says otherwise). The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
 
 ## Landscape and basin
 
@@ -46,7 +46,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 
 | Family | Documentation |
 | --- | --- |
-| `water_allo_*`, `wallo_use_*`, `wallo_treat_*` | [Water Allocation](water-allocation/README.md) |
+| `wallo_met_*`, `wallo_pou_pods_*`, `wallo_pou_pors_*`, `wallo_use_*`, `wallo_treat_*` | [Water Allocation](water-allocation/README.md) (SWAT+ main wrote `water_allo_*` instead of the first three) |
 | `gwflow_basin_wb_*` | [GWFlow Basin Water Balance](gwflow-basin-water-balance/README.md) |
 | GWFlow cell, observation, pumping, heat, canal, pond, and configured-group reports | [GWFlow Outputs](gwflow-outputs/README.md) |
 

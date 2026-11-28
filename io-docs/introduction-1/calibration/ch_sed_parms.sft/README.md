@@ -27,4 +27,4 @@ Specifies channel sediment parameters and bounds for soft calibration, read into
 | [lo](lo.md) | Lower parameter bound (parsed but unused) | real | — | 0 | — |
 | [up](up.md) | Upper parameter bound (parsed but unused) | real | — | 0 | — |
 
-In SWAT+ main (`6f515368`), only the first parameter row's `name` and `chg_typ` are written out to `hru-new.cal` at [`calsoft_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/calsoft_control.f90#L159), and no routine adjusts `chcal%ord%prm%erod`.
+In SWAT+ main (`6f515368`) and dev (`aa4179fe`), only the first parameter row's `name` and `chg_typ` are written out to `hru-new.cal` at [`calsoft_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/calsoft_control.f90#L159), and no routine adjusts `chcal%ord%prm%erod`.

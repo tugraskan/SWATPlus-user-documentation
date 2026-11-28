@@ -17,4 +17,4 @@ where:
 - $L$ is channel length (`km`), and
 - $P$ is wetted perimeter (`m`).
 
-In SWAT+ main (`6f515368`), `ch_rtday` has no callers because daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L305-L310) is commented out.
+In SWAT+ main (`6f515368`) and dev (`aa4179fe`), `ch_rtday` has no callers because daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L305-L310) is commented out.

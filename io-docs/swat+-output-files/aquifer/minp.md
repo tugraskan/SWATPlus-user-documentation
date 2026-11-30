@@ -4,14 +4,18 @@ description: "Calculated soluble-phosphorus load in the 1-D controller"
 
 # minp
 
-**Code reference:** `aqu_d(iaq)%minp = ob(icmd)%hin%flo * aqu_dat(iaq)%minp / 1000.` followed by `ob(icmd)%hd(1)%solp = aqu_d(iaq)%minp` ([1-D assignments](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L173)).
+**Code reference:** `aqu_d(iaq)%minp` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_module.f90#L45); [1-D assignments](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L173-L175), [duplicate assignment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L273-L275)).
 
-The controller calculates a phosphorus load using incoming hydrograph water volume and a fixed concentration, then assigns it to outgoing soluble phosphorus. It uses incoming volume, rather than the outgoing volume. This is not a stored-phosphorus balance.
+Soluble-phosphorus load computed twice in [`aqu_1d_control`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L173-L175) from incoming hydrograph water volume and a fixed aquifer concentration, then copied to outgoing `ob(icmd)%hd(1)%solp`:
 
-**Unit:** kg P in this 1-D calculation. The volume in m3 times concentration in mg/L divided by 1000 gives kg, without division by aquifer area. The declaration and printed units row say kg/ha P; that label contradicts this assignment.
+$$P_{\text{min}} = \frac{Q_{\text{in}}\,C_{\text{minp}}}{1000}$$
 
-Monthly values sum daily exchanges; yearly values sum the monthly totals. Average-annual values divide the accumulated yearly totals by `time%yrs_prt`. These are accumulated daily loads, not mean storage. Basin output applies area weights to these whole-aquifer loads, producing an area-weighted load rather than either a basin total or kg/ha.
+where $P_{\text{min}}$ (`kg P`) is the computed mineral-P load (`aqu_d%minp`), $Q_{\text{in}}$ (`m3`) is incoming hydrograph flow (`ob(icmd)%hin%flo`), and $C_{\text{minp}}$ (`mg/L` or `ppm`) is the fixed concentration (`aqu_dat%minp`). It uses incoming rather than outgoing water volume and overwrites the value computed in [`aqu_initial`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_initial.f90#L177); this is not a stored-phosphorus mass balance.
 
-Water allocation also modifies this component: canal seepage adds soluble-P mass, while withdrawal constructs an outgoing load by multiplying it by aquifer area. These paths do not establish a consistent universal mass basis ([canal](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_canal.f90#L45); [withdrawal](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_withdraw.f90#L120)).
+**Unit:** kg P in this 1-D calculation. Volume in `m3` times concentration in `mg/L` divided by `1000` yields `kg` without division by aquifer area, contradicting both the `kg/ha_P` printed header unit ([units definition](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_module.f90#L149)) and the storage comment.
+
+Monthly and yearly outputs sum daily values (treating `minp` as an exchange rather than a state); average-annual output divides accumulated yearly totals by `time%yrs_prt` ([accumulation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_output.f90#L17-L68)). Basin output weights these whole-aquifer `kg` loads by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aquifer_output.f90#L19-L22)), producing neither a basin total nor an area-normalized `kg/ha` rate.
+
+Water allocation also accesses `aqu_d%minp`: [`wallo_canal`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_canal.f90#L45) adds soluble-P mass, while [`wallo_withdraw`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_withdraw.f90#L120-L123) reduces `minp` by `(1 - rto)` and multiplies by `area_ha` to build `outflo_om%solp` before `aqu_1d_control` overwrites `aqu_d%minp` later in the same step.
 
 [Back to the output table](README.md).

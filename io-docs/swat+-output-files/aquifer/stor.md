@@ -4,16 +4,18 @@ description: "Water stored in the aquifer"
 
 # stor
 
-**Code reference:** `aqu_d(iaq)%stor` ([1-D calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L97)).
+**Code reference:** `aqu_d(iaq)%stor` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_module.f90#L40); [1-D calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L98-L134)).
 
-Water storage as an equivalent depth over aquifer area. The 1-D controller adds recharge and subtracts groundwater flow, seepage, and revap. Water-table depth is calculated earlier in that sequence. Canal seepage can also add hydrograph water volume directly without the usual conversion to mm; the source does not establish a consistent water-depth basis for every allocation configuration.
+Water stored in the aquifer as an equivalent depth over aquifer area. Each day, the 1-D controller adds recharge and sequentially subtracts groundwater flow, seepage, and revap (each capped by remaining storage):
+
+$$S_t = S_{t-1} + R_t - Q_{\text{gw},t} - Q_{\text{seep},t} - E_{\text{revap},t}$$
+
+where $S_t$ and $S_{t-1}$ (`mm`) are end-of-day and start-of-day storage (`aqu_d%stor`), $R_t$ (`mm`) is recharge (`aqu_d%rchrg`), $Q_{\text{gw},t}$ (`mm`) is groundwater flow (`aqu_d%flo`), $Q_{\text{seep},t}$ (`mm`) is deep seepage (`aqu_d%seep`), and $E_{\text{revap},t}$ (`mm`) is revap (`aqu_d%revap`). Water-table depth `dep_wt` is computed earlier in that sequence (before $Q_{\text{gw},t}$, $Q_{\text{seep},t}$, and $E_{\text{revap},t}$ are removed).
 
 **Unit:** mm.
 
-In the initializer, the aquifer's storage formula reads water-table depth using the parameter-record index in the object array. The two indices can differ. Allocation withdrawal can also report less water delivered than it removes from storage, because it calculates delivery from the remaining storage. [Initialization and allocation details](README.md#initialization-and-water-allocation).
+In [`aqu_initial`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_initial.f90#L172-L174), initial storage reads `aqu_d(iaqdb)%dep_wt` using database index `iaqdb` in the object-sized `aqu_d` array. In water allocation, [`wallo_canal`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_canal.f90#L43) adds `m3` seepage directly without converting to `mm`, and [`wallo_withdraw`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_withdraw.f90#L118-L121) reduces `stor` before computing the reported withdrawal ([caveats](README.md#initialization-and-water-allocation)).
 
-Monthly output divides the sum of daily values by the calendar month's day count. Yearly output sums those monthly means and divides by 12, so it gives equal weight to months rather than to days. Average-annual output divides the accumulated yearly means by `time%yrs_prt`. These fixed month/year divisors are also used at partial reporting boundaries. A final partial month is omitted from the yearly and average-annual state calculations.
-
-Basin output applies `aqu_prm(iaq)%area_ha / bsn%area_tot_ha`; the denominator is the full basin area, not the sum of aquifer areas. This is not necessarily a normalized mean over just the aquifers.
+Monthly output divides the daily sum by the calendar month's day count; yearly output sums monthly means and divides by `12.`; average-annual output divides accumulated yearly means by `time%yrs_prt` ([averaging](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_output.f90#L30-L68)). A final partial month is omitted from yearly and average-annual averages while still dividing by `12.`. Basin output weights by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aquifer_output.f90#L19-L22)).
 
 [Back to the output table](README.md).

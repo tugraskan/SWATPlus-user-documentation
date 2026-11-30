@@ -6,7 +6,7 @@ description: "Recall object nitrate nitrogen"
 
 **Code reference:** `rec_d(irec)%no3` and `brec_d%no3` ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_output.f90#L23); [declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L36)).
 
-Nitrate nitrogen in the Recall hydrograph. A negative daily volume can trigger nitrate removal from channel storage. The nitrate removed from the channel is not assigned to this field. [Input time basis and diversions](individual-recall.md#how-recall-inputs-become-daily-output).
+Nitrate nitrogen in the Recall hydrograph. For daily inputs (`typ = 1`), a negative daily volume can trigger nitrate removal from channel storage (`ch_stor(ichan)%flo > 10.` m3), which stays in channel storage rather than being copied to this field; when `ch_stor(ichan)%flo <= 10.` m3, [`recall_nut.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_nut.f90#L25-L82) zeros `no3` on the Recall hydrograph. [Input time basis and diversions](individual-recall.md#how-recall-inputs-become-daily-output).
 
 **Unit:** kg N.
 

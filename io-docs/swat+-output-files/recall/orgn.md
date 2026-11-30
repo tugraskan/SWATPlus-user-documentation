@@ -6,7 +6,7 @@ description: "Recall object organic nitrogen"
 
 **Code reference:** `rec_d(irec)%orgn` and `brec_d%orgn` ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_output.f90#L23); [declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L34)).
 
-Recall object organic nitrogen.
+Organic nitrogen in the Recall hydrograph. For daily inputs (`typ = 1`), a negative daily volume can trigger organic-nitrogen removal from channel storage (`ch_stor(ichan)%flo > 10.` m3), which stays in channel storage rather than being copied to this field; when `ch_stor(ichan)%flo <= 10.` m3, [`recall_nut.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_nut.f90#L68-L82) zeros `orgn` on the Recall hydrograph. [Input time basis and diversions](individual-recall.md#how-recall-inputs-become-daily-output).
 
 **Unit:** kg N.
 

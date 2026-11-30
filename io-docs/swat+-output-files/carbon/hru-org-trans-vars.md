@@ -1,8 +1,8 @@
 # HRU potential organic transformations
 
-Files `hru_org_trans_vars.txt` and `hru_org_trans_vars.csv` contain 22 columns. See [how to enable the reports](output-files-generated-by-hru_cb_vars.md). [Header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_legacy_module.f90#L349), [Writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/soil_carbvar_write_historical.f90#L89)
+Files `hru_org_trans_vars.txt` and `hru_org_trans_vars.csv` contain 22 columns. See [how to enable the reports](output-files-generated-by-hru_cb_vars.md). [Header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_legacy_module.f90#L349-L377), [Writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/soil_carbvar_write_historical.f90#L86-L94)
 
-The units row prints `kg/ha` for each of the twelve transformation columns. The source declares them as daily potentials in kg/ha/day. Monthly and yearly rows show the diagnostic on the reporting day. [Printed units](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_legacy_module.f90#L375), [Data type and daily units](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_module.f90#L151)
+The units row prints `kg/ha` for each of the twelve transformation columns. The source declares them as daily potentials in kg/ha/day, resets them to `0` on layer-days with soil temperature $\le 0$ °C or water storage $\le 0$ mm, and reports the last simulated day on monthly and yearly rows. [Printed units](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_legacy_module.f90#L378-L399), [Data type and daily units](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_module.f90#L151-L164), [Cold/dry reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_zhang2.f90#L310-L334)
 
 | Field | Description | Unit |
 | --- | --- | --- |

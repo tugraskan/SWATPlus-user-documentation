@@ -2199,6 +2199,7 @@
 * [Management](swat+-output-files/management/README.md)
   * [Management Operation Records](swat+-output-files/management/operation-records.md)
   * [Land-use Change Records](swat+-output-files/management/land-use-change-records.md)
+  * [Manure Allocation Records](swat+-output-files/management/manure-allocation-records.md)
   * [hru](swat+-output-files/management/hru.md)
   * [year](swat+-output-files/management/year.md)
   * [mon](swat+-output-files/management/mon.md)

@@ -11,7 +11,7 @@ This index maps filename families in SWAT+ dev `aa4179fe` to their reference pag
 | `basin_ls_*`, `lsunit_ls_*`, `hru_ls_*`, `hru-lte_ls_*` | [Losses](losses/README.md) |
 | `basin_pw_*`, `lsunit_pw_*`, `hru_pw_*`, `hru-lte_pw_*` | [Plant and Weather](plant-and-weather/README.md) |
 | `basin_crop_yld_*`, `crop_yld_*` | [Plant and Weather](plant-and-weather/README.md) |
-| `mgt_out.txt`, `lu_change_out.txt` | [Management](management/README.md) |
+| `mgt_out.txt`, `lu_change_out.txt`, `manure_source_output` / `manure_demand_output` (unopened units `3200–3217`) | [Management](management/README.md) |
 | `hru_begsim_soil_prop.*`, `hru_endsim_soil_prop.*` | [Soil](soil/README.md) |
 
 ## Routed water and sediment

@@ -24,4 +24,4 @@ There are several advantages to incorporating the heat unit program into SWAT+ i
 4. a database (plants.plt) can be maintained and supported that includes different crop varieties, and
 5. by inputting the maximum growing season for a crop, the model will calculate appropriate heat units for that crop anywhere in the northern or southern hemisphere.
 
-Enter days_mat as an integer with no decimal point. SWAT+ main (6f515368; unchanged on dev aa4179fe) reads this field directly into an integer variable.
+Enter days_mat as an integer with no decimal point. SWAT+ main (6f515368; unchanged on dev aa4179fe) reads this field directly into an integer variable. On SWAT+ dev with carbon off, a value such as `110.00000` makes the line read fail without a message, and this column and every later one keep SWAT+ defaults ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L348-L380)).

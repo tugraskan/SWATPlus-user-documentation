@@ -1,15 +1,13 @@
 ---
-description: "Type of the object"
+description: "Routing unit object type (ob(iob)%typ)"
 ---
 
 # type
 
-**Code reference:** `ob(iob)%typ` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L336)).
+**Code reference:** `ob(iob)%typ` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L336); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ru_output.f90#L16-L61)).
 
-Type of the object.
+`type` reports the SWAT+ object type string stored in `ob(iob)%typ` for `iob = sp_ob1%ru + iru - 1`, which is `"ru"` for routing units.
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+This identifier column has no physical unit (blank in `.csv` units headers; collapsed out of `.txt` units headers).
 
 [Back to the output table](README.md).

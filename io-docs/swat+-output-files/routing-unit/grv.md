@@ -1,15 +1,13 @@
 ---
-description: "Routing unit gravel"
+description: "Summed detached gravel load across element hydrograph slots (ru_*%grv)"
 ---
 
 # grv
 
-**Code reference:** `ru_d(iru)%grv` ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ru_output.f90#L24); [declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L48)).
+**Code reference:** `hyd_output%grv` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L48); [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_hyds.f90#L48-L88); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ru_output.f90#L19-L63)).
 
-Routing unit gravel.
+`grv` represents detached gravel sediment mass (`metric tons`, printed under header `tons`; `t/yr` in `ru_aa`) in the shared `hyd_output` hydrograph record.
 
-**Unit:** tons.
-
-Daily volume and constituent mass values are added into monthly and yearly totals; the average-annual record divides accumulated volume and masses by `time%yrs_prt`. The [hydrograph operators](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L1337) combine temperature by water-volume weighting, and division by years leaves temperature unchanged. The writers perform no volume-to-rate conversion.
+In SWAT+ `dev` (`aa4179fe`), neither [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_hyds.f90#L48-L88) nor [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_control.f90#L429-L448) assigns `%grv`, so all HRU and `hru_lte` hydrograph slots keep the zero initialization from `hz`. Consequently, `grv` is always `0.` in routing-unit outputs (`confirmed by run (aa4179fe)`).
 
 [Back to the output table](README.md).

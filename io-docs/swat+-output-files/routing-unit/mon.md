@@ -1,15 +1,16 @@
 ---
-description: "Month"
+description: "Calendar month (time%mo)"
 ---
 
 # mon
 
-**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L19)).
+**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L19); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ru_output.f90#L23-L61)).
 
-Month.
+`mon` reports the calendar month (`1`–`12`) at the time the record is written.
 
-This field has no physical unit in the output table.
+- In `ru_day` and `ru_mon`, it identifies the simulated day or completed month (`time%end_mo == 1`).
+- In `ru_yr` and `ru_aa`, it prints `time%mo` on the trigger day (`12` at year-end, or the final simulation month when a run ends mid-year).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+This identifier column has no physical unit (blank in `.csv` units headers; collapsed out of `.txt` units headers).
 
 [Back to the output table](README.md).

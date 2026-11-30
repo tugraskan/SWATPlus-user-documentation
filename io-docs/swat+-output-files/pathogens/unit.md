@@ -1,15 +1,13 @@
 ---
-description: "HRU identifier"
+description: "Sequential HRU identifier"
 ---
 
 # unit
 
-**Code reference:** `j` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_pathogen_output.f90#L16)).
+**Code reference:** `j` (`ihru`) ([`hru_pathogen_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_pathogen_output.f90#L16-L23); [`hru_pathogen_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_pathogen_output.f90#L35-L93)).
 
-HRU identifier.
+Sequential HRU index (`1` to `sp_ob%hru`) passed into [`hru_pathogen_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_pathogen_output.f90#L1). When multiple pathogens are configured (`cs_db%num_paths > 1`), each HRU prints one consecutive row per pathogen with identical `unit`, `gis_id`, and `name` values and no pathogen name or index column.
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+**Unit:** n/a (object identifier).
 
 [Back to the output table](README.md).

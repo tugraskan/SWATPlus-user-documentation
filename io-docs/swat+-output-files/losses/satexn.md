@@ -1,15 +1,15 @@
 ---
-description: "Saturation-excess nitrate field left at zero by the source"
+description: Nitrate in saturation-excess surface runoff (unassigned in SWAT+ aa4179fe; always zero).
 ---
 
 # satexn
 
-**Code reference:** `bls_d%satexn` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L163)).
+**Code reference:** [`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L163), [`sim_initday.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sim_initday.f90#L110), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L877-L885)
 
-The heading denotes nitrate nitrogen in saturation-excess surface runoff. At source revision `aa4179fe`, the daily losses record starts at zero and no active producer assigns this field. A printed zero therefore gives no measurement of the nitrate transported by saturation excess. [field default](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L151-L164), [daily HRU assignments](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L871-L885).
+Nitrate nitrogen (`NO3-N`) in saturation-excess flow.
 
-**Unit:** kg N/ha.
+**Unit:** `kg/ha` (`kg N/ha`).
 
-The loss aggregation carries the zero through LSU, basin, monthly, yearly, and average-annual output.
+*(Note: In SWAT+ `dev` (`aa4179fe`), `satexn` is always `0.000` across all four reporting levels and all four time periods.)*
 
-[Back to the output table](README.md).
+The derived type field `output_losses%satexn` initializes to `0.` ([`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L163)), and [`sim_initday.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sim_initday.f90#L110) resets the daily array `satexn(:) = 0.`, but no active producer assigns `satexn` or `hls_d(j)%satexn` ([`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L877-L885), [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_control.f90#L393-L401)). It is the last data column written by the `basin_ls_*`, `lsunit_ls_*`, and `hru-lte_ls_*` writers.

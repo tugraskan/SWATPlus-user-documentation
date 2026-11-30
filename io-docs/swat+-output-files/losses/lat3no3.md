@@ -1,15 +1,15 @@
 ---
-description: "Nitrate nitrogen transported in lateral flow"
+description: Nitrate transported in subsurface lateral soil flow (kg N/ha).
 ---
 
 # lat3no3
 
-**Code reference:** `bls_d%latno3` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L156)).
+**Code reference:** [`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nlch.f90#L130-L137), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L881), [`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L434)
 
-The printed heading maps to `latno3`. The nitrate routine sums lateral nitrate from the soil layers. At the drain layer, if tile flow is positive, the routine reuses the concentration calculated from the drain layer and lower layers for the lateral and percolation calculations in that layer. The reported lateral value has passed through subsurface storage. The filter-strip buffer and urban concentration-cap branches stay inactive on this revision. See [management settings](README.md#how-management-changes-reported-losses). [nitrate calculation order](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nlch.f90#L99-L146), [subsurface lag](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/swr_substor.f90#L51-L73), [urban limit](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urb_bmp.f90#L31-L36).
+Nitrate nitrogen (`NO3-N`) transported in lateral subsurface flow across the soil profile during the reporting period (stored in Fortran as `latno3` and printed under heading `lat3no3`).
 
-**Unit:** kg N/ha.
+**Unit:** `kg/ha` (`kg N/ha`).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+In full HRUs, [`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nlch.f90#L130-L137) sums `ssfnlyr = co * soil(j)%ly(jj)%flat` (capped by layer `no3`) over all soil layers into `latno3(j)`. Subsequently, [`swr_substor.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/swr_substor.f90#L53-L71) lags lateral nitrate through subsurface storage `bss(2,j)` using `hru(j)%hyd%lat_ttime`, and [`smp_bmpfixed.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/smp_bmpfixed.f90#L59) (or the inactive [`hru_urb_bmp.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urb_bmp.f90#L33-L35)) can reduce `latno3(j)` before [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L881) copies it to `hls_d(j)%latno3`.
 
-[Back to the output table](README.md).
+In HRU-LTE, [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_control.f90#L397) sets `hltls_d(isd)%latno3 = 0.`. Landscape unit and basin writers aggregate `hls_d` by area fraction (`ru_frac` and `bsn_frac`). Monthly and yearly files report sums, and average-annual files divide accumulated totals by `time%yrs_prt` ([`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L1002-L1303)).

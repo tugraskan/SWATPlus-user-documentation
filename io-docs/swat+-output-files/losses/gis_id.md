@@ -1,15 +1,13 @@
 ---
-description: "Object ID in GIS"
+description: GIS object identifier in SWAT+ landscape losses output files.
 ---
 
 # gis_id
 
-**Code reference:** `"       1"` ([writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_output.f90#L86)).
+**Code reference:** [`hru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_output.f90#L81), [`hru_lte_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_output.f90#L37), [`lsu_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/lsu_output.f90#L36), [`basin_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_output.f90#L86)
 
-Object ID in GIS.
+GIS object identifier assigned to the reporting unit:
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
-
-[Back to the output table](README.md).
+* **HRU (`hru_ls_*`) and HRU-LTE (`hru-lte_ls_*`):** `ob(iob)%gis_id` for the HRU or HRU-LTE spatial object ([`hru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_output.f90#L81), [`hru_lte_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_output.f90#L37)).
+* **Landscape unit (`lsunit_ls_*`):** `ob(iob)%gis_id` with `iob = sp_ob1%ru + ilsu - 1`, assuming the LSU output list aligns sequentially with routing-unit objects ([`lsu_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/lsu_output.f90#L36), [`lsu_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/lsu_output.f90#L88)).
+* **Basin (`basin_ls_*`):** Hardcoded string `"       1"` in all time-step files ([`basin_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_output.f90#L86)).

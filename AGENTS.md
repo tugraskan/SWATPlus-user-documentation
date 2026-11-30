@@ -66,21 +66,51 @@ Do not take these from earlier commits, existing page links or the logs: they re
 4. **Table & Link Integrity:**
    - Every column in an input table must link to a valid local markdown page (`[field](field.md)`).
    - Ensure foreign-key pointers to other files (e.g., `initial.res`, `nutrients.res`, `res_rel.dtl`) link to real, existing paths without placeholder filenames like `untitled.md`.
+   - Use clean Markdown tables rather than raw HTML `<table>` markup.
    - Keep both table cells and YAML `description:` frontmatter free of invisible Unicode characters (such as zero-width spaces `\u200b`) and `&#x20;` entities.
    - Register any newly added input files or attribute pages in `io-docs/SUMMARY.md`.
+
+## Documentation Standards for Output Families (`io-docs/swat+-output-files/`)
+
+1. **Source-First File Inventory:**
+   - Search `<sha>` for every file opened (`open_output_file`, `open (`) and logged (`write (9000`) across the family's `header_*.f90`, `output_*_init.f90`, and writer routines, then verify call reachability from `proc_open.f90` and `command.f90`.
+   - Document outputs present at `<sha>` even if missing from existing docs.
+   - If a file is opened and has a header written, but its data writer is uncalled or commented out, keep the page, explicitly state its header-only or dormant status, and log suspected defects in `MODEL_ISSUES.md`.
+   - Keep `io-docs/swat+-output-files/output-family-index.md` and `io-docs/SUMMARY.md` in sync.
+
+2. **Trace Printed Values End-to-End (Not Only `write` Statements):**
+   - Trace actual assignments (`writers` or `git grep`) to every field of the printed derived types, and inspect any overloaded `+`, `*`, or `/` operators used in monthly, yearly, and `_aa` aggregation.
+   - Explicitly document unpopulated structs, always-zero columns, unincremented `_aa` accumulators, and unit or scaling mismatches rather than inferring behavior from headers or `write` statements alone.
+
+3. **Verify `print.prt` Timing, Gating, and Aggregation:**
+   - Check every guard around each writer: `print.prt` `d`/`m`/`y`/`a` flags, `pco%nyskip`, `pco%day_print` / `pco%int_day`, `time%end_mo == 1` partial-month behavior at simulation end, `time%end_yr == 1`, `time%end_sim == 1`, `pco%csvout`, `pco%use_obj_lbls`, and cross-file switches or prerequisites (such as `codes.bsn`, `carbon.bsn`, or object-count guards).
+   - Clearly distinguish `_aa` time averages (including the exact divisor: `time%yrs_prt`, `max(yrs_prt, 1.0)`, or `yrs_prt_int`) from end-of-simulation snapshots and uncalled legacy slots.
+
+4. **TXT vs CSV Parity, Tables, and Link Verification:**
+   - Compare `.txt` and `.csv` outputs side by side (header row, units row presence or mismatch, column order/count, and list-directed formatting).
+   - Convert legacy raw HTML `<table>` blocks to Markdown tables, and follow the same KaTeX, YAML frontmatter, and `#L` pinning rules as Input Families.
+   - Recheck every prose claim and linked `#L` target line against `<sha>` even when `tools/check_docs.py` already passes (`badUrls=0`, `badLines=0`).
+
+5. **Optional Runtime Verification (Scratch Runs):**
+   - When a compiled `<sha>` binary and small test project are available, run short scratch tests (e.g., 1–2 full years plus a partial-year run and alternate mode switches when relevant) with `csvout = y` and the family's `print.prt` rows enabled, then run `python tools/check_output_run.py <run_dir>` to spot header/units/data column mismatches, header-only files, all-zero outputs/columns, and `_aa`-zero-while-`_yr`-nonzero bugs.
+   - Mark issues verified by runtime execution as `confirmed by run` in `MODEL_ISSUES.md`.
 
 ## Workflow & Git Conventions
 
 - **Branch:** Work on and commit to the docs branch settled for this review.
 - **Shared Folder:** If the checkout has uncommitted work or another tool is using it, add a separate worktree (`git worktree add <path> <docs branch>`) instead of switching branches. Fetch first and fast-forward.
 - **Iteration Cadence (Single-Pass, Token-Efficient):** Review and update family-by-family:
-  1. Scope discovery strictly to `io-docs/introduction-1/<family>/` and the matching slice of `io-docs/SUMMARY.md`; avoid dumping whole-repo listings or full file batches into context.
+  1. Scope discovery strictly to `io-docs/introduction-1/<family>/` or `io-docs/swat+-output-files/<family>/` and the matching slice of `io-docs/SUMMARY.md`; avoid dumping whole-repo listings or full file batches into context.
   2. Batch Tamandua queries (`file_io` -> `describe_type` + `uses` -> targeted `writers`/`find_procedure`) to gather unused fields, runtime overrides, and exact formula line numbers upfront.
-  3. Apply all updates in **one pass** (missing pages, empty stubs, formulas, subtle `#L` links, `SUMMARY.md`, `EDITOR_RENAME_CANDIDATES.md` when clearly outdated/misleading field names are found, `MODEL_ISSUES.md` for suspected defects, and ZWSP/frontmatter cleanup) without creating separate audit artifacts unless requested; pause only to flag physically impossible Default/Range values or genuine ambiguities.
+  3. Apply all updates in **one pass** (missing pages, empty stubs, formulas, subtle `#L` links, `SUMMARY.md`, `output-family-index.md` for output families, `EDITOR_RENAME_CANDIDATES.md` when clearly outdated/misleading field names are found, `MODEL_ISSUES.md` for suspected defects, and ZWSP/frontmatter/HTML-table cleanup) without creating separate audit artifacts unless requested; pause only to flag physically impossible Default/Range values or genuine ambiguities.
   4. Run the checks, fix what they report in the files you touched, then check `git diff`, commit, and push to remote:
 
      ```
      python tools/check_docs.py io-docs/introduction-1/<family> --commit <sha> --source <source checkout>
+     python tools/check_docs.py io-docs/swat+-output-files/<family> --commit <sha> --source <source checkout>
+     python tools/check_docs.py MODEL_ISSUES.md EDITOR_RENAME_CANDIDATES.md --commit <sha> --source <source checkout> --allow-other-commits
      ```
 
-     Every count should be zero. `badUrls` also counts links still pinned to an earlier commit. The script does not check that a linked line says what the page claims, or how GitBook renders the page.
+     Optionally inspect scratch simulation outputs during output-family reviews with `python tools/check_output_run.py <run_dir>`.
+
+     Every count in `check_docs.py` should be zero. `badUrls` also counts links still pinned to an earlier commit (unless `--allow-other-commits` is passed for multi-commit tracking files). The script does not check that a linked line says what the page claims, or how GitBook renders the page.

@@ -19,4 +19,4 @@ where:
 - $Q_{\text{in}} C_{\text{in}} - Q_{\text{out}} C_{\text{out}}$ is daily BOD mass degraded in the biozone
 - $A_{\text{hru}}$ is HRU area (ha)
 - $R_{\text{resp}}$, $R_{\text{mort}}$, and $R_{\text{slg}}$ are daily respiration, mortality, and sloughing losses (kg/ha)
-- $c_T$ is the temperature factor (`1.0` in SWAT+ main (`6f515368`))
+- $c_T$ is the temperature factor (`1.0` in SWAT+ dev (`aa4179fe`))

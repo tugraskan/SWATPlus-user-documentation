@@ -22,5 +22,5 @@ The pointer to the object data file identifies the corresponding record used by 
 | outlet.con     | out           | No data file                                                      |
 
 {% hint style="warning" %}
-Export-coefficient records are selected by name during initialization, but by row position during routing. If the record order differs between `exco.exc` and `exco_om.exc`, these paths may select different values. This limitation applies to SWAT+ main at `6f515368`.
+Export-coefficient records are selected by name during initialization, but by row position during routing. If the record order differs between `exco.exc` and `exco_om.exc`, these paths may select different values. This limitation applies to SWAT+ dev at `aa4179fe`.
 {% endhint %}

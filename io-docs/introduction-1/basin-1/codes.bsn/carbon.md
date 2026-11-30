@@ -11,7 +11,7 @@ Selects the soil organic carbon and residue decomposition routine in [`hru_contr
 | Code | Option |
 | ---- | ------ |
 | 0 | Static soil carbon (standard mineralization routines) |
-| 1 | C-FARM one carbon pool model (reserved, not implemented in main `6f515368`) |
+| 1 | C-FARM one carbon pool model (reserved, not implemented in dev `aa4179fe`) |
 | 2 | Dynamic CENTURY/SWAT-C model |
 
 When `carbon = 2`, SWAT+ requires [**carbon.bsn**](../../carbon/carbon.bsn/) ([`carbon_bsn_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/carbon_bsn_read.f90#L47-L55)) and uses [idc\_till](idc_till.md) to select the tillage mixing formulation.

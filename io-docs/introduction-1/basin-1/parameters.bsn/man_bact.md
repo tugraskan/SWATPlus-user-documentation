@@ -1,5 +1,5 @@
 ---
-description: Fraction of manure containing active colony forming units (read but not used in main 6f515368)
+description: Fraction of manure containing active colony forming units (read but not used in dev aa4179fe)
 ---
 
 # man\_bact

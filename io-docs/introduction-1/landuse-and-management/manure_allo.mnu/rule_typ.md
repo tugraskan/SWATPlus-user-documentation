@@ -1,5 +1,5 @@
 ---
-description: "Allocation rule type for the manure allocation object (read but not used in main 6f515368)"
+description: "Allocation rule type for the manure allocation object (read but not used in dev aa4179fe)"
 ---
 
 # rule\_typ

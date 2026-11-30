@@ -1,6 +1,6 @@
 # Flow Duration Curve
 
-`flow_duration_curve.out` summarizes the daily outflow of each SWAT-DEG channel at simulation end. At source revision `6f515368`, each reported exceedance value is the median of the corresponding annual ranked values.
+`flow_duration_curve.out` summarizes the daily outflow of each SWAT-DEG channel at simulation end. At source revision `aa4179fe`, each reported exceedance value is the median of the corresponding annual ranked values.
 
 ## How to produce this file
 

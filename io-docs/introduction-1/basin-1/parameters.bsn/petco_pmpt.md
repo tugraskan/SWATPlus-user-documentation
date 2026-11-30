@@ -1,5 +1,5 @@
 ---
-description: PET adjustment for Penman-Monteith and Priestley-Taylor methods (read but not used in main 6f515368)
+description: PET adjustment for Penman-Monteith and Priestley-Taylor methods (read but not used in dev aa4179fe)
 ---
 
 # petco\_pmpt

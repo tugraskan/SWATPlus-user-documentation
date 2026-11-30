@@ -20,7 +20,7 @@ Control codes for basin-wide simulation options, read sequentially into `bsn_cc`
 | [wq\_cha](wq_cha.md) | Currently not used | integer |  |  |  |
 | [nostress](nostress.md) | Turning off of plant stress | integer |  |  |  |
 | [cn](cn.md) | Currently not used | integer |  |  |  |
-| [c\_fact](c_fact.md) | C-factor method selector (entered value overwritten with 1 before method selection in main 6f515368) | integer |  |  |  |
+| [c\_fact](c_fact.md) | Legacy C-factor method selector (not used in SWAT+ dev aa4179fe) | integer |  |  |  |
 | [carbon](carbon.md) | Carbon routine (0 = static, 1 = C-FARM reserved/not implemented, 2 = Century/SWAT-C) | integer |  |  |  |
 | [lapse](lapse.md) | Precipitation and temperature lapse rate control | integer |  |  |  |
 | [uhyd](uhyd.md) | Unit Hydrograph method | integer |  |  |  |

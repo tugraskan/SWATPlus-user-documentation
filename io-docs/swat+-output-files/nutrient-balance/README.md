@@ -52,7 +52,7 @@ All 24 variants print the same 28 headings and a 26-entry units record. The unit
 | [plant_cov](plant_cov.md) | Plant-cover label written for HRU rows | n/a |
 | [mgt_ops](mgt_ops.md) | Management-operation label written for HRU rows | n/a |
 
-At source revision `6f515368`, standalone HRU-LTE nutrient-balance output is disabled: its open/header and data-write blocks are commented out in the [initialization routine](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_init.f90#L586) and [HRU-LTE output routine](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_output.f90#L30). A recognized `hru-lte_nb` print option does not establish that these files are produced.
+At source revision `aa4179fe`, standalone HRU-LTE nutrient-balance output is disabled: its open/header and data-write blocks are commented out in the [initialization routine](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_init.f90#L586) and [HRU-LTE output routine](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_output.f90#L30). A recognized `hru-lte_nb` print option does not establish that these files are produced.
 
 ## Where the daily values come from
 

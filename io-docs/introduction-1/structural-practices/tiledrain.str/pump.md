@@ -10,4 +10,4 @@ Pump capacity in millimetres per hour (mm/hr; default `1.0`, range `0.0–10.0`)
 
 $$q = -24 \cdot P$$
 
-where $q$ is daily subirrigation flux (mm/day) and $P$ is `pump` (mm/hr). Note that in SWAT+ main (`6f515368`), the threshold comparison checks daily flux $|q|$ (mm/day) directly against `pump` (mm/hr) before multiplying by 24.
+where $q$ is daily subirrigation flux (mm/day) and $P$ is `pump` (mm/hr). Note that in SWAT+ dev (`aa4179fe`), the threshold comparison checks daily flux $|q|$ (mm/day) directly against `pump` (mm/hr) before multiplying by 24.

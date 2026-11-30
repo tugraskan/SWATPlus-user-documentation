@@ -1,5 +1,5 @@
 ---
-description: Median particle diameter of main channel (read but not used in main 6f515368)
+description: Median particle diameter of main channel (read but not used in dev aa4179fe)
 ---
 
 # cha\_d50

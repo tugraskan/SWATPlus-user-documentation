@@ -15,8 +15,8 @@ SWAT+ looks for `reservoir.res_cs` in the simulation working directory; it is no
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [k](k.md) | Record number | integer | n/a | — | — |
-| [pst](pst.md) | Pesticide input name (read but not used in main 6f515368) | string | n/a | — | — |
-| [weir](weir.md) | Weir input name (read but not used in main 6f515368) | string | n/a | — | — |
+| [pst](pst.md) | Pesticide input name (read but not used in dev aa4179fe) | string | n/a | — | — |
+| [weir](weir.md) | Weir input name (read but not used in dev aa4179fe) | string | n/a | — | — |
 | [salt](salt.md) | Pointer to the salt record in [salt\_res](../salt_res/) | string | n/a | — | — |
 | [cs](cs.md) | Pointer to the constituent record in [cs\_res](../cs_res/) | string | n/a | — | — |
 

@@ -1,6 +1,6 @@
 # HRU Salt
 
-This page describes SWAT+ main `6f515368525e7d84089ae0f9d33f4c9115de5679`. Enable `hru_salt` in `print.prt`, which selects `pco%salt_hru%d/m/y/a`; salts must also be configured. Files are `hru_salt_day`, `hru_salt_mon`, `hru_salt_yr`, and `hru_salt_aa`, with `.txt` and optional `.csv` variants. CSV also requires `pco%csvout`.
+This page describes SWAT+ dev `aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715`. Enable `hru_salt` in `print.prt`, which selects `pco%salt_hru%d/m/y/a`; salts must also be configured. Files are `hru_salt_day`, `hru_salt_mon`, `hru_salt_yr`, and `hru_salt_aa`, with `.txt` and optional `.csv` variants. CSV also requires `pco%csvout`.
 
 ## Salt configuration used by this report
 

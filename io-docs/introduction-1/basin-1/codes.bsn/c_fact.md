@@ -1,5 +1,5 @@
 ---
-description: C-factor method selector (overwritten with 1 in main 6f515368)
+description: Legacy C-factor method selector (not used in SWAT+ dev aa4179fe)
 ---
 
 # c\_fact

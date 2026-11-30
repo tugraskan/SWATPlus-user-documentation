@@ -1,6 +1,6 @@
 # Output Family Index
 
-This index maps filename families in SWAT+ revision `6f515368` to their reference pages. The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
+This index maps filename families in SWAT+ dev `aa4179fe` to their reference pages. The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
 
 ## Landscape and basin
 

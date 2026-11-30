@@ -1,6 +1,6 @@
 # Crop Yield Reports
 
-Crop-yield output is yearly or average annual rather than daily or monthly. The `crop_yld` control in [print.prt](../../introduction-1/simulation-settings/print.prt/README.md) uses `y` for yearly, `a` for average annual, `b` for both, and `n` for neither in the source declaration. Set `csvout = y` for the HRU CSV files. This page describes SWAT+ main `6f515368525e7d84089ae0f9d33f4c9115de5679`.
+Crop-yield output is yearly or average annual rather than daily or monthly. The `crop_yld` control in [print.prt](../../introduction-1/simulation-settings/print.prt/README.md) uses `y` for yearly, `a` for average annual, `b` for both, and `n` for neither in the source declaration. Set `csvout = y` for the HRU CSV files. This page describes SWAT+ dev `aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715`.
 
 ## Basin crop yield
 

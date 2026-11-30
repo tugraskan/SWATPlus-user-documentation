@@ -10,4 +10,4 @@ Dimensionless adjustment factor (default `1`, range `0.5–2`; values `< 1.e-6` 
 
 $$\alpha_{0.5,\text{mo}} = \min\!\Big(0.95,\;\max\!\big(0.1,\; a_{\text{pkr}}\,(1 - \exp(x_3 / \bar{P}_{\text{mo}}))\big)\Big)$$
 
-where $a_{\text{pkr}}$ is `adj_pkrt`, $x_3$ is derived from smoothed monthly maximum 0.5-hour rainfall, and $\bar{P}_{\text{mo}}$ is mean monthly wet-day rainfall (`mm`). This field does not directly control sediment routing in SWAT+ main (`6f515368`).
+where $a_{\text{pkr}}$ is `adj_pkrt`, $x_3$ is derived from smoothed monthly maximum 0.5-hour rainfall, and $\bar{P}_{\text{mo}}$ is mean monthly wet-day rainfall (`mm`). This field does not directly control sediment routing in SWAT+ dev (`aa4179fe`).

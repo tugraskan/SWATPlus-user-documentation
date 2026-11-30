@@ -1,5 +1,5 @@
 ---
-description: Bacteria removal by BMP (not applied in SWAT+ main (6f515368))
+description: Bacteria removal by BMP (not applied in SWAT+ dev (aa4179fe))
 ---
 
 # bact\_eff

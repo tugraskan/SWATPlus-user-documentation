@@ -15,4 +15,4 @@ There are many conservation practices that are not implemented in SWAT+, but for
 | [solp\_eff](solp_eff.md) | Soluble P removal by BMP | real | fraction |  | 0.0-1.0 |
 | [ptln\_eff](ptln_eff.md) | Particulate N removal by BMP | real | fraction |  | 0.0-1.0 |
 | [soln\_eff](soln_eff.md) | Soluble N removal by BMP | real | fraction |  | 0.0-1.0 |
-| [bact\_eff](bact_eff.md) | Bacteria removal by BMP (not applied in SWAT+ main (6f515368)) | real | percent |  | 0.0-100.0 |
+| [bact\_eff](bact_eff.md) | Bacteria removal by BMP (not applied in SWAT+ dev (aa4179fe)) | real | percent |  | 0.0-100.0 |

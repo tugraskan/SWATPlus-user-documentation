@@ -27,7 +27,7 @@ Basin-wide physical and calibration parameters, read sequentially into `bsn_prm`
 | [msk\_co1](msk_co1.md) | Coefficient to control the impact of the storage time constant for normal flow on the overall storage time constant for the channel | real |  | 0.75 | 0-10 |
 | [msk\_co2](msk_co2.md) | Coefficient to control the impact of the storage time constant for low flow on the overall storage time constant for the channel | real |  | 0.25 | 0-10 |
 | [msk\_x](msk_x.md) | Weighting factor control relative importance of inflow rate and outflow rate in determining storage on reach | real |  | 0.2 | 0-0.3 |
-| [nperco\_lchtile](nperco_lchtile.md) | Nitrogen concentration coefficient for tile flow (not applied to bottom-layer percolation leaching in main 6f515368) | real |  | 0.5 | 0-1 |
+| [nperco\_lchtile](nperco_lchtile.md) | Nitrogen concentration coefficient for tile flow (not applied to bottom-layer percolation leaching in dev aa4179fe) | real |  | 0.5 | 0-1 |
 | [evap\_adj](evap_adj.md) | Reach evaporation adjustment factor | real |  | 0.6 | 0.5-1 |
 | [scoef](scoef.md) | Multiplier for the variable-storage channel-routing coefficient | real | n/a | 1 | 0-1 |
 | [denit\_exp](denit_exp.md) | Denitrification exponential rate coefficient | real |  | 1.4 | 0-3 |

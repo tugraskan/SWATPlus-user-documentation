@@ -1,5 +1,5 @@
 ---
-description: "Maximum manure storage capacity at the source object (read but not used in main 6f515368)"
+description: "Maximum manure storage capacity at the source object (read but not used in dev aa4179fe)"
 ---
 
 # stor\_max

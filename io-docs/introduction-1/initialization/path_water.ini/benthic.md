@@ -1,5 +1,5 @@
 ---
-description: "Initial benthic-compartment value for each pathogen (not used in simulation in main 6f515368)"
+description: "Initial benthic-compartment value for each pathogen (not used in simulation in dev aa4179fe)"
 ---
 
 # benthic

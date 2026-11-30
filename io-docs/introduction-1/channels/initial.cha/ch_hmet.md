@@ -1,5 +1,5 @@
 ---
-description: Intended heavy-metal initialization pointer (read but not used in initial.cha in main 6f515368)
+description: Intended heavy-metal initialization pointer (read but not used in initial.cha in dev aa4179fe)
 ---
 
 # hmet

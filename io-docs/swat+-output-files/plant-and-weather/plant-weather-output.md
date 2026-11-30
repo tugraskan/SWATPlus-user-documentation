@@ -1,6 +1,6 @@
 # Plant and Weather Output
 
-Plant and weather output can be printed at basin, LSU, HRU, and HRU-lte level by entering "y" in the _basin\_pw_, _lsunit\_pw_, _hru\_pw_, and _hru-lte\_pw_ lines in [**print.prt**](../../introduction-1/simulation-settings/print.prt), respectively. Plant and weather  output can be printed at daily, monthly, yearly, and average annual time steps. The names of the plant and weather  output files are as follows:&#x20;
+Plant and weather output can be printed at basin, LSU, HRU, and HRU-lte level by entering "y" in the _basin\_pw_, _lsunit\_pw_, _hru\_pw_, and _hru-lte\_pw_ lines in [**print.prt**](../../introduction-1/simulation-settings/print.prt), respectively. Plant and weather  output can be printed at daily, monthly, yearly, and average annual time steps. The names of the plant and weather  output files are as follows:
 
 * basin\_pw\_day.txt
 * basin\_pw\_mon.txt

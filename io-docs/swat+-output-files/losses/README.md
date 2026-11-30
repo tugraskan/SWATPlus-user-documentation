@@ -1,6 +1,6 @@
 # Losses
 
-Losses output can be printed at basin, LSU, HRU, and HRU-lte level by entering "y" in the _basin\_ls_, _lsunit\_ls_, _hru\_ls_, and _hru-lte\_ls_ lines in [print.prt](../../introduction-1/simulation-settings/print.prt), respectively. Losses output can be printed at daily, monthly, yearly, and average annual time steps. The names of the losses output files are as follows:&#x20;
+Losses output can be printed at basin, LSU, HRU, and HRU-lte level by entering "y" in the _basin\_ls_, _lsunit\_ls_, _hru\_ls_, and _hru-lte\_ls_ lines in [print.prt](../../introduction-1/simulation-settings/print.prt), respectively. Losses output can be printed at daily, monthly, yearly, and average annual time steps. The names of the losses output files are as follows:
 
 * basin\_ls\_day.txt
 * basin\_ls\_mon.txt

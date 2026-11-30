@@ -18,7 +18,7 @@ Crop-yield output is yearly or average annual rather than daily or monthly. The 
 The yearly values accumulate harvest area and yield across HRUs for each basin plant after skipped years. Average annual accumulates those yearly values, divides area and yield by `time%yrs_prt`, and retains the total-yield/total-area ratio.
 
 {% hint style="warning" %}
-At this revision, the basin opener creates both yearly and average-annual files only when `crop_yld` is `y` or `b`, and the average-annual writer uses the same `y`/`b` condition. The documented `a` control therefore does not by itself create or write the basin average-annual file. No basin crop-yield CSV opener is present in `header_yield.f90`.
+At this revision, the basin opener creates both yearly and average-annual files only when `crop_yld` is `y` or `b`, and the average-annual writer uses the same `y`/`b` condition. The documented `a` control therefore does not by itself create or write the basin average-annual file. No basin crop-yield CSV opener is present in [`header_yield.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/header_yield.f90#L1-L33).
 {% endhint %}
 
 [Basin file creation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/header_yield.f90#L20), [yearly and average-annual writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_control.f90#L279)

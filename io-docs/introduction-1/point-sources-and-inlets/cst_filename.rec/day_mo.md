@@ -8,4 +8,4 @@ description: Day of month in a general-constituent recall file
 
 Integer day of the month (`1`–`31`).
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations).*

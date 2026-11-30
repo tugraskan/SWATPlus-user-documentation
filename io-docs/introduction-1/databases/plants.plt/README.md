@@ -81,6 +81,4 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [vclass](vclass.md) | Vegetation class (read but not used) | string | n/a | n/a |  |
 | [description](description.md) | Description of the plant; when `event` in codes.bsn is not 0, one more column follows with the plant class | string | n/a | n/a |  |
 
-For `frac_sw_gro`, the Unit column reproduces the source declaration as a fraction. The adjacent source comment instead describes a 30-day precipitation-minus-PET sum; the intended input unit remains unresolved in SWAT+ main (6f515368).
-
 The file has a title line and a column-header line, then one record per plant. Values are read in the order above, not by header name. Several columns replace a value of 0 at initialization; see the attribute pages.

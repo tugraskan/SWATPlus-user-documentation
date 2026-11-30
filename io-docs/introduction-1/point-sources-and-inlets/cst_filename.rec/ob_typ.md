@@ -8,4 +8,4 @@ description: Object type label in a general-constituent recall file
 
 Character label (`character(len=8)`) indicating the spatial object type on each row.
 
-*(Note: In SWAT+ main (6f515368), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (aa4179fe), this column is parsed into memory but is not used in simulation calculations).*

@@ -1,15 +1,18 @@
 # Channel stream observation
 
-The channel stream observation file lists daily flow, concentrations, and loads for the channels named in the input file `cs_streamobs`. Channel output is written when `cs_obs_file == 1` and `cs_db%num_cs > 0`. [Open and header lines](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L65-L86), [daily call](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L593-L595), [daily write](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_str_output.f90#L20-L63)
+The channel stream observation file (`cs_streamobs_output`, TXT only; no CSV variant and no `print.prt` toggle) is intended to list daily flow, concentrations, and loads for the channels named in `cs_streamobs` after skipped warm-up years (`time%yrs > pco%nyskip`) when `cs_obs_file == 1` and `cs_db%num_cs > 0`. [Open and header lines](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L64-L86), [daily call](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L593-L595), [daily write](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_str_output.f90#L20-L68)
 
-* cs\_streamobs\_output
+{% hint style="warning" %}
+**Unreachable in this source revision:** `cs_obs_file` defaults to `0` at declaration, and `cs_cha_read` checks `inquire(file="cs_streamobs", exist=i_exist)` without ever setting `cs_obs_file = 1`. Because no other statement assigns `cs_obs_file`, both file creation and daily writes are skipped even when `cs_streamobs` is present. [Declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/constituent_mass_module.f90#L351), [Missing assignment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L64-L65)
+{% endhint %}
 
-The file name has no extension. Its first header line reads "Daily concentrations and loads for specified channels". It has six sets of columns, and each set holds one value for every channel listed in `cs_streamobs`.
+## File layout
+
+The file name has no extension. Its first header line reads `"Daily concentrations and loads for specified channels"`. It writes six blocks of columns, and each block holds one value (`e14.6`) for every channel listed in `cs_streamobs`, reading `chcs_d(chan_id)%cs(1)` as `seo4` and `cs(2)` as `seo3`.
 
 * The file begins with descriptive text lines, one for each set of columns, followed by a `channels:` line. It has no column-name row. [Header lines](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L75-L84)
-* The `channels:` line prints the label and then each channel number as an 8-character integer. [Channel line and format](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L84)
-* Each data row begins with two integer values, `time%yrc` and `time%day`, which have no printed header. The remaining values are the six sets of columns in the order of the table below. [Data row and format](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_str_output.f90#L63)
-* The declaration of `cs_obs_file` gives it a default value of 0, and no other statement in this source revision assigns it. [Declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/constituent_mass_module.f90#L351)
+* The `channels:` line prints the label and then each channel number as an 8-character integer. [Channel line and format](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_cha_read.f90#L84-L89)
+* Each data row begins with two integer values, `time%yrc` and `time%day` (`2i8`), which have no printed header, followed by up to 2,000 `e14.6` real values across the six blocks below. [Data row and format](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_str_output.f90#L63-L68)
 
 | Field | Description | Type | Unit |
 | --- | --- | --- | --- |

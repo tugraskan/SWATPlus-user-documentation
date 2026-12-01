@@ -6,10 +6,10 @@ This index maps filename families in SWAT+ dev `aa4179fe` to their reference pag
 
 | Family | Documentation |
 | --- | --- |
-| `basin_wb_*`, `lsunit_wb_*`, `hru_wb_*`, `hru-lte_wb_*` | [Water Balance](water-balance/README.md) |
+| `basin_wb_*`, `lsunit_wb_*`, `hru_wb_*`, `hru-lte_wb_*` (`region_wb` disabled) | [Water Balance](water-balance/README.md) |
 | `basin_nb_*`, `lsunit_nb_*`, `hru_nb_*` (`hru-lte_nb_*`, `region_nb_*` disabled; `hru_nb` also opens header-only `hru_ncycle_*`) | [Nutrient Balance](nutrient-balance/README.md) |
 | `basin_ls_*`, `lsunit_ls_*`, `hru_ls_*`, `hru-lte_ls_*` | [Losses](losses/README.md) |
-| `basin_pw_*`, `lsunit_pw_*`, `hru_pw_*`, `hru-lte_pw_*` | [Plant and Weather](plant-and-weather/README.md) |
+| `basin_pw_*`, `lsunit_pw_*`, `hru_pw_*`, `hru-lte_pw_*` (`region_pw` disabled) | [Plant and Weather](plant-and-weather/README.md) |
 | `basin_crop_yld_*`, `crop_yld_*` | [Plant and Weather](plant-and-weather/README.md) |
 | `mgt_out.txt`, `lu_change_out.txt`, `manure_source_output` / `manure_demand_output` (unopened units `3200–3217`) | [Management](management/README.md) |
 | `hru_begsim_soil_prop.*`, `hru_endsim_soil_prop.*` | [Soil](soil/README.md) |
@@ -37,7 +37,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 | --- | --- |
 | `hru_salt_*` | [HRU Salt](hru-salt/README.md) |
 | `basin_salt_*`, `rout_unit_salt_*`, `channel_salt_*`, `aquifer_salt_*`, `reservoir_salt_*`, `wetland_salt_*` | [Salt Outputs](salt-outputs/README.md) |
-| `hru_cs_*`, `rout_unit_cs_*`, `channel_cs_*`, `aquifer_cs_*`, `reservoir_cs_*`, `wetland_cs_*`, `basin_cs_*` | [Conservative Constituents](conservative-constituents/README.md) |
+| `hru_cs_*`, `rout_unit_cs_*`, `channel_cs_*`, `aquifer_cs_*`, `reservoir_cs_*`, `wetland_cs_*`, `basin_cs_*`, `cs_streamobs_output` (unreachable) | [Conservative Constituents](conservative-constituents/README.md) |
 | `hru_pest_*`, `basin_ls_pest_*`, `channel_pest_*`, `basin_ch_pest_*`, `reservoir_pest_*`, `basin_res_pest_*`, `aquifer_pest_*`, `basin_aqu_pest_*` | [Pesticides](pesticides/README.md) |
 | `hru_path_*` | [Pathogen Outputs](pathogens/README.md) |
 | `hydin_{pests,paths,metals,salts}_*`, `hydout_{pests,paths,metals,salts}_*` (dormant) | [Hydrologic Constituent Streams](hydrologic-constituent-streams/README.md) |

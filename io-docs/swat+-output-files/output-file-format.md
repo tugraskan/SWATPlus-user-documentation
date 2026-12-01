@@ -22,7 +22,8 @@ SWAT+ can close the final simulation year on a day other than the last calendar 
 | Water allocation [use](water-allocation/water-use.md) and [treatment](water-allocation/water-treatment.md) | Yearly and average-annual sums omit those days. |
 | [Water allocation transactions](water-allocation/allocation-transactions.md) | Annual accumulators include those days and repeatedly add the running monthly subtotals. |
 | [Flow Duration Curve](flow-duration-curve/README.md#partial-years-and-fixed-ranks) | The run-end curve includes those days. The annual ranks remain fixed, so unavailable ranks contribute zeros to the median across years. |
-| [Basin sediment budget](channel-sediment-budgets/basin-sediment-budget.md) and [channel erosion summaries](channel-sediment-budgets/channel-erosion-by-channel.md) | The yearly accumulator includes those days, and they carry into the average-annual result. |
+| [Channel nutrient and sediment budgets](channel-sediment-budgets/channel-nutrient-sediment-budget.md) | Yearly and average-annual accumulators omit those days (`sd_chanbud_*`, `basin_sd_chanbud_*`). |
+| [Basin sediment budget](channel-sediment-budgets/basin-sediment-budget.md) and [channel erosion summaries](channel-sediment-budgets/channel-erosion-by-channel.md) | The yearly accumulator includes those days, and they carry into the average-annual result (`sedbud_*`, `ch_sedbud_*`, `chanbud_order_*`). |
 
 ## Headers and data rows
 

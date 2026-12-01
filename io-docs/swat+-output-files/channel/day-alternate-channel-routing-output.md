@@ -1,15 +1,13 @@
 ---
-description: "Reporting date and object identity"
+description: "Day of the month"
 ---
 
 # day
 
 **Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L25)).
 
-In this output table, `day` is one of the fields described as: Reporting date and object identity.
+Calendar day of the month (`1`–`31`) on the reporting date. In `channel_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/channel_output.f90#L29-L66)) and `basin_cha_{day,mon,yr,aa}.{txt,csv}` ([basin writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_channel_output.f90#L25-L62)), daily rows record the simulation day, monthly rows record the last day of each calendar month (`time%end_mo == 1`), yearly rows record the last day of each simulation year (`time%end_yr == 1`), and average-annual rows record the final simulation day (`time%end_sim == 1`).
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+**Unit:** Unitless calendar field (the 7 blank identifier unit entries are preserved as empty fields in `.csv` but collapsed out of the list-directed `.txt` units row).
 
 [Back to the alternate channel routing schema](alternate-channel-routing.md).

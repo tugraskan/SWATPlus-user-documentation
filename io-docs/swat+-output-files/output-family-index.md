@@ -7,7 +7,7 @@ This index maps filename families in SWAT+ dev `aa4179fe` to their reference pag
 | Family | Documentation |
 | --- | --- |
 | `basin_wb_*`, `lsunit_wb_*`, `hru_wb_*`, `hru-lte_wb_*` | [Water Balance](water-balance/README.md) |
-| `basin_nb_*`, `lsunit_nb_*`, `hru_nb_*` | [Nutrient Balance](nutrient-balance/README.md) |
+| `basin_nb_*`, `lsunit_nb_*`, `hru_nb_*` (`hru-lte_nb_*`, `region_nb_*` disabled; `hru_nb` also opens header-only `hru_ncycle_*`) | [Nutrient Balance](nutrient-balance/README.md) |
 | `basin_ls_*`, `lsunit_ls_*`, `hru_ls_*`, `hru-lte_ls_*` | [Losses](losses/README.md) |
 | `basin_pw_*`, `lsunit_pw_*`, `hru_pw_*`, `hru-lte_pw_*` | [Plant and Weather](plant-and-weather/README.md) |
 | `basin_crop_yld_*`, `crop_yld_*` | [Plant and Weather](plant-and-weather/README.md) |
@@ -22,7 +22,7 @@ This index maps filename families in SWAT+ dev `aa4179fe` to their reference pag
 | `basin_sd_cha_*` | [Basin SD Channel General Output](channel/basin-sd-channel-general.md) |
 | `channel_*`, `basin_cha_*` | [Channel](channel/README.md) |
 | `sd_chanbud_*`, `basin_sd_chanbud_*`, `ch_sedbud_*`, `chanbud_order_*`, `sedbud_*` | [Channel Sediment Budgets](channel-sediment-budgets/README.md) |
-| `reservoir_*`, `basin_res_*` | [Reservoir](reservoir/README.md) |
+| `reservoir_*`, `basin_res_*` (`reservoir_sed.txt` and `region_res` dormant) | [Reservoir](reservoir/README.md) |
 | `wetland_*` | [Wetland](wetland/README.md) |
 | `aquifer_*`, `basin_aqu_*` | [Aquifer](aquifer/README.md) |
 | `ru_*` | [Routing Unit](routing-unit/README.md) |

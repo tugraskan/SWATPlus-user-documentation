@@ -6,7 +6,7 @@ description: "Sand storage in the reservoir"
 
 **Code reference:** `res(j)%san` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L43)).
 
-Sand in the storage hydrograph. The sediment routine clears all six stored size classes when bulk sediment concentration exceeds the equilibrium threshold. A low-volume reset also clears these fields. [Sediment calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_sediment.f90#L17-L53), [Low-volume reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_nutrient.f90#L33-L38)
+Sand in the storage hydrograph. The sediment routine clears all six stored size classes when bulk sediment concentration exceeds `nsed`, and a low-volume reset also clears them. When concentration is at or below `nsed` (or on the `ctbl_` branch), size classes are not cleared or deducted on outflow and accumulate across inflows. [Sediment calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_sediment.f90#L17-L53), [Commented-out deductions](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_control.f90#L209-L211), [Low-volume reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_nutrient.f90#L35-L38)
 
 **Unit:** tons.
 

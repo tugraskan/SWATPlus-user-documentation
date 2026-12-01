@@ -1,15 +1,23 @@
 ---
-description: "Reaction loss and metabolite production in water"
+description: "Daughter metabolite mass formed in the water column (plus reservoir sediment-branch bug) (kg)."
 ---
 
 # metab_h2o_kg
 
-**Code reference:** `chpst_d(j)%pest(ipest)%metab` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_pesticide_module.f90#L15)).
+**Code reference:** `chpst_d(j)%pest(ipest)%metab` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_pesticide_module.f90#L15); [channel daughter increment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtpest.f90#L132-L140); [reservoir water branch](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L79-L86); [reservoir sediment branch](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L152-L159)).
 
-The channel stores water-column metabolite formation on the daughter pesticide's row. The reservoir also adds its sediment-branch calculation to this slot using water reaction loss as the parent mass. It adds the entire accumulated value to storage each time, so retained or earlier contributions can enter storage again. [Channel daughter increment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtpest.f90#L130-L140), [Reservoir water branch](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L77-L86), [Reservoir sediment branch](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L150-L159).
+Mass of daughter pesticide formed from parent decay, reported on the daughter pesticide's row. In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtpest.f90#L132-L140), channels compute the water-column increment only using `aq_fr`:
 
-**Unit:** kg.
+$$
+M_{\text{metab,ch}} = R_{\text{h2o},p}\,f_{\text{aq}}\,\frac{\text{MW}_d}{\text{MW}_p}
+$$
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+where $R_{\text{h2o},p}$ is parent water reaction loss (`kg`), $f_{\text{aq}}$ is the aqueous formation fraction (`aq_fr`), and $\text{MW}_{d} / \text{MW}_{p}$ is the daughter-to-parent molecular-weight ratio.
+
+In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L79-L86), reservoirs add both water-branch and sediment-branch metabolite updates to `metab`, using the parent water reaction field (`react`), the soil formation fraction (`soil_fr`), and without resetting `respst_d` between days—while adding the entire accumulated `respst_d%metab` to `res_water` and `res_benthic` on every update ([reservoir sediment branch](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L152-L159)).
+
+**Unit:** `kg`.
+
+Longer periods follow the channel `chpest_ave` multiplication and reservoir unscaled-sum rules without yearly resets, omitting any trailing partial month ([period rules](channel-reservoir-pesticide-balance.md#how-to-read-the-reporting-periods)).
 
 [Back to schema](channel-reservoir-pesticide-balance.md).

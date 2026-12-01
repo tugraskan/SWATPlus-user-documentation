@@ -1,15 +1,15 @@
 ---
-description: "Reporting date, object identity, and pesticide"
+description: "Sequential aquifer index or basin placeholder 1 in aquifer pesticide files."
 ---
 
 # unit
 
-**Code reference:** `j` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_output.f90#L16)).
+**Code reference:** `j` ([aquifer writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_output.f90#L16-L38)); `"       1"` ([basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aqu_pest_output.f90#L41-L45)).
 
-In this output table, `unit` is one of the fields described as: Reporting date, object identity, and pesticide.
+Sequential aquifer index (`1..sp_ob%aqu`) in `aquifer_pest_*`, or the hardcoded placeholder `1` (`"       1"`) in `basin_aqu_pest_*`.
 
-This field has no physical unit in the output table.
+**Unit:** none (object index).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+Written with `i8` in individual TXT files (or `a` for `"       1"` in basin TXT files) and comma-separated in CSV variants across all four reporting periods.
 
 [Back to schema](aquifer-pesticide-balance.md).

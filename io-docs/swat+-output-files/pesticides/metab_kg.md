@@ -1,15 +1,23 @@
 ---
-description: "Reaction loss and metabolite production"
+description: "Daughter metabolite mass formed in the 1-D aquifer (order-sensitive due to loop reset) (kg)."
 ---
 
 # metab_kg
 
-**Code reference:** `aqupst_d(j)%pest(ipest)%metab` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_module.f90#L11)).
+**Code reference:** `aqupst_d(j)%pest(ipest)%metab` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_module.f90#L11); [metabolite loop](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L317-L336)).
 
-Daughter pesticide formed from a parent's reaction loss, using the soil formation fraction and the daughter-to-parent molecular-weight ratio. The daily reporter is sensitive to the order of the parent and daughter in the configured pesticide list. [Daughter increment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L317-L336).
+Daughter pesticide mass formed from parent reaction decay in the 1-D aquifer, using `soil_fr` and the daughter-to-parent molecular-weight ratio:
 
-**Unit:** kg.
+$$
+M_{\text{metab,aqu}} = R_{\text{aqu},p}\,f_{\text{soil}}\,\frac{\text{MW}_d}{\text{MW}_p}
+$$
 
-The daily 1-D aquifer routine adds each parent's production to the daughter pesticide's output record. It also zeros the current pesticide's `metab` field when that pesticide's iteration begins. A daughter processed later in the loop can lose an earlier parent's contribution from this diagnostic, even though the earlier increment was added to storage. [Metabolite loop](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L306)
+where $M_{\text{metab,aqu}}$ is the daughter increment (`kg`), $R_{\text{aqu},p}$ is parent reaction loss (`kg`), $f_{\text{soil}}$ is `soil_fr`, and $\text{MW}_{d} / \text{MW}_{p}$ is the molecular-weight ratio.
+
+Because [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L318) executes `aqupst_d(iaq)%pest(ipest)%metab = 0.` at the start of each pesticide's iteration, any formation added by an earlier parent in the pesticide list (`ipest < ipseq`) is cleared from this output diagnostic when the daughter runs, even though that mass remains in live storage `cs_aqu`. Only formation from parents processed after the daughter survives in `metab_kg`.
+
+**Unit:** `kg`.
+
+Monthly and yearly rows report period totals, and average-annual rows divide accumulated yearly totals by `time%yrs_prt` (omitting any trailing partial month; [operators](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_module.f90#L102-L126)). Basin files sum across aquifers.
 
 [Back to schema](aquifer-pesticide-balance.md).

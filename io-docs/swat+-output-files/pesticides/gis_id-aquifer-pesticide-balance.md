@@ -1,15 +1,15 @@
 ---
-description: "Reporting date, object identity, and pesticide"
+description: "Aquifer GIS identifier or basin placeholder 1 in aquifer pesticide files."
 ---
 
 # gis_id
 
-**Code reference:** `ob(iob)%gis_id` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L355)).
+**Code reference:** `ob(iob)%gis_id` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L355); [aquifer writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_pesticide_output.f90#L24-L38)).
 
-In this output table, `gis_id` is one of the fields described as: Reporting date, object identity, and pesticide.
+GIS identifier assigned to the aquifer object (`iob = sp_ob1%aqu + j - 1`) in `aquifer_pest_*`, or the hardcoded placeholder `1` (`"       1"`) in `basin_aqu_pest_*` ([basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aqu_pest_output.f90#L41-L45)).
 
-This field has no physical unit in the output table.
+**Unit:** none (identifier).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+Consistent across daily, monthly, yearly, and average-annual TXT and CSV outputs.
 
 [Back to schema](aquifer-pesticide-balance.md).

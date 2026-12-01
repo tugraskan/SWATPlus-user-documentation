@@ -7,7 +7,7 @@ description: Harvest index for optimal growth conditions
 **Code reference:** `pldb(ic)%hvsti` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L39)).
 
 {% hint style="warning" %}
-SWAT+ main (`6f515368`) replaces any `harv_idx` greater than 0.7 with **0.02** ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L37-L38)). The source comment says this is meant for trees and grasses, but it applies to every plant, and the table default of 0.76 is above the cutoff. This comes from source reading, not a model run.
+SWAT+ dev (`aa4179fe`) replaces any `harv_idx` greater than 0.7 with **0.02** ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L37-L38)). The source comment says this is meant for trees and grasses, but it applies to every plant, and the table default of 0.76 is above the cutoff. This comes from source reading, not a model run.
 {% endhint %}
 
 The value is the ceiling for the daily seed (yield) fraction ([`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_seed_gro.f90#L31-L45)).

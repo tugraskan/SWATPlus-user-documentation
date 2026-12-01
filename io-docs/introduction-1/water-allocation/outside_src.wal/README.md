@@ -7,7 +7,7 @@ An Editor export of this format has not been verified. Field names and values in
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_osrc_read.f90#L33-L101), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records. Only `org_min_typ` and `org_min_name` are evaluated during simulation in SWAT+ main (`6f515368`).
+In [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_osrc_read.f90#L33-L101), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records. Only `org_min_typ` and `org_min_name` are evaluated during simulation in SWAT+ dev (`aa4179fe`).
 {% endhint %}
 
 This file defines outside water sources and their constituent inputs.

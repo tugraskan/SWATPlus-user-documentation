@@ -20,7 +20,7 @@ where:
 - $\alpha_0$ is `chla_alg` (`ug chla/mg alg`), and
 - $\text{algae}$ is algal biomass (`mg alg/L`).
 
-However, in SWAT+ main (`6f515368`), [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L162-L169) immediately caps $\lambda$ at $\lambda_0$ (`if (lambda > lambda0) lambda = lambda0`). Because `lambda1` and `lambda2` are forced positive on read, the self-shading addition always exceeds $\lambda_0$ when algae are present and is cancelled before `fl_1` is calculated.
+However, in SWAT+ dev (`aa4179fe`), [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L162-L169) immediately caps $\lambda$ at $\lambda_0$ (`if (lambda > lambda0) lambda = lambda0`). Because `lambda1` and `lambda2` are forced positive on read, the self-shading addition always exceeds $\lambda_0$ when algae are present and is cancelled before `fl_1` is calculated.
 
 The Riley equation (Bowie et al., 1985) defines $\lambda_1 = 0.0088$ `1/(m*ug chla/L)` and $\lambda_2 = 0.054$ `(1/m)(ug chla/L)^(-2/3)`.
 

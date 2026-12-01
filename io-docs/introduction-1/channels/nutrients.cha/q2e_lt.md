@@ -15,4 +15,4 @@ Qual2E defines four light averaging options:
 
 The options above describe the intended light-averaging methods.
 
-SWAT+ main (6f515368) stores this field as a real value and replaces a nonpositive value with `2` in [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_nut.f90#L62), but does not branch on `lao` in [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L175-L188) (which always evaluates Light Averaging Option #2).
+SWAT+ dev (`aa4179fe`) stores this field as a real value and replaces a nonpositive value with `2` in [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_nut.f90#L62), but does not branch on `lao` in [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L175-L188) (which always evaluates Light Averaging Option #2).

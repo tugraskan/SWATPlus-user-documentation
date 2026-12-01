@@ -14,4 +14,4 @@ $$f_1 = \frac{p_n C_{\text{nh3}}}{p_n C_{\text{nh3}} + (1 - p_n) C_{\text{no3}} 
 
 where $f_1$ is the ammonia uptake fraction (dimensionless), $p_n$ is `nh3_pref` (dimensionless), $C_{\text{nh3}}$ is reach ammonia concentration (`mg N/L`), and $C_{\text{no3}}$ is reach nitrate concentration (`mg N/L`).
 
-However, from source reading at `6f515368`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L284-L301) does not apply `alg_nh4_m` or `alg_no3_m` to reach `nh3` or `no3` updates, so `nh3_pref` does not alter simulated nitrogen concentrations.
+However, from source reading at `aa4179fe`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_watqual4.f90#L284-L301) does not apply `alg_nh4_m` or `alg_no3_m` to reach `nh3` or `no3` updates, so `nh3_pref` does not alter simulated nitrogen concentrations.

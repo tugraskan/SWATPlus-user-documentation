@@ -8,8 +8,8 @@ description: "Nitrate added to the soil from atmospheric deposition"
 
 **Printed header value:** `no3atmo` ([header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L381)).
 
-This is the 14th of the 19 values of the nutrient-balance record. The declaration comment reads "nitrate added to the soil from atmospheric deposition" with the unit kg N/ha.
+This is the 14th of the 19 values of the nutrient-balance record. `nut_nrain` computes wet (`0.01 * conc * precip`) plus dry (`dry / const` in `mo` mode or `dry / 365.` in `yr` and `aa` modes) atmospheric nitrate added to the top soil layer. Notice that the `aa` timestep branch sits outside the `ist` array-bounds guard (`ist > 0 .and. ist <= atmodep_cont%num`). [Deposition calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nrain.f90#L46-L66).
 
-**Type:** real (declared `real`, format `f17.3`). **Unit:** kg N/ha.
+**Type:** real (declared `real`, format `f17.3`). **Unit:** kg N/ha (`_day`, `_mon`, `_yr`); kg N/ha/year (`_aa`, units line prints `kgha`).
 
 [Back to the output table](../hru.md).

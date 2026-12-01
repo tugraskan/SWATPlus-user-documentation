@@ -8,8 +8,8 @@ description: "Nitrogen moving from the active organic pool to the nitrate pool"
 
 **Printed header value:** `act_nit_n` ([header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L376)).
 
-This is the 9th of the 19 values of the nutrient-balance record. The declaration comment reads "nitrogen moving from active organic pool to nitrate pool" with the unit kg N/ha.
+This is the 9th of the 19 values of the nutrient-balance record. When `cswat = 0`, `nut_nminrl` accumulates mineralization from active organic nitrogen to soil nitrate. When `cswat = 2` (SWAT-C), `cbn_rsd_transfer` resets this legacy diagnostic to `0.` and CENTURY/SWAT-C transformations leave it at zero. [Static transfer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nminrl.f90#L128-L145), [SWAT-C reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_rsd_transfer.f90#L58-L64).
 
-**Type:** real (declared `real`, format `f17.3`). **Unit:** kg N/ha.
+**Type:** real (declared `real`, format `f17.3`). **Unit:** kg N/ha (`_day`, `_mon`, `_yr`); kg N/ha/year (`_aa`, units line prints `kgha`).
 
 [Back to the output table](../hru.md).

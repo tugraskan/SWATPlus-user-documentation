@@ -6,10 +6,10 @@ description: "Nitrogen moving from active organic pool to nitrate pool"
 
 **Code reference:** `bnb_d%act_nit_n` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L90)).
 
-The static carbon routine records mineralization from active organic nitrogen to nitrate. The SWAT-C residue routine clears this legacy diagnostic and the modern transformations leave it at zero. [static transfer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nminrl.f90#L128-L145), [SWAT-C reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_rsd_transfer.f90#L58-L64).
+In `cswat = 0`, `nut_nminrl` records mineralization from active organic nitrogen to soil nitrate. When `cswat = 2` (SWAT-C), `cbn_rsd_transfer` resets this legacy diagnostic to `0.` and the CENTURY/SWAT-C pool transformations leave it at zero. [Static transfer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nminrl.f90#L128-L145), [SWAT-C reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_rsd_transfer.f90#L58-L64).
 
-**Unit:** kg/ha.
+**Unit:** kg N/ha for daily, monthly, and yearly rows; kg N/ha/year for average-annual rows (units line prints `kgha`).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+See [spatial and time aggregation](README.md#spatial-and-time-aggregation) for how daily values are combined.
 
 [Back to the output table](README.md).

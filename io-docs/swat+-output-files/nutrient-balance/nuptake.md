@@ -6,10 +6,10 @@ description: "Plant nitrogen uptake"
 
 **Code reference:** `bnb_d%nuptake` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L99)).
 
-The uptake routine adds fixed nitrogen to its soil nitrate uptake accumulator before assigning the printed result. Every plant call clears the diagnostic, and a call with demand below `1.e-6` can leave the value at zero even after an earlier plant took up nitrogen. [uptake and fixation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_nup.f90#L61-L100).
+The uptake routine (`pl_nup`) adds symbiotic N fixation (`fixn`) to the HRU soil nitrate uptake accumulator `nplnt(j)` before assigning `hnb_d(j)%nuptake = hnb_d(j)%nuptake + nplnt(j)`. However, `pl_nup` zeroes `hnb_d(j)%nuptake = 0.` at entry on every plant call, and returns early when that plant's N demand `uno3d(ipl) < 1.e-6`. In multi-plant HRUs, a later plant with negligible demand therefore resets the diagnostic to `0.000` even after an earlier plant took up nitrogen, whereas a later plant with demand above `1.e-6` overwrites it with the cumulative HRU `nplnt(j)`. [Daily reset](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sim_initday.f90#L59), [Uptake and fixation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_nup.f90#L64-L100).
 
-**Unit:** kg N/ha.
+**Unit:** kg N/ha for daily, monthly, and yearly rows; kg N/ha/year for average-annual rows (units line prints `kgha`).
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+See [spatial and time aggregation](README.md#spatial-and-time-aggregation) for how daily values are combined.
 
 [Back to the output table](README.md).

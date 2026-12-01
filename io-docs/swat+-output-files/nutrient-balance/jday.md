@@ -6,10 +6,8 @@ description: "Julian day"
 
 **Code reference:** `time%day` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L18)).
 
-Julian day.
+Day of the year (`1`–`365`, or `366` in a leap year) at the time the row is written (last day of the month, year, or simulation for `_mon`, `_yr`, and `_aa` rows).
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+**Unit:** n/a.
 
 [Back to the output table](README.md).

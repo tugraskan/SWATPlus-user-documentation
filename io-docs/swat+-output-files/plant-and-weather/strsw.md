@@ -4,7 +4,7 @@ description: "Water stress accumulated over the reporting period"
 
 # strsw
 
-**Code reference:** `hpw_d(j)%strsw` ([daily calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L457); [period operators](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L1323)).
+**Code reference:** `hpw_d(j)%strsw` ([daily calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L457-L478); [period operators](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L1323-L1383)).
 
 The daily value sums `1 - stress factor` over plants that are growing, not dormant, and have not exceeded their heat-unit requirement. It then divides by the number of eligible plants when that number is positive.
 

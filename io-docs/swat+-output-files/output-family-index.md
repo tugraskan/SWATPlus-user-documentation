@@ -18,7 +18,7 @@ This index maps filename families in SWAT+ dev `aa4179fe` to their reference pag
 
 | Family | Documentation |
 | --- | --- |
-| `channel_sd_*`, `channel_sdmorph_*`, `basin_sd_chamorph_*` | [Channel](channel/README.md) |
+| `channel_sd_*`, `channel_sd_subday.*`, `channel_sdmorph_*`, `basin_sd_chamorph_*` | [Channel](channel/README.md); [Subdaily SD Channel Flow](channel/subdaily-sd-channel-flow.md) |
 | `basin_sd_cha_*` | [Basin SD Channel General Output](channel/basin-sd-channel-general.md) |
 | `channel_*`, `basin_cha_*` | [Channel](channel/README.md) |
 | `sd_chanbud_*`, `basin_sd_chanbud_*`, `ch_sedbud_*`, `chanbud_order_*`, `sedbud_*` | [Channel Sediment Budgets](channel-sediment-budgets/README.md) |

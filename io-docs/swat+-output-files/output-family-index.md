@@ -40,7 +40,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 | `hru_cs_*`, `rout_unit_cs_*`, `channel_cs_*`, `aquifer_cs_*`, `reservoir_cs_*`, `wetland_cs_*`, `basin_cs_*` | [Conservative Constituents](conservative-constituents/README.md) |
 | `hru_pest_*`, routed-object pesticide families, and basin equivalents | [Pesticides](pesticides/README.md) |
 | `hru_path_*` | [Pathogen Outputs](pathogens/README.md) |
-| `hydin_salts_*`, `hydout_salts_*`, pesticide, pathogen, and metal variants defined by dormant routines | [Hydrologic Constituent Streams](hydrologic-constituent-streams/README.md) |
+| `hydin_{pests,paths,metals,salts}_*`, `hydout_{pests,paths,metals,salts}_*` (dormant) | [Hydrologic Constituent Streams](hydrologic-constituent-streams/README.md) |
 
 ## Water allocation and groundwater
 

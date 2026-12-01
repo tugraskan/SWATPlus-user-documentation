@@ -6,10 +6,8 @@ description: "Calendar year"
 
 **Code reference:** `time%yrc` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L21)).
 
-Calendar year.
+Calendar year (`time%yrc`). In `hru_salt_day`, `hru_salt_mon`, and `hru_salt_yr`, this is the current calendar year; in `hru_salt_aa`, it is the calendar year of the final simulation day ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_salt_output.f90#L48); [average-annual writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_salt_output.f90#L310)).
 
 This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
 
 [Back to the output table](README.md).

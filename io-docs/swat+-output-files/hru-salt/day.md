@@ -6,10 +6,8 @@ description: "Day of month"
 
 **Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L25)).
 
-Day of month.
+Day of month (`time%day_mo`, 1–31). In `hru_salt_day`, this is the current day of the month; in `hru_salt_mon`, `hru_salt_yr`, and `hru_salt_aa`, it is the day of the month at the end of the month, year, or simulation ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_salt_output.f90#L48); [average-annual writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_salt_output.f90#L310)).
 
 This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
 
 [Back to the output table](README.md).

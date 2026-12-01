@@ -12,7 +12,11 @@ description: "net dissolved-ion mass change across soil chemistry"
 
 **Header mismatch:** The nominal heading denotes unweighted mean of soil-layer ion concentrations, but the value at this position is `%diss`. The omitted groundwater-upward-transfer group shifts the following values eight places to the left. Do not use the nominal label to assign the actual quantity or unit.
 
-The producer sets `diss = mass_after - mass_before` after converting the dissolved-ion sums to kg/ha. Positive means net gain to dissolved ions and negative means net loss across the chemistry routine; this is not a gross positive-only mineral-dissolution total ([before mass](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L133); [after mass](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L313); [signed diagnostic](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L366)).
+The producer computes net dissolved-ion mass change across soil chemistry after converting the dissolved-ion sums to kg/ha:
+
+$$D_{\text{diss}} = M_{\text{after}} - M_{\text{before}}$$
+
+where $D_{\text{diss}}$ (`kg/ha`) is `hsaltb_d(j)%salt(1)%diss`, $M_{\text{before}}$ (`kg/ha`) is the pre-chemistry dissolved-ion mass summed across ions and soil layers, and $M_{\text{after}}$ (`kg/ha`) is the post-chemistry dissolved-ion mass summed across ions and soil layers. Positive means net gain to dissolved ions and negative means net loss across the chemistry routine; this is not a gross positive-only mineral-dissolution total ([before mass](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L133); [after mass](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L313); [signed diagnostic](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_chem_hru.f90#L366)).
 
 Monthly and yearly values sum the daily diagnostic. Average annual accumulates yearly values but **does not divide this scalar by `time%nbyr`**; it remains a cumulative kg/ha diagnostic for the years that reach the accumulator, not an average annual amount.
 

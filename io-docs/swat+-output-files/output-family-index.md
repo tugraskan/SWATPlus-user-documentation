@@ -46,7 +46,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 
 | Family | Documentation |
 | --- | --- |
-| `water_allo_*`, `wallo_use_*`, `wallo_treat_*` | [Water Allocation](water-allocation/README.md) |
+| `wallo_met_*`, `wallo_pou_pods_*`, `wallo_pou_pors_*` (`wallo_pou_pors_aa.csv` opened as `wallo_pou_pod_aa.csv`), `wallo_use_*`, `wallo_treat_*` | [Water Allocation](water-allocation/README.md) |
 | `gwflow_basin_wb_*` | [GWFlow Basin Water Balance](gwflow-basin-water-balance/README.md) |
 | GWFlow cell, observation, pumping, heat, canal, pond, and configured-group reports | [GWFlow Outputs](gwflow-outputs/README.md) |
 

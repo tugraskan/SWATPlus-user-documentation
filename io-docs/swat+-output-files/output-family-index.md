@@ -38,7 +38,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 | `hru_salt_*` | [HRU Salt](hru-salt/README.md) |
 | `basin_salt_*`, `rout_unit_salt_*`, `channel_salt_*`, `aquifer_salt_*`, `reservoir_salt_*`, `wetland_salt_*` | [Salt Outputs](salt-outputs/README.md) |
 | `hru_cs_*`, `rout_unit_cs_*`, `channel_cs_*`, `aquifer_cs_*`, `reservoir_cs_*`, `wetland_cs_*`, `basin_cs_*` | [Conservative Constituents](conservative-constituents/README.md) |
-| `hru_pest_*`, routed-object pesticide families, and basin equivalents | [Pesticides](pesticides/README.md) |
+| `hru_pest_*`, `basin_ls_pest_*`, `channel_pest_*`, `basin_ch_pest_*`, `reservoir_pest_*`, `basin_res_pest_*`, `aquifer_pest_*`, `basin_aqu_pest_*` | [Pesticides](pesticides/README.md) |
 | `hru_path_*` | [Pathogen Outputs](pathogens/README.md) |
 | `hydin_{pests,paths,metals,salts}_*`, `hydout_{pests,paths,metals,salts}_*` (dormant) | [Hydrologic Constituent Streams](hydrologic-constituent-streams/README.md) |
 
@@ -48,7 +48,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 | --- | --- |
 | `wallo_met_*`, `wallo_pou_pods_*`, `wallo_pou_pors_*` (`wallo_pou_pors_aa.csv` opened as `wallo_pou_pod_aa.csv`), `wallo_use_*`, `wallo_treat_*` | [Water Allocation](water-allocation/README.md) |
 | `gwflow_basin_wb_*` | [GWFlow Basin Water Balance](gwflow-basin-water-balance/README.md) |
-| GWFlow cell, observation, pumping, heat, canal, pond, and configured-group reports | [GWFlow Outputs](gwflow-outputs/README.md) |
+| `gwflow_cell_wb_*`, `gwflow_obs_*`, `gwflow_hru_pump_*`, `gwflow_cell_wb_ppag_obs_day.txt`, `gwflow_basin_heat_*`, `gwflow_basin_sol_*`, `gwflow_cell_definition.txt`, `gwflow_record`, `gwflow_canal_*`, `gwflow_pond_*`, `gwflow_gwsw_group_day.txt`, `gwflow_chan_obs_*`, `gwflow_tile_group_day.txt`, `gwflow_group_wb_day_*`, `gwflow_chan_hydsep_day.txt`, `gwflow_transit_*` | [GWFlow Outputs](gwflow-outputs/README.md) |
 
 ## Carbon and nitrogen
 

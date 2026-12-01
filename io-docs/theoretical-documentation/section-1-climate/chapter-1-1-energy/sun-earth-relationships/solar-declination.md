@@ -12,13 +12,13 @@ Here $$\delta$$ is in radians and $$d_n$$ is the day of year. The offset $$d_n-8
 
 ### Source Code Implementation
 
-**Classification: Direct approximation with a rounded divisor.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L68-L70) evaluates
+**Classification: Direct approximation with a rounded divisor.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L68-L70) evaluates
 
 $$\mathrm{sd}=\sin^{-1}\!\left[0.4\sin\left(\frac{d_n-82}{58.09}\right)\right].$$
 
 The divisor 58.09 approximates $$365/(2\pi)$$. The result `sd` is calculated from `time%day`; it is not a user-entered parameter. The starting day comes from [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficients 0.4, 82, and 58.09 are built into the code.
 
-The [Fortran calculation](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L70) is:
+The [Fortran calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L70) is:
 
 ```fortran
 sd = Asin(.4 * Sin((Real(time%day) - 82.) / 58.09))  !!365/2pi = 58.09

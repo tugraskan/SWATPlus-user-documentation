@@ -24,20 +24,20 @@ At high latitudes on some days, $$-\tan\delta\tan\phi$$ falls outside the range 
 
 ### Source Code Implementation
 
-**Equation 1:1.1.3 — direct for sampled solar position.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L92-L116) computes `ys = sin(phi) sin(sd)` and `yc = cos(phi) cos(sd)`, then evaluates
+**Equation 1:1.1.3 — direct for sampled solar position.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L116) computes `ys = sin(phi) sin(sd)` and `yc = cos(phi) cos(sd)`, then evaluates
 
 $$\texttt{cosrho(ii)}=\texttt{ys}+\texttt{yc}\cos(\texttt{hr\_angle}).$$
 
-The routine sets nonpositive values to zero, then [divides each value by the day's total](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L114-L118) to form the fraction of radiation in each time step, `frad`. No other routine in this version of SWAT+ reads `frad`, so these fractions do not currently affect simulated results. The sampled hour angle is `hr_angle = (12.5 - ii) * 0.2618 * time%dtm / 60`; `time%dtm` is minutes per simulation step. The code calculates the cosine of the zenith angle, not $$\theta_z$$ itself.
+The routine sets nonpositive values to zero, then [divides each value by the day's total](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L114-L118) to form the fraction of radiation in each time step, `frad`. No other routine in this version of SWAT+ reads `frad`, so these fractions do not currently affect simulated results. The sampled hour angle is `hr_angle = (12.5 - ii) * 0.2618 * time%dtm / 60`; `time%dtm` is minutes per simulation step. The code calculates the cosine of the zenith angle, not $$\theta_z$$ itself.
 
-The routine first calculates the [latitude and declination terms](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L92-L93):
+The routine first calculates the [latitude and declination terms](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L93):
 
 ```fortran
 ys = wgn_pms(iwgn)%latsin * Sin(sd)
 yc = wgn_pms(iwgn)%latcos * Cos(sd)
 ```
 
-Then the [Fortran time-step calculation](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L109-L111) is:
+Then the [Fortran time-step calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L109-L111) is:
 
 ```fortran
 hr_angle = (12.5 - Real(ii)) * 0.2618 * time%dtm / 60.   !!0.2618 rad/hr
@@ -57,7 +57,7 @@ h=\begin{cases}
 \end{cases}\qquad
 \texttt{daylength}=7.6394h.$$
 
-This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L79-L88). `latsin/latcos` represents $$\tan\phi$$, and 7.6394 approximates $$2/\omega$$. The 0 and 3.1416 branches handle polar night and polar day.
+This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L88). `latsin/latcos` represents $$\tan\phi$$, and 7.6394 approximates $$2/\omega$$. The 0 and 3.1416 branches handle polar night and polar day.
 
 ```fortran
 sdlat = -wgn_pms(iwgn)%latsin * Tan(sd) / wgn_pms(iwgn)%latcos
@@ -72,13 +72,13 @@ endif
 wst(iwst)%weat%daylength = 7.6394 * h
 ```
 
-SWAT+ also calculates a **minimum annual daylength** during weather-generator initialization. [cli_initwgn.f90](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_initwgn.f90#L123-L133) evaluates the following unnumbered code equivalent:
+SWAT+ also calculates a **minimum annual daylength** during weather-generator initialization. [cli_initwgn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L123-L133) evaluates the following unnumbered code equivalent:
 
 $$u=0.4348|\tan\phi|,\qquad h_{min}=\begin{cases}\cos^{-1}(u),&u<1,\\0,&u\geq1,\end{cases}\qquad \mathrm{daylmn}=7.6394h_{min}.$$
 
-This is used in [plant dormancy](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/pl_dormant.f90#L29); it is separate from the daily `daylength` result. The coefficient 0.4348 approximates $$\tan(23.5^\circ)$$.
+This is used in [plant dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29); it is separate from the daily `daylength` result. The coefficient 0.4348 approximates $$\tan(23.5^\circ)$$.
 
-The [Fortran minimum-daylength calculation](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_initwgn.f90#L131-L133) is:
+The [Fortran minimum-daylength calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L131-L133) is:
 
 ```fortran
 x1 = .4348 * Abs(lattan)

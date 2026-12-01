@@ -12,13 +12,13 @@ Here $$r_0$$ is the mean Earth–Sun distance, $$r$$ is the distance on the day 
 
 ### Source Code Implementation
 
-**Classification: Direct approximation.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L72-L73) calculates the factor as
+**Classification: Direct approximation.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L72-L73) calculates the factor as
 
 $$\mathrm{dd}=1+0.033\cos\left(\frac{d_n}{58.09}\right).$$
 
-The divisor 58.09 approximates $$365/(2\pi)$$. The code stores the factor as `dd` and uses it in [maximum possible solar radiation](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L90-L94); it does not calculate $$r$$ or $$r_0$$ separately. $$d_n$$ comes from the simulation date, whose starting day is set by [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficient 0.033 and divisor 58.09 are built into the code.
+The divisor 58.09 approximates $$365/(2\pi)$$. The code stores the factor as `dd` and uses it in [maximum possible solar radiation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L90-L94); it does not calculate $$r$$ or $$r_0$$ separately. $$d_n$$ comes from the simulation date, whose starting day is set by [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficient 0.033 and divisor 58.09 are built into the code.
 
-The [Fortran calculation](https://github.com/swat-model/swatplus/blob/6f515368525e7d84089ae0f9d33f4c9115de5679/src/cli_clgen.f90#L73) is:
+The [Fortran calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L73) is:
 
 ```fortran
 dd = 1.0 + 0.033 * Cos(Real(time%day) / 58.09)

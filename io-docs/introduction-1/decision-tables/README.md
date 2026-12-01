@@ -1,32 +1,12 @@
 # Decision Tables
 
-Decision tables are a precise yet compact way to model complex rule sets and their corresponding actions and have been used for many years in data processing and business applications. Using decision tables to simulate management in land, river, and reservoir models was shown to have several advantages over current approaches, including: (1) mature technology with considerable literature and applications; (2) ability to accurately represent complex, real world decision-making; (3) code that is efficient, modular, and easy to maintain; and (4) tables that are easy to maintain, support, and modify.
-
-Decision tables, like flowcharts and if-then-else and switch-case statements, associate conditions with actions to perform, but can do so in a more compact and intuitive way. They are divided into four quadrants: I. Conditions, II. Condition Alternatives, III. Action Entries or Outcomes, and IV. Actions.
+Decision tables combine condition rows, alternative columns, and action rows. Each alternative groups conditions that must be satisfied together. For each action, the outcome in a satisfied alternative determines whether that alternative enables the action.
 
 ![The four quadrants of a decision table](../../.gitbook/assets/DT_Quadrants.jpg)
 
-#### Quadrant I: Conditions
+For numeric comparisons, use `<`, `>`, `<=`, `>=`, `=`, or `/=`. Quote `/=` as `'/='` in the input file. A hyphen skips the condition for numeric comparisons. Category and probability conditions handle these tokens differently; see [lum.dtl alt](lum.dtl/alt.md). A misspelled condition keyword or action type is ignored without a warning. The general action evaluator considers an action row once if at least one satisfied alternative has a `y` outcome. [`cond_real.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cond_real.f90#L19-L52) · [`cond_integer.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cond_integer.f90#L15-L48) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L99-L109)
 
-Quadrant I contains condition variables and condition limits. In addition to the conditional variable, the model must also know its associated watershed object. For example, if reservoir volume is used as the conditional variable, the reservoir ID in the current simulation must be defined. For some condition variables, the limits are defined using a limit variable, limit operator, and limit constant. Using reservoir volume as an example, the principle and emergency volumes could be used as limit variables. An example input would be “emergency volume \* 0.8”. Some condition variables do not have limit variables, e.g., month and Julian day.
-
-#### Quadrant II: Alternatives
-
-There are six possible alternative operators: ">", "<",  ">=", "<=", "=", and "-". The alternative is the final piece to construct the “if” statement needed to implement the associated rule. For the symbols ">", "<", and "=", the model will determine if the simulated value of the conditional variable is greater than, smaller than, or equal to the condition limit defined in quadrant I, respectively. The "-" symbol is used if the condition is not relevant for a specific alternative.
-
-#### Quadrant III: Action Entries or Outcomes
-
-Action entries or outcomes specify whether or not an action is triggered. The only options for action entries are yes ("y") and no ("n"). If all conditions specified by an alternative are true and the outcome is "y", then the associated action will be performed. If all conditions specified by an alternative are true but the outcome is "n", the associated action will not be performed.&#x20;
-
-#### Quadrant IV: Actions
-
-The action type and associated information needed to perform the action are input in quadrant IV. The model must know which watershed object the action is supposed to be performed on. For some actions, there are multiple options to execute the action. Also, further information may need to be specified depending on the action.&#x20;
-
-
-
-There are currently four different types of decision tables available:
-
-* lum.dtl: Land use and management decision tables
-* scen\_lu.dtl: Land use change decision tables
-* res\_rel.dtl: Reservoir and wetland release decision tables
-* flo\_con.dtl: Flow condition decision tables
+- [lum.dtl](lum.dtl/) supplies land use and management rules.
+- [scen_lu.dtl](scen_lu.dtl/) supplies scenario update rules.
+- [res_rel.dtl](res_rel.dtl/) supplies reservoir and wetland release rules.
+- [flo_con.dtl](flo_con.dtl/) supplies flow-control rules for water allocation and saturated buffers.

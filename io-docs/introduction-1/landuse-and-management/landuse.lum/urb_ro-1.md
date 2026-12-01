@@ -4,12 +4,14 @@ description: Urban runoff simulation option
 
 # urb\_ro
 
-Most large watersheds and river basins contain areas of urban land use. Estimates of the quantity and quality of runoff in urban areas are required for comprehensive management analysis. SWAT+ calculates runoff from urban areas with the SCS curve number method or the Green & Ampt equation. Loadings of sediment and nutrients are determined using one of two options. The first is a set of linear regression equations developed by the USGS (Driver and Tasker, 1988) for estimating storm runoff volumes and constituent loads. The other option is to simulate the build-up and wash-off mechanisms, similar to SWMM (Storm Water Management Model; Huber and Dickinson, 1988).&#x20;
+**Code reference:** `lum(ilu)%urb_ro` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/landuse_data_module.f90#L13), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/landuse_read.f90#L56)).
 
-| Option            | Description                 |
-| ----------------- | --------------------------- |
-| usgs\_reg         | USGS regression equations   |
-| buildup\_washoff  | build-up/wash-off algorithm |
+Character string (`len=40`, default `""`) selecting the urban runoff sediment and nutrient loading algorithm. Copied to `hru(iihru)%luse%urb_ro` in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_init.f90#L376) and evaluated in [`hru_urban.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urban.f90#L91-L140); any other string (such as `"null"`) skips urban runoff loading calculations.
+
+| Option             | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| `usgs_reg`         | USGS linear regression equations (Driver and Tasker, 1988)     |
+| `buildup_washoff`  | SWMM-style build-up/wash-off algorithm (Huber and Dickinson, 1988) |
 
 #### References
 

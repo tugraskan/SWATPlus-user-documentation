@@ -4,12 +4,18 @@ description: Minimum snow water content that corresponds to 100% snow cover
 
 # snow\_h2o
 
-Due to factors such as drifting, shading, and topography, the snow pack in a HRU will rarely be uniformly distributed over the total area. A fraction of the HRU area will be bare of snow. This fraction must be quantified to accurately compute snow melt in the HRU.&#x20;
+**Code reference:** `snodb(isno)%covmx` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_module.f90#L79)).
 
-The factors that contribute to variable snow coverage are usually similar from year to year, making it possible to correlate the areal coverage of snow with the amount of snow present in the HRU at a given time. This correlation is expressed as an areal depletion curve, which is used to describe the seasonal growth and recession of the snow pack as a function of the amount of snow present in the HRU. &#x20;
+Snow water equivalent $W_{\max}$ in mm at which an HRU becomes fully snow covered. The built-in snow record uses 25 mm. If snow water equivalent $W$ is below this threshold, [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sq_snom.f90#L69-L76) multiplies melt by the fractional coverage:
 
-The areal depletion curve requires a threshold depth of snow to be defined, above which there will always be 100% cover. The threshold depth will depend on factors such as vegetation distribution, wind loading of snow, wind scouring of snow, interception, and aspect and will be unique to the watershed of interest.&#x20;
+$$f_{\mathrm{cov}} = \frac{r}{r + \exp(a - br)}, \qquad r = \frac{W}{W_{\max}}$$
 
-{% hint style="info" %}
-If the snow water content is less than _snow\_h2o_, a certain percentage of ground cover will be bare. It is important to remember that once the volume of water held in the snow pack exceeds _snow\_h2o_, the depth of snow over the HRU is assumed to be uniform. The areal depletion curve affects snow melt only when the snow pack water content is between 0 and _snow\_h2o_. Consequently, if _snow\_h2o_ is set to a very small value, the impact of the areal depletion curve on snow melt will be minimal. As the value for _sno\_h2o_ increases, the influence of the areal depletion curve will assume more importance in snow melt processes.&#x20;
-{% endhint %}
+where:
+
+- $f_{\mathrm{cov}}$ is the fractional snow cover (dimensionless),
+- $r$ is the relative snow water equivalent (dimensionless),
+- $W$ is the snow water equivalent (mm),
+- $W_{\max}$ is `snow_h2o` (mm), and
+- $a$ and $b$ are the shape coefficients calibrated by [cov50](cov50.md) (dimensionless).
+
+At or above the threshold, the coverage is 1.

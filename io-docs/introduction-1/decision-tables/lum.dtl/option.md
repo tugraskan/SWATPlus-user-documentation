@@ -1,30 +1,22 @@
 # option
 
+**Code reference:** `dtbl_lum(i)%act(iac)%option` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/conditional_module.f90#L21)).
 
+Text selector whose meaning follows the [action type](act_typ.md). An unmatched name gives no warning.
 
-| Action                              | Option                | Description                                                                          |
-| ----------------------------------- | --------------------- | ------------------------------------------------------------------------------------ |
-| plant, harvest, kill, harvest\_kill | "crop"                | Pointer to management.sch if one crop is listed behind the name of the DT            |
-| plant, harvest, kill, harvest\_kill | "crop1", "crop2", ... | Pointer to management.sch if more than one crop is listed behind the name of the DT  |
-| plant, harvest, kill, harvest\_kill | Name of the crop      | Pointer to plant community in plant.ini                                              |
-| release                             |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
-|                                     |                       |                                                                                      |
+| Action | Option |
+| ------ | ------ |
+| `plant`, `harvest`, `harvest_kill`, `kill` | Plant name in the HRU's community; `harvest`, `harvest_kill`, and `kill` also accept `all` |
+| `irrigate`, `irr_demand` | [irr.ops](../../management-practices/irr.ops/README.md) record |
+| `fertilize`, `fert_future` | Fertilizer name |
+| `manure_demand` | Chemical application record |
+| `till` | Tillage name |
+| `pest_apply` | Pesticide name |
+| `graze`, `burn`, `puddle` | Grazing, fire, or puddle operation record |
+| `weir_height` | `wet` for an HRU wetland; anything else sets a reservoir weir |
+| `hru_fr_update` | Replacement landscape-unit element file |
+| `cn_update` | Type of change applied to the curve number |
 
-| Option      | Description                                                                | const                          | const2               | fp            |
-| ----------- | -------------------------------------------------------------------------- | ------------------------------ | -------------------- | ------------- |
-| rate        | Release at constant rate                                                   | Release rate in m3/s           |                      |               |
-| rate\_pct   | Release at percentage of principal volume                                  | Percentage of principal volume |                      |               |
-| inflo\_frac | Release at fraction of inflow                                              | Fraction of inflow             |                      |               |
-| ab\_emer    | Release all volume above emergency                                         | Emergency volume               |                      |               |
-| days        | Number of days it takes to drawdown to target volume                       | Number of days                 | Multiplier           | Target volume |
-| dyrt        | Release based on drawdown days and percentage of principal volume          | Number of days                 | Release rate in m3/s |               |
-| inflo\_targ | Release inflow and all volume over target                                  |                                |                      | Target volume |
-| irr\_dmd    | Release based on irrigation demand of HRU or other water allocation object |                                |                      |               |
-| weir        | Release based on weir equation                                             |                                |                      |               |
-| meas        | Release measured outflow                                                   |                                |                      | Recall file   |
+For `plant`, `harvest`, and `harvest_kill`, the entry is replaced by a crop named on the management schedule when the schedule's auto-operation name is `pl_hv_summer1` or `pl_hv_winter1` (first crop) or `pl_hv_summer2` (crop of the current rotation year). [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L460-L468) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L525-L533)
+
+Sources: [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/dtbl_lum_read.f90#L114-L279) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L537-L537) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L966-L969)

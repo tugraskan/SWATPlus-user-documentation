@@ -6,6 +6,10 @@ description: >-
 
 # harv\_idx\_ws
 
+**Code reference:** `pldb(ic)%wsyf` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L63)).
+
+**Current use:** at grain harvest the plant's harvest index is not allowed below this value ([`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_harvgrain.f90#L43)). HRU-LTE yield interpolates between it and [harv\_idx](untitled-16.md) by water use ([`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L814-L816)).
+
 The value between 0.0 and [harv\_idx](untitled-16.md) that represents the lowest harvest index expected due to water stress.
 
 The harvest index defines the fraction of the aboveground biomass that is removed in a harvest operation. This value defines the fraction of plant biomass that is “lost” from the system and unavailable for conversion to residue and subsequent decomposition. For crops where the harvested portion of the plant is aboveground, the harvest index is always a fraction less than 1. For crops where the harvested portion is belowground, the harvest index may be greater than 1. Two harvest indices are provided in the database, the harvest index for optimal growing conditions ([harv\_idx](untitled-16.md)) and the harvest index under highly stressed growing conditions.

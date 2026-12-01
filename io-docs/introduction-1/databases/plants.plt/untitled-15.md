@@ -4,6 +4,14 @@ description: Maximum potential leaf area index
 
 # lai\_pot
 
+**Code reference:** `pldb(ic)%blai` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L40)).
+
+**Current use:** values are limited to 0–10 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L24-L25)). The two points ([frac\_hu1](untitled-14.md), [lai\_max1](untitled-13.md)) and ([frac\_hu2](untitled-12.md), [lai\_max2](untitled-11.md)) are fitted to an S-curve ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L50-L51)):
+
+$$f = \frac{h}{h + \exp(a - b h)}$$
+
+where $f$ is the fraction of maximum leaf area (dimensionless), $h$ is the fraction of heat units to maturity (dimensionless), and $a$ and $b$ are the fitted shape parameters (dimensionless; [`pl_leaf_gro.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_leaf_gro.f90#L86-L95)).
+
 The variable _lai\_pot_ is one of six parameters used to quantify leaf area development of a plant species during the growing season. The figure below illustrates the relationship of the database parameters to the leaf area development modeled by SWAT+.
 
 ![](<../../../.gitbook/assets/image (25).png>)

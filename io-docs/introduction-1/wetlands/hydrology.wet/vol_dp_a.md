@@ -4,11 +4,12 @@ description: Volume depth coefficient for HRU impoundment
 
 # vol\_dp\_a
 
-The parameters [vol\_area\_co](vol_area_co.md), vol\_dp\_a and [vol\_dp\_b](vol_dp_b.md) are coefficients that control how strongly the wetland surface area changes as storage volume changes relative to principal storage. They are used for wetland initialization and to update wetland area for each simulation time step.&#x20;
+**Code reference:** `wet_hyddb(ires)%bcoef` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reservoir_data_module.f90#L91)).
 
-vol\_dp\_a and [vol\_dp\_b](vol_dp_b.md) are used to infer wetland depth from current storage volume. They are not used independently in a physically transparent way but rather interact through the quadratic. If vol\_dp\_a is smaller than [vol\_dp\_b](vol_dp_b.md), the wetland surface area shrinks more strongly when water volume declines. If vol\_dp\_a is larger than [vol\_dp\_b](vol_dp_b.md), the wetland keeps a larger surface area even at lower storage. [vol\_area\_co](vol_area_co.md) is used to convert the wetland depth to wetland area.&#x20;
+The quadratic linear-term coefficient (default `1.0`) used alongside [`vol_dp_b`](vol_dp_b.md) to calculate water depth $h$ from the ratio of current water volume to principal volume ($V / V_{\text{pvol}}$) in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wetland_control.f90#L85-L90) and [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wet_initial.f90#L207-L212):
 
-The final area is clipped between 0.01 and 1.0, so the effect of extreme values of [vol\_area\_co](vol_area_co.md), vol\_dp\_a, and [vol\_dp\_b](vol_dp_b.md) may get hidden by those limits.
+$$x_1 = b^2 + 4 \cdot c \cdot \left(1 - \frac{V}{V_{\text{pvol}}}\right), \qquad h = \frac{-b - \sqrt{x_1}}{2c} + b$$
 
-The wetland area affects seepage, groundwater exchange, depth/release calculations, and constituent settling.
+where $b$ is `vol_dp_a` and $c$ is `vol_dp_b`.
 
+The resulting depth $h$ is subsequently multiplied by [`vol_area_co`](vol_area_co.md) to update the daily wetland surface area. If `vol_dp_a` is smaller than `vol_dp_b`, the wetland surface area shrinks more strongly as water volume declines.

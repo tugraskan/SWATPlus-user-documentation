@@ -1,46 +1,40 @@
 # act\_typ
 
-The actions that can be triggered using the lum.dtl file are defined in the SWAT+ code. For each action, the type and ID of the object it is applied to, and a user-defined name have to be specified. Certain actions require additional information, which has to be specified in the fields option, const, const2, and fp. The use of these four fields depends on the action. The table below lists the actions implemented in the SWAT+ code, a short description, and the additional fields needed.  &#x20;
+**Code reference:** `dtbl_lum(i)%act(iac)%typ` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/conditional_module.f90#L17)).
 
-| Action           | Description                                 | Additional fields needed                                                 |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
-| irrigate         | Irrigation                                  | [option](option.md), [const](const.md), [const2](const2.md), [fp](fp.md) |
-| irr\_demand      |                                             |                                                                          |
-| fertilize        | Fertilizer application                      | [option](option.md), [const](const.md), [const2](const2.md), [fp](fp.md) |
-| fert\_future     |                                             |                                                                          |
-| manure\_demand   |                                             |                                                                          |
-| till             | Tillage                                     |                                                                          |
-| plant            | Planting                                    | [option](option.md)                                                      |
-| harvest          | Harvest                                     | [option](option.md)                                                      |
-| kill             | Kill                                        |                                                                          |
-| harvest\_kill    | Harvest and kill                            | [option](option.md)                                                      |
-| rot\_reset       | Reset to beginning of rotation              |                                                                          |
-| pest\_apply      | Pesticide application                       | [option](option.md), [const](const.md), [const2](const2.md), [fp](fp.md) |
-| graze            | Grazing                                     | [option](option.md)                                                      |
-| grow\_init       | Initiate growing season for HRU-lte         |                                                                          |
-| grow\_end        | End growing season for HRU-lte              |                                                                          |
-| drain\_control   | Drainage water management                   |                                                                          |
-| divert           | Divert water                                |                                                                          |
-| res\_demand      | Demand from a reservoir                     |                                                                          |
-| flow\_control    | Flow control for water allocation           |                                                                          |
-| tile\_control    | Tile flow control for saturated buffers     |                                                                          |
-| impound\_off     | Turn off impounded water (paddy or wetland) |                                                                          |
-| impound\_on      | Turn on impounded water (paddy or wetland)  |                                                                          |
-| weir\_height     | Adjust weir height (paddy)                  |                                                                          |
-| puddle           |                                             |                                                                          |
-| hru\_fr\_update  | HRU area fraction change                    |                                                                          |
-| lu\_change       | Land use change                             |                                                                          |
-| p\_factor        | Update USLE P factor                        |                                                                          |
-| contour          | Contouring                                  |                                                                          |
-| stripcrop        | Strip cropping                              |                                                                          |
-| terrace          | Terracing                                   |                                                                          |
-| tile\_install    | Install tile drainage                       |                                                                          |
-| septic\_install  | Install septic tank                         |                                                                          |
-| fstrip\_install  | Install filterstrip                         |                                                                          |
-| grassww\_install | Install grass waterway                      |                                                                          |
-| user\_def\_bmp   | User user-defined BMP reductions            |                                                                          |
-| chan\_change     |                                             |                                                                          |
-| burn             | Burning                                     |                                                                          |
-| cn\_update       | Update Curve Number                         | [option](option.md), [const](const.md), [const2](const2.md)              |
-| pheno\_reset     |                                             |                                                                          |
+Selects the operation the row performs. An unrecognized type does nothing and gives no warning. A record name that the reader cannot match leaves its index at 0, also without a warning. [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L108-L110) · [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/dtbl_lum_read.f90#L101-L112)
 
+| Type | Effect | Fields | Source |
+| ---- | ------ | ------ | ------ |
+| `irrigate` | Applies water now | ob/ob_num = source; option = irr.ops; const = mm; const2 = times per year | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L263-L363) |
+| `irr_demand` | Sets HRU irrigation demand | const = mm; option = irr.ops; fp = `unlim` to apply directly | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L126-L168) |
+| `irr_wallo` | SWAT+ dev: sets the HRU irrigation demand (depth × area, m³), application and runoff for a water-allocation irrigation POU; the water is supplied only if the POU has enough | const = mm (`ponding`: target depth, with const2 the lower depth); option = irr.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L242-L260), [`wallo_pou_deliv.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_pou_deliv.f90#L41-L94) |
+| `res_irr_dmd` | Records irrigation demand on a reservoir | ob_num = reservoir; const = mm | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L171-L180) |
+| `fertilize` | Fertilizer application | option = fertilizer; const = kg/ha; fp = chem_app.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L366-L396) |
+| `manure` | Manure application. The reader looks up no fertilizer for this type, so it is applied with index 0 | const = kg/ha | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L399-L421) |
+| `manure_demand` | Requests manure from an allocation source | option = chem_app.ops; const = t/ha; ob_num = source | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L112-L123) |
+| `fert_future` | Sets the day of a future fertilizer | ob_num = future-fertilizer slot; const2 = day of year | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L424-L427) |
+| `till` | Tillage. The alias `tillage` runs the same branch but the reader does not look up its record | option = tillage name | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L430-L451) |
+| `plant` | Planting | option = plant name; fp = transplant record | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L454-L514) |
+| `harvest`, `harvest_kill` | Harvest, with or without ending the plant | option = plant name or `all`; fp = harv.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L517-L599), [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L633-L716) |
+| `kill` | Kill the plant | option = plant name or `all` | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L602-L630) |
+| `rot_reset`, `harv_reset`, `kill_reset`, `plant_reset`, `irr_reset` | Reset rotation year or a days-since counter | const = new value (minimum 1) | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L719-L751) |
+| `pest_apply` | Pesticide application | option = pesticide; const = kg/ha; fp = chem_app.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L754-L774) |
+| `graze` | Grazing | option = graze.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L776-L789) |
+| `grow_init`, `grow_end` | Start or end the HRU-lte growing season | obj_num | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L792-L830) |
+| `burn` | Burning | option = fire.ops | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1263-L1282) |
+| `cn_update` | Changes curve number, bounded 35 to 95 | option = change type; const = value | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1285-L1302) |
+| `pheno_reset` | Restarts moisture-triggered plants | const2 = times per year | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1304-L1321) |
+| `tiledep_control` | Sets tile drain depth | const = depth | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L892-L906) |
+| `impound_on`, `impound_off` | Turns paddy or wetland ponding on or off | fp = wetland.wet record (on) | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L909-L936) |
+| `weir_height` | Sets weir height | option = `wet` for an HRU wetland, otherwise reservoir; const = mm | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L939-L956) |
+| `puddle` | Rice paddy puddling | option = puddle.ops; name = tillage name | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L959-L998) |
+| `hru_fr_update` | Changes HRU area fractions | option, fp = replacement element files | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1001-L1006) |
+| `lu_change` | Changes land use | fp = landuse.lum record | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1009-L1052) |
+| `snow_change` | Changes snow parameters | fp = snow.sno record | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1055-L1067) |
+| `p_factor`, `contour`, `stripcrop`, `terrace` | Sets the USLE P factor | const (`p_factor`); fp = `pasture` or `sod_outlet` | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1070-L1132) |
+| `tile_install`, `septic_install`, `fstrip_install`, `grassww_install`, `user_def_bmp` | Installs a structure or BMP | fp = record name | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1135-L1253) |
+| `grassww_uninstall` | Removes a grassed waterway | obj_num | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1226-L1233) |
+| `chan_change` | Changes the current channel's cover and order | const = cover; const2 = order | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1256-L1260) |
+| `wallo_dmd`, `duty_fr`, `tileflo_control`, `duty_reset` | Water allocation and tile-flow control | see [flo_con.dtl](../flo_con.dtl/typ.md) | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L183-L240), [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L833-L889) |
+| `herd` | Accepted but does nothing |  | [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L1324-L1324) |

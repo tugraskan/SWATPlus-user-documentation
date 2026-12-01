@@ -4,10 +4,10 @@ description: Maximum canopy storage
 
 # can\_max
 
-The maximum amount of water that can be trapped in the canopy when the canopy is fully developed.
+**Code reference:** `hyd_db(ithyd)%canmx` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrology_data_module.f90#L10)).
 
-The plant canopy can significantly affect infiltration, surface runoff and evapotranspiration. As rain falls, canopy interception reduces the erosive energy of droplets and traps a portion of the rainfall within the canopy. The influence the canopy exerts on these processes is a function of the density of plant cover and the morphology of the plant species.&#x20;
+Maximum canopy water storage, in mm, at maximum leaf area. For daily and subdaily rainfall, [`sq_canopyint.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sq_canopyint.f90#L45-L53) scales the storage capacity as:
 
-When calculating surface runoff, the SCS curve number method lumps canopy interception in the term for initial abstractions. This variable also includes surface storage and infiltration prior to runoff and is estimated as 20% of the retention parameter value for a given day. When the Green & Ampt infiltration equation is used to calculate infiltration, the interception of rainfall by the canopy must be calculated separately.&#x20;
+$$C = C_{\max} \frac{\operatorname{LAI}}{\operatorname{LAI}_{\max}}$$
 
-SWAT+ allows the maximum amount of water that can be held in canopy storage to vary from day to day as a function of the leaf area index.
+where $C$ is the current canopy storage capacity (mm), $C_{\max}$ is `can_max` (mm), $\operatorname{LAI}$ is the current leaf area index, and $\operatorname{LAI}_{\max}$ is the maximum leaf area index. The routine skips interception if either leaf-area index total is below 0.001. Daily precipitation first fills available canopy storage. [`sq_canopyint.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sq_canopyint.f90#L80-L88)

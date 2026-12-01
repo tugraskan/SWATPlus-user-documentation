@@ -8,10 +8,11 @@ description: >-
 
 | Field            | Description                                                      | Type    |
 | ---------------- | ---------------------------------------------------------------- | ------- |
-| [id](numb.md)    | ID of the wetland                                                | integer |
+| [id](numb.md) | ID of the wetland                                                | integer |
 | [name](name.md)  | Name of the wetland                                              | string  |
-| [init​](init.md) | Pointer to the reservoir and wetland initialization file         | string  |
-| [hyd​](hyd.md)   | Pointer to the wetland hydrology file                            | string  |
-| [rel](rel.md)    | Pointer to the reservoir and wetland release decision table file | string  |
+| [init](init.md) | Pointer to the reservoir and wetland initialization file         | string  |
+| [hyd](hyd.md)   | Pointer to the wetland hydrology file                            | string  |
+| [rel](rel.md) | Pointer to the reservoir and wetland release decision table file | string  |
 | [sed](sed.md)    | Pointer to the reservoir and wetland sediment file               | string  |
 | [nut](nut.md)    | Pointer to the reservoir and wetland nutrient file               | string  |
+| [WEIR](weir.md) | Extra example-file token; not read by SWAT+ dev (aa4179fe) | string |

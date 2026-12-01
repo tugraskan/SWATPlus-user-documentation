@@ -6,6 +6,10 @@ description: >-
 
 # co2\_hi
 
+**Code reference:** `pldb(ic)%co2hi` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L70)).
+
+**Current use:** the response curve uses 330 ppm and this concentration as its two points; an entry of exactly 330 is replaced by 660 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L56-L62)).
+
 The 1st point on the radiation use efficiency curve is comprised of the ambient CO2 concentration, 330 μL CO2/L air, and the biomass-energy ratio reported for [bm\_e](untitled-17.md).
 
 In order to assess the impact of climate change on agricultural productivity, SWAT+ incorporates equations that adjust RUE for elevated atmospheric CO2 concentrations. Values must be entered for _co2\_hi_ and [bm\_e\_hi](bm_e_hi.md) in the plant database whether or not the user plans to simulate climate change.

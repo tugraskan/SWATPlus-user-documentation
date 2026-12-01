@@ -4,30 +4,16 @@ description: Phosphorus availability index
 
 # p\_avail
 
-Many studies have shown that after an application of soluble P fertilizer, solution P concentration decreases rapidly with time due to reaction with the soil. This initial "fast" reaction is followed by a much slower decrease in solution P that may continue for several years (Barrow and Shaw, 1975; Munns and Fox, 1976; Rajan and Fox, 1972; Sharpley, 1982). In order to account for the initial rapid decrease in solution P, SWAT+ assumes a rapid equilibrium exists between solution P and an "active" mineral pool. The subsequent slow reaction is simulated by the slow equilibrium assumed to exist between the "active" and "stable" mineral pools. The algorithms governing movement of inorganic phosphorus between these three pools are taken from Jones et al. (1984).
+**Code reference:** `bsn_prm%psp` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_module.f90#L97), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_prm.f90#L24)).
 
-Equilibration between the solution and active mineral pool is governed by the phosphorus availability index. This index specifies the fraction of fertilizer P which is in solution after an incubation period, i.e. after the rapid reaction period.
+Phosphorus availability index ($\text{psp}$, default `0.4`, range `0.01–0.7`; values `< 1.e-6` are reset to `0.40` in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_prm_default.f90#L22) and copied per HRU in [`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hrudb_init.f90#L32)). It specifies the fraction of added fertilizer P remaining in solution after rapid equilibration between labile (solution) and active mineral phosphorus pools:
 
-A number of methods have been developed to measure the phosphorus availability index. Jones et al. (1984) recommends a method outlined by Sharpley et al. (1984) in which various amounts of phosphorus are added in solution to the soil as K2HPO4. The soil is wetted to field capacity and then dried slowly at 25°C. When dry, the soil is rewetted with deionized water. The soil is exposed to several wetting and drying cycles over a 6-month incubation period. At the end of the incubation period, solution phosphorus is determined by extraction with anion exchange resin.
+$$\text{psp} = \frac{P_{\text{sol},f} - P_{\text{sol},i}}{\text{fert}_{\text{minP}}}$$
 
-The P availability index is then calculated as:
+where $P_{\text{sol},f}$ and $P_{\text{sol},i}$ are solution P after and before incubation and $\text{fert}_{\text{minP}}$ is applied soluble P fertilizer.
 
-$$
-pai=\frac{P_{solution,f}-P_{solution,i}}{fert_{minP}}
-$$
+When the original soil P model ([soil\_p](../codes.bsn/soil_p.md) = `0`) is active, SWAT+ uses `p_avail` to initialize active mineral P in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/soil_nutcarb_init.f90#L92) and to govern daily labile–active pool equilibration in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_pminrl.f90#L34-L42):
 
-where _pai_ is the phosphorus availability index, $$P_{solution,f}$$ is the amount of phosphorus in solution after fertilization and incubation, $$P_{solution,i}$$ is the amount of phosphorus in solution before fertilization, and $$fert_{minP}$$ is the amount of soluble P fertilizer added to the sample.
+$$r = \frac{\text{psp}}{1 - \text{psp}}, \qquad R_{\text{mp}} = P_{\text{lab}} - r\,P_{\text{act}}$$
 
-#### References
-
-Barrow, N.J. and T.C. Shaw. 1975. The slow reactions between soil and anions. 2. Effect of time and temperature on the decrease in phosphate concentration in soil solution. Soil Science 119(2): 167-177. [Link](https://journals.lww.com/soilsci/abstract/1975/02000/the_slow_reactions_between_soil_and_anions__2_.10.aspx)&#x20;
-
-Jones et al. 1984
-
-Munns and Fox. 1976
-
-Rajan and Fox. 1972
-
-Sharpley. 1982
-
-Sharpley et al. 1984
+where positive $R_{\text{mp}}$ is scaled by `0.1` and negative $R_{\text{mp}}$ by `0.6` before updating the labile ($P_{\text{lab}}$) and active mineral ($P_{\text{act}}$) pools.

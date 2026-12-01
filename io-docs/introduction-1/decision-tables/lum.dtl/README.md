@@ -2,33 +2,51 @@
 description: These files contain the Decision Tables.
 ---
 
-# "name".dtl
+# lum.dtl
 
-The structure of the decision table files is different than that of most other SWAT+ input files. As usual, the first line is reserved for a title. The second line in the file specifies the total number of decision tables included in the file.&#x20;
+Line 1 is the title. Line 2 starts with the number of decision tables. Leave line 3 blank. For each table, enter a header and the definition row, then a condition header and exactly `conds` condition rows, then an action header and exactly `acts` action rows. Each condition row ends with `alts` comparison entries. Each action row ends with `alts` outcomes in the same order. Blank lines between table blocks are optional. [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/dtbl_lum_read.f90#L44-L99)
 
-Each decision table has three parts, which all have their own headers. First, the name of the decision table and the number of conditions, alternatives, and actions are specified.     &#x20;
+Management schedules name these tables as automatic operations, and each is evaluated daily for the HRU. Every action row that succeeds restarts its own `days_act` counter at 1 and, for most operations, clears the counter of the row immediately above it. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L183-L220) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L360-L362)
 
-| Field  | Description                | Type    |
-| ------ | -------------------------- | ------- |
-| name   | Name of the decision table | string  |
-| conds  | Number of conditions       | integer |
-| alts   | Number of alternatives     | integer |
-| acts   | Number of actions          | integer |
+## Number of decision tables
 
-Next, the conditions and alternatives are defined. The number of lines used for this part of the decision table depends on the number of conditions.
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [mdtbl](mdtbl.md) | Number of decision tables | integer | n/a |  |  |
 
-<table><thead><tr><th>Field</th><th width="274.3333333333333">Description</th><th>Type</th></tr></thead><tbody><tr><td><a href="var.md">var</a></td><td>Condition variable</td><td>string</td></tr><tr><td><a href="obj.md">obj</a></td><td>Object type</td><td>string</td></tr><tr><td><a href="obj_num.md">obj_num</a></td><td>Object ID</td><td>integer</td></tr><tr><td><a href="lim_var.md">lim_var</a></td><td>Limit variable</td><td>string</td></tr><tr><td><a href="lim_op.md">lim_op</a></td><td>Limit operator</td><td>string</td></tr><tr><td><a href="lim_const.md">lim_const</a></td><td>Limit constant</td><td>real</td></tr><tr><td><a href="alt.md">alt</a></td><td>Alternative</td><td>string</td></tr></tbody></table>
+## Table definition
 
-Finally, the outcomes and actions are defined. The number of lines used for this part of the decision table depends on the number of actions.
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [name](table_name.md) | Name of the decision table | string |  |  |  |
+| [conds](conds.md) | Number of conditions | integer |  |  |  |
+| [alts](alts.md) | Number of alternatives | integer |  |  |  |
+| [acts](acts.md) | Number of actions | integer |  |  |  |
 
-| Field                    | Description                    | Type    |
-| ------------------------ | ------------------------------ | ------- |
-| [act\_typ](act_typ.md)   | Type of action                 | string  |
-| [obj](obj-1.md)          | Object type                    | string  |
-| [obj\_num](obj_num-1.md) | Object ID                      | integer |
-| [name](name.md)          | Name of the action             | string  |
-| [option](option.md)      | Action option                  | string  |
-| [const](const.md)        | Action constant                | real    |
-| [const2](const2.md)      | Action constant                | real    |
-| [fp](fp.md)              | File pointer for action option | string  |
-| [outcome](outcome.md)    | Outcome                        | string  |
+## Conditions
+
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [var](var.md) | Condition variable | string |  |  |  |
+| [obj](obj.md) | Object type | string |  |  |  |
+| [obj_num](obj_num.md) | Object index or condition-specific numeric input | integer |  |  |  |
+| [lim_var](lim_var.md) | Limit variable | string |  |  |  |
+| [lim_op](lim_op.md) | Arithmetic operator for building a threshold where the condition uses one | string |  |  |  |
+| [lim_const](lim_const.md) | Limit constant | real |  |  |  |
+| [alt](alt.md) | Comparison token, repeated once per alternative | string |  |  |  |
+
+For `prob_unif`, enter the [application fraction](frac_app.md) in the second position, then the first day, limit placeholder, limit operator placeholder, last day, and the comparison tokens. For example, `prob_unif 0.3 121 null - 181 =` uses a probability of 0.3 and the two entered day bounds.
+
+## Actions
+
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [act\_typ](act_typ.md) | Type of action | string |  |  |  |
+| [obj](obj-1.md) | Object type | string |  |  |  |
+| [obj\_num](obj_num-1.md) | Object index or other integer input for the action | integer |  |  |  |
+| [name](name.md) | Action name | string |  |  |  |
+| [option](option.md) | Action option | string |  |  |  |
+| [const](const.md) | Action constant | real |  |  |  |
+| [const2](const2.md) | Action constant | real |  |  |  |
+| [fp](fp.md) | File pointer for action option | string |  |  |  |
+| [outcome](outcome.md) | Action outcome token, repeated once per alternative | string |  |  |  |

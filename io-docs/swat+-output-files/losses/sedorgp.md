@@ -1,0 +1,17 @@
+---
+description: Organic phosphorus transported with sediment in surface runoff (kg P/ha).
+---
+
+# sedorgp
+
+**Code reference:** [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_psed.f90#L56-L98), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L879)
+
+Sediment-attached organic phosphorus transported out of the landscape unit during the reporting period.
+
+**Unit:** `kg/ha` (`kg P/ha`).
+
+In full HRUs, [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_psed.f90#L56-L77) computes attached phosphorus loss from top-layer organic, manure, and mineral phosphorus pools using an enrichment ratio `er` (`hru(j)%hyd%erorgp` if $> 0.001$, otherwise `enratio`) and sediment yield per hectare (`sedyld / area_ha`), then assigns the organic share `fr_orgp` to `sedorgp(j)`. In this revision, `sedp_attach` and `fr_orgp` count the top-layer manure phosphorus pool `soil1(j)%man(1)%p` twice, and soil subtraction decrements `soil1(j)%man(1)%p` twice ([`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_psed.f90#L56-L98)).
+
+Before [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L879) copies `sedorgp(j)` into `hls_d(j)%sedorgp`, the value can be updated by wetland outflow and bypass ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wetland_control.f90#L263)), urban buildup/washoff weighted by impervious fraction ([`hru_urban.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urban.f90#L169-L170), [`hru_urbanhr.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urbanhr.f90#L120-L121)), surface storage lag ([`stor_surfstor.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/stor_surfstor.f90#L197)), and structural practices—filter strips, grassed waterways, and fixed BMPs ([`smp_filter.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/smp_filter.f90#L218), [`smp_grass_wway.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/smp_grass_wway.f90#L183), [`smp_bmpfixed.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/smp_bmpfixed.f90#L51)). (In the inactive urban BMP routine [`hru_urb_bmp.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_urb_bmp.f90#L46-L50), the `orgp_con` cap omits `sedorgp(j)` and instead overwrites `sedorgn(j)`.)
+
+In HRU-LTE, [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_lte_control.f90#L395) sets `hltls_d(isd)%sedorgp = 0.`. Landscape unit and basin writers aggregate `hls_d` by area fraction (`ru_frac` and `bsn_frac`). Monthly and yearly files report sums, and average-annual files divide accumulated totals by `time%yrs_prt` ([`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L1002-L1303)).

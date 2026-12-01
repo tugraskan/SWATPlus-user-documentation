@@ -4,9 +4,13 @@ description: Name of the plant/landcover
 
 # name (plants.plt)
 
+**Code reference:** `pldb(ic)%plantnm` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L26)).
+
+The name field holds up to 40 characters ([`plant_data_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L26)).
+
 The name of the plant/landcover is a primary key referenced by [plt\_name](../../landuse-and-management/plant.ini/plnt_name.md) in [**plant.ini**](../../landuse-and-management/plant.ini/). All names in the **plants.plt** database must be unique.
 
-The names in the plant database are also used by QSWAT+ to link the grid codes in land use/land cover maps to SWAT+ land use types.&#x20;
+The names in the plant database are also used by QSWAT+ to link the grid codes in land use/land cover maps to SWAT+ land use types.
 
 | Name         | Description                                      |
 | ------------ | ------------------------------------------------ |

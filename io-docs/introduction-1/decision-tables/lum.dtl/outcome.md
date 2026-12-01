@@ -4,10 +4,6 @@ description: Outcome
 
 # outcome
 
-The outcome determines whether or not an action will be triggered when the condition alternative is met. There has to be an outcome defined for each alternative.&#x20;
+**Code reference:** `dtbl_lum(i)%act_outcomes(iac,ial)` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/conditional_module.f90#L38)).
 
-The only options for action entries are yes ("y") and no ("n").&#x20;
-
-* If all conditions specified by an alternative are met and the outcome is "y", then the associated action will be performed.&#x20;
-* If all conditions specified by an alternative are met but the outcome is "n", the associated action will not be performed.&#x20;
-* If not all conditions specified by an alternative are met, the associated action will not be performed, even if the outcome is "y".
+Supply one lowercase `y` or `n` per alternative. In the general action evaluator, the action row is eligible once if any satisfied alternative has `y` for that row. Each action row is considered separately, so more than one action can run. [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L99-L109)

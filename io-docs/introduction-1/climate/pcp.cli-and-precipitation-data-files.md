@@ -6,20 +6,41 @@ description: >-
 
 # pcp.cli and pcp data files
 
-The **precipitation data files** contain the observed precipitation input data. They are named by the user and must have the file ending \*.pcp. There must be one file per station used in the simulation. As in all SWAT+ input files, the first line in the precipitation data files is reserved for user comments. The second line contains the column headers for the third line, which lists basic information about the station.&#x20;
+The **precipitation data files** contain the observed precipitation input data. Use the exact filename listed in the corresponding climate list. A common extension is .pcp. There must be one file per station used in the simulation. As in all SWAT+ input files, the first line in the precipitation data files is reserved for user comments. The second line contains the column headers for the third line, which lists basic information about the station.
 
-<table><thead><tr><th>Field</th><th width="292">Description</th><th width="150">Type</th><th>Unit</th></tr></thead><tbody><tr><td>nbyr</td><td>Length of the precipitation time series</td><td>integer</td><td>years</td></tr><tr><td>tstep</td><td>Time step of the precipitation data</td><td>integer</td><td>n/a</td></tr><tr><td>lat</td><td>Latitude of the precipitation station</td><td>real</td><td>Decimal Degrees</td></tr><tr><td>lon</td><td>Longitude of the precipitation station</td><td>real</td><td>Decimal Degrees</td></tr><tr><td>elev</td><td>Elevation of the precipitation station</td><td>real</td><td>m</td></tr></tbody></table>
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [nbyr](pcp/nbyr.md) | Length of the precipitation time series | integer | years |  |  |
+| [tstep](pcp/tstep.md) | Time step of the precipitation data | integer | n/a |  |  |
+| [lat](pcp/lat.md) | Latitude of the precipitation station | real | Decimal Degrees |  |  |
+| [lon](pcp/lon.md) | Longitude of the precipitation station | real | Decimal Degrees |  |  |
+| [elev](pcp/elev.md) | Elevation of the precipitation station | real | m |  |  |
 
 Starting in the fourth line, the year, Julian day, and precipitation amount are listed. There are no headers for these columns.
 
-<table><thead><tr><th>Field</th><th width="292">Description</th><th width="150">Type</th><th>Unit</th></tr></thead><tbody><tr><td>year</td><td>Year of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>jday</td><td>Julian day of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>pcp</td><td>Observed precipitation</td><td>real</td><td>mm</td></tr></tbody></table>
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [year](pcp/year.md) | Year of the observation | integer | n/a |  |  |
+| [jday](pcp/jday.md) | Julian day of the observation | integer | n/a |  |  |
+| [pcp](pcp/pcp.md) | Observed precipitation | real | mm |  |  |
 
-If the user wishes to run simulations at a sub-daily time step, precipitation data has to be provided at the simulation time step. Currently, the model is able to run at an hourly time step. Smaller time steps have not been tested yet. Three additional columns need to be included in the hourly precipitation files:&#x20;
+For measured subdaily precipitation, provide one observation per simulation step and set a positive [tstep](pcp/tstep.md). SWAT+ reads three additional fields and stores the rows in input order within each day.
 
-<table><thead><tr><th>Field</th><th width="292">Description</th><th width="150">Type</th><th>Unit</th></tr></thead><tbody><tr><td>year</td><td>Year of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>jday</td><td>Julian day of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>mon</td><td>Month of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>day</td><td>Day of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>hr</td><td>Time of the observation</td><td>integer</td><td>n/a</td></tr><tr><td>pcp</td><td>Observed precipitation</td><td>real</td><td>mm</td></tr></tbody></table>
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --------- | --------------- | -------- | -------- | ----------- | --------- |
+| [year](pcp/year.md) | Year of the observation | integer | n/a |  |  |
+| [jday](pcp/jday.md) | Julian day of the observation | integer | n/a |  |  |
+| [mon](pcp/mon.md) | Month of the observation | integer | n/a |  |  |
+| [day](pcp/day.md) | Day of the observation | integer | n/a |  |  |
+| [hr](pcp/hr.md) | Time of the observation | integer | n/a |  |  |
+| [pcp](pcp/pcp.md) | Observed precipitation | real | mm |  |  |
 
 {% hint style="info" %}
-A negative 99.0 (-99.0) should be inserted for missing data. This value tells SWAT+ to generate precipitation for that day.
+For daily precipitation, enter −99 for missing observations. Values at or below −97 and dates outside the station coverage trigger generation. In the subdaily branch, a suspected model defect overwrites the generated daily total with the sum of the measured intervals, and a measured-array read overwrites the out-of-coverage marker. See [cli_precip_control.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_precip_control.f90#L73-L114).
 {% endhint %}
 
-The **pcp.cli** file lists the names of the precipitation data files used in the simulation. The first line is reserved for user comments. The second line is reserved for the column header "filename". The user can list as many precipitation data file names as needed for the simulation. Only one file name should be listed per line. All file names listed in [**weather-sta.cli**](weather-sta.cli/) must be listed here. For every file name listed in **pcp.cli**, a file with that name must be provided by the user that contains the precipitation data measured at the station. &#x20;
+The **pcp.cli** file lists the names of the precipitation data files used in the simulation. The first line is reserved for user comments. The second line is reserved for the column header "filename". The user can list as many precipitation data file names as needed for the simulation. Only one file name should be listed per line. List each measured filename referenced for this variable in [weather-sta.cli](weather-sta.cli/README.md). For every file name listed in **pcp.cli**, a file with that name must be provided by the user that contains the precipitation data measured at the station.
+
+| **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
+| --- | --- | --- | --- | --- | --- |
+| [filename](pcp/filename.md) | Name of the measured data file | string |  |  |  |

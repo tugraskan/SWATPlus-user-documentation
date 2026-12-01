@@ -4,4 +4,6 @@ description: Number of the object to print output for
 
 # obj\_typ\_no
 
-Soil water contents of the soil layers can be printed for all HRUs in the same file by setting _obj\_typ\_no_ = 0. For all other outputs, a separate object print record with a unique name has to be defined for each object.&#x20;
+**Code reference:** `ob_out(ii)%obtypno` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L262)).
+
+Within-type sequential number of the object to print output for (integer; Fortran struct default: `0`). In [`object_read_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/object_read_output.f90#L58-L75), setting `obj_typ_no = 0` with `obj_typ = hru` sets `ob_out(i)%objno = 0`. In [`obj_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/obj_output.f90#L48-L164), `objno = 0` loops over all HRUs in the same file for `sol_water`, `solnut_ly`, `solnut_pr`, and `plant` (and over all SWAT-DEG channels for `cha_fp`). Hydrograph outputs (`tot`, `rhg`, `sur`, `lat`, `til`) require a positive object number.

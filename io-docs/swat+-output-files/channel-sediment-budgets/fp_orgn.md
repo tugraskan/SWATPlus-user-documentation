@@ -1,15 +1,21 @@
 ---
-description: "Nitrogen deposition or erosion terms"
+description: "Organic nitrogen mass deposited on the floodplain."
 ---
 
 # fp_orgn
 
-**Code reference:** `ch_sed_bud(ichan)%fp_orgn` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_module.f90#L77)).
+**Code reference:** `ch_sed_bud(ich)%fp_orgn` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_module.f90#L77); [calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_sediment3.f90#L137-L162); [assignment](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_control3.f90#L392)).
 
-In this output table, `fp_orgn` is one of the fields described as: Nitrogen deposition or erosion terms.
+Organic nitrogen deposited on the floodplain (`fp_dep%orgn`) and subtracted from `ht1` when channel inflow exceeds `1.e-6` m³ and the overbank flow fraction $f_{\text{ob}}$ exceeds `0.05`:
 
-**Unit:** kg.
+$$
+N_{\text{fp,org}} = E_{\text{trap}} \, f_{\text{ob}} \, r_{\text{N,enr}} \, N_{\text{in,org}}
+$$
 
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+where $N_{\text{fp,org}}$ (`kg`) is floodplain organic N deposition (`fp_orgn`), $E_{\text{trap}}$ is floodplain trapping efficiency, $f_{\text{ob}}$ is the overbank flow fraction, $r_{\text{N,enr}}$ is `n_dep_enr` from `sed_nut.cha`, and $N_{\text{in,org}}$ (`kg`) is inflow organic N (`ht1%orgn`).
+
+**Unit:** kg (`kg/yr` in `_aa`). Note that the printed units row (`sdch_bud_hdr_units`) erroneously labels this column as `tons` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_module.f90#L435)).
+
+Monthly and yearly rows sum daily values (omitting any final partial month); average-annual rows divide the accumulated yearly total by `time%yrs_prt` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_module.f90#L746-L816)).
 
 [Back to the channel nutrient and sediment budget schema](channel-nutrient-sediment-budget.md).

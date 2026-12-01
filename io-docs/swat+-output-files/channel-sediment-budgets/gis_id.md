@@ -1,15 +1,13 @@
 ---
-description: "Channel or basin identifiers"
+description: "GIS identifier of the SWAT-DEG channel or fixed basin identifier."
 ---
 
 # gis_id
 
-**Code reference:** `ob(iob)%gis_id` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L355)).
+**Code reference:** `ob(iob)%gis_id` in `sd_chanbud_*` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L355), [writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_chanbud_output.f90#L19-L68)); constant `"     1"` in `basin_sd_chanbud_*` ([`basin_chanbud_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_chanbud_output.f90#L23-L68)).
 
-In this output table, `gis_id` is one of the fields described as: Channel or basin identifiers.
+In `sd_chanbud_*`, `gis_id` is the GIS object identifier from `chandeg.con` (`ob(iob)%gis_id`). In `basin_sd_chanbud_*`, the basin writer prints `1`.
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+**Unit:** None (`n/a`; blank in `.csv` units row and omitted by list-directed `.txt` units output).
 
 [Back to the channel nutrient and sediment budget schema](channel-nutrient-sediment-budget.md).

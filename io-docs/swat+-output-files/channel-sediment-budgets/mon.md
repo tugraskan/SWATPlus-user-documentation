@@ -1,15 +1,13 @@
 ---
-description: "Reporting date"
+description: "Calendar month for the reporting row."
 ---
 
 # mon
 
-**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L19)).
+**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L19); [writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_chanbud_output.f90#L19-L68)).
 
-In this output table, `mon` is one of the fields described as: Reporting date.
+Calendar month (1–12) on which the row is written. For `_yr` and `_aa` files, this is the month of the final simulated day in that year or simulation.
 
-This field has no physical unit in the output table.
-
-The same printed heading can appear in daily, monthly, yearly, and average-annual variants of this family. The reporting interval changes the row period; this page does not infer a total-versus-average rule beyond what the family output and source establish.
+**Unit:** None (`n/a`; blank in `.csv` units row and omitted by list-directed `.txt` units output).
 
 [Back to the channel nutrient and sediment budget schema](channel-nutrient-sediment-budget.md).

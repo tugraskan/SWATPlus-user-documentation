@@ -4,7 +4,7 @@ description: "Use/treatment name with variant-specific positions"
 
 # name
 
-**Code references:** `om_use_name(iuse)` and `om_treat_name(itrt)` ([name arrays](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_module.f90#L217)). These are the names selected by the use/treatment output indices; the field has no physical unit.
+**Code references:** `om_use_name(iuse)` and `om_treat_name(itrt)` ([name arrays](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_module.f90#L217-L218)). These arrays are populated from `om_use.wal` and `om_treat.wal` ([use names](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/om_use_read.f90#L40-L44), [treatment names](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/om_treat_read.f90#L39-L43)) and indexed by the object loop counters `iuse` (`1..wuses`) and `itrt` (`1..wtps`) rather than `wuse(iuse)%name` and `wtp(itrt)%name`; if `wuses` or `wtps` exceeds the number of records in `om_use.wal` / `om_treat.wal`, the write indexes out of bounds. The field has no physical unit.
 
 | File/row | Actual name position |
 | --- | ---: |

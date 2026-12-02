@@ -4,11 +4,11 @@ icon: angle
 
 # 1:1.1.2 Solar Declination
 
-Solar declination, $$\delta$$, is the latitude where the Sun is directly overhead at solar noon. It is near zero at the equinoxes and reaches roughly $$\pm23.5^\circ$$ at the solstices. A simple formula from Perrin de Brichambaut (1975), as given in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf), is:
+Solar declination, $\delta$, is the latitude where the Sun is directly overhead at solar noon. It is near zero at the equinoxes and reaches roughly $\pm 23.5^\circ$ at the solstices. A simple formula from Perrin de Brichambaut (1975), as given in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf), is:
 
-$$\delta=\sin^{-1}\!\left[0.4\sin\left(\frac{2\pi(d_n-82)}{365}\right)\right]$$                                                                                                       1:1.1.2
+$$\delta=\sin^{-1}\!\left[0.4\sin\left(\frac{2\pi(d_n-82)}{365}\right)\right] \qquad \text{1:1.1.2}$$
 
-Here $$\delta$$ is in radians and $$d_n$$ is the day of year. The offset $$d_n-82$$ is inside the sine argument.
+where $\delta$ is the solar declination ($\text{rad}$) and $d_n$ is the day of year ($\text{d}$), with the offset $d_n - 82$ inside the sine argument. See **Source Code Implementation** below for the SWAT+ constants and input mappings.
 
 ### Source Code Implementation
 

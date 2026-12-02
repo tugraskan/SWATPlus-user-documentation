@@ -4,11 +4,11 @@ icon: people-arrows
 
 # 1:1.1.1 Distance between Earth and Sun
 
-The mean Earth–Sun distance is about $$1.496\times10^8$$ km, or one astronomical unit (AU). Because the orbit is elliptical, the distance varies through the year. Incoming solar radiation varies approximately with the inverse square of that distance. For most engineering applications, a simple expression used by Duffie and Beckman (1980) is adequate. The [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) gives it for the Earth–Sun distance factor, $$E_0$$, also called the eccentricity correction factor:
+The mean Earth–Sun distance is about $1.496 \times 10^8\ \text{km}$, or one astronomical unit ($\text{AU}$). Because the orbit is elliptical, the distance varies through the year. Incoming solar radiation varies approximately with the inverse square of that distance. For most engineering applications, a simple expression used by Duffie and Beckman (1980) is adequate. The [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) gives it for the Earth–Sun distance factor, $E_0$, also called the eccentricity correction factor:
 
-$$E_0=\left(\frac{r_0}{r}\right)^2\approx 1+0.033\cos\left(\frac{2\pi d_n}{365}\right)$$                                                                                              1:1.1.1
+$$E_0=\left(\frac{r_0}{r}\right)^2\approx 1+0.033\cos\left(\frac{2\pi d_n}{365}\right) \qquad \text{1:1.1.1}$$
 
-Here $$r_0$$ is the mean Earth–Sun distance, $$r$$ is the distance on the day being calculated, and $$d_n$$ is the day of year. SWAT+ uses the actual day of year, including day 366 in leap years, while the approximation keeps a fixed 365-day scale. It does not force February to have 28 days.
+where $r_0$ is the mean Earth–Sun distance ($\text{AU}$ or $\text{km}$), $r$ is the Earth–Sun distance on day $d_n$ ($\text{AU}$ or $\text{km}$), and $d_n$ is the day of year ($\text{d}$). SWAT+ uses the actual day of year, including day 366 in leap years, while the approximation keeps a fixed 365-day scale without forcing February to have 28 days. See **Source Code Implementation** below for the SWAT+ constants and input mappings.
 
 ### Source Code Implementation
 

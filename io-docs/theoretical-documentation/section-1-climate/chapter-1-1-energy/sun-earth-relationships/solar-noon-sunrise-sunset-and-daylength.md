@@ -1,26 +1,26 @@
 # 🌄 1:1.1.3 Solar Noon, Sunrise, Sunset, and Daylength
 
-The solar zenith angle, $$\theta_z$$, is the angle between the Sun's rays and the vertical at an observer's location. Solar noon is when that angle is smallest for the day (Figure 1:1-1).
+The solar zenith angle, $\theta_z$, is the angle between the Sun's rays and the vertical at an observer's location. Solar noon is when that angle is smallest for the day (Figure 1:1-1).
 
 ![Figure 1:1-1 Diagram illustrating the solar zenith angle](../../../../.gitbook/assets/Figure_1.png)
 
-For latitude $$\phi$$ and solar declination $$\delta$$, the relationship is
+For latitude $\phi$ and solar declination $\delta$, the relationship is:
 
-$$\cos\theta_z=\sin\delta\sin\phi+\cos\delta\cos\phi\cos(\omega t)$$                                                                                                       1:1.1.3
+$$\cos\theta_z=\sin\delta\sin\phi+\cos\delta\cos\phi\cos(\omega t) \qquad \text{1:1.1.3}$$
 
-Here $$\omega$$ is Earth's angular rotation rate, approximately 0.2618 rad/h, and $$t$$ is time relative to solar noon. Following the sign convention of the earlier SWAT theory, $$t=0$$ at solar noon, is positive in the morning, and is negative in the evening. These are solar-time offsets, not civil clock times.
+where $\theta_z$ is the solar zenith angle ($\text{rad}$), $\delta$ is the solar declination ($\text{rad}$), $\phi$ is the geographic latitude ($\text{rad}$), $\omega \approx 0.2618\ \text{rad h}^{-1}$ is Earth's angular rotation rate, and $t$ is time relative to solar noon ($\text{h}$). Following the sign convention of the earlier SWAT theory, $t = 0$ at solar noon, is positive in the morning, and is negative in the evening; these are solar-time offsets rather than civil clock times.
 
-Sunrise and sunset are symmetric around solar noon in this relationship. Their time offsets are
+Sunrise and sunset are symmetric around solar noon in this relationship. Their solar-time offsets are:
 
-$$T_{SR}=+\frac{\cos^{-1}(-\tan\delta\tan\phi)}{\omega}$$                                                                                                                1:1.1.4
+$$T_{SR}=+\frac{\cos^{-1}(-\tan\delta\tan\phi)}{\omega} \qquad \text{1:1.1.4}$$
 
-$$T_{SS}=-\frac{\cos^{-1}(-\tan\delta\tan\phi)}{\omega}$$                                                                                                                  1:1.1.5
+$$T_{SS}=-\frac{\cos^{-1}(-\tan\delta\tan\phi)}{\omega} \qquad \text{1:1.1.5}$$
 
-The total daylength is
+where $T_{SR}$ is the sunrise offset ($\text{h}$) and $T_{SS}$ is the sunset offset ($\text{h}$). The total daylength is:
 
-$$T_{DL}=\frac{2\cos^{-1}(-\tan\delta\tan\phi)}{\omega}$$                                                                                                              1:1.1.6
+$$T_{DL}=\frac{2\cos^{-1}(-\tan\delta\tan\phi)}{\omega} \qquad \text{1:1.1.6}$$
 
-At high latitudes on some days, $$-\tan\delta\tan\phi$$ falls outside the range from -1 to 1. The model then assigns the hour-angle magnitude $$h$$ a value of 0 for polar night or approximately $$\pi$$ for polar day, giving about 0 or 24 hours of daylight.
+where $T_{DL}$ is the daylength ($\text{h}$). At high latitudes on some days, $-\tan\delta\tan\phi$ falls outside the range from $-1$ to $1$. The model then assigns the hour-angle magnitude $h$ a value of $0$ for polar night or $\pi$ for polar day, giving $0$ or $24$ hours of daylight. See **Source Code Implementation** below for the SWAT+ constants, polar-day bounds, minimum annual daylength calculation, and input mappings.
 
 ### Source Code Implementation
 

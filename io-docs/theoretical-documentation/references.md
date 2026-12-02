@@ -16,6 +16,8 @@ Arabi M, Frankenberger JR, Engel BE, Arnold JG. 2008. Representation of agricult
 
 Arnold, J.G., P.M. Allen, and G. Bernhardt. 1993. A comprehensive surface-groundwater flow model. J. Hydrol. 142:47-69.
 
+Arnold, J.G., P.M. Allen, M. Volk, J.R. Williams, and D.D. Bosch. 2010. Assessment of different representations of spatial variability on SWAT model performance. _Transactions of the ASABE_ 53(5):1433–1443. doi:10.13031/2013.34913.
+
 Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. 1998. Large area hydrologic modeling and assessment: Part I. Model development. J. American Water Resources Assoc. 34:73-89.
 
 Arnold, J.G. and J.R. Williams. 1995. SWRRB—A watershed scale model for soil and water resources management. p. 847-908. _In_ V.P. Singh (ed) Computer models of watershed hydrology. Water Resources Publications.
@@ -35,6 +37,8 @@ Barnard, J.D. 1948. Heat units as a measure of canning crop maturity. The Canner
 Barrow, N.J. and T.C. Shaw. 1975. The slow reactions between soil and anions. 2. Effect of time and temperature on the decrease in phosphate concentration in soil solution. Soil Sci. 119:167-177.
 
 Bengston, L. 1981. Snowmelt-generated runoff in urban areas. p. 444-451. _In_ B.C. Yen (ed.) Urban stormwater hydraulics and hydrology: proceedings of the Second International Conference on Urban Storm Drainage, held at Urbana, Illinois, USA, 15-19 June 1981. Water Resources Publications, Littleton, CO.
+
+Bieger, K., J.G. Arnold, H. Rathjens, M.J. White, D.D. Bosch, P.M. Allen, M. Volk, and R. Srinivasan. 2017. Introduction to SWAT+, a completely restructured version of the Soil and Water Assessment Tool. _Journal of the American Water Resources Association_ 53(1):115–130. doi:10.1111/1752-1688.12482.
 
 Bond, C., Maguire, R., and Havlin, J. (2006). "Change in soluble phosphorus in soils following fertilization is dependent on initial Mehlich-3 phosphorus." _J. Environ. Qual._, 35(5), 1818.
 
@@ -62,7 +66,7 @@ Brunt, D. 1932. Notes on radiation in the atmosphere. Quart. J. Roy. Meteorol. S
 
 Brunt, D. 1952. Physical and dynamical meteorology, 2nd ed. University Press, Cambridge.
 
-Brutsaert, W. 1975. Comments on surface roughness parameters and the height of dense vegetation. J. Meterol. Soc. Japan 53:96-97.
+Brutsaert, W. 1975. Comments on surface roughness parameters and the height of dense vegetation. J. Meteorol. Soc. Japan 53:96-97.
 
 Bruun, S. and J. Luxhoi, 2006. Letter to the Editor on “Can incubations be use to measure meaningful pools of soil organic matter? Soil Sci Soc Am J, 70:2164.
 
@@ -124,9 +128,13 @@ Easterling, W.E., N.J. Rosenburg, M.S. McKenney, C.A. Jones, P.T. Dyke, and J.R.
 
 Eaton, B. C. and R. G. Millar.  2004.  Optimal alluvial channel width under a bank stability constraint.  Geomorphology, 62:35-45.
 
+Edinger, J.E., D.K. Brady, and J.C. Geyer. 1974. Heat exchange and transport in the environment. Report No. 14, Cooling Water Discharge Research Project (RP-49), Electric Power Research Institute Publication No. 74-049-00-3, Palo Alto, CA.
+
 Einstein, H.A. 1965. Final Report Spawning Grounds. U. of California, Hydr. Eng. Lab., 16p.
 
 Engman, E.T. 1983. Roughness coefficients for routing surface runoff. Proc. Spec. Conf. Frontiers of Hydraulic Engineering.
+
+Ficklin, D.L., Y. Luo, I.T. Stewart, and E.P. Maurer. 2012. Development and application of a hydroclimatological stream temperature model within the Soil and Water Assessment Tool. _Water Resources Research_ 48(1):W01511. doi:10.1029/2011WR011256.
 
 Fiering, M.B. 1967. Streamflow synthesis. Harvard University Press, Cambridge.
 
@@ -157,8 +165,6 @@ Hargreaves, G.L., G.H. Hargreaves, and J.P. Riley. 1985. Agricultural benefits f
 Hargreaves, G.H. and Z.A. Samani. 1982. Estimating potential evapotranspir-ation. Tech. Note, J. Irrig. and Drain. Engr. 108(3):225-230.
 
 Hargreaves, G.H. and Z.A. Samani. 1985. Reference crop evapotranspiration from temperature. Applied Engineering in Agriculture 1:96-99.
-
-Hargreaves, G.L., G.H. Hargreaves, and J.P. Riley. 1985. Agricultural benefits for Senegal River Basin. J. Irrig. and Drain. Engr. 111(2):113-124.
 
 Harmel D, Potter S, Ellis P, Reckhow K, Green C. 2006. Compilation of measured nutrient load data for agricultural land uses in the United States. _Journal of the American Water Resources Association_ 42(5): 1163-1178.
 
@@ -192,6 +198,8 @@ Jensen, M.E. (ed.) 1974. Consumptive use of water and irrigation water requireme
 
 Jensen, M.E., R.D. Burman, and R.G. Allen (ed). 1990. Evapotranspiration and irrigation water requirements. ASCE Manuals and Reports on Engineering Practice No. 70, ASCE, N.Y.
 
+Jeong, J., N. Kannan, J.G. Arnold, R. Glick, L. Gosselink, and R. Srinivasan. 2010. Development and integration of sub-hourly rainfall–runoff modeling capability within a watershed model. _Water Resources Management_ 24(15):4505–4527. doi:10.1007/s11269-010-9670-4.
+
 Johnson, K.H. 1977. A predictive method for ground water levels. Master’s Thesis, Cornell University, Ithica, N.Y.
 
 Jones, C.A. 1983. A survey of the variability in tissue nitrogen and phosphorus concentrations in maize and grain sorghum. Field Crops Res. 6:133-147.
@@ -223,6 +231,8 @@ Lane, L.J. 1982. Distributed model for small semi-arid watersheds. J. Hydraulic 
 Lane, L.J. 1983. Chapter 19: Transmission Losses. p.19-1–19-21. _In_ Soil Conservation Service. National engineering handbook, section 4: hydrology. U.S. Government Printing Office, Washington, D.C.
 
 Larson, L.L., and E.L. Peck. 1974. Accuracy of precipitation measurements for hydrologic modeling. Water Resources Research 10:857-863.
+
+Lawrence, M.G. 2005. The relationship between relative humidity and the dewpoint temperature in moist air: A simple conversion and applications. _Bull. Amer. Meteor. Soc._ 86(2):225–234. doi:10.1175/BAMS-86-2-225.
 
 Lee KH, Isenhart TM, Schultz RC, Mickelson SK. 2000. Multispecies riparian buffers trap sediment and nutrients during rainfall simulations. _Journal of Environmental Quality_ 29(4): 1200-1205.
 
@@ -298,6 +308,8 @@ Nicks, A.D. 1974. Stochastic generation of the occurrence, pattern and location 
 
 Nicks, A.D., L.J. Lane, and G.A. Gander. 1995. Chapter 2: Weather generator. p. 2.1-2.22. _In_ D.C. Flanagan and M.A. Nearing (ed.) USDA-Water Erosion Prediction Project: Hillslope profile and watershed model documentation. NSERL Report #10, National Soil Erosion Research Laboratory, West Lafayette, IN.
 
+Noa-Yarasca, E., M. Babbar-Sebens, and C. Jordan. 2023. An improved model of shade-affected stream temperature in Soil & Water Assessment Tool. _Hydrology and Earth System Sciences_ 27(3):739–759. doi:10.5194/hess-27-739-2023.
+
 Northern Virginia Planning District Commission. 1979. Guidebook for screening urban nonpoint pollution management strategies: a final report prepared for Metropolitan Washington Council of Governments. Northern Virginia Planning District Commission, Falls Church, VA.
 
 Nürnberg, G.K. 1984. The prediction of internal phosphorus load in lakes with anoxic hypolimnia. Limnol. Oceanogr. 29:111-124.
@@ -320,11 +332,13 @@ Parton, W.J., J.W.B. Stewart, and C.V. Cole. 1988. Dynamics of C, N, P and S in 
 
 Paul E.A., S.J. Morris, R.T. Conant, and A.F. Plante, 2006. Does the acid hydrolysis-incubation method measure meaningful soil organic carbon pools? Soil Sci. Soc. Am. J. 70:1023–1035.
 
-Pemberton, E. L. and J. M. Lara.  1971.  A procedure to determine sediment deposition in a settling basin.  Section E: Intake Works and Desilting Basins.  Sedimentation Section, Division of Planning Coordination, Bureau of Reclamation, U. S. Department of the Interior.&#x20;
+Pemberton, E. L. and J. M. Lara.  1971.  A procedure to determine sediment deposition in a settling basin.  Section E: Intake Works and Desilting Basins.  Sedimentation Section, Division of Planning Coordination, Bureau of Reclamation, U. S. Department of the Interior.
 
 Penman, H.L. 1956. Evaporation: An introductory survey. Netherlands Journal of Agricultural Science 4:7-29.
 
 Perrin de Brichambaut, Chr. 1975. Cahiers A.F.E.D.E.S., supplément au no 1. Editions Européennes Thermique et Industrie, Paris.
+
+Peters, K., J. Kiesel, I. Oswald, B. Guse, E. Noa-Yarasca, J.G. Arnold, J.M. Osorio Leyton, K. Bieger, and N. Fohrer. 2025. The integration of hydrological and heat exchange processes improves stream temperature simulations in an ecohydrological model. _Hydrological Processes_ 39(4):e70059. doi:10.1002/hyp.70059.
 
 Phillips, E.E. 1950. Heat summation theory as applied to canning crops. The
 
@@ -402,6 +416,8 @@ Stricker, H. and W. Brutsaert. 1978. Actual evapotranspiration over summer perio
 
 Szeicz, G. 1974. Solar radiation for plant growth. J. Appl. Ecol. 11:617-636.
 
+Tessema, S.M., S.W. Lyon, S.G. Setegn, and U. Mörtberg. 2014. Effects of different retention parameter estimation methods on the prediction of surface runoff using the SCS curve number method. _Water Resources Management_ 28(10):3241–3254. doi:10.1007/s11269-014-0674-3.
+
 Tetens, O. 1930. Uber einige meteorologische Begriffe. Z. Geophys. 6:297-309.
 
 Thomann, R.V. and J.A. Mueller. 1987. Principles of surface water quality modeling and control. Harper & Row Publishers, New York.
@@ -474,8 +490,8 @@ Wischmeier, W.H., and D.D. Smith. 1978. Predicting rainfall losses: A guide to c
 
 Wright, J.L. and M.E. Jensen. 1972. Peak water requirements of crops in Southern Idaho. J. Irrig. and Drain. Div., ASCE, 96(IR1):193-201.
 
+Xu, Y.D., B.J. Fu, C.S. He, and G.Y. Gao. 2012. Watershed discretization based on multiple factors and its application in the Chinese Loess Plateau. _Hydrology and Earth System Sciences_ 16(1):59–68. doi:10.5194/hess-16-59-2012.
+
 Yang, C. T.  1996.  Sediment Transport Theory and practice.  The McGraw-Hill Companies, Inc., New York.
 
 Zanini, L., Robertson, W. D., Ptacek, C. J., Schiff, S. L., and Mayer, T. (1998). "Phosphorus characterization in sediments impacted by septic effluent at four sites in central Canada." _Journal of Contaminant Hydrology_, 33(3-4), 405-429.
-
-&#x20;

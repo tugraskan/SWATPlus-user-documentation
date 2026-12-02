@@ -1,0 +1,12 @@
+root: ./
+structure:
+  readme: README.md
+  summary: SUMMARY.md
+redirects:
+  theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.2-hourly-air-temperature.md: theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.1-daily-air-temperature.md
+  theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1-4-wind-speed.md: theoretical-documentation/section-1-climate/chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md
+  theoretical-documentation/section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-bands.md: theoretical-documentation/section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md
+  theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/2.1.3.2-runoff-coefficient.md: theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/README.md
+  theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/2-1.3.3-rainfall-intensity.md: theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/README.md
+  theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/2-1.3.4-modified-rational-formula.md: theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/2-1.3.4-peak-rate-options.md
+  theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.5-transmission-losses.md: theoretical-documentation/section-7-main-channel-processes/water-routing/transmission-losses.md

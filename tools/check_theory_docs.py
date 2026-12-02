@@ -16,6 +16,7 @@ Checks:
 - badUrls: swatplus GitHub blob links not pinned to --commit (unless --allow-other-commits)
 - badLines: linked source files missing or line ranges out of bounds at --commit
 - unlisted: pages under io-docs/ missing from io-docs/SUMMARY.md
+- topCodeLeak: source/input/bug specifics above 'Source Code Implementation' (unless --allow-top-code)
 """
 import argparse
 import json
@@ -39,6 +40,22 @@ CHECKS = (
     "badUrls",
     "badLines",
     "unlisted",
+    "topCodeLeak",
+)
+
+TOP_SRC_HDR = re.compile(r"^#{2,3}\s+Source Code Implementation\b", re.M | re.I)
+TOP_LEAK_PATTERNS = (
+    ("f90", re.compile(r"\.f90(?:\.in)?\b")),
+    ("githubUrl", re.compile(r"github\.com/swat-model/swatplus")),
+    ("intro1Link", re.compile(r"introduction-1/")),
+    ("structAccess", re.compile(r"`[^`\n]*[A-Za-z_)\]]%[A-Za-z_][^`\n]*`")),
+    (
+        "inputFilename",
+        re.compile(
+            r"\b[\w-]+\.(?:bsn|hyd|cli|sim|sol|lum|wet|con|dat|hru|wgn|pcp|tmp|slr|hmd|wnd|pet|sno|urb|cha|shf|ini|sch)\b"
+        ),
+    ),
+    ("modelIssues", re.compile(r"MODEL_ISSUES\.md")),
 )
 
 LINK = re.compile(r"\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+\"[^\"]*\")?\s*\)")
@@ -133,6 +150,17 @@ def check_page(page, args, listed, cache, commit_cache=None):
     if listed is not None and page.name != "SUMMARY.md" and DOCS in page.parents and page not in listed:
         yield "unlisted", "not in io-docs/SUMMARY.md"
 
+    if not args.allow_top_code and "theoretical-documentation" in page.parts and page.name != "references.md":
+        hdr = TOP_SRC_HDR.search(text)
+        top = text[: hdr.start()] if hdr else text
+        short_sha = args.commit[:8]
+        if short_sha in top:
+            yield "topCodeLeak", f"sha ({short_sha})"
+        for label, pat in TOP_LEAK_PATTERNS:
+            found = pat.search(top)
+            if found:
+                yield "topCodeLeak", f"{label} ({found.group(0)})"
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -146,6 +174,11 @@ def main():
         "--allow-other-commits",
         action="store_true",
         help="allow links pinned to other 40-char commits",
+    )
+    parser.add_argument(
+        "--allow-top-code",
+        action="store_true",
+        help="skip checking for source/input specifics above Source Code Implementation",
     )
     parser.add_argument("--json", action="store_true", help="print summary counts as JSON")
     args = parser.parse_args()

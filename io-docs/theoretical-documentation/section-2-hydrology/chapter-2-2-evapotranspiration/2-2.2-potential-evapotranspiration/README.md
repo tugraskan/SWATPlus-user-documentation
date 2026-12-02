@@ -1,7 +1,55 @@
 # 2:2.2 Potential Evapotranspiration
 
-Potential evapotranspiration (PET) was a concept originally introduced by Thornthwaite (1948) as part of a climate classification scheme. He defined PET is the rate at which evapotranspiration would occur from a large area uniformly covered with growing vegetation that has access to an unlimited supply of soil water and that was not exposed to advection or heat storage effects. Because the evapotranspiration rate is strongly influenced by a number of vegetative surface characteristics, Penman (1956) redefined PET as “the amount of water transpired ... by a short green crop, completely shading the ground, of uniform height and never short of water”. Penman used grass as his reference crop, but later researchers (Jensen et al., 1990) have suggested that alfalfa at a height of 30 to 50 cm may be a more appropriate choice.
+Potential evapotranspiration (PET) was a concept originally introduced by Thornthwaite (1948) as part of a climate classification scheme. He defined PET as the rate at which evapotranspiration would occur from a large area uniformly covered with growing vegetation that has access to an unlimited supply of soil water and that was not exposed to advection or heat storage effects. Because the evapotranspiration rate is strongly influenced by a number of vegetative surface characteristics, Penman (1956) redefined PET as "the amount of water transpired ... by a short green crop, completely shading the ground, of uniform height and never short of water". Penman used grass as his reference crop, but later researchers (Jensen et al., 1990) have suggested that alfalfa at a height of 30 to 50 cm may be a more appropriate choice.
 
-Numerous methods have been developed to estimate PET. Three of these methods have been incorporated into SWAT+: the Penman-Monteith method (Monteith, 1965; Allen, 1986; Allen et al., 1989), the Priestley-Taylor method (Priestley and Taylor, 1972) and the Hargreaves method (Hargreaves et al., 1985). The model will also read in daily PET values if the user prefers to apply a different potential evapotranspiration method.
+Numerous methods have been developed to estimate PET. Three of these methods have been incorporated into SWAT+: the Penman-Monteith method (Monteith, 1965; Allen, 1986; Allen et al., 1989), the Priestley-Taylor method (Priestley and Taylor, 1972) and the Hargreaves method (Hargreaves et al., 1985). The model can also use daily measured or estimated PET values supplied as external station records.
 
 The three PET methods included in SWAT+ vary in the amount of required inputs. The Penman-Monteith method requires solar radiation, air temperature, relative humidity and wind speed. The Priestley-Taylor method requires solar radiation, air temperature and relative humidity. The Hargreaves method requires air temperature only.
+
+See **Source Code Implementation** below for the PET method selector, HRU scaling coefficient, and current implementation notes.
+
+### Source Code Implementation
+
+[`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L115-L280) dispatches on [`pet` in `codes.bsn`](../../../../introduction-1/basin-1/codes.bsn/pet.md) (`bsn_cc%pet`):
+
+* `0` (default): Priestley–Taylor method (Section 2:2.2.2).
+* `1`: Penman–Monteith method (Section 2:2.2.1), which also computes maximum plant transpiration `ep_max`.
+* `2`: Hargreaves method (Section 2:2.2.3).
+* `3`: Station PET `wst(iwst)%weat%pet` (Section 2:2.2.4; note that [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210) unconditionally overwrites `wst(iwst)%weat%pet` with Hargreaves PET in `43ce5456`).
+
+After the `select case` block, [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L280) multiplies the HRU potential evapotranspiration by the HRU PET coefficient `pet_co`:
+
+$$E_o = c_{\text{pet}} \cdot E_{o,\text{base}}$$                                                                                                                  2:2.2.S1
+
+where $E_o$ (`pet_day`) is the adjusted HRU potential evapotranspiration (`mm d^-1`), $c_{\text{pet}}$ (`hru(j)%hyd%pet_co`) is the dimensionless PET multiplier from [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md), and $E_{o,\text{base}}$ is the method-specific PET before scaling (`mm d^-1`).
+
+During HRU initialization in [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81), `pet_co` values below `1.e-6` are set to `1.`, and values in `[1.e-6, 0.01)` are divided by `0.0023` for compatibility with legacy `harg_pet` coefficient inputs.
+
+From [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L280) and [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81):
+
+```fortran
+      pet_day = hru(j)%hyd%pet_co * pet_day
+```
+
+```fortran
+        hru(ihru)%hyd%pet_co = hyd_db(ihyd_db)%pet_co
+        !! changing hrg_pet to pet_co - works for old harg_pet input and new pet_co 
+        if (hru(ihru)%hyd%pet_co < 1.e-6) then
+          hru(ihru)%hyd%pet_co = 1.
+        else
+          if (hru(ihru)%hyd%pet_co < 0.01) then
+            hru(ihru)%hyd%pet_co = hru(ihru)%hyd%pet_co / .0023
+          end if
+        end if
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| PET method selector | `bsn_cc%pet` | [`pet` in `codes.bsn`](../../../../introduction-1/basin-1/codes.bsn/pet.md) |
+| $c_{\text{pet}}$ | `hru(j)%hyd%pet_co` | [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md) |
+| $E_o$ | `pet_day` | Calculated HRU potential evapotranspiration (`mm d^-1`) |
+
+### Related literature
+
+* Thornthwaite (1948), Penman (1956), Jensen et al. (1990), Monteith (1965), Allen (1986), Allen et al. (1989), Priestley and Taylor (1972), Hargreaves et al. (1985) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* `pet_co` initialization thresholds (`< 1.e-6 -> 1.`, `< 0.01 -> / 0.0023`) — *Code-only safeguard*.

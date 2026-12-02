@@ -4,19 +4,75 @@ The SCS runoff equation is an empirical model that came into common use in the 1
 
 The SCS curve number equation is (SCS, 1972):
 
-$$Q_{surf}=\frac{(R_{day}-I_a)^2}{(R_{day}-I_a+S)}$$                                                                                                                                              2:1.1.1
+$$Q_{\text{surf}}=\frac{(R_{\text{day}}-I_a)^2}{(R_{\text{day}}-I_a+S)} \qquad \text{2:1.1.1}$$
 
-where $$Q_{surf}$$ is the accumulated runoff or rainfall excess (mm H$$_2$$O), $$R_{day}$$ is the rainfall depth for the day (mm H$$_2$$O), $$I_a$$ is the initial abstractions which includes surface storage, interception and infiltration prior to runoff (mm H$$_2$$O), and $$S$$ is the retention parameter (mm H$$_2$$O). The retention parameter varies spatially due to changes in soils, land use, management and slope and temporally due to changes in soil water content. The retention parameter is defined as:
+where $Q_{\text{surf}}$ is the accumulated runoff or rainfall excess (mm H2O), $R_{\text{day}}$ is the rainfall depth for the day (mm H2O), $I_a$ is the initial abstractions which includes surface storage, interception and infiltration prior to runoff (mm H2O), and $S$ is the retention parameter (mm H2O). The retention parameter varies spatially due to changes in soils, land use, management and slope and temporally due to changes in soil water content. The retention parameter is defined as:
 
-$$S=25.4(\frac{1000}{CN}-10)$$                                                                                                                                           2:1.1.2
+$$S=25.4\left(\frac{1000}{CN}-10\right) \qquad \text{2:1.1.2}$$
 
-where $$CN$$ is the curve number for the day. The initial abstractions, $$I_a$$, is commonly approximated as $$0.2S$$ and equation 2:1.1.1 becomes
+where $CN$ is the curve number for the day. The initial abstraction, $I_a$, is commonly approximated as $0.2S$ and equation 2:1.1.1 becomes:
 
-$$Q_{surf}=\frac{(R_{day}-0.2S)^2}{(R_{day}+0.8S)}$$                                                                                                                                             2:1.1.3
+$$Q_{\text{surf}}=\frac{(R_{\text{day}}-0.2S)^2}{(R_{\text{day}}+0.8S)} \qquad \text{2:1.1.3}$$
 
-Runoff will only occur when $$R_{day}> I_a$$. A graphical solution of equation 2:1.1.3 for different curve number values is presented in Figure 2:1-1.
-
-
+where $Q_{\text{surf}}$ is the surface runoff (mm H2O), $R_{\text{day}}$ is the daily rainfall depth (mm H2O), and $S$ is the retention parameter (mm H2O). Runoff will only occur when $R_{\text{day}} > I_a$. A graphical solution of equation 2:1.1.3 for different curve number values is presented in Figure 2:1-1.
 
 <figure><img src="../../../../.gitbook/assets/Figure2.1.1.png" alt=""><figcaption><p>Figure 2:1-1: Relationship of runoff to rainfall in SCS curve number method.</p></figcaption></figure>
 
+## Urban Impervious Areas
+
+When an HRU includes urban land use with directly connected impervious cover, SWAT+ computes runoff separately for the pervious fraction using the daily curve number $CN$ and for the directly connected impervious fraction using a fixed impervious curve number $CN_{\text{imp}} = 98$, then blends the two runoff depths:
+
+$$Q_{\text{surf}} = (1 - f_{\text{imp,dc}})\,Q_{\text{perv}} + f_{\text{imp,dc}}\,Q_{\text{imp}} \qquad \text{2:S1.2}$$
+
+where $Q_{\text{surf}}$ is the composite HRU surface runoff (mm H2O), $f_{\text{imp,dc}}$ is the fraction of the HRU that is directly connected impervious area, $Q_{\text{perv}}$ is runoff from the pervious curve number $CN$ (mm H2O), and $Q_{\text{imp}}$ is runoff evaluated from equation 2:1.1.3 with $CN_{\text{imp}} = 98$ (mm H2O). See **Source Code Implementation** below for subroutine details, input mappings, and numerical thresholds.
+
+## Source Code Implementation
+
+When [gampt](../../../../introduction-1/basin-1/codes.bsn/gampt.md) is `0`, [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L45-L62) calls `sq_dailycn` and, whenever `precip_eff > 0.1` mm, invokes [`sq_volq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_volq.f90#L23-L27) and [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55). When an HRU has an urban land-use link (`urb_lu > 0`), `sq_daycn.f90` blends pervious runoff with directly connected impervious runoff using [frac\_dc\_imp](../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb`. In SWAT+, $R_{\text{day}}$ in equations 2:1.1.1 and 2:1.1.3 is replaced by effective precipitation `precip_eff`, which includes snowmelt from [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L80) and landscape surface run-on from [`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rls_routesurf.f90#L33). After `sq_volq`, if `surfq(j) > 0` and [crack](../../../../introduction-1/basin-1/codes.bsn/crack.md) (`bsn_cc%crk`) is `1`, [`sq_crackflow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_crackflow.f90#L34-L38) subtracts crack volume, and `surface.f90` adds irrigation runoff `irrig(j)%runoff`. Note that `sq_daycn.f90` hardcodes `cnimp = 98.` rather than reading `urbcn2` from `urban.urb`.
+
+| Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| 2:1.1.1–2:1.1.3 | Direct, substituting `precip_eff` for $R_{\text{day}}$ and skipping the calculation when `precip_eff <= 0.1` mm (`25400./cnday(j) - 254.` equals $25.4(1000/CN - 10)$). |
+| 2:S1.2 | Direct urban impervious blending in `sq_daycn.f90` using hardcoded `cnimp = 98.` and `urbdb(ulu)%fcimp`. |
+
+The runoff calculation in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55) is:
+
+```fortran
+      r2 = 25400. / cnday(j) - 254.
+      bb = .2 * r2
+      pb = precip_eff - bb
+
+      surfq(j) = 0.
+      if (pb > 0.) then
+        surfq(j) = pb * pb / (precip_eff + .8 * r2)
+      end if
+
+      if (hru(j)%luse%urb_lu > 0) then
+        surfqimp = 0.
+        cnimp = 98.
+        r2 = 25400. / cnimp - 254.
+        bb = .2 * r2
+        pb = precip_eff - bb
+        if (pb > 0.) then
+          surfqimp = pb * pb / (precip_eff + .8 * r2)
+        end if
+        ulu = hru(j)%luse%urb_lu
+        surfq(j) = surfq(j) * (1. - urbdb(ulu)%fcimp) +                 &                 
+                                          surfqimp * urbdb(ulu)%fcimp
+      end if
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Curve number method switch | `bsn_cc%gampt == 0` | [gampt](../../../../introduction-1/basin-1/codes.bsn/gampt.md) in `codes.bsn` |
+| Effective precipitation | `precip_eff` | [pcp.cli](../../../../introduction-1/climate/pcp.cli-and-precipitation-data-files.md), snowmelt (`sq_snom.f90`), and run-on (`rls_routesurf.f90`) |
+| Daily curve number ($CN$) | `cnday(j)` | Calculated in `sq_dailycn.f90` from [cntable.lum](../../../../introduction-1/landuse-and-management/cntable.lum/README.md) |
+| Urban land-use pointer | `hru(j)%luse%urb_lu` | [urban](../../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) in `landuse.lum` |
+| Directly connected impervious fraction ($f_{\text{imp,dc}}$) | `urbdb(ulu)%fcimp` | [frac\_dc\_imp](../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` |
+| Crack flow reduction | `bsn_cc%crk == 1` | [crack](../../../../introduction-1/basin-1/codes.bsn/crack.md) in `codes.bsn` and [perc\_crk](../../../../introduction-1/soils/soils.sol/perc_crk.md) |
+| Daily surface runoff ($Q_{\text{surf}}$) | `surfq(j)` | Calculated in `sq_daycn.f90` plus `irrig(j)%runoff` in `surface.f90` |
+
+## Related literature
+
+- **Inherited from SWAT 2009:** SCS (1972), Rallison & Miller (1981), SCS Engineering Division (1986), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) document equations `2:1.1.1`–`2:1.1.3`.
+- **Code-only safeguard:** The `precip_eff > 0.1` mm execution gate in `surface.f90` and hardcoded `cnimp = 98.` in `sq_daycn.f90` reflect the current SWAT+ code behavior.

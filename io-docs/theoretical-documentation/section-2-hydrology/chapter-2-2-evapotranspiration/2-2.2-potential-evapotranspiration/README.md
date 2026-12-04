@@ -51,5 +51,5 @@ From [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
 
 ### Related literature
 
-* Thornthwaite (1948), Penman (1956), Jensen et al. (1990), Monteith (1965), Allen (1986), Allen et al. (1989), Priestley and Taylor (1972), Hargreaves et al. (1985) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* Thornthwaite (1948), Penman (1956), Jensen et al. (1990), Monteith (1965), Allen (1986), Allen et al. (1989), Priestley and Taylor (1972), Hargreaves et al. (1985) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
 * `pet_co` initialization thresholds (`< 1.e-6 -> 1.`, `< 0.01 -> / 0.0023`) — *Code-only safeguard*.

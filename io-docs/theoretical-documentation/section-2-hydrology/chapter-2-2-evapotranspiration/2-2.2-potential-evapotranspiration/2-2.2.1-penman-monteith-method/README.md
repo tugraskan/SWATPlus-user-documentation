@@ -74,5 +74,5 @@ From [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
 
 ### Related literature
 
-* Monteith (1965), Jensen et al. (1990) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* Monteith (1965), Jensen et al. (1990) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
 * Non-negative floors (`Max(0., pet_day)` and `if (ep_max < 0.) ep_max = 0.`) and `ep_max = Min(ep_max, pet_day)` — *Code-only safeguard*.

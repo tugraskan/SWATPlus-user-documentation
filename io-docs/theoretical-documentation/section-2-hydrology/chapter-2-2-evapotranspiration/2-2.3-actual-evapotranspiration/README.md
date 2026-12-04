@@ -19,5 +19,5 @@ Finally, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce545
 
 ### Related literature
 
-* Ritchie (1972) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* Ritchie (1972) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
 * Sequential snow/wetland/soil partitioning and `pet > 1.0e-6` guard in `et_act.f90` — *Code-only safeguard*.

@@ -33,4 +33,6 @@ if (w%tmax > hru(j)%sno%melttmp .and. hru(j)%sno_mm > 0.) then
 
 ### Related literature
 
+* [Fontaine et al. (2002)](https://doi.org/10.1016/S0022-1694(02)00029-X), p. 218, equation (5), use the previous snowpack temperature and mean air temperature in the same weighted update.
+
 * **Inherited from SWAT 2009:** Anderson (1976), cited in [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) for Equation 1:2.5.1.

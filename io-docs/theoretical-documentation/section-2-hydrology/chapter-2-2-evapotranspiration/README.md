@@ -27,4 +27,4 @@ From [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613
 
 ### Related literature
 
-* Dingman (1994) — *Inherited from SWAT 2009* (global water-balance context cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* Dingman (1994) — *Inherited from SWAT 2009* (global water-balance context cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).

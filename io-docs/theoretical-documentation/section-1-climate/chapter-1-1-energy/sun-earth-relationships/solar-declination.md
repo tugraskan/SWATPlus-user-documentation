@@ -4,11 +4,11 @@ icon: angle
 
 # 1:1.1.2 Solar Declination
 
-Solar declination, $\delta$, is the latitude where the Sun is directly overhead at solar noon. It is near zero at the equinoxes and reaches roughly $\pm 23.5^\circ$ at the solstices. A simple formula from Perrin de Brichambaut (1975), as given in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf), is:
+The solar declination is the earth's latitude at which incoming solar rays are normal to the earth's surface. The solar declination is zero at the spring and fall equinoxes, approximately +23½° at the northern hemisphere summer solstice, and approximately -23½° at the northern hemisphere winter solstice. A simple formula to calculate solar declination from Perrin de Brichambaut (1975) is:
 
-$$\delta=\sin^{-1}\!\left[0.4\sin\left(\frac{2\pi(d_n-82)}{365}\right)\right] \qquad \text{1:1.1.2}$$
+$$\delta = \sin^{-1} \{0.4\sin [ (2 \pi /365) (d_n - 82) ]\} \qquad \text{1:1.1.2}$$
 
-where $\delta$ is the solar declination ($\text{rad}$) and $d_n$ is the day of year ($\text{d}$), with the offset $d_n - 82$ inside the sine argument. See **Source Code Implementation** below for the SWAT+ constants and input mappings.
+where $\delta$ is the solar declination reported in radians and $d_n$ is the day number of the year.
 
 ### Source Code Implementation
 
@@ -29,3 +29,7 @@ sd = Asin(.4 * Sin((Real(time%day) - 82.) / 58.09))  !!365/2pi = 58.09
 | Day of year $$d_n$$ | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
 | Declination coefficients and scale | `0.4`, `82`, and `58.09` | Built-in constants; not user inputs |
 | Solar declination $$\delta$$ | `sd` | Calculated result in radians; not a user input |
+
+### Changes from SWAT 2009
+
+The description specifies the hemisphere for each solstice. The solar declination equation retains its SWAT 2009 form.

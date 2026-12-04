@@ -2,9 +2,11 @@
 
 Allen, R.G. 1986. A Penman for all seasons. J. Irrig. and Drain Engng., ASCE, 112(4): 348-368.
 
+Allen, R.G. 1996. Assessing integrity of weather data for reference evapotranspiration estimation. _Journal of Irrigation and Drainage Engineering_ 122(2):97–106. [DOI](https://doi.org/10.1061/%28ASCE%290733-9437%281996%29122%3A2%2897%29).
+
 Allen, P.M., J. Arnold, E. Jakubowski. 1999. Prediction of stream channel erosion potential. Environmental and Engineering Geoscience 5:339-351.
 
-Allen, R.G., M.E. Jensen, J.L. Wright, and R.D. Burman. 1989. Operational estimates of evapotranspiration. Agron. J. 81:650-662.
+Allen, R.G., M.E. Jensen, J.L. Wright, and R.D. Burman. 1989. Operational estimates of reference evapotranspiration. _Agronomy Journal_ 81(4):650–662. [doi:10.2134/agronj1989.00021962008100040019x](https://doi.org/10.2134/agronj1989.00021962008100040019x).
 
 American Public Health Association. 1985. Standard methods for the examination of water and wastewater, 16th edition. American Public Health Association, Inc.
 
@@ -18,7 +20,7 @@ Arnold, J.G., P.M. Allen, and G. Bernhardt. 1993. A comprehensive surface-ground
 
 Arnold, J.G., P.M. Allen, M. Volk, J.R. Williams, and D.D. Bosch. 2010. Assessment of different representations of spatial variability on SWAT model performance. _Transactions of the ASABE_ 53(5):1433–1443. doi:10.13031/2013.34913.
 
-Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. 1998. Large area hydrologic modeling and assessment: Part I. Model development. J. American Water Resources Assoc. 34:73-89.
+Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. 1998. Large area hydrologic modeling and assessment: Part I. Model development. J. American Water Resources Assoc. 34:73-89. [DOI](https://doi.org/10.1111/j.1752-1688.1998.tb05961.x).
 
 Arnold, J.G. and J.R. Williams. 1995. SWRRB—A watershed scale model for soil and water resources management. p. 847-908. _In_ V.P. Singh (ed) Computer models of watershed hydrology. Water Resources Publications.
 
@@ -78,7 +80,7 @@ Carslaw, H.S. and J.C. Jaeger. 1959. Conduction of heat in solids. Oxford Univer
 
 Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.
 
-Choi, S.K., Jeong, J., Kim, M.K., 2017. Simulating the Effects of Agricultural Management on Water Quality Dynamics in Rice Paddies for Sustainable Rice Production-Model Development and Validation. Water 9.
+Choi, S.K., J. Jeong, and M.K. Kim. 2017. Simulating the effects of agricultural management on water quality dynamics in rice paddies for sustainable rice production: Model development and validation. _Water_ 9(11):869. [DOI](https://doi.org/10.3390/w9110869).
 
 Chow, V.T. 1959. Open-channel hydraulics. McGraw-Hill, New York.
 
@@ -138,6 +140,8 @@ Ficklin, D.L., Y. Luo, I.T. Stewart, and E.P. Maurer. 2012. Development and appl
 
 Fiering, M.B. 1967. Streamflow synthesis. Harvard University Press, Cambridge.
 
+Fontaine, T.A., T.S. Cruickshank, J.G. Arnold, and R.H. Hotchkiss. 2002. Development of a snowfall–snowmelt routine for mountainous terrain for the Soil Water Assessment Tool (SWAT). _Journal of Hydrology_ 262(1–4):209–223. [DOI](https://doi.org/10.1016/S0022-1694(02)00029-X).
+
 Foster, G.R., L.J. Lane, J.D. Nowlin, J.M. Laflen, and R.A. Young.  1980.  A model to estimate the sediment yield from file-sized areas:  Development of model.  CP-80-10.  Intl. Inst. For Applied Systems Analysis.  A-2361.  Lexenburg, Austria.
 
 Galarneau, E.; Bidleman, T. F.; Blanchard, P. Seasonality and interspecies differences in particle/gas partitioning of PAHs observed by the Integrated Atmospheric Deposition Network (IADN). Atmos. Environ. 2006, 40, 182-197.
@@ -148,7 +152,7 @@ Godwin, D.C., C.A. Jones, J.T. Ritchie, P.L.G. Vlek, and L.G. Youngdahl. 1984. T
 
 Goel, P.K., R.P. Rudra, B. Gharabaghi, S. Das, and N. Gupta. 2004. Pollutants removal by vegetative filter strips planted with different grasses _2004 ASAE/CSAE Annual International Meeting_, August 1-4, 2004, Ottawa, Ontario, Canada. ASAE Publication number 042177.
 
-Green, W.H. and G.A. Ampt. 1911. Studies on soil physics, 1. The flow of air and water through soils. Journal of Agricultural Sciences 4:11-24.
+Green, W.H., and G.A. Ampt. 1911. Studies on soil physics. Part I. The flow of air and water through soils. _The Journal of Agricultural Science_ 4(1):1–24. [DOI](https://doi.org/10.1017/S0021859600001441).
 
 Haltiner, G.J. and F.L. Martin. 1957. Dynamical and physical meteorology. McGraw-Hill, New York.
 
@@ -160,11 +164,11 @@ Hanson, G. J. and A. Simon.  2001.  Erodibility of cohesive streambeds in the lo
 
 Hargreaves, G.H. 1975. Moisture availability and crop production. Trans. ASAE 18: 980-984.
 
-Hargreaves, G.L., G.H. Hargreaves, and J.P. Riley. 1985. Agricultural benefits for Senegal River Basin. J. Irrig. and Drain. Engr. 111(2):113-124.
+Hargreaves, G.L., G.H. Hargreaves, and J.P. Riley. 1985. Agricultural benefits for Senegal River Basin. J. Irrig. and Drain. Engr. 111(2):113-124. [DOI](https://doi.org/10.1061/%28ASCE%290733-9437%281985%29111%3A2%28113%29).
 
 Hargreaves, G.H. and Z.A. Samani. 1982. Estimating potential evapotranspir-ation. Tech. Note, J. Irrig. and Drain. Engr. 108(3):225-230.
 
-Hargreaves, G.H. and Z.A. Samani. 1985. Reference crop evapotranspiration from temperature. Applied Engineering in Agriculture 1:96-99.
+Hargreaves, G.H. and Z.A. Samani. 1985. Reference crop evapotranspiration from temperature. Applied Engineering in Agriculture 1:96-99. [DOI](https://doi.org/10.13031/2013.26773).
 
 Harmel D, Potter S, Ellis P, Reckhow K, Green C. 2006. Compilation of measured nutrient load data for agricultural land uses in the United States. _Journal of the American Water Resources Association_ 42(5): 1163-1178.
 
@@ -222,6 +226,8 @@ Koelsch RK, Lorimor JC, Mankin KR. 2006. Vegetative treatment systems for. manag
 
 Koorevaar, P., G. Menelik, and C. Dirksen. 1983. Elements of Soil Physics. Elsevier, Amsterdam.
 
+Kopp, G., and J.L. Lean. 2011. A new, lower value of total solar irradiance: Evidence and climate significance. _Geophysical Research Letters_ 38(1):L01706. [doi:10.1029/2010GL045777](https://doi.org/10.1029/2010GL045777).
+
 Krutz LJ, Senseman SA, Zablotowicz RM, Matocha MA. 2005. Reducing herbicide runoff from agricultural fields with vegetative filter strips: a review. Weed Science 53(3): 353–367.
 
 Lamb, D. and Van Bowersox, 2000. The national atmospheric deposition program: an overview. Atmospheric Environment 34:1661-1663.
@@ -262,7 +268,7 @@ McElroy, A.D., S.Y. Chiu, J.W. Nebgen, A. Aleti, and F.W. Bennett. 1976. Loading
 
 McGill, W.B., H.W. Hunt, R.G. Woodmansee, and J.O. Reuss. 1981. PHOENIX: a model of the dynamics of carbon and nitrogen in grassland soils. In Clark F.E. and Rosswall T. (Eds.) Terrestrial Nitrogen Cycles: Processes, Ecosystem, Strategy and Management Impacts, Ecol. Bull. (Stockholm) 33:49-115.
 
-Mein, R.G. and C.L. Larson. 1973. Modeling infiltration during a steady rain. Water Resources Research 9(2):384-394.
+Mein, R.G. and C.L. Larson. 1973. Modeling infiltration during a steady rain. Water Resources Research 9(2):384-394. [DOI](https://doi.org/10.1029/WR009i002p00384).
 
 Menzel, R.G. 1980. Enrichment ratios for water quality modeling. p. 486-492. _In_ W.G. Knisel (ed.) CREAMS, A field scale model for chemicals, runoff, and erosion from agricultural management systems. U.S. Dept. Agric. Conserv. Res. Rept. No. 26.
 
@@ -297,6 +303,8 @@ Muñoz-Carpena R, Parsons JE. 2005. VFSMOD-W _Vegetative Filter Strips Hydrology
 Murray, F.W. 1967. On the computation of saturation vapor pressure. J. Appl. Meteor. 6:203-204.
 
 NADP/NTN, 1995 and 2000.  National Atmospheric Deposition Program / National Trends Network, http://nadp.sws.uiuc.edu.
+
+National Institute of Standards and Technology (NIST). 2024. [2022 CODATA recommended values of the fundamental constants of physics and chemistry](https://pml.nist.gov/cuu/pdf/wallet_2022.pdf). NIST Special Publication 959.
 
 Natural Resources Conservation Service Soil Survey Staff. 1996. National soil survey handbook, title 430-VI. U.S. Government Printing Office, Washington, D.C.
 
@@ -348,7 +356,9 @@ Plate, E.J. 1971. Aerodynamic characteristics of atmospheric boundary layers. U.
 
 Posada.  1995.  Transport of Sands in Deep Rivers.  Thesis (Ph. D.)--Colorado State University, 158pp.
 
-Priestley, C.H.B. and R.J. Taylor. 1972. On the assessment of surface heat flux and evaporation using large-scale parameters. Mon. Weather Rev. 100:81-92.
+Priestley, C.H.B. and R.J. Taylor. 1972. On the assessment of surface heat flux and evaporation using large-scale parameters. Mon. Weather Rev. 100:81-92. [DOI](https://doi.org/10.1175/1520-0493%281972%29100%3C0081%3AOTAOSH%3E2.3.CO%3B2).
+
+Prša, A., et al. 2016. Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3. _The Astronomical Journal_ 152(2):41. [doi:10.3847/0004-6256/152/2/41](https://doi.org/10.3847/0004-6256/152/2/41).
 
 Quinn P, Beven K, Chevallier P, Planchon O. 1991. The prediction of hillslope flow paths for distributed hydrological modelling using digital terrain models. _Hydrological Processes_ 5(1): 59-79.
 
@@ -362,19 +372,19 @@ Rawls, W.J. and D.L. Brakensiek. 1985. Prediction of soil water properties for h
 
 Reddy, K.R., R. Khaleel, M.R. Overcash, and P.W. Westerman. 1979. A nonpoint source model for land areas receiving animal wastes: II. Ammonia volatilization. Trans. ASAE 22:1398-1404.
 
-Richardson, C.W. 1981. Stochastic simulation of daily precipitation, temperature, and solar radiation. Water Resources Res. 17(1):182-190.
+Richardson, C.W. 1981. Stochastic simulation of daily precipitation, temperature, and solar radiation. Water Resources Res. 17(1):182-190. [DOI](https://doi.org/10.1029/WR017i001p00182).
 
 Richardson, C.W. 1982. Dependence structure of daily temperature and solar radiation. Trans. ASAE 25(3):735-739.
 
 Richardson, C.W. and D.A. Wright. 1984. WGEN: a model for generating daily weather variables. U.S. Department of Agriculture, Agricultural Research Service, ARS-8.
 
-Ritchie, J.T. 1972. A model for predicting evaporation from a row crop with incomplete cover. Water Resour. Res. 8:1204-1213.
+Ritchie, J.T. 1972. A model for predicting evaporation from a row crop with incomplete cover. Water Resour. Res. 8:1204-1213. [DOI](https://doi.org/10.1029/WR008i005p01204).
 
 Rosenburg, N.J., B.L. Blad, and S.B. Verma. 1983. Microclimate: the biological environment, 2nd ed. John Wiley & Sons, New York.
 
 Ross, J. 1975. Radiative transfer in plant communities. p. 13-55 _In_ J.L. Monteith (ed.) Vegetation and the atmosphere, Vol. 1. Academic Press, London.
 
-Sakaguchi, A., Eguchi, S., Kato, T., Kasuya, M., Ono, K., Miyata, A., Tase, N., 2014b. Development and evaluation of a paddy module for improving hydrological simulation in SWAT. Agricultural Water Management 137, 116-122.
+Sakaguchi, A., Eguchi, S., Kato, T., Kasuya, M., Ono, K., Miyata, A., Tase, N., 2014b. Development and evaluation of a paddy module for improving hydrological simulation in SWAT. Agricultural Water Management 137, 116-122. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009).
 
 Sangrey, D.A., K.O. Harrop-Williams, and J.A. Klaiber. 1984. Predicting ground-water response to precipitation. ASCE J. Geotech. Eng. 110(7): 957-975.
 

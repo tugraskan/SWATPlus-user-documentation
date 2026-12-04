@@ -56,5 +56,5 @@ From [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
 
 ### Related literature
 
-* Ritchie (1972) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf); not independently opened).
+* Ritchie (1972) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
 * `+ 0.1` cover offset, `sno_mm >= 0.5` comparison, `+ 1.e-10` denominator guard, and `Max(es_max, 0.)` floor — *Code-only safeguard*.

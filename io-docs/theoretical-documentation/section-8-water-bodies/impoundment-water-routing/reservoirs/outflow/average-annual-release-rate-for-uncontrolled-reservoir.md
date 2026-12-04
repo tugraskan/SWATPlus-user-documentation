@@ -1,19 +1,11 @@
-# Average Annual Release Rate For Uncontrolled Reservoir
+# Fixed-Rate and Uncontrolled Reservoir Releases
 
-When the average annual release rate (IRESCO = 0) is chosen as the method to calculate reservoir outflow, the reservoir releases water whenever the reservoir volume exceeds the principal spillway volume, $$V_{pr}$$. If the reservoir volume is greater than the principal spillway volume but less than the emergency spillway volume, the amount of reservoir outflow is calculated:
+An uncontrolled release can be represented through a fixed-rate action, an overflow action, or a storage-dependent natural lake relation. The decision table determines when each action applies.
 
-&#x20;        $$V_{flowout}=V-V_{pr}$$​           if      $$V-V_{pr}<q_{rel}*86400$$                   8:1.1.9
+### Source Code Implementation
 
-&#x20;        $$V_{flowout}=q_{rel}*86400$$     if       $$V-V_{pr}>q_{rel}*86400$$                  8:1.1.10
+[res_hydro](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L102-L122) converts the fixed-rate action from m$^3$ s$^{-1}$ to daily volume and implements release above the emergency storage. [res_hydro](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L242-L251) calculates natural-lake release from effective storage above the specified inactive volume. The configured table controls combinations of actions.
 
-If the reservoir volume exceeds the emergency spillway volume, the amount of outflow is calculated:
+### Changes from SWAT 2009
 
-&#x20;        $$V_{flowout}=(V-V_{em})+(V_{em}-V_{pr})$$  &#x20;
-
-&#x20;                                                                if    $$V_{em}-V_{pr}<q_{rel}*86400$$       8:1.1.11
-
-&#x20;        $$V_{flowout}=(V-V_{em})+q_{rel}*86400$$​
-
-&#x20;                                                                if     $$V_{em}-V_{pr}>q_{rel}*86400$$      8:1.1.12
-
-&#x20;          where $$V_{flowout}$$ is the volume of water flowing out of the water body during the day (m$$^3$$ H$$_2$$O), $$V$$ is the volume of water stored in the reservoir (m$$^3$$ H$$_2$$O), $$V_{pr}$$ is the volume of water held in the reservoir when filled to the principal spillway (m$$^3$$ H$$_2$$O), $$V_{em}$$ is the volume of water held in the reservoir when filled to the emergency spillway (m$$^3$$ H$$_2$$O), and $$q_{rel}$$ is the average daily principal spillway release rate (m$$^3$$/s).
+The former average annual release option is represented by the current decision-table rules. The table supplies the applicable rate and thresholds.

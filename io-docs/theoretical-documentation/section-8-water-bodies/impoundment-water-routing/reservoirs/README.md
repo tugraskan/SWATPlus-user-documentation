@@ -1,11 +1,17 @@
 # Reservoirs
 
-A reservoir is an impoundment located on the main channel network of a watershed. No distinction is made between naturally-occurring and man-made structures. The features of an impoundment are shown in Figure 8:1.1.
+A reservoir exchanges water with connected objects, the atmosphere and the underlying soils or groundwater. Its storage balance is
 
-![Figure 8:1.1: Components of a reservoir with flood water detention features (After Ward and Elliot, 1995).](../../../../.gitbook/assets/Picture1.png)
+$$V_t=V_{t-1}+I+P-Q-E-L-W$$
 
-&#x20;       The water balance for a reservoir is:
+where $V$ is storage and $I$, $P$, $Q$, $E$, $L$ and $W$ are inflow, precipitation, release, evaporation, seepage and withdrawal volumes in m$^3$.
 
-&#x20;               $$V=V_{stored}+V_{flowin}-V_{flowout}+V_{pcp}-V_{evap}-V_{seep}$$          8:1.1.1
+* [Surface area](surface-area.md)
+* [Precipitation](precipitation.md)
+* [Evaporation](evaporation.md)
+* [Seepage](seepage.md)
+* [Outflow](outflow/README.md)
 
-where $$V$$ is the volume of water in the impoundment at the end of the day (m$$^3$$ H$$_2$$O), $$V_{stored}$$ is the volume of water stored in the water body at the beginning of the day         (m$$^3$$ H$$_2$$O), $$V_{flowin}$$ is the volume of water entering the water body during the day           (m$$^3$$ H$$_2$$O), $$V_{flowout}$$ is the volume of water flowing out of the water body during the day (m$$^3$$ H$$_2$$O), $$V_{pcp}$$ is the volume of precipitation falling on the water body during the day   (m$$^3$$ H$$_2$$O), $$V_{evap}$$ is the volume of water removed from the water body by evaporation during the day (m$$^3$$ H$$_2$$O), and $$V_{seep}$$ is the volume of water lost from the water body by seepage (m$$^3$$ H$$_2$$O).
+### Source Code Implementation
+
+[res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L68) checks the activation date, adds routed inflow and invokes any water allocation. [res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L138-L205) determines release, then updates storage with precipitation and the bounded outflow, evaporation and seepage deductions. Output area is recalculated from the resulting volume.

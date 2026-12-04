@@ -1,5 +1,11 @@
-# Sediment In Water Bodies
+# Sediment in Water Bodies
 
-SWAT+ incorporates a simple mass balance model to simulate the transport of sediment into and out of water bodies. SWAT+ defines four different types of water bodies: ponds, wetlands, reservoirs and potholes. Sediment processes modeled in ponds, wetlands, reservoirs, and potholes are identical.
+Reservoirs and wetland surface stores receive sediment with inflow. Some sediment settles, and part of the remaining suspended load leaves in released water.
 
-&#x20;           When calculating sediment movement through a water body, SWAT+ assumes the system is completely mixed. In a completely mixed system, as sediment enters the water body it is instantaneously distributed throughout the volume.
+* [Sediment mass balance](mass-balance.md)
+* [Sediment settling](settling.md)
+* [Sediment outflow](sediment-outflow.md)
+
+### Source Code Implementation
+
+[res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L139-L161) calls the sediment routine in the reservoir decision-table pathway. [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L180-L210) calls the same sediment routine after evaluating wetland release.

@@ -1,3 +1,11 @@
 # Chapter 2:4 Groundwater
 
-Groundwater is water in the saturated zone of earth materials under pressure greater than atmospheric, i.e. positive pressure. Remember that in the soil profile water is held at a negative pressure due to the attraction between negatively charged clay particles and water. The groundwater table is the depth at which the pressure between water and the surrounding soil matrix is equal to atmospheric pressure. Water enters groundwater storage primarily by infiltration/percolation, although recharge by seepage from surface water bodies may occur. Water leaves groundwater storage primarily by discharge into rivers or lakes, but it is also possible for water to move upward from the water table into the capillary fringe, a zone above the groundwater table that is saturated.
+Groundwater can receive drainage from the soil profile and seepage from connected surface-water objects. It can leave storage by baseflow, seepage, revap or pumping. SWAT+ provides an aquifer-object approach and a separate gridded groundwater module.
+
+* [Groundwater systems](2-4.1-groundwater-systems.md)
+* [Aquifer water balance](2-4.2-shallow-aquifer/README.md)
+* [Deeper aquifers](2-4.3-deep-aquifer.md)
+
+### Source Code Implementation
+
+The daily object dispatcher uses [command](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L293-L306) to call the gridded groundwater routine or the aquifer-object routine for the corresponding object. The aquifer-object pathway is described in this chapter.

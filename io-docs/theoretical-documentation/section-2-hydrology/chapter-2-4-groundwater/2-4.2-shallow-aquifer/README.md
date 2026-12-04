@@ -1,7 +1,18 @@
-# 2:4.2 Shallow Aquifer
+# 2:4.2 Aquifer Water Balance
 
-The water balance for the shallow aquifer is:
+An aquifer accumulates recharge and loses water through discharge, seepage, revap and withdrawals.
 
-$$aq_{sh,i}=aq_{sh,i-1}+w_{rchrg,sh}-Q_{gw}-w_{revap}-w_{seep}-w_{pump,sh}$$                                                      2:4.2.1
+$$S_t=S_{t-1}+R_t-Q_t-L_t-E_t-W_t \qquad \text{2:4.2.1}$$
 
-where $$aq_{sh,i}$$ is the amount of water stored in the shallow aquifer on day $$i$$ (mm H$$_2$$O), $$aq_{sh,i-1}$$ is the amount of water stored in the shallow aquifer on day $$i-1$$ (mm H$$_2$$O), $$w_{rchrg,sh}$$ is the amount of recharge entering the shallow aquifer on day $$i$$ (mm H$$_2$$O), $$Q_{gw}$$ is the groundwater flow, or base flow, into the main channel on day $$i$$ (mm H$$_2$$O),  $$w_{revap}$$ is the amount of water moving into the soil zone in response to water deficiencies on day $$i$$ (mm H$$_2$$O), $$w_{seep}$$ is seepage from the shallow aquifer to the deep aquifer on day $$i$$ (mm H$$_2$$O) and $$w_{pump,sh}$$ is the amount of water removed from the shallow aquifer by pumping on day $$i$$ (mm H$$_2$$O).
+where $S$ is water stored in the aquifer and $R$, $Q$, $L$, $E$ and $W$ are daily recharge, baseflow, seepage, revap and withdrawal. Storage and fluxes are expressed as water depth in mm over the aquifer area.
+
+* [Recharge](2-4.2.1-recharge.md)
+* [Seepage and deeper recharge](2-4.2.2-partitioning-of-recharge-between-shallow-and-deep-aquifer.md)
+* [Baseflow](2-4.2.3-groundwater-base-flow.md)
+* [Revap](2-4.2.4-revap.md)
+* [Pumping](2-4.2.5-pumping.md)
+* [Water-table depth](2-4.2.6-groundwater-height.md)
+
+### Source Code Implementation
+
+[aqu_1d_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L77-L136) adds recharge first, runs any assigned water allocation, computes depth from the remaining storage, and deducts baseflow, seepage and revap in that order. The baseflow and seepage quantities are exposed as separate routed hydrographs.

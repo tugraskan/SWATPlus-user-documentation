@@ -1,9 +1,18 @@
-# Ponds/Wetlands
+# Wetlands and Paddies
 
-Ponds and wetlands are water bodies located within subbasins that received inflow from a fraction of the subbasin area. The algorithms used to model these two types of water bodies differ only in the options allowed for outflow calculation.
+HRU wetlands and paddies store water at the surface of the land unit. Their water balance includes precipitation, irrigation, connected inflow, evaporation, seepage and release. Paddy and other wetland types use different outlet and area calculations.
 
-The water balance for a pond or wetland is:
+* [Wetland inflow](inflow.md)
+* [Precipitation](precipitation.md)
+* [Evaporation](evaporation.md)
+* [Wetland seepage](seepage.md)
+* [Wetland surface area](surface-area.md)
+* [Wetland outflow](outflow/README.md)
 
-&#x20;        $$V=V_{stored}+V_{flowin}-V_{flowout}+V_{pcp}-V_{evap}-V_{seep}$$              8:1.2.1
+### Source Code Implementation
 
-&#x20;where $$V$$ is the volume of water in the impoundment at the end of the day (m$$^3$$ H$$_2$$O),$$V_{stored}$$ is the volume of water stored in the water body at the beginning of the day   (m$$^3$$ H$$_2$$O), $$V_{flowin}$$ is the volume of water entering the water body during the day (m$$^3$$ H$$_2$$O), $$V_{flowout}$$ is the volume of water flowing out of the water body during the day (m$$^3$$ H$$_2$$O), $$V_{pcp}$$ is the volume of precipitation falling on the water body during the day (m$$^3$$ H$$_2$$O), $$V_{evap}$$ is the volume of water removed from the water body by evaporation during the day (m$$^3$$ H$$_2$$O), and $$V_{seep}$$ is the volume of water lost from the water body by seepage (m$$^3$$ H$$_2$$O).  $$V_{seep}$$ is added to shallow aquifer storage.
+[wet_initial](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L125-L156) initializes principal and emergency volumes and outlet geometry. [hru_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L307-L347) links the wetland update to HRU evaporation, management, irrigation and soil infiltration. [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L55-L139) updates the ponded storage and [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L174-L205) applies the outlet rule.
+
+### Changes from SWAT 2009
+
+Ponded HRUs use the wetland and paddy surface-storage pathways. Separate historical pond and depression pages are consolidated into this chapter.

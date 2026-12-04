@@ -1,7 +1,13 @@
-# Measured Daily Outflow
+# Measured Reservoir Outflow
 
-When measured daily outflow (IRESCO = 3) is chosen as the method to calculate reservoir outflow, the user must provide a file with the outflow rate for every day the reservoir is simulated in the watershed. The volume of outflow from the reservoir is then calculated:
+A measured release can be supplied as a daily, monthly or annual recall series. The release action uses the active date to select the corresponding record.
 
-&#x20;          $$V_{flowout}=86400*q_{out}$$                                                     8:1.1.8
+### Source Code Implementation
 
-&#x20;      where $$V_{flowout}$$ is the volume of water flowing out of the water body during the day (m$$^3$$ H$$_2$$O), and $$q_{out}$$ is the outflow rate (m$$^3$$/s).
+The measured release action in [res_hydro](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L229-L240) selects the daily index, monthly index, or first record for the simulation year according to recall type. The selected stored volume is divided by the number of simulation steps and added at each step. The final reservoir balance bounds the total release by available storage ([res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L178-L185)).
+
+See [Recall input](../../../../../introduction-1/point-sources-and-inlets/recall.rec/README.md) for setup.
+
+### Changes from SWAT 2009
+
+Daily, monthly and annual measured values are handled by the same release action and documented together.

@@ -1,5 +1,13 @@
-# Sediment Routing In Stream Channels
+# Sediment Routing in Stream Channels
 
-&#x20;           Each subbasin has a main routing reach where sediment from upland subbasins is routed and then added to downstream reaches.  In SWAT+, a simplified version of Bagnold (1977) stream power equation was used to calculate the maximum amount of sediment that can be transported in a stream segment.  It does not keep track of sediment pools in various particle sizes.
+Channel sediment changes as incoming sediment deposits and eroded bank and bed material enters the flow. Floodplain deposition is linked to overbank flow. Bank and bed erosion respond to velocity and the channel properties.
 
-&#x20;           In the current version, four additional stream power equations with more physically based approach have been incorporated for modeling sediment transport, bank and bed erosions in channel containing various bed materials and sediment deposition.  If one among these four physically based approach is selected, then the sediment pool in six particle sizes are tracked by the model.    &#x20;
+* [Bank and bed erosion and floodplain deposition](../bank-bed-erosion-and-floodplain-deposition.md)
+
+### Source Code Implementation
+
+[sd_channel_sediment3](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L137-L162) removes a portion of incoming sediment during overbank flow. [sd_channel_sediment3](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L209-L300) estimates bank erosion, immediate deposition and bed erosion from active channel parameters.
+
+### Changes from SWAT 2009
+
+The earlier Bagnold and legacy physics-based option pages are consolidated here. The active simplified-channel sediment terms are documented in the linked page.

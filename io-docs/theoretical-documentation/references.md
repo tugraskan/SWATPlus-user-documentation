@@ -162,6 +162,8 @@ Hanson, G.J. 1991. Development of a jet index method to characterize erosion res
 
 Hanson, G. J. and A. Simon.  2001.  Erodibility of cohesive streambeds in the loess area of the Midwestern USA.  Hydrological Processes, 15:23-38.
 
+Hanasaki, N., S. Kanae, and T. Oki. 2006. A reservoir operation scheme for global river routing models. _Journal of Hydrology_ 327(1–2):22–41. [DOI](https://doi.org/10.1016/j.jhydrol.2005.11.011).
+
 Hargreaves, G.H. 1975. Moisture availability and crop production. Trans. ASAE 18: 980-984.
 
 Hargreaves, G.L., G.H. Hargreaves, and J.P. Riley. 1985. Agricultural benefits for Senegal River Basin. J. Irrig. and Drain. Engr. 111(2):113-124. [DOI](https://doi.org/10.1061/%28ASCE%290733-9437%281985%29111%3A2%28113%29).
@@ -400,7 +402,7 @@ Sharpley, A.N. and J.R. Williams, eds. 1990. EPIC-Erosion Productivity Impact Ca
 
 Siegrist, R.L. et al., 2005. Quantifying Site-Scale Processes and Watershed-Scale Cumulative Effects of Decentralized Wastewater Systems. Project No. WU-HT-00-27. Prepared for the National Decentralized Water Resources Capacity Development Project, Washington University, St. Louis, MO, by the Colorado School of Mines.
 
-Sloan, P.G. and I.D. Moore. 1984. Modeling subsurface stormflow on steeply sloping forested watersheds. Water Resources Research. 20(12): 1815-1822.
+Sloan, P.G. and I.D. Moore. 1984. Modeling subsurface stormflow on steeply sloping forested watersheds. Water Resources Research. 20(12): 1815-1822. [DOI](https://doi.org/10.1029/WR020i012p01815).
 
 Sloan, P.G., I.D. Morre, G.B. Coltharp, and J.D. Eigel. 1983. Modeling surface and subsurface stormflow on steeply-sloping forested watersheds. Water Resources Inst. Report 142. Univ. Kentucky, Lexington.
 

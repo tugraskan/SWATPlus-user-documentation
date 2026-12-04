@@ -1,15 +1,13 @@
-# Surface Area
+# Reservoir Surface Area
 
-The surface area of the reservoir is needed to calculate the amount of precipitation falling on the water body as well as the amount of evaporation and seepage. Surface area varies with change in the volume of water stored in the reservoir. The surface area is updated daily using the equation:
+Reservoir surface area varies with stored water volume according to a power curve.
 
-&#x20;                   $$SA=\beta_{sa}*V^{expsa}$$                                                             8:1.1.2
+$$A=kV^b$$
 
-where $$SA$$ is the surface area of the water body (ha), $$\beta_{sa}$$ is a coefficient, $$V$$ is the volume of water in the impoundment (m$$^3$$ H$$_2$$O), and $$expsa$$ is an exponent.
+where $A$ is area in ha, $V$ is stored volume in m$^3$, $b$ is dimensionless and $k$ gives the conversion to ha for the chosen $b$. The principal and emergency spillway points provide the reference volumes and areas.
 
-&#x20;           The coefficient, $$\beta_{sa}$$, and exponent, $$expsa$$, are calculated by solving equation 8:1.1.2 using two known points. The two known points are surface area and volume information provided for the principal and emergency spillways.
+### Source Code Implementation
 
-&#x20;          $$expsa=\frac{log_{10}(SA_{em})-log_{10}(SA_{pr})}{log_{10}(V_{em})-log_{10}(V_{pr})}$$                                                8:1.1.3
+[res_initial](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L58-L84) computes the geometry exponent and coefficient and limits the exponent to 0.9, with fallbacks for unsuitable input points. The two raw release-smoothing fields are kept separately from these derived geometry coefficients. [res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L201-L205) recalculates area after the balance and sets it to zero for an empty reservoir.
 
-&#x20;           $$\beta_{sa}=(\frac{SA_{em}}{V_{em}})^{expsa}$$                                                                    8:1.1.4
-
-where $$SA_{em}$$ is the surface area of the reservoir when filled to the emergency spillway (ha), $$SA_{pr}$$ is the surface area of the reservoir when filled to the principal spillway (ha), $$V_{em}$$ is the volume of water held in the reservoir when filled to the emergency spillway   (m$$^3$$ H$$_2$$O), and $$V_{pr}$$ is the volume of water held in the reservoir when filled to the principal spillway (m$$^3$$ H$$_2$$O).​     &#x20;
+See [Reservoir hydrology](../../../../introduction-1/reservoirs/hydrology.res/README.md) for setup.

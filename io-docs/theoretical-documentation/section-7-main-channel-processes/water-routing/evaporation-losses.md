@@ -1,18 +1,11 @@
-# Evaporation Losses
+# Channel Evaporation Losses
 
-Evaporation losses from the reach are calculated:
+Channel evaporation depends on evaporative demand and the water surface area represented by the channel.
 
-&#x20;          $$E_{ch}=coef_{ev}*E_o*L_{ch}*W*fr_{\Delta t}$$                                                              7:1.6.1
+$$E=\min\left(V_c,\frac{c_e\,\mathrm{PET}\,A_c}{1000}\right)$$
 
-where $$E_{ch}$$ is the evaporation from the reach for the day (m$$^3$$ H$$_2$$O), $$coef_{ev}$$ is an evaporation coefficient, $$E_o$$ is potential evaporation (mm H$$_2$$O), $$L_{ch}$$ is the channel length (km), $$W$$ is the channel width at water level (m), and $$fr_{\Delta t}$$ is the fraction of the time step in which water is flowing in the channel.&#x20;
+where $E$ and $V_c$ are evaporated and available channel volumes in m$^3$, $c_e$ is the channel evaporation coefficient, $\mathrm{PET}$ is potential evapotranspiration in mm, and $A_c$ is channel surface area in m$^2$.
 
-&#x20;               The evaporation coefficient is a calibration parameter for the user and is allowed to vary between 0.0 and 1.0.&#x20;
+### Source Code Implementation
 
-&#x20;                The fraction of the time step in which water is flowing in the channel is calculated by dividing the travel time by the length of the time step.
-
-Table 7:1-6: SWAT+ input variables that pertain to evaporation losses.
-
-| Variable Name | Definition                                         | File Name |
-| ------------- | -------------------------------------------------- | --------- |
-| EVRCH         | $$coef_{ev}$$: Reach evaporation adjustment factor | .bsn      |
-| CH\_L(2)      | $$L_{ch}$$: Length of main channel (km)            | .rte      |
+[ch_rtmusk](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L210-L225) uses channel length times channel width as the active area approximation and limits evaporation to available channel storage. Wetland evapotranspiration is evaluated in the HRU pathway.

@@ -1,7 +1,11 @@
-# Precipitation
+# Wetland Precipitation
 
-The volume of precipitation falling on the pond or wetland during a given day is calculated:
+The wetland balance adds direct precipitation over the HRU area.
 
-&#x20;            $$V_{pcp}=10*R_{day}*SA$$                                                                8:1.2.7
+$$V_P=10\,P A_{\rm HRU}$$
 
-where $$V_{pcp}$$ is the volume of water added to the water body by precipitation during the day (m$$^3$$ H$$_2$$O), $$R_{day}$$ is the amount of precipitation falling on a given day (mm H$$_2$$O), and $$SA$$ is the surface area of the water body (ha).
+where $V_P$ is precipitation volume in m$^3$, $P$ is precipitation in mm, and $A_{\rm HRU}$ is the HRU area in ha.
+
+### Source Code Implementation
+
+[wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L55-L77) converts depth using the full HRU area and adds it to wetland storage. The computed inundated area is used separately in the wetland seepage pathway.

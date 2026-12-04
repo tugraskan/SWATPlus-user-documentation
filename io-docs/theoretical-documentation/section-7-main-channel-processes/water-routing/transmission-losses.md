@@ -1,20 +1,11 @@
-# Transmission Losses
+# Channel Transmission Losses
 
-The classification of a stream as ephemeral, intermittent or perennial is a function of the amount of groundwater contribution received by the stream. Ephemeral streams contain water during and immediately after a storm event and are dry the rest of the year. Intermittent streams are dry part of the year, but contain flow when the groundwater is high enough as well as during and after a storm event. Perennial streams receive continuous groundwater contributions and flow throughout the year.&#x20;
+Channel transmission loss moves water out of reach storage through the channel bed. The standard calculation uses effective conductivity and channel footprint.
 
-&#x20;       During periods when a stream receives no groundwater contributions, it is possible for water to be lost from the channel via transmission through the side and bottom of the channel. Transmission losses are estimated with the equation
+$$L=\min(V_c,24K L_c W_c)$$
 
-&#x20;                              $$tloss=K_{ch}*TT*P_{ch}*L_{ch}$$                                                            7:1.5.1
+where $L$ and $V_c$ are daily transmission loss and available channel storage in m$^3$, $K$ is channel bed conductivity in mm h$^{-1}$, $L_c$ is channel length in km and $W_c$ is channel width in m.
 
-where $$tloss$$ are the channel transmission losses (m$$^3$$ H$$_2$$O), $$K_{ch}$$ is the effective hydraulic conductivity of the channel alluvium (mm/hr), $$TT$$ is the flow travel time (hr), $$P_{ch}$$ is the wetted perimeter (m), and $$L_{ch}$$ is the channel length (km). Transmission losses from the main channel are assumed to enter bank storage or the deep aquifer.
+### Source Code Implementation
 
-&#x20;        Typical values for $$K_{ch}$$ for various alluvium materials are given in Table 7:1-4. For perennial streams with continuous groundwater contribution, the effective conductivity will be zero.
-
-![](../../../.gitbook/assets/a2.jpg)
-
-Table 7:1-5: SWAT+ input variables that pertain to transmission losses.
-
-| Variable Name | Definition                                                      | File Name |
-| ------------- | --------------------------------------------------------------- | --------- |
-| CH\_K(2)      | $$K_{ch}$$: Effective hydraulic conductivity of channel (mm/hr) | .rte      |
-| CH\_L(2)      | $$L_{ch}$$: Length of main channel (km)                         | .rte      |
+[ch_rtmusk](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L208) evaluates the width-based loss after overwriting a wetted-perimeter calculation. It removes the bounded volume from storage. With gridded groundwater active, the reported conventional channel seepage is set to zero. The storage deduction occurs before that reporting condition. The gridded exchange itself is computed separately in [sd_channel_control3](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L146-L151).

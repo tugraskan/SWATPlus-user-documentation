@@ -1,7 +1,11 @@
-# Sediment Outflow
+# Sediment Outflow from Water Bodies
 
-The amount of sediment transported out of the water body on a given day is calculated as a function of the final concentration. The initial suspended solid concentration is:
+Released water carries suspended sediment at the concentration remaining after settling. Outflow sediment is limited to the mass available in storage.
 
-&#x20;          $$sed_{flowout}=conc_{sed,f}*V_{flowout}$$                                           8:2.3.1
+$$M_{\rm out}=\min(M_{\rm store}, C_{\rm after}V_{\rm out}/10^6)$$
 
-where $$sed_{flowout}$$ is the amount of sediment transported out of the water body with outflow (metric tons), $$conc_{sed,f}$$ is the final sediment concentration in the water body (Mg/m$$^3$$), and $$V_{flowout}$$ is the volume of outflow from the impoundment (m$$^3$$ H$$_2$$O).
+where $M_{\rm out}$ and $M_{\rm store}$ are sediment masses in tonnes, $V_{\rm out}$ is release volume in m$^3$, and $C_{\rm after}$ is the model concentration in g m$^{-3}$.
+
+### Source Code Implementation
+
+[res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L29-L31) computes sediment concentration from mass and stored water. [res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L55-L59) multiplies concentration by release volume, limits outflow mass to the total stored load, and subtracts the outgoing mass.

@@ -1,7 +1,7 @@
-# Seepage
+# Wetland Seepage
 
-The volume of water lost by seepage through the bottom of the pond or wetland on a given day is calculated:
+Wetland seepage transfers water into the HRU soil profile. The conventional estimate uses inundated area and hydraulic conductivity. The accepted quantity is constrained by both ponded water and the amount the soil profile takes up.
 
-&#x20;                 $$V_{seep}=240*K_{sat}*SA$$                                                               8:1.2.10
+### Source Code Implementation
 
-where $$V_{seep}$$ is the volume of water lost from the water body by seepage (m$$^3$$ H$$_2$$O), $$K_{sat}$$ is the effective saturated hydraulic conductivity of the pond or wetland bottom (mm/hr), and $$SA$$ is the surface area of the water body (ha).
+[wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L97-L106) chooses gridded groundwater exchange or the conventional conductivity-times-area calculation, capped by stored water. [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L110-L139) tests incoming seepage against layer capacity, returns excess to ponded storage and records accepted seepage. [hru_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L345-L352) passes that depth into the wetland HRU soil-water pathway.

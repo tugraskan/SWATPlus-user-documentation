@@ -1,7 +1,7 @@
-# Mass Balance
+# Water-Body Sediment Mass Balance
 
-The mass balance equation for sediment in a water body is:
+Suspended sediment storage changes with the incoming load, deposition, and release. The model uses stored water volume to estimate a mixed sediment concentration before routing the outgoing load.
 
-&#x20;     $$sed_{wb}=sed_{wb,i}+sed_{flowin}-sed_{stl}-sed_{flowout}$$                          8:2.1.1
+### Source Code Implementation
 
-where $$sed_{wb}$$ is the amount of sediment in the water body at the end of the day (metric tons), $$sed_{wb,i}$$ is the amount of sediment in the water body at the beginning of the day (metric tons), $$sed_{flowin}$$ is the amount of sediment added to the water body with inflow (metric tons), $$sed_{stl}$$ is the amount of sediment removed from the water by settling (metric tons), $$sed_{flowout}$$ is the amount of sediment transported out of the water body with outflow (metric tons).
+[res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L17-L44) resets the sediment store for nearly empty water bodies and applies settling to the concentration in covered cases. [res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L55-L59) deducts the outgoing mass from suspended storage. In reservoirs, the incoming hydrograph is added to storage at [res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L64).

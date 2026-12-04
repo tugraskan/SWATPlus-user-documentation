@@ -1,7 +1,9 @@
-# Inflow
+# Wetland Inflow
 
-The volume of water entering the pond or wetland on a given day is calculated:
+HRU ponded storage can receive water from precipitation, irrigation, and connected channel floodplains. The source of inflow determines where it enters the water balance.
 
-&#x20;         $$V_{flowin}=fr_{imp}*10*(Q_{surf}+Q_{gw}+Q_{lat})*(Area-SA)$$               8:1.2.8
+* [Wetland precipitation](precipitation.md)
 
-where $$V_{flowin}$$ is the volume of water flowing into the water body on a given day             (m$$^3$$ H$$_2$$O), $$fr_{imp}$$ is the fraction of the subbasin area draining into the impoundment, $$Q_{surf}$$ is the surface runoff from the subbasin on a given day (mm H$$_2$$O), $$Q_{gw}$$ is the groundwater flow generated in a subbasin on a given day (mm H$$_2$$O), $$Q_{lat}$$ is the lateral flow generated in a subbasin on a given day (mm H$$_2$$O), $$Area$$ is the subbasin area (ha), and $$SA$$ is the surface area of the water body (ha). The volume of water entering the pond or wetland is subtracted from the surface runoff, lateral flow and groundwater loadings to the main channel.
+### Source Code Implementation
+
+[wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L55-L81) adds precipitation and applied irrigation over the HRU area. [sd_channel_sediment3](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205) can redirect channel overbank flow into a connected wetland up to its available emergency storage. [hru_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L328-L338) applies paddy irrigation when the water depth is below the management minimum.

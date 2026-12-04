@@ -1,21 +1,9 @@
-# Surface Area
+# Wetland Surface Area
 
-The surface area of the pond or wetland is needed to calculate the amount of precipitation falling on the water body as well as the amount of evaporation and seepage. Surface area varies with change in the volume of water stored in the impoundment. The surface area is updated daily using the equation:
+Wetland inundation can expand as ponded volume increases. The wetted surface area is derived from a volume relation for non-paddy wetlands. Paddy storage uses its configured area treatment.
 
-&#x20;          $$SA=\beta_{sa}*V^{expsa}$$                                                                             8:1.2.2
+### Source Code Implementation
 
-where $$SA$$ is the surface area of the water body (ha), $$\beta_{sa}$$ is a coefficient, $$V$$ is the volume of water in the impoundment (m$$^3$$ H$$_2$$O), and $$expsa$$ is an exponent.
+[wet_initial](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L205-L216) initializes wetland area from the input fraction and storage relation. At runtime [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L83-L97) calculates an inundated fraction from the current volume, bounds it between 0.01 and 1, and multiplies by HRU area on the non-paddy path. The runoff depth and precipitation calculations use the full HRU area.
 
-&#x20;           The coefficient, $$\beta_{sa}$$, and exponent, $$expsa$$, are calculated by solving equation 8:1.1.2 using two known points. For ponds, the two known points are surface area and volume information provided for the principal and emergency spillways.
-
-&#x20;            $$expsa=\frac{log_{10}(SA_{em})-log_{10}(SA_{pr})}{log_{10}(V_{em})-log_{10}(V_{pr})}$$                                                       8:1.2.3
-
-&#x20;             $$\beta_{sa}=(\frac{SA_{em}}{V_{em}})^{expsa}$$                                                                          8:1.2.4
-
-where $$SA_{em}$$ is the surface area of the pond when filled to the emergency spillway (ha), $$SA_{pr}$$ is the surface area of the pond when filled to the principal spillway (ha), $$V_{em}$$ is the volume of water held in the pond when filled to the emergency spillway (m$$^3$$ H$$_2$$O), and $$V_{pr}$$ is the volume of water held in the pond when filled to the principal spillway(m$$^3$$ H$$_2$$O). For wetlands, the two known points are surface area and volume information provided for the maximum and normal water levels.
-
-&#x20;                $$expsa=\frac{log_{10}(SA_{mx})-log_{10}(SA_{nor})}{log_{10}(V_{mx})-log_{10}(V_{nor})}$$                                              8:1.2.5
-
-&#x20;               $$\beta_{sa}=(\frac{SA_{mx}}{V_{mx}})^{expsa}$$                                                                     8:1.2.6
-
-where $$SA_{mx}$$ is the surface area of the wetland when filled to the maximum water level (ha), $$SA_{nor}$$ is the surface area of the wetland when filled to the normal water level (ha), $$V_{mx}$$ is the volume of water held in the wetland when filled to the maximum water level  (m$$^3$$ H$$_2$$O), and $$V_{nor}$$ is the volume of water held in the wetland when filled to the normal water level (m$$^3$$ H$$_2$$O).​
+See [Wetland hydrology](../../../../introduction-1/wetlands/hydrology.wet/README.md) for setup.

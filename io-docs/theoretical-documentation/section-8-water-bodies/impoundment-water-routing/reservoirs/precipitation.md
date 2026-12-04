@@ -1,7 +1,13 @@
-# Precipitation
+# Reservoir Precipitation
 
-The volume of precipitation falling on the reservoir during a given day is calculated:
+Direct precipitation adds water in proportion to the reservoir surface area.
 
-&#x20;        $$V_{pcp}=10*R_{day}*SA$$                                                          8:1.1.5
+$$V_P=10\,P A$$
 
-where $$V_{pcp}$$ is the volume of water added to the water body by precipitation during the day (m$$^3$$ H$$_2$$O), $$R_{day}$$ is the amount of precipitation falling on a given day (mm H$$_2$$O), and $$SA$$ is the surface area of the water body (ha).
+where $V_P$ is precipitation volume in m$^3$, $P$ is precipitation depth in mm, and $A$ is the reservoir area in ha.
+
+* [Reservoir surface area](surface-area.md)
+
+### Source Code Implementation
+
+[res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169-L178) uses precipitation at the matched weather station and the existing reservoir surface area. The updated storage area is calculated later in the same balance.

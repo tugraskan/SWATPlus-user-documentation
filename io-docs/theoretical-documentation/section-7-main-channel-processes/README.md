@@ -1,5 +1,13 @@
-# Section 7: Main Channel Processes
+# Section 7 Main Channel Processes
 
-<figure><img src="../../.gitbook/assets/image (4).png" alt=""><figcaption></figcaption></figure>
+Channels convey water, sediment and other transported material through the stream network. The water-routing calculation represents channel and floodplain storage. Aquifer and wetland connections can exchange water with the channel network.
 
-Flow in a watershed is classified as overland or channelized. The primary difference between the two flow processes is that water storage and its influence on flow rates is considered in channelized flow. Main channel processes modeled by SWAT+ include the movement of water, sediment and other constituents (e.g. nutrients, pesticides) in the stream network, in-stream nutrient cycling, and in-stream pesticide transformations. Optional processes include the change in channel dimensions with time due to downcutting and widening.
+* [Water routing](water-routing/README.md)
+* [Sediment routing](sediment-routing/README.md)
+* [In-stream nutrient processes](in-stream-nutrient-processes/README.md)
+* [In-stream pesticide transformations](in-stream-pesticide-transformations/README.md)
+* [Bacteria routing](bacteria-routing/README.md)
+
+### Source Code Implementation
+
+[sd_channel_control3](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L110-L170) adds connected inflows and performs sediment and water routing. The main-channel object is the simplified channel object. The hydraulic and sediment processes are described in the linked chapters.

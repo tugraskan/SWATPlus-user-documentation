@@ -1,15 +1,18 @@
 # Outflow
 
-Reservoir outflow governs downstream flood attenuation, environmental baseflows, and water-supply releases. SWAT+ supports uncontrolled spillway/drawdown equations, prescribed gauge time series, target-storage and Hanasaki-style operational rules, and legacy condition tables, along with optional exponential smoothing to damp abrupt threshold transitions.
+A reservoir alters the timing and magnitude of downstream flow. A spillway releases water as water level rises, while an operating rule can hold water back or release it to meet downstream demand. Where discharge observations exist, they can prescribe the intended release.
 
-Topics covered in this section:
-- [Average Annual Release Rate for Uncontrolled Reservoir](average-annual-release-rate-for-uncontrolled-reservoir.md) — drawdown days, fixed rates, weir discharge, and natural lake outflow.
-- [Measured Daily Outflow](measured-daily-outflow.md) — prescribed daily, monthly, and annual release records.
-- [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md) — target-volume rules, Hanasaki irrigation/non-irrigation rules, hydropower, and exponential lag smoothing.
+Daily inflow and direct rain can supply the requested release along with carried storage, after accounting for any separate withdrawals. When there is insufficient water, the reservoir releases only what is available. Evaporation and seepage losses are deducted after release.
+
+- [Average Annual Release Rate for Uncontrolled Reservoir](average-annual-release-rate-for-uncontrolled-reservoir.md) describes drawdown, spillways, fixed and inflow-based rules, and natural lakes.
+- [Measured Daily Outflow](measured-daily-outflow.md) describes how prescribed flows enter the water balance.
+- [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md) describes storage targets, irrigation and hydropower rules, and smoothing.
 
 ### Source Code Implementation
 
-In [`res_control.f90#L130-L166`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L130-L166), reservoirs configured with a decision table (`res_ob(jres)%rel_tbl == "d"`) evaluate condition rules via `conditions` and compute release `ht2%flo` in [`res_hydro.f90#L103-L353`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L103-L353), apply rising/receding exponential lag smoothing (`lag_up`, `lag_down`), and invoke [`res_sediment.f90#L1-L64`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L1-L64). Reservoirs pointing to a legacy condition table (`else` branch, `res_conds.dat`) call [`res_rel_conds.f90#L1-L72`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_rel_conds.f90#L1-L72) and skip `res_sediment` (`MODEL_ISSUES.md`). Prior to operational date (`iyres`, `mores`), [`res_control.f90#L43-L44`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L44) passes incoming flow unchanged ([`res_control.f90#L261`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L261)).
+For `rel_tbl == "d"`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L128-L161) evaluates `conditions`, calls [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L103) and its selected release actions, smooths the resulting `ht2%flo`, then calls [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L17-L63). The controller saves the smoothed release for subsequent lag calculations before the final available-water cap at [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185).
+
+A release name with the `ctbl_` prefix selects the condition-table path in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L119-L137). [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161-L166) calls [`res_rel_conds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_rel_conds.f90#L23-L70) on that path, bypassing smoothing and `res_sediment`. The condition-table routine assigns the matching module action volume to `ht2%flo`. If no top-level condition matches, it returns after setting a separate `release` variable, leaving `ht2%flo` at the zero set at entry by [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L41). Before the reservoir is operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L46) and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) pass the incoming hydrograph downstream.
 
 | Input | How SWAT+ uses it |
 | --- | --- |
@@ -19,4 +22,8 @@ In [`res_control.f90#L130-L166`](https://github.com/swat-model/swatplus/blob/43c
 | [`yr_op`](../../../../../introduction-1/reservoirs/hydrology.res/yr_op.md) | Four-digit operational start year (`iyres`) before which inflow bypasses storage |
 | [`mon_op`](../../../../../introduction-1/reservoirs/hydrology.res/mon_op.md) | Operational start month (`mores`) paired with `yr_op` |
 | [`shp_co1`](../../../../../introduction-1/reservoirs/hydrology.res/shp_co1.md) | Rising-outflow exponential smoothing constant `lag_up` |
-| [`sho_co2`](../../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md) | Receding-outflow exponential smoothing constant `lag_down` |
+| [`shp_co2`](../../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md) | Receding-outflow exponential smoothing constant `lag_down` |
+
+### Changes from SWAT 2009
+
+SWAT 2009 used fixed `IRESCO` choices for prescribed monthly or daily release, target release, and average annual release. In SWAT+, a `res_rel.dtl` table selects and can combine actions as operating conditions change. The alternative `res_conds.dat` table selects a tabular release.

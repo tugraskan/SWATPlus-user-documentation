@@ -1,30 +1,24 @@
 # Evaporation
 
-Potential evaporation from an open reservoir surface is proportional to atmospheric potential evapotranspiration $E_0$, an empirical reservoir evaporation coefficient $\eta_{\text{res}}$, and the water surface area $SA$:
+Evaporation transfers water from the reservoir surface to the atmosphere. The reservoir evaporation coefficient scales potential evapotranspiration, which represents atmospheric demand, to the open-water surface. Multiplying the resulting depth by the area carried into the day gives the potential daily volume loss.
 
-$$V_{\text{evap}} = \min\left(V_{\text{avail}}, \; 10 \, \eta_{\text{res}} \, E_0 \, SA\right)$$
+$$
+V_{\text{pot}} = 10 \eta_{\text{res}} E_0 SA \qquad \text{8:1.1.6}
+$$
 
-where:
-- $V_{\text{evap}}$ is actual daily reservoir evaporation volume ($\text{m}^3$)
-- $V_{\text{avail}}$ is storage remaining after inflow, precipitation, and outflow deductions ($\text{m}^3$)
-- $\eta_{\text{res}}$ is dimensionless reservoir evaporation coefficient
-- $E_0$ is daily potential evapotranspiration depth ($\text{mm/d}$)
-- $SA$ is reservoir water surface area ($\text{ha}$)
+where $V_{\text{pot}}$ is potential evaporation volume over one day ($\text{m}^3$), $\eta_{\text{res}}$ is the dimensionless evaporation coefficient, $E_0$ is potential evapotranspiration depth accumulated over that day ($\text{mm}$), and $SA$ is water surface area ($\text{ha}$). The factor of 10 converts a millimetre over a hectare to cubic metres.
 
-Reservoir evaporation removes pure water without removing dissolved nutrients, salts, or suspended sediment mass.
+$$
+V_{\text{evap}} = \min(V_{\text{avail}}, V_{\text{pot}})
+$$
+
+where $V_{\text{evap}}$ is actual evaporation over one day ($\text{m}^3$), $V_{\text{avail}}$ is storage after inflow, any withdrawals, direct precipitation, and outflow ($\text{m}^3$), and $V_{\text{pot}}$ is potential evaporation volume ($\text{m}^3$).
+
+The cap lets the reservoir empty without incurring a water deficit. Evaporation removes pure water, leaving sediment and dissolved mass behind in the evaporation step. As long as water remains, the same dissolved mass in less water means a higher concentration.
 
 ### Source Code Implementation
 
-If the user supplies `evap_co <= 0.`, [`res_read_hyd.f90#L60`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_hyd.f90#L60) substitutes a default of `0.6`. Inside [`res_control.f90#L169-L192`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169-L192), line 169 evaluates `10. * res_hyd(jres)%evrsv * wst(iwst)%weat%pet * res_wat_d(jres)%area_ha`, and lines 187–192 deduct it after `ht2%flo` outflow, truncating `res_wat_d(jres)%evap` to available storage if `res(jres)%flo` drops below zero.
-
-```fortran
-        !! subtract evaporation from reservoir storage
-        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%evap
-        if (res(jres)%flo < 0.) then
-          res_wat_d(jres)%evap = res_wat_d(jres)%evap + res(jres)%flo
-          res(jres)%flo = 0.
-        end if
-```
+[`res_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_hyd.f90#L57-L60) substitutes `0.6` for `evap_co <= 0.`. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L170) computes potential evaporation from `evrsv`, station `pet` and `area_ha`. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L180-L199) deducts and caps evaporation after outflow and before seepage. The evaporation block updates water volume only. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L208-L215) then calls the separate nutrient routine, which clears stored water and nutrients below its dry threshold of `1.e-6` m³ in [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L33-L38).
 
 | Input | How SWAT+ uses it |
 | --- | --- |

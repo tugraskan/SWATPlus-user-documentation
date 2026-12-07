@@ -1,28 +1,20 @@
 # Precipitation
 
-Direct rainfall onto a reservoir's water surface adds fresh water volume in proportion to the daily precipitation depth and the current water surface area:
+Rain falling on the reservoir adds water directly to storage. This is separate from rain falling on the land upstream, which can reach the reservoir later as routed inflow. A millimetre over one hectare contributes ten cubic metres of water.
 
-$$V_{\text{pcp}} = 10 \, R_{\text{day}} \, SA$$
+$$
+V_{\text{pcp}} = 10 R_{\text{day}} SA \qquad \text{8:1.1.5}
+$$
 
-where $V_{\text{pcp}}$ is daily direct precipitation added to the reservoir ($\text{m}^3$), $R_{\text{day}}$ is daily precipitation depth ($\text{mm}$), $SA$ is reservoir surface area at the start of the water-balance step ($\text{ha}$), and $10$ converts $\text{mm} \cdot \text{ha}$ to $\text{m}^3$.
+where $V_{\text{pcp}}$ is daily direct precipitation volume ($\text{m}^3$), $R_{\text{day}}$ is daily precipitation depth ($\text{mm}$), $SA$ is the reservoir water surface area carried into the day ($\text{ha}$), and $10$ converts $\text{mm}\cdot\text{ha}$ to $\text{m}^3$.
+
+The calculation assumes the same rainfall depth across the water surface and holds area fixed during the daily balance. A larger surface collects more water at the same rain depth. If the carried area is zero, this term contributes no water on that day. Rain increases storage without adding sediment or solute mass in this step, so it dilutes any dissolved mass already present.
 
 ### Source Code Implementation
 
-When elevation lapse adjustment is enabled (`bsn_cc%lapse == 1`), [`res_control.f90#L49-L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L49-L51) calls `cli_lapse` (which only populates `ob%plaps` and `ob%tlaps`) without adding those offsets to `w`, so reservoirs ignore elevation lapse rates at `43ce5456`. In [`res_control.f90#L169-L178`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169-L178), line 170 computes `res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha` using the beginning-of-day surface area, and line 178 adds it directly to `res(jres)%flo` prior to sequential deductions for outflow, evaporation, and seepage.
+[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L185) computes `res_wat_d(jres)%precip` using `wst(iwst)%weat%precip` and the carried `area_ha`, then adds it to `res(jres)%flo` before deducting and capping outflow. Evaporation and seepage are deducted next, and area is refreshed by [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L187-L206).
 
-```fortran
-        res_wat_d(jres)%evap = 10. * res_hyd(jres)%evrsv * wst(iwst)%weat%pet * res_wat_d(jres)%area_ha
-        res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha
-        if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)
-          res_wat_d(jres)%seep = 240. * res_hyd(jres)%k * res_wat_d(jres)%area_ha
-        else
-          call gwflow_reservoir(jres)
-        endif
-
-        !! add precip to reservoir storage
-        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
-
-```
+When `bsn_cc%lapse == 1`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L48-L51) calls `cli_lapse`. [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L20-L35) writes `ob%plaps` and `ob%tlaps`, but the reservoir routine writes the original `w` back to the station. The reservoir water balance therefore uses station precipitation without the computed lapse offset.
 
 | Input | How SWAT+ uses it |
 | --- | --- |

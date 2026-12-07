@@ -1,17 +1,86 @@
 # 2:3.5 Lateral Flow
 
-Lateral flow is downslope drainage within the soil. For a layer that can drain, potential lateral flow increases with the depth of drainable water, saturated hydraulic conductivity and slope, and decreases with the length of the lateral flow path.
+Lateral subsurface flow is downslope drainage within saturated soil layers above a less permeable boundary or along sloped hillslopes. When infiltrated water percolates vertically until encountering lower-permeability material, a saturated zone forms above the boundary and drains laterally toward the outlet.
 
-$$Q_{\rm lat}=0.024\,c_{\rm lat}H K\,\frac{S}{L}$$
+SWAT+ simulates lateral flow using the kinematic storage model developed by Sloan et al. (1983) and summarized by Sloan and Moore (1984). The model applies mass continuity to a two-dimensional hillslope segment of permeable depth $D_{\text{perm}}$, slope length $L_{\text{hill}}$, and hillslope angle $\alpha_{\text{hill}}$ (Figure 2:3-3). Under the kinematic wave approximation, flow lines in the saturated zone are assumed parallel to the impermeable boundary and the hydraulic gradient equals the bed slope (Figure 2:3-4).
 
-where $Q_{\rm lat}$ is potential lateral flow in mm, $c_{\rm lat}$ is a dimensionless coefficient, $H$ is effective saturated thickness in mm, $K$ is saturated hydraulic conductivity in mm h$^{-1}$, $S$ is slope in m m$^{-1}$ and $L$ is the lateral flow length in m.
+<figure><img src="../../../../.gitbook/assets/Figure2.3.3.png" alt=""><figcaption><p>Figure 2:3-3: Conceptual representation of the hillslope segment.</p></figcaption></figure>
+
+<figure><img src="../../../../.gitbook/assets/Figure2.3.4.png" alt=""><figcaption><p>Figure 2:3-4: Behavior of the water table as assumed in the kinematic storage model.</p></figcaption></figure>
+
+From Figure 2:3-4, the drainable volume of water stored in the saturated zone per unit area, $SW_{\text{ly,excess}}$, is related to the saturated thickness normal to the hillslope at the outlet, $H_o$ (expressed as a fraction of total thickness, $\text{mm mm}^{-1}$):
+
+$$SW_{\text{ly,excess}} = \frac{1000 \, H_o \, \phi_d \, L_{\text{hill}}}{2} \qquad \text{2:3.5.1}$$
+
+where $SW_{\text{ly,excess}}$ is drainable layer water above field capacity (mm H2O), $\phi_d$ is drainable porosity ($\text{mm mm}^{-1}$), $L_{\text{hill}}$ is hillslope length ($\text{m}$), and $1000$ converts meters to millimeters. Rearranging for $H_o$ gives:
+
+$$H_o = \frac{2 \, SW_{\text{ly,excess}}}{1000 \, \phi_d \, L_{\text{hill}}} \qquad \text{2:3.5.2}$$
+
+Drainable porosity is the difference between total porosity and volumetric field capacity:
+
+$$\phi_d = \phi_{\text{soil}} - \phi_{\text{fc}} \qquad \text{2:3.5.3}$$
+
+where $\phi_{\text{soil}}$ is total layer porosity ($\text{mm mm}^{-1}$) and $\phi_{\text{fc}}$ is volumetric field capacity ($\text{mm mm}^{-1}$), with drainable volume defined when layer water exceeds field capacity:
+
+$$SW_{\text{ly,excess}} = SW_{\text{ly}} - FC_{\text{ly}} \quad \text{if } SW_{\text{ly}} > FC_{\text{ly}} \qquad \text{2:3.5.4}$$
+
+$$SW_{\text{ly,excess}} = 0 \quad \text{if } SW_{\text{ly}} \le FC_{\text{ly}} \qquad \text{2:3.5.5}$$
+
+Net daily lateral discharge at the hillslope outlet is $Q_{\text{lat}} = 24 \, H_o \, v_{\text{lat}}$ (mm H2O/d), where outlet flow velocity is $v_{\text{lat}} = K_{\text{sat}} \sin(\alpha_{\text{hill}}) \approx K_{\text{sat}} \tan(\alpha_{\text{hill}}) = K_{\text{sat}} \, slp$. Combining these relations with a dimensionless lateral-flow adjustment coefficient $c_{\text{lat}}$ gives:
+
+$$Q_{\text{lat}} = 0.024 \, c_{\text{lat}} \left(\frac{2 \, SW_{\text{ly,excess}} \, K_{\text{sat}} \, slp}{\phi_d \, L_{\text{hill}}}\right) \qquad \text{2:3.5.9}$$
+
+where:
+- $Q_{\text{lat}}$ is potential daily lateral flow from a subsurface soil layer (mm H2O),
+- $c_{\text{lat}}$ is the dimensionless lateral flow adjustment coefficient,
+- $K_{\text{sat}}$ is layer saturated hydraulic conductivity ($\text{mm h}^{-1}$),
+- $slp$ is average hillslope steepness ($\text{m m}^{-1}$),
+- $\phi_d$ is drainable porosity ($\text{mm mm}^{-1}$), and
+- $L_{\text{hill}}$ is lateral flow hillslope length ($\text{m}$).
+
+In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the surface 10 mm layer and cannot exceed $SW_{\text{ly,excess}}$ (nor leave total percolation plus lateral flow larger than $SW_{\text{ly,excess}}$).
 
 * [Lateral flow lag](2-3.5.1-lateral-flow-lag.md)
 
 ### Source Code Implementation
 
-[swr_percmicro](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L73) computes the effective saturated thickness from excess water and drainable porosity, excludes lateral flow from the first layer, and bounds the result by available water. Both lateral flow and matrix percolation are constrained to the layer excess ([swr_percmicro](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L105-L113)).
+#### Inputs used in lateral flow calculations
+
+| Input | How SWAT+ uses it |
+| --- | --- |
+| [latq\_co in hydrology.hyd](../../../../introduction-1/hydrology/hydrology.hyd/cn_plntet.md) | Dimensionless linear multiplier `hru(j)%hyd%latq_co` (struct default `0.3`) applied directly in `swr_percmicro`. |
+| [slp in topography.hyd](../../../../introduction-1/hydrology/topography.hyd/slp.md) | HRU slope steepness `hru(j)%topo%slope` ($\text{m m}^{-1}$). |
+| [lat\_len in topography.hyd](../../../../introduction-1/hydrology/topography.hyd/lat_len.md) | Lateral flow slope length `hru(j)%topo%lat_len` ($\text{m}$). `topohyd_init` substitutes `50.` m when `< 1.e-6`. |
+| [soil\_k](../../../../introduction-1/soils/soils.sol/soil_k.md), [bd](../../../../introduction-1/soils/soils.sol/bd.md), [awc](../../../../introduction-1/soils/soils.sol/awc.md), [clay](../../../../introduction-1/soils/soils.sol/clay.md) in `soils.sol` | Supply layer `k` ($\text{mm h}^{-1}$) and layer capacities `ul`, `fc`, and `thick` used to compute drainable porosity `(ul - fc) / thick`. |
+
+#### Layer calculation and bounds
+
+[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L73) skips frozen layers (`tmp <= 0.`), sets `latlyr = 0.` for the first layer (`ly1 == 1`), and evaluates equation `2:3.5.9` with local variable `ho = 2. * sw_excess / ((ul - fc) / thick)` ($\text{mm}$, equivalent to $1000 \, L_{\text{hill}} H_o$):
+
+```fortran
+        !! COMPUTE LATERAL FLOW USING HILLSLOPE STORAGE METHOD
+        if (soil(j)%phys(ly1)%ul - soil(j)%phys(ly1)%fc <= 0.) then
+          ho = 0.
+        else
+          ho = 2. * sw_excess / ((soil(j)%phys(ly1)%ul - soil(j)%phys(ly1)%fc) / soil(j)%phys(ly1)%thick)
+        end if
+        if (ly1 == 1) then
+          latlyr = 0.
+        else
+          latlyr = hru(j)%hyd%latq_co * ho * soil(j)%phys(ly1)%k * hru(j)%topo%slope / hru(j)%topo%lat_len * .024
+        end if
+        
+      if (latlyr < 0.) latlyr = 0. 
+      if (latlyr > sw_excess) latlyr = sw_excess
+```
+
+If combined percolation and lateral flow exceed `sw_excess`, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L110-L114) scales both proportionally (`ratio = sepday / (latlyr + sepday)`).
+
+### Changes from SWAT 2009
+
+SWAT+ introduces the `latq_co` calibration multiplier (`hyd_db%latq_co`) directly in the lateral flow equation and sets lateral flow from the surface layer (`ly1 == 1`) to zero.
 
 ### Related literature
 
-[Sloan and Moore (1984)](https://doi.org/10.1029/WR020i012p01815) compare hillslope subsurface stormflow formulations including storage–discharge models. The SWAT+ daily calculation includes its own layer exclusions, coefficients and storage limits.
+- Sloan, P. G., and Moore, I. D. (1984). Modeling subsurface stormflow on steeply sloping forested watersheds. *Water Resources Research* 20(12):1815–1822. [DOI](https://doi.org/10.1029/WR020i012p01815)
+- Sloan, P. G., Moore, I. D., Coltharp, G. B., and Eigel, J. D. (1983). *Modeling surface and subsurface stormflow on steeply-sloping forested watersheds*. Water Resources Institute Report 142, University of Kentucky, Lexington, KY.

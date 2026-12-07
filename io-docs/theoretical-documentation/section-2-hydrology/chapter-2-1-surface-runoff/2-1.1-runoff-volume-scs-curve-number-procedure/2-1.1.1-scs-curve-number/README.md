@@ -1,6 +1,6 @@
 # 2:1.1.1 SCS Curve Number
 
-The SCS curve number is a function of the soil’s permeability, land use and antecedent soil water conditions. Typical curve numbers for moisture condition II are listed in tables 2:1-1, 2:1-2 and 2:1-3 for various land covers and soil types (SCS Engineering Division, 1986). These values are appropriate for a 5% slope.
+The SCS curve number is a function of the soil’s permeability, land use and antecedent soil water conditions. Typical curve numbers for moisture condition II are listed in tables 2:1-1, 2:1-2 and 2:1-3 for various land covers and soil types (Soil Conservation Service [SCS] Engineering Division, 1986). These values are appropriate for a 5% slope.
 
 Table 2:1-1: Runoff curve numbers for cultivated agricultural lands (from SCS Engineering Division, 1986)
 
@@ -37,4 +37,4 @@ Legacy SWAT `.hru` flags (`IURBAN`, `URBLU`) are no longer used. Instead, [`plan
 
 ## Related literature
 
-- **Inherited from SWAT 2009:** SCS Engineering Division (1986) and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) provide reference $CN_2$ tables 2:1-1 through 2:1-3.
+- **Inherited from SWAT 2009:** Soil Conservation Service (SCS) Engineering Division (1986) and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) provide reference $CN_2$ tables 2:1-1 through 2:1-3.

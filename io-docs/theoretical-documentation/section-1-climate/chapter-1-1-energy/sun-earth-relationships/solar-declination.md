@@ -16,7 +16,7 @@ where $\delta$ is the solar declination reported in radians and $d_n$ is the day
 
 $$\mathrm{sd}=\sin^{-1}\!\left[0.4\sin\left(\frac{d_n-82}{58.09}\right)\right].$$
 
-The divisor 58.09 approximates $$365/(2\pi)$$. The result `sd` is calculated from `time%day`; it is not a user-entered parameter. The starting day comes from [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficients 0.4, 82, and 58.09 are built into the code.
+The divisor 58.09 approximates $365/(2\pi)$. The result `sd` is calculated from `time%day`; it is not a user-entered parameter. The starting day comes from [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficients 0.4, 82, and 58.09 are built into the code.
 
 The [Fortran calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L70) is:
 
@@ -26,9 +26,9 @@ sd = Asin(.4 * Sin((Real(time%day) - 82.) / 58.09))  !!365/2pi = 58.09
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Day of year $$d_n$$ | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
+| Day of year $d_n$ | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
 | Declination coefficients and scale | `0.4`, `82`, and `58.09` | Built-in constants; not user inputs |
-| Solar declination $$\delta$$ | `sd` | Calculated result in radians; not a user input |
+| Solar declination $\delta$ | `sd` | Calculated result in radians; not a user input |
 
 ### Changes from SWAT 2009
 

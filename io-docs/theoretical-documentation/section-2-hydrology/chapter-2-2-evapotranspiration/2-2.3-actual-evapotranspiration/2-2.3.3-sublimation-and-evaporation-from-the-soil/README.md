@@ -18,7 +18,7 @@ where $E'_s$ is the maximum sublimation/soil evaporation adjusted for plant wate
 
 ### Source Code Implementation
 
-In [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L122-L137), SWAT+ computes `eaj` (`cov_sol`) and `es_max`. Note that when standing water is present on a wetland or paddy HRU (`wet(j)%flo > 0.`), [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L147) immediately replaces `es_max` with the ponded-water evaporation equation (Section 2:2.3.4); otherwise (`wet(j)%flo <= 0.`), [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L150-L158) applies the `pet_day < es_max + ep_max` cap (see Section 2:2.3.2 for the `pet_day` vs `pet` capping defect).
+In [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L122-L137), SWAT+ computes `eaj` (`cov_sol`) and `es_max`. Note that when standing water is present on a wetland or paddy HRU (`wet(j)%flo > 0.`), [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L146) immediately replaces `es_max` with the ponded-water evaporation equation (Section 2:2.3.4); otherwise (`wet(j)%flo <= 0.`), [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L150-L158) applies the `pet_day < es_max + ep_max` cap (see Section 2:2.3.2 for the `pet_day` vs `pet` capping defect).
 
 | Equation | Relationship to current SWAT+ code |
 | --- | --- |

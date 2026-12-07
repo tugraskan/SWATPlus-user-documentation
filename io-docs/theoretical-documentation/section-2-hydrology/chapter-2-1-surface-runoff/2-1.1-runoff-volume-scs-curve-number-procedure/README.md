@@ -2,7 +2,7 @@
 
 The SCS runoff equation is an empirical model that came into common use in the 1950s. It was the product of more than 20 years of studies involving rainfall-runoff relationships from small rural watersheds across the U.S. The model was developed to provide a consistent basis for estimating the amounts of runoff under varying land use and soil types (Rallison and Miller, 1981).
 
-The SCS curve number equation is (SCS, 1972):
+The SCS curve number equation is (Soil Conservation Service [SCS], 1972):
 
 $$Q_{\text{surf}}=\frac{(R_{\text{day}}-I_a)^2}{(R_{\text{day}}-I_a+S)} \qquad \text{2:1.1.1}$$
 
@@ -74,5 +74,5 @@ The runoff calculation in [`sq_daycn.f90`](https://github.com/swat-model/swatplu
 
 ## Related literature
 
-- **Inherited from SWAT 2009:** SCS (1972), Rallison & Miller (1981), SCS Engineering Division (1986), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) document equations `2:1.1.1`–`2:1.1.3`.
+- **Inherited from SWAT 2009:** Soil Conservation Service (SCS, 1972), Rallison and Miller (1981), Soil Conservation Service (SCS) Engineering Division (1986), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) document equations `2:1.1.1`–`2:1.1.3`.
 - **Code-only safeguard:** The `precip_eff > 0.1` mm execution gate in `surface.f90` and hardcoded `cnimp = 98.` in `sq_daycn.f90` reflect the current SWAT+ code behavior.

@@ -30,7 +30,7 @@ To determine the minimum daylength that will occur during the year, equation 1:1
 
 $$\texttt{cosrho(ii)}=\texttt{ys}+\texttt{yc}\cos(\texttt{hr\_angle}).$$
 
-The routine sets nonpositive values to zero, then [divides each value by the day's total](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L114-L118) to form the fraction of radiation in each time step, `frad`. No other routine in this version of SWAT+ reads `frad`, so these fractions do not currently affect simulated results. The sampled hour angle is `hr_angle = (12.5 - ii) * 0.2618 * time%dtm / 60`; `time%dtm` is minutes per simulation step. The code calculates the cosine of the zenith angle, not $$\theta_z$$ itself.
+The routine sets nonpositive values to zero, then [divides each value by the day's total](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L114-L118) to form the fraction of radiation in each time step, `frad`. No other routine in this version of SWAT+ reads `frad`, so these fractions do not currently affect simulated results. The sampled hour angle is `hr_angle = (12.5 - ii) * 0.2618 * time%dtm / 60`; `time%dtm` is minutes per simulation step. The code calculates the cosine of the zenith angle, not $\theta_z$ itself.
 
 The routine first calculates the [latitude and declination terms](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L93):
 
@@ -59,7 +59,7 @@ h=\begin{cases}
 \end{cases}\qquad
 \texttt{daylength}=7.6394h.$$
 
-This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L88). `latsin/latcos` represents $$\tan\phi$$, and 7.6394 approximates $$2/\omega$$. The 0 and 3.1416 branches handle polar night and polar day.
+This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L88). `latsin/latcos` represents $\tan\phi$, and 7.6394 approximates $2/\omega$. The 0 and 3.1416 branches handle polar night and polar day.
 
 ```fortran
 sdlat = -wgn_pms(iwgn)%latsin * Tan(sd) / wgn_pms(iwgn)%latcos
@@ -78,7 +78,7 @@ SWAT+ also calculates a **minimum annual daylength** during weather-generator in
 
 $$u=0.4348|\tan\phi|,\qquad h_{min}=\begin{cases}\cos^{-1}(u),&u<1,\\0,&u\geq1,\end{cases}\qquad \mathrm{daylmn}=7.6394h_{min}.$$
 
-This is used in [plant dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29); it is separate from the daily `daylength` result. The coefficient 0.4348 approximates $$\tan(23.5^\circ)$$.
+This is used in [plant dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29); it is separate from the daily `daylength` result. The coefficient 0.4348 approximates $\tan(23.5^\circ)$.
 
 The [Fortran minimum-daylength calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L131-L133) is:
 
@@ -92,16 +92,16 @@ Here `x2` starts at zero earlier in the routine, so it stays zero when `x1` is a
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Latitude $$\phi$$ | `wgn(iwgn)%lat`, then `latsin` and `latcos` | `latitude` in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md), converted from degrees to radians in `cli_initwgn.f90` |
-| Declination $$\delta$$ | `sd` | Calculated from day of year by equation 1:1.1.2 |
+| Latitude $\phi$ | `wgn(iwgn)%lat`, then `latsin` and `latcos` | `latitude` in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md), converted from degrees to radians in `cli_initwgn.f90` |
+| Declination $\delta$ | `sd` | Calculated from day of year by equation 1:1.1.2 |
 | Day of year | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
 | Steps per day | `time%step`, then `time%dtm` | [step](../../../../introduction-1/simulation-settings/time.sim/step.md) in `time.sim`; used for sampled solar position |
-| Earth rotation rate $$\omega$$ | `0.2618` or folded into `7.6394` | Built-in constants |
+| Earth rotation rate $\omega$ | `0.2618` or folded into `7.6394` | Built-in constants |
 | Hour angle and daylength | `h`, `wst(iwst)%weat%daylength` | Calculated results; sunrise and sunset times are not separate outputs |
 
 ### Related literature
 
-[Allen et al. (2006)](https://doi.org/10.1016/j.agrformet.2006.05.012), p. 57, give the same relationships for a horizontal surface. Their Eq. 4 is the cosine of the zenith angle in the form of Equation 1:1.1.3, with their hour angle in place of $$\omega t$$, and their Eq. 8 gives the sunset hour angle as $$\cos^{-1}(-\tan\delta\tan\phi)$$, the angle $\omega_s$ above. Their hour angle is negative in the morning, the opposite of the sign convention used on this page. The constants and polar branches above describe this SWAT+ implementation.
+[Allen et al. (2006)](https://doi.org/10.1016/j.agrformet.2006.05.012), p. 57, give the same relationships for a horizontal surface. Their Eq. 4 is the cosine of the zenith angle in the form of Equation 1:1.1.3, with their hour angle in place of $\omega t$, and their Eq. 8 gives the sunset hour angle as $\cos^{-1}(-\tan\delta\tan\phi)$, the angle $\omega_s$ above. Their hour angle is negative in the morning, the opposite of the sign convention used on this page. The constants and polar branches above describe this SWAT+ implementation.
 
 ### Changes from SWAT 2009
 

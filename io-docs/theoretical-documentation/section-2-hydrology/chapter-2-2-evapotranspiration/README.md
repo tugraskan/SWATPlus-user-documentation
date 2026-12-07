@@ -16,7 +16,7 @@ $$E_a = E_{t,\text{act}} + E_{s,\text{tot}} + E_{\text{can}}$$                  
 
 where $E_a$ (`etday`) is total daily actual evapotranspiration (`mm H2O`), $E_{t,\text{act}}$ (`ep_day`) is actual transpiration (`mm H2O`), $E_{s,\text{tot}}$ (`es_day`) is total evaporation from snow sublimation, ponded water, and soil (`mm H2O`), and $E_{\text{can}}$ (`canev`) is evaporation of intercepted canopy water (`mm H2O`).
 
-From [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L503):
+From [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L502-L503):
 
 ```fortran
         !! compute actual ET for day in HRU

@@ -45,4 +45,4 @@ Those standalone quantities are **not computed separately in this version of SWA
 
 ## Related literature
 
-- **Inherited from SWAT 2009:** Williams (1995), Hershfield (1961), SCS (1972), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) describe the rational formula origin and the historical runoff-coefficient and rainfall-intensity derivations.
+- **Inherited from SWAT 2009:** Williams (1995), Hershfield (1961), Soil Conservation Service (SCS, 1972), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) describe the rational formula origin and the historical runoff-coefficient and rainfall-intensity derivations.

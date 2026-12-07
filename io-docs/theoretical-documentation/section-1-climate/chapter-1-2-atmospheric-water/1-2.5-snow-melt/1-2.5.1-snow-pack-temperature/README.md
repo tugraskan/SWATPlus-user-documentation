@@ -15,7 +15,7 @@ In theory, the snow pack does not melt until snow pack temperature exceeds the t
 In [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L63):
 
 ```fortran
-real :: snotmp = 0.
+      real :: snotmp = 0.   !deg C      |temperature of snow pack
 ...
 snotmp = 0.
 ...

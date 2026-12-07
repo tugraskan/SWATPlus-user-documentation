@@ -1,6 +1,6 @@
 # 2:1.3.1 Time of Concentration
 
-The time of concentration is the amount of time from the beginning of a rainfall event until the entire contributing area is draining to the outlet—that is, the travel time for a drop of water from the hydraulically most distant point in the land unit to its outlet. Time of concentration is calculated by summing the overland flow time (travel from the upland divide to a tributary channel) and the channel flow time (travel along tributary channels to the unit outlet) (Williams, 1995; SCS, 1972):
+The time of concentration is the amount of time from the beginning of a rainfall event until the entire contributing area is draining to the outlet—that is, the travel time for a drop of water from the hydraulically most distant point in the land unit to its outlet. Time of concentration is calculated by summing the overland flow time (travel from the upland divide to a tributary channel) and the channel flow time (travel along tributary channels to the unit outlet) (Williams, 1995; Soil Conservation Service [SCS], 1972):
 
 $$t_{\text{conc}} = t_{\text{ov}} + t_{\text{ch}} \qquad \text{2:1.3.2}$$
 
@@ -19,4 +19,4 @@ where $t_{\text{conc}}$ is the time of concentration (hr), $t_{\text{ov}}$ is th
 
 ## Related literature
 
-- **Inherited from SWAT 2009:** Williams (1995), SCS (1972), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) define equation `2:1.3.2`.
+- **Inherited from SWAT 2009:** Williams (1995), Soil Conservation Service (SCS, 1972), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) define equation `2:1.3.2`.

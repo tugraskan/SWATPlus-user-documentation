@@ -8,6 +8,8 @@ Allen, P.M., J. Arnold, E. Jakubowski. 1999. Prediction of stream channel erosio
 
 Allen, R.G., M.E. Jensen, J.L. Wright, and R.D. Burman. 1989. Operational estimates of reference evapotranspiration. _Agronomy Journal_ 81(4):650–662. [doi:10.2134/agronj1989.00021962008100040019x](https://doi.org/10.2134/agronj1989.00021962008100040019x).
 
+Allen, R.G., R. Trezza, and M. Tasumi. 2006. Analytical integrated functions for daily solar radiation on slopes. _Agricultural and Forest Meteorology_ 139(1–2):55–73. [DOI](https://doi.org/10.1016/j.agrformet.2006.05.012).
+
 American Public Health Association. 1985. Standard methods for the examination of water and wastewater, 16th edition. American Public Health Association, Inc.
 
 American Society for Testing and Materials. 1995. Annual book of ASTM standards, Vol. 04.08, Designation: D 5852-5. American Society for Testing and Materials, Philidelphia, PA. p. 653-657.
@@ -116,13 +118,13 @@ Dorioz JM, Wang D, Poulenard J, Trévisan D. 2006. The effect of grass buffer st
 
 Dosskey MG, Helmers MJ, Eisenhauer DE, Franti TG, Hoagland KD. 2002. Assessment of concentrated flow through riparian buffers. _Journal of Soil and Water Conservation_ 57(6): 336-343.
 
-Dosskey MG, Helmers MJ, Eisenhauer DE, Franti TG, Hoagland KD. 2002. Assessment of concentrated flow thorugh riparian buffers.  _Journal of Soil and Water Conservation_ 57(6):336-343.
-
 Driver, N.E. and G.D. Tasker. 1988. Techniques for estimation of storm-runoff loads, volumes, and selected constituent concentrations in urban watersheds in the United States. U.S. Dept. of the Interior, U.S. Geological Survey: Books and Open-File Reports Section 88-191.
 
 Dudal, R. and H. Eswaran. 1988. Chapter 1: Distribution, properties and classification of vertisols. p. 1-22. _In_ L.P. Wilding and R. Puentes (ed). Vertisols: their distribution, properties, classification and management. Texas A\&M University Printing Center, College Station, TX.
 
 Duffie, J.A. and W.A. Beckman. 1980. Solar engineering of thermal processes. Wiley, N.Y.
+
+Duffie, J.A. and W.A. Beckman. 1991. Solar engineering of thermal processes, 2nd ed. Wiley, New York.
 
 Dunn, I.S.  1959.  Tractive resistance of cohesive channels.  Journal of the Soil Mechanics and Foundations Division, ASCE 85 (SM 3), 1-24.
 
@@ -455,6 +457,8 @@ Vanoni, V.A. (Ed.). 1977.  Sedimentation Engineering. ASCE, New York. 745pp.
 Verberne, E.L.J., J. Hassink, P. de Willigen, J.J.R. Groot., and J.A. Van Veen, 1990. Modelling organic matter dynamics in different soils. Netherlands J. Agric. Sci. 38:221-238.
 
 Walker, W.W. and J. Kiihner. 1978. An empirical analysis of factors controlling eutrophication in midwestern impoundments. Paper presented at the International Symposium on the Environmental Effects of Hydraulic Engineering Works, Univ. of Tenn., Knoxville.
+
+Ward, A. D. and W. J. Elliot, eds. 1995. Environmental Hydrology. CRC Press / Lewis Publishers.
 
 Watson, D.J. 1947. Comparative physiological studies on the growth of field crops. 1. Variation in net assimilation rate and leaf area index between species and varieties and within and between years. Ann. Bot. N.S. 11:41-76.
 

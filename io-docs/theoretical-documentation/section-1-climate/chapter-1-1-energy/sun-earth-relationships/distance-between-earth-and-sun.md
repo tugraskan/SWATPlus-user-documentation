@@ -16,7 +16,7 @@ where $r_0$ is the mean Earth–Sun distance ($\text{AU}$ or $\text{km}$), $r$ i
 
 $$\mathrm{dd}=1+0.033\cos\left(\frac{d_n}{58.09}\right).$$
 
-The divisor 58.09 approximates $$365/(2\pi)$$. The code stores the factor as `dd` and uses it in [maximum possible solar radiation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L90-L94); it does not calculate $$r$$ or $$r_0$$ separately. $$d_n$$ comes from the simulation date, whose starting day is set by [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficient 0.033 and divisor 58.09 are built into the code.
+The divisor 58.09 approximates $365/(2\pi)$. The code stores the factor as `dd` and uses it in [maximum possible solar radiation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L90-L94); it does not calculate $r$ or $r_0$ separately. $d_n$ comes from the simulation date, whose starting day is set by [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficient 0.033 and divisor 58.09 are built into the code.
 
 The [Fortran calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L73) is:
 
@@ -26,11 +26,11 @@ dd = 1.0 + 0.033 * Cos(Real(time%day) / 58.09)
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Day of year $$d_n$$ | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
+| Day of year $d_n$ | `time%day` | Simulation date; [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) sets the first day |
 | Orbit coefficient and scale | `0.033` and `58.09` | Built-in constants; not user inputs |
-| Earth–Sun distance factor $$E_0$$ | `dd` | Calculated result used for maximum possible solar radiation |
-| Distances $$r$$ and $$r_0$$ | No separate code values | Represented by the calculated factor `dd` |
+| Earth–Sun distance factor $E_0$ | `dd` | Calculated result used for maximum possible solar radiation |
+| Distances $r$ and $r_0$ | No separate code values | Represented by the calculated factor `dd` |
 
 ### Related literature
 
-[Allen et al. (2006)](https://doi.org/10.1016/j.agrformet.2006.05.012), p. 56, Eq. 2, give the same relationship as $$d^2=1/\left[1+0.033\cos\left(2\pi\,\mathrm{DOY}/365\right)\right]$$, where $$d$$ is the relative Earth–Sun distance in astronomical units, so $$1/d^2=E_0$$. They attribute it to Duffie and Beckman (1991). The constants and rounded divisor above describe this SWAT+ implementation.
+[Allen et al. (2006)](https://doi.org/10.1016/j.agrformet.2006.05.012), p. 56, Eq. 2, give the same relationship as $d^2=1/\left[1+0.033\cos\left(2\pi\,\mathrm{DOY}/365\right)\right]$, where $d$ is the relative Earth–Sun distance in astronomical units, so $1/d^2=E_0$. They attribute it to Duffie and Beckman (1991). The constants and rounded divisor above describe this SWAT+ implementation.

@@ -1,39 +1,80 @@
 # Auto-Application of Fertilizer
 
-&#x20;            Fertilization in an HRU may be scheduled by the user or automatically applied by SWAT+. When the user selects auto-application of fertilizer in an HRU, a nitrogen stress threshold must be specified. The nitrogen stress threshold is a fraction of potential plant growth. Anytime actual plant growth falls below this threshold fraction due to nitrogen stress, the model will automatically apply fertilizer to the HRU. The user specifies the type of fertilizer, the fraction of total fertilizer applied to the soil surface, the maximum amount of fertilizer that can be applied during the year, the maximum amount of fertilizer that can be applied in any one application, and the application efficiency.
+SWAT+ uses decision tables to trigger fertilizer and manure applications in a hydrologic response unit (HRU). An alternative can combine a nutrient stress threshold with crop growth stage, time of year, or other conditions. When all required conditions are satisfied, the associated action applies a specified amount of product or schedules a later fertilizer application.
 
-&#x20;                    To determine the amount of fertilizer applied, an estimate of the amount of nitrogen that will be removed in the yield is needed. For the first year of simulation, the model has no information about the amount of nitrogen removed from the soil by the plant. The nitrogen yield estimate is initially assigned a value using the following equations:
+Nitrogen and phosphorus stress conditions compare the mean nutrient growth factor of actively growing plants with a threshold. A lower factor indicates stronger nutrient limitation. Each growing plant contributes equally.
 
-&#x20;                           $$yld_{est,N}=350*fr_{N,yld}*RUE$$        if    $$HI_{opt}<1.0$$                            6:1.8.1
+$$\overline{S}_{x} = \begin{cases}
+\displaystyle\frac{1}{n}\sum_{i=1}^{n} S_{x,i} & n>0\\
+0 & n=0
+\end{cases}$$
 
-&#x20;                          $$yld_{est,N}=1000*fr_{N,yld}*RUE$$       if    $$HI_{opt}\ge 1.0$$                            6:1.8.2
+where $\overline{S}_{x}$ is the HRU mean nutrient growth factor (dimensionless), $S_{x,i}$ is the growth factor for plant $i$ (dimensionless), $x$ identifies nitrogen or phosphorus, and $n$ and $i$ are the count and index of growing plants. A rule that checks for a low factor can match on bare ground because the mean defaults to zero when no plants are growing.
 
-where $$yld_{est,N}$$ is the nitrogen yield estimate (kg N/ha), $$fr_{N,yld}$$ is the fraction of nitrogen in the yield, $$RUE$$ is the radiation-use efficiency of the plant (kg/ha⋅(MJ/m$$^2$$)$$^{-1}$$ or 10$$^{-1}$$g/MJ), and $$HI_{opt}$$ is the potential harvest index for the plant at maturity given ideal growing conditions. The nitrogen yield estimate is updated at the end of every simulation year using the equation:
+See [Fertilizer Application](fertilizer-application.md) for the conversion from the applied product mass to nutrient additions.
 
-&#x20;                           $$yld_{est,N}=\frac{yld_{est,Nprev}*yr_{sim}+yld_{yr,N}}{yr_{sim}+1}$$                                                                    6:1.8.3
+### Source Code Implementation
 
-where $$yld_{est,N}$$ is the nitrogen yield estimate update for the current year (kg N/ha), $$yld_{est,Nprev}$$ is the nitrogen yield estimate from the previous year (kg N/ha), $$yr_{sim}$$ is the year of simulation, $$yld_{yr,N}$$ is the nitrogen yield target for the current year (kg N/ha). The nitrogen yield target for the current year is calculated at the time of harvest using the equation:
+The daily HRU loop evaluates conditions and then executes actions for each attached automatic table. An action runs when at least one matching alternative marks its outcome active. The nutrient-stress branches compare the mean with the literal condition limit. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109), [conditions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L87-L119).
 
-&#x20;                           $$yld_{yr,N}=bio_{ag}*fr_N*fert_{eff}$$                                                                  6:1.8.4
+[conditions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L92-L102)
 
-where $$yld_{yr,N}$$ is the nitrogen yield target for the current year (kg N/ha), $$bio_{ag}$$ is the aboveground biomass on the day of harvest (kg ha$$^{-1}$$), $$fr_N$$ is the fraction of nitrogen in the plant biomass calculated with equation 5:2.3.1, and $$fert_{eff}$$ is the fertilizer application efficiency assigned by the user. The fertilizer application efficiency allows the user to modify the amount of fertilizer applied as a function of plant demand. If the user would like to apply additional fertilizer to adjust for loss in runoff, $$fert_{eff}$$ will be set to a value greater than 1. If the user would like to apply just enough fertilizer to meet the expected demand, $$fert_{eff}$$ will be set to 1. If the user would like to apply only a fraction of the demand, $$fert_{eff}$$ will be set to a value less than 1.&#x20;
+```fortran
+          pl_sum = 0
+          strs_sum = 0.
+          do ipl = 1, pcom(ob_num)%npl
+            if (pcom(ob_num)%plcur(ipl)%gro == "y") then
+              pl_sum = pl_sum + 1
+              strs_sum = strs_sum + pcom(ob_num)%plstr(ipl)%strsn
+            end if
+          end do
+          if (pl_sum > 0) strs_sum = strs_sum / pl_sum
 
-&#x20;     The optimal amount of mineral nitrogen to be applied is calculated:
+          call cond_real (ic, strs_sum, d_tbl%cond(ic)%lim_const, idtbl)
+```
 
-&#x20;                          $$minN_{app}=yld_{est,N}-(NO3+NH4)-bio_N$$                                     6:1.8.5
+The `fertilize` and `manure` actions use the configured product rate. The fertilizer action selects soil or wetland placement. The manure action calls the soil manure routine and then invokes the salt and constituent routines. The immediate-action counter starts at one, is compared with the integer value of the second action constant, and is incremented after execution. The automatic schedule resets the counter at year end. This limit counts executions per action. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L420), [hru_dtbl_actions_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L50-L53), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L203-L207).
 
-where $$minN_{app}$$ is the amount of mineral nitrogen applied (kg N/ha), $$yld_{est,N}$$ is the nitrogen yield estimate (kg N/ha), $$NO3$$ is the nitrate content of the soil profile (kg NO$$_3$$-N/ha), NH4 is the ammonium content of the soil profile (kg NH$$_4$$-N/ha), and $$bio_N$$ is the actual mass of nitrogen stored in plant material (kg N/ha). If the amount of mineral nitrogen calculated with equation 6:1.8.5 exceeds the maximum amount allowed for any one application, $$minN_{app}$$ is reset to the maximum value ($$minN_{app}=minN_{app,mx}$$). The total amount of nitrogen applied during the year is also compared to the maximum amount allowed for the year.&#x20;
+For an explicit target different from the current HRU, the actions use the target for the counter and wetland test, but the nutrient routines take their HRU from the shared current index. The manure salt and constituent calls receive the target index explicitly. A split between receiving HRUs is a suspected bug. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L411), [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L44), [pl_fert_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert_wet.f90#L47), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L50).
 
-&#x20;                     Once the amount applied reaches the maximum amount allowed for the year                ($$minN_{app,mxyr}$$), SWAT+ will not apply any additional fertilizer regardless of nitrogen stress. Once the amount of mineral nitrogen applied is determined, the total amount of fertilizer applied is calculated by dividing the mass of mineral nitrogen applied by the fraction of mineral nitrogen in the fertilizer:
+[actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L424-L427)
 
-&#x20;                              $$fert=\frac{minN_{app}}{fert_{minN}}$$                                                                                         6:1.8.6
+```fortran
+          case ("fert_future")
+            j = ob_cur
+            ifrt = d_tbl%act(iac)%ob_num
+            pcom(j)%fert_fut(ifrt)%day_fert = Int (d_tbl%act(iac)%const2)
+```
 
-&#x20;         where $$fert$$ is the amount of fertilizer applied (kg/ha), $$minN_{app}$$ is the amount of mineral nitrogen applied (kg N/ha), and $$fert_{minN}$$ is the fraction of mineral nitrogen in the fertilizer.
+The `fert_future` action uses the action object number as a slot index and stores the integer second constant as a day of year. Initialization fills slots sequentially from the table's future fertilizer rows. The HRU loop checks the stored day, calls the soil fertilizer routine with the stored rate, product and method, then clears the day. A later assignment to the same slot can replace the pending date. Two suspected bugs are visible in the source. The slot write has no bounds check, and initialization can allocate the same per-HRU array twice when multiple attached tables contain future fertilizer rows. [hru_dtbl_actions_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L55-L91), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L192-L201).
 
-&#x20;            The type of fertilizer applied in the HRU is specified by the user. In addition to mineral nitrogen, organic nitrogen and phosphorus and mineral phosphorus are applied to the HRU. If a manure is applied, bacteria loadings to the HRU are also determined. The amount of each type of nutrient and bacteria is calculated from the amount of fertilizer and fraction of the various nutrient types in the fertilizer as summarized in Section 6:1.7.
+#### Inputs used in automatic application
 
-&#x20;                 While the model does not allow fertilizer to be applied as a function of phosphorus stress, the model does monitor phosphorus stress in the auto-fertilization subroutine. If phosphorus stress causes plant growth to fall below 75% of potential growth, the model ignores the fraction of mineral phosphorus in the fertilizer and applies an amount of mineral phosphorus equal to ($$\frac{1}{7}*minN_{app}$$).
+| Input | How SWAT+ uses it |
+| --- | --- |
+| [Automatic table attachment](../../../introduction-1/landuse-and-management/management.sch/auto_name.md) | Identifies the land-use management table evaluated for the HRU. |
+| [Condition variable](../../../introduction-1/decision-tables/lum.dtl/var.md), [condition object number](../../../introduction-1/decision-tables/lum.dtl/obj_num.md), [limit](../../../introduction-1/decision-tables/lum.dtl/lim_const.md) | Select nitrogen or phosphorus stress, identify the HRU and supply the threshold. Object number zero uses the current HRU. |
+| [Alternative](../../../introduction-1/decision-tables/lum.dtl/alt.md), [action outcome](../../../introduction-1/decision-tables/lum.dtl/outcome.md) | Specify the comparison and which matching alternatives activate the action. |
+| [Action type](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [product](../../../introduction-1/decision-tables/lum.dtl/option.md), [method](../../../introduction-1/decision-tables/lum.dtl/fp.md) | Select the operation, product and chemical application method. |
+| [Application rate](../../../introduction-1/decision-tables/lum.dtl/const.md), [second constant](../../../introduction-1/decision-tables/lum.dtl/const2.md), [action object number](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md) | Supply kg product/ha and an immediate-action count limit or future day of year. For future fertilizer, the action object number identifies the slot. |
+| [Surface fraction](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) | Partitions soil applications between the surface and the next layer. |
 
-Table 6:1-8: SWAT+ input variables that pertain to auto-fertilization.
+#### Equation-to-code status
 
-![](<../../../.gitbook/assets/gm11 (1).jpg>)
+| Equation or behavior | Status | Implementation at 43ce5456 |
+| --- | --- | --- |
+| Mean nitrogen or phosphorus growth factor and zero-growing-plant branch | Direct | [conditions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L87-L119) averages growing plants and compares zero when none are growing. |
+| Conditional trigger and product rate | Modified | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L420) use matching alternatives and configured rates. The action names are `fertilize` and `manure`, with `n_stress` and `p_stress` conditions. |
+| Per-action count limit | Direct | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L370-L395) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L403-L420) implement a count limit, with initialization and annual reset in [hru_dtbl_actions_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L50-L53) and [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L203-L207). |
+| Deferred fertilizer application | Direct | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L424-L427) and [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L192-L201) store, execute and clear the event, subject to the slot caveats above. |
+| 6:1.8.1–6:1.8.6 | Not implemented | The legacy yield estimate, harvest update, nitrogen deficit and conversion of a calculated nitrogen amount to product mass are absent from these actions. The labels `fert_stress` and `man_apply` have no action branches. |
+| Legacy phosphorus override and mass limits | Not implemented | The one-seventh nitrogen override and automatic per-event and annual nitrogen mass limits are absent. |
+
+### Changes from SWAT 2009
+
+SWAT 2009 forecast crop nitrogen removal, subtracted nitrogen already present in soil and plants, and used the deficit to calculate an application subject to nitrogen mass limits. SWAT+ decision tables specify a product rate and the conditions that trigger it. Phosphorus stress can be used explicitly as a decision criterion.
+
+### Related literature
+
+- **Tier A (primary checked).** Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.8, pp. 365–368, gives the legacy yield and deficit equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=392)
+- **Tier D (SWAT+ module paper).** Arnold et al. (2018), *Use of Decision Tables to Simulate Management in SWAT+*, section 2.1, describes conditions, alternatives, action outcomes and fertilizer application amounts. The shared reference list lacks this article. [Water 10, 713](https://doi.org/10.3390/w10060713)

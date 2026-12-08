@@ -32,6 +32,8 @@ Arnold, J.G., J.R. Williams, A.D. Nicks, and N.B. Sammons. 1990. SWRRB: A basin 
 
 Azevedo, J., and P.R. Stout. 1974. Farm animal manures: An overview of their role in the agricultural environment (Service Manual no. 44). University of California, Agricultural Experiment Station Extension.
 
+Bailey, R.T., K. Bieger, J.G. Arnold, and D.D. Bosch. 2020. A new physically-based spatially-distributed groundwater flow module for SWAT+. _Hydrology_ 7(4):75. [DOI](https://doi.org/10.3390/hydrology7040075).
+
 Bagnold, R.A. 1977. Bedload transport in natural rivers. Water Resources Res. 13(2):303-312.
 
 Barfield BJ, Blevins RL, Fogle AW, Madison CE, Inamdar S, Carey DI, Evangelou VP. 1998. Water quality impacts of natural filter strips in karst areas. _Transactions of the ASAE_ 41(2): 371-381.
@@ -114,6 +116,8 @@ Domenico, P.A. and F.W. Schwartz. 1990. Physical and chemical hydrology. John Wi
 
 Doorenbos, J. and W.O. Pruitt. 1977. Guidelines for predicting crop water requirements. FAO Irrig. and Drain. Paper No. 24, 2nd ed. FAO, Rome.
 
+Döll, P., F. Kaspar, and B. Lehner. 2003. A global hydrological model for deriving water availability indicators: model tuning and validation. _Journal of Hydrology_ 270(1–2):105–134. [DOI](https://doi.org/10.1016/S0022-1694(02)00283-4).
+
 Dorioz JM, Wang D, Poulenard J, Trévisan D. 2006. The effect of grass buffer strips on phosphorus dynamics--A critical review and synthesis as a basis for application in agricultural landscapes in France. _Agriculture, Ecosystems & Environment_ 117(1): 4-21.
 
 Dosskey MG, Helmers MJ, Eisenhauer DE, Franti TG, Hoagland KD. 2002. Assessment of concentrated flow through riparian buffers. _Journal of Soil and Water Conservation_ 57(6): 336-343.
@@ -136,6 +140,8 @@ Edinger, J.E., D.K. Brady, and J.C. Geyer. 1974. Heat exchange and transport in 
 
 Einstein, H.A. 1965. Final Report Spawning Grounds. U. of California, Hydr. Eng. Lab., 16p.
 
+Ellis, R.J. 2018. _Dynamic SedNet Component Model Reference Guide: Update 2017_. Queensland Department of Environment and Science, Brisbane. [Reference guide](https://www.publications.qld.gov.au/dataset/dynamic-sednet-reference-guide/resource/99660005-afff-4b56-9639-6a9336332eec).
+
 Engman, E.T. 1983. Roughness coefficients for routing surface runoff. Proc. Spec. Conf. Frontiers of Hydraulic Engineering.
 
 Ficklin, D.L., Y. Luo, I.T. Stewart, and E.P. Maurer. 2012. Development and application of a hydroclimatological stream temperature model within the Soil and Water Assessment Tool. _Water Resources Research_ 48(1):W01511. doi:10.1029/2011WR011256.
@@ -149,6 +155,8 @@ Foster, G.R., L.J. Lane, J.D. Nowlin, J.M. Laflen, and R.A. Young.  1980.  A mod
 Galarneau, E.; Bidleman, T. F.; Blanchard, P. Seasonality and interspecies differences in particle/gas partitioning of PAHs observed by the Integrated Atmospheric Deposition Network (IADN). Atmos. Environ. 2006, 40, 182-197.
 
 Galloway, J.N., A.R. Townsend, J.W. Erisman, M. Bkunda, Z. Cai, J.R. Freney, L.A. Marinelli, S.P. Seitzinger, M.A. Sutton, 2008. Transformation of the Nitrogen Cycle: Recent trends, questions, and potential solutions. Science 320, 889-892.
+
+Gharari, S., I. Vanderkelen, A. Tefs, N. Mizukami, E. Kluzek, T. Stadnyk, D. Lawrence, and M.P. Clark. 2024. A flexible framework for simulating the water balance of lakes and reservoirs from local to global scales: mizuRoute-Lake. _Water Resources Research_ 60:e2022WR032400. [DOI](https://doi.org/10.1029/2022WR032400).
 
 Godwin, D.C., C.A. Jones, J.T. Ritchie, P.L.G. Vlek, and L.G. Youngdahl. 1984. The water and nitrogen components of the CERES models. p. 95-100. _In_ Proc. Intl. Symp. on Minimum Data Sets for Agrotechnology Transfer, March 1983, Patancheru, India. Intl. Crops Research Institute for the Semi-Arid Tropics.
 
@@ -316,6 +324,8 @@ Nearing, M.A., B.Y. Liu, L.M. Risse, and X. Zhang. 1996. Curve number and Green-
 
 Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documenrtation. Grassland, Soil and Water Research Service, Temple, TX.
 
+Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2011. Soil and water assessment tool theoretical documentation, version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A\&M University, College Station, TX. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf).
+
 Nicks, A.D. 1974. Stochastic generation of the occurrence, pattern and location of maximum amount of daily rainfall. p. 154-171. _In_ Proc. Symp. Statistical Hydrology, Tucson, AZ. Aug.-Sept. 1971. USDA Misc. Publ. 1275. U.S. Gov. Print. Office, Washington, DC.
 
 Nicks, A.D., L.J. Lane, and G.A. Gander. 1995. Chapter 2: Weather generator. p. 2.1-2.22. _In_ D.C. Flanagan and M.A. Nearing (ed.) USDA-Water Erosion Prediction Project: Hillslope profile and watershed model documentation. NSERL Report #10, National Soil Erosion Research Laboratory, West Lafayette, IN.
@@ -345,6 +355,8 @@ Parton, W.J., J.W.B. Stewart, and C.V. Cole. 1988. Dynamics of C, N, P and S in 
 Paul E.A., S.J. Morris, R.T. Conant, and A.F. Plante, 2006. Does the acid hydrolysis-incubation method measure meaningful soil organic carbon pools? Soil Sci. Soc. Am. J. 70:1023–1035.
 
 Pemberton, E. L. and J. M. Lara.  1971.  A procedure to determine sediment deposition in a settling basin.  Section E: Intake Works and Desilting Basins.  Sedimentation Section, Division of Planning Coordination, Bureau of Reclamation, U. S. Department of the Interior.
+
+Penman, H.L. 1948. Natural evaporation from open water, bare soil and grass. _Proceedings of the Royal Society of London. Series A_ 193(1032):120–145. [DOI](https://doi.org/10.1098/rspa.1948.0037).
 
 Penman, H.L. 1956. Evaporation: An introductory survey. Netherlands Journal of Agricultural Science 4:7-29.
 
@@ -447,6 +459,8 @@ USDA Soil Conservation Service. 1983. National Engineering Handbook Section 4 Hy
 USEPA. 1980. Lake restoration in Cobbossee watershed. Capsule Rept. Office of Water Planning and Standards Div., ORD, Cincinnati, OH. EPA-624/2-80-027.
 
 U.S. Environmental Protection Agency. 1983. Results of the nationwide urban runoff program; Volume 1 final report. NTIS PB84-185552, U.S. Environmental Protection Agency, Washington, D.C.
+
+U.S. Bureau of Reclamation. _Water Measurement Manual_, 3rd ed., Chapter 2, Section 13: Discharge Equation for Broad-Crested Rectangular Weirs. U.S. Department of the Interior. [Section 13](https://www.usbr.gov/tsc/techreferences/mands/wmm/chap02_13.html).
 
 USGS, 1994: 1:250,000-scale Hydrologic Units of the United States. USGS Open-File Rep. 94-0236 \[Available on line at [http://water.usgs.gov/GIS/metadata/usgswrd/XML/huc250k.xml](http://water.usgs.gov/GIS/metadata/usgswrd/XML/huc250k.xml)]
 

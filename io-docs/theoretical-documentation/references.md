@@ -20,9 +20,11 @@ Arabi M, Frankenberger JR, Engel BE, Arnold JG. 2008. Representation of agricult
 
 Arnold, J.G., P.M. Allen, and G. Bernhardt. 1993. A comprehensive surface-groundwater flow model. J. Hydrol. 142:47-69.
 
+Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. 1998. Large area hydrologic modeling and assessment: Part I. Model development. J. American Water Resources Assoc. 34:73-89. [DOI](https://doi.org/10.1111/j.1752-1688.1998.tb05961.x).
+
 Arnold, J.G., P.M. Allen, M. Volk, J.R. Williams, and D.D. Bosch. 2010. Assessment of different representations of spatial variability on SWAT model performance. _Transactions of the ASABE_ 53(5):1433–1443. doi:10.13031/2013.34913.
 
-Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. 1998. Large area hydrologic modeling and assessment: Part I. Model development. J. American Water Resources Assoc. 34:73-89. [DOI](https://doi.org/10.1111/j.1752-1688.1998.tb05961.x).
+Arnold, J.G., K. Bieger, M.J. White, R. Srinivasan, J.D. Dunbar, and P.M. Allen. 2018. Use of decision tables to simulate management in SWAT+. _Water_ 10(6):713. [doi:10.3390/w10060713](https://doi.org/10.3390/w10060713).
 
 Arnold, J.G. and J.R. Williams. 1995. SWRRB—A watershed scale model for soil and water resources management. p. 847-908. _In_ V.P. Singh (ed) Computer models of watershed hydrology. Water Resources Publications.
 
@@ -83,6 +85,8 @@ Campbell, G.S. 1985. Soil physics with BASIC: transport models for soil-plant sy
 Carslaw, H.S. and J.C. Jaeger. 1959. Conduction of heat in solids. Oxford University Press, London.
 
 Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.
+
+Chiang, L.-C., I. Chaubey, N.-M. Hong, Y.-P. Lin, and T. Huang. 2012. Implementation of BMP strategies for adaptation to climate change and land use change in a pasture-dominated watershed. _International Journal of Environmental Research and Public Health_ 9(10):3654–3684. [doi:10.3390/ijerph9103654](https://doi.org/10.3390/ijerph9103654).
 
 Choi, S.K., J. Jeong, and M.K. Kim. 2017. Simulating the effects of agricultural management on water quality dynamics in rice paddies for sustainable rice production: Model development and validation. _Water_ 9(11):869. [DOI](https://doi.org/10.3390/w9110869).
 
@@ -147,6 +151,8 @@ Engman, E.T. 1983. Roughness coefficients for routing surface runoff. Proc. Spec
 Ficklin, D.L., Y. Luo, I.T. Stewart, and E.P. Maurer. 2012. Development and application of a hydroclimatological stream temperature model within the Soil and Water Assessment Tool. _Water Resources Research_ 48(1):W01511. doi:10.1029/2011WR011256.
 
 Fiering, M.B. 1967. Streamflow synthesis. Harvard University Press, Cambridge.
+
+Fiener, P., and K. Auerswald. 2006. Seasonal variation of grassed waterway effectiveness in reducing runoff and sediment delivery from agricultural watersheds in temperate Europe. _Soil and Tillage Research_ 87(1):48–58. [doi:10.1016/j.still.2005.02.035](https://doi.org/10.1016/j.still.2005.02.035).
 
 Fontaine, T.A., T.S. Cruickshank, J.G. Arnold, and R.H. Hotchkiss. 2002. Development of a snowfall–snowmelt routine for mountainous terrain for the Soil Water Assessment Tool (SWAT). _Journal of Hydrology_ 262(1–4):209–223. [DOI](https://doi.org/10.1016/S0022-1694(02)00029-X).
 
@@ -215,6 +221,8 @@ Jensen, M.E. (ed.) 1974. Consumptive use of water and irrigation water requireme
 Jensen, M.E., R.D. Burman, and R.G. Allen (ed). 1990. Evapotranspiration and irrigation water requirements. ASCE Manuals and Reports on Engineering Practice No. 70, ASCE, N.Y.
 
 Jeong, J., N. Kannan, J.G. Arnold, R. Glick, L. Gosselink, and R. Srinivasan. 2010. Development and integration of sub-hourly rainfall–runoff modeling capability within a watershed model. _Water Resources Management_ 24(15):4505–4527. doi:10.1007/s11269-010-9670-4.
+
+Jeong, J., C. Santhi, J.G. Arnold, R. Srinivasan, S. Pradhan, and K. Flynn. 2011. Development of algorithms for modeling onsite wastewater systems within SWAT. _Transactions of the ASABE_ 54(5):1693–1704. [PDF](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf).
 
 Johnson, K.H. 1977. A predictive method for ground water levels. Master’s Thesis, Cornell University, Ithica, N.Y.
 
@@ -322,6 +330,8 @@ Natural Resources Conservation Service Soil Survey Staff. 1996. National soil su
 
 Nearing, M.A., B.Y. Liu, L.M. Risse, and X. Zhang. 1996. Curve number and Green-Ampt effective hydraulic conductivities. Water Resources Bulletin 32:125-136.
 
+Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2005. _Soil and Water Assessment Tool Theoretical Documentation, Version 2005_. USDA-ARS Grassland, Soil and Water Research Laboratory, Temple, TX. [SWAT 2005 Theory](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf).
+
 Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documenrtation. Grassland, Soil and Water Research Service, Temple, TX.
 
 Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2011. Soil and water assessment tool theoretical documentation, version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A\&M University, College Station, TX. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf).
@@ -402,6 +412,8 @@ Ross, J. 1975. Radiative transfer in plant communities. p. 13-55 _In_ J.L. Monte
 
 Sakaguchi, A., Eguchi, S., Kato, T., Kasuya, M., Ono, K., Miyata, A., Tase, N., 2014b. Development and evaluation of a paddy module for improving hydrological simulation in SWAT. Agricultural Water Management 137, 116-122. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009).
 
+Sánchez-Gómez, A., J.G. Arnold, K. Bieger, N. Čerkasova, N.B. Sammons, S. Martínez-Pérez, and E. Molina-Navarro. 2025. Modelling water management using SWAT+: Application of reservoirs release tables and the new water allocation module in a highly managed river basin. _Water Resources Management_ 39:2357–2399. [doi:10.1007/s11269-024-04071-9](https://doi.org/10.1007/s11269-024-04071-9).
+
 Sangrey, D.A., K.O. Harrop-Williams, and J.A. Klaiber. 1984. Predicting ground-water response to precipitation. ASCE J. Geotech. Eng. 110(7): 957-975.
 
 Seligmand, N.G. and H. van Keulen. 1981. PAPRAN: A simulation model of annual pasture production limited by rainfall and nitrogen. p. 192-221. _In_ M.J. Frissel and J.A. van Veeds. (eds) Simulation of nitrogen behaviour of soil-plant systems, Proc. Workshop. Wageningen, Jan.-Feb. 1980.
@@ -456,7 +468,11 @@ USDA Soil Conservation Service. 1972. National Engineering Handbook Section 4 Hy
 
 USDA Soil Conservation Service. 1983. National Engineering Handbook Section 4 Hydrology, Chapter 19.
 
+U.S. Army Corps of Engineers (USACE), Hydrologic Engineering Center. _HEC-HMS Technical Reference Manual: Build-Up / Wash-Off_. Davis, CA. [Build-Up/Wash-Off](https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/erosion-and-sediment-transport-under-construction/erosion-methods/build-up-wash-off).
+
 USEPA. 1980. Lake restoration in Cobbossee watershed. Capsule Rept. Office of Water Planning and Standards Div., ORD, Cincinnati, OH. EPA-624/2-80-027.
+
+U.S. Environmental Protection Agency (USEPA). 1980. _Design Manual: Onsite Wastewater Treatment and Disposal Systems_. EPA 625/1-80-012, U.S. Environmental Protection Agency, Cincinnati, OH. [Onsite Manual](https://www.epa.gov/septic/onsite-wastewater-treatment-and-disposal-systems).
 
 U.S. Environmental Protection Agency. 1983. Results of the nationwide urban runoff program; Volume 1 final report. NTIS PB84-185552, U.S. Environmental Protection Agency, Washington, D.C.
 

@@ -31,3 +31,6 @@ redirects:
   theoretical-documentation/section-8-water-bodies/impoundment-water-routing/depressions-potholes/precipitation.md: theoretical-documentation/section-8-water-bodies/impoundment-water-routing/ponds-wetlands/precipitation.md
   theoretical-documentation/section-8-water-bodies/impoundment-water-routing/depressions-potholes/seepage.md: theoretical-documentation/section-8-water-bodies/impoundment-water-routing/ponds-wetlands/seepage.md
   theoretical-documentation/section-8-water-bodies/impoundment-water-routing/depressions-potholes/surface-area.md: theoretical-documentation/section-8-water-bodies/impoundment-water-routing/ponds-wetlands/surface-area.md
+  theoretical-documentation/section-6-management-practices/general-management/continuous-application-of-fertilizer.md: theoretical-documentation/section-6-management-practices/general-management/fertilizer-application.md
+  theoretical-documentation/section-6-management-practices/water-management/consumptive-water-use.md: theoretical-documentation/section-6-management-practices/water-management/water-allocation-balance.md
+  theoretical-documentation/section-6-management-practices/filter-strips-and-grassed-waterways/filter-strips/vfs-swat+-model-structure.md: theoretical-documentation/section-6-management-practices/filter-strips-and-grassed-waterways/filter-strips/vfs-model-structure.md

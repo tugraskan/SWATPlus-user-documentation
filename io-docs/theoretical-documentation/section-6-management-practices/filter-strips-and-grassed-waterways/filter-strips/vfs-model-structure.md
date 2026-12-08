@@ -1,14 +1,99 @@
 # VFS SWAT+ Model Structure
 
-VFSs were implemented at the HRU level in SWAT+.  Three additional model parameters were added as SWAT+ inputs: the drainage area to VFS area ratio ($$DAFS_{ratio}$$), the fraction of the field drained by the most heavily loaded 10% of the VFS ($$DF_{con}$$), and the fraction of the flow through the most heavily loaded 10% of the VFS which is fully channelized ($$CF_{frac}$$), all are specified in the HRU (.hru) file.  A two-segment VFS was used.  Section one represents the bulk of the VFS area (90%) which receives the least flow.  Section two is the remaining 10% of the buffer which receives between 25% and 75% of the field runoff (Figure 6:5-4).
+A vegetative filter strip (VFS) intercepts runoff at the edge of a hydrologic response unit (HRU). The model assigns 90% of the strip area to a section with dispersed flow and 10% to a section that can receive a disproportionate share of the field runoff. Channelized flow within the concentrated share bypasses treatment. The model assumes uniform runoff depth and constituent yield per unit drainage area across the HRU.
 
-![Figure 6:5-4. Graphical representation of HRU drainage and two section vegetative filter strip as implemented in SWAT+.](../../../../.gitbook/assets/new4.jpg)
+![Figure 6:5-4. HRU drainage and the two sections of a vegetative filter strip.](../../../../.gitbook/assets/new4.jpg)
 
-The fraction of flow through section two which is channelized is not subject to the VFS model; all sediment and nutrient are conservatively delivered to the tributary channel. $$DAFS_{ratio}$$ for sections one and two are calculated from $$DF_{con}$$ using the following equations:&#x20;
+Each section has its own effective drainage-area-to-strip-area ratio.
 
-&#x20;                        $$DAFS_{ratio1}=DAFS_{ratio}(1-DF_{con})/0.9$$                             6:5.1.7&#x20;
+$$
+R_1 = \frac{R(1-f_{\mathrm{con}})}{0.9} \qquad \text{6:5.1.7}
+$$
 
-&#x20;                        $$DAFS_{ratio2}=DAFS_{ratio}(1-CF_{frac})DF_{con}/0.1$$                 6:5.1.8&#x20;
+where $R_1$ is the drainage-area-to-strip-area ratio for the dispersed section (dimensionless), $R$ is the drainage area divided by total strip area (dimensionless), and $f_{\mathrm{con}}$ is the fraction of the drainage area assigned to the concentrated section (dimensionless).
 
-where $$DAFS_{ratio1}$$ is the drainage area to VFS area ratio for section 1; $$DAFS_{ratio2}$$ is the drainage area to the VFS area ratio for section 2; $$DAFS_{ratio}$$ is the average drainage area to the VFS area ratio for the entire HRU (user input).; $$CF_{frac}$$ is fraction of the flow through the most heavily loaded 10% of the VFS which is fully channelized (user input); and $$DF_{con}$$ is the fraction of the field drained by the most heavily loaded 10% of the VFS (user input). Sediment, runoff, and nutrient loadings are calculated assuming all are generated uniformly across the HRU. The $$DAFS_{ratio}$$ for each VFS section is combined with SWAT+ HRU level runoff and sediment yield predictions to calculate the runoff and sediment loadings. Equations 6:5.1-6 are applied to predict sediment and nutrient transport through the VFS. The fraction of runoff retained in VFS is calculated for the purposes of estimating the retention of other constituents only. It is beyond the scope of this research to predict the aspects of a VFS’s hydrologic budget needed to represent that component in the SWAT+ model. In addition, the area occupied by VFSs within a SWAT+ HRU is not removed from that HRU for simplicity. For these reasons, the VFS routine in SWAT+ is not used to predict changes in runoff delivered to streams.\
-&#x20;             The VFS SWAT+ sub model also includes pesticides and bacteria. Due to a lack of measured data, these models are based on assumptions. The pesticide model assumes that pesticides sorbed to sediments are captured with the sediment, and soluble pesticides are captured with runoff. Similarly, bacteria, which are attached to sediment, are captured with sediment and unattached bacteria are captured with runoff. These assumptions are common in the structure of other SWAT+ model components.
+$$
+R_2 = \frac{R(1-f_{\mathrm{ch}})f_{\mathrm{con}}}{0.1} \qquad \text{6:5.1.8}
+$$
+
+where $R_2$ is the treated drainage-area-to-strip-area ratio for the concentrated section (dimensionless), $R$ is the overall ratio (dimensionless), $f_{\mathrm{ch}}$ is the fraction of concentrated flow that bypasses treatment (dimensionless), and $f_{\mathrm{con}}$ is the concentrated drainage fraction (dimensionless). The bypass therefore carries the product of the two fractions of the uniformly generated load.
+
+The section ratios scale HRU runoff depth and sediment mass per unit HRU area to the loading per unit strip area. The [runoff](empirical-model-development.md), [sediment](sediment-reduction-model.md), and [nutrient regressions](nutrient-reduction-models/README.md) estimate section removal. The HRU-wide removal percentage for each constituent is the drainage-area-weighted sum.
+
+$$
+E = (1-f_{\mathrm{con}})E_1 + (1-f_{\mathrm{ch}})f_{\mathrm{con}}E_2
+$$
+
+where:
+
+- $E$ is the removal percentage for the entire HRU (%).
+- $E_1$ and $E_2$ are the removal percentages for the dispersed and concentrated sections (%).
+- $f_{\mathrm{con}}$ is the concentrated drainage fraction (dimensionless).
+- $f_{\mathrm{ch}}$ is the channelized fraction of concentrated flow (dimensionless).
+
+The estimated runoff retention supplies removal factors for dissolved constituents. The routine passes through the HRU runoff volume and keeps the full HRU area in the water balance. The pesticide model assumes that dissolved pesticide follows the estimated runoff retention and sorbed pesticide follows sediment retention. SWAT 2009 describes the same assumptions for free and attached bacteria, respectively.
+
+### Source Code Implementation
+
+[scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L47) reads the structural practice record. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) matches its name and [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) copies and bounds the settings. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L598-L616) applies the strip after sediment and nutrient lagging and before the grassed waterway when both practices are assigned. [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L28) connects the resolved practice records to the HRU.
+
+| Input | How SWAT+ uses it |
+| --- | --- |
+| [vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) and [name](../../../../introduction-1/structural-practices/filterstrip.str/name_fsdb.md) | Select the named strip record for the land-use definition. |
+| [flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md) | Copied to `vfsi`. A positive flag enables the HRU call. |
+| [fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) | Overall ratio `vfsratio`. Nonpositive values are set to zero and values above 300 are capped at 300. |
+| [con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) | Concentrated drainage fraction `vfscon`. Nonpositive values become 0.5. Positive values are bounded to 0.1–0.95. |
+| [cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) | Channelized fraction `vfsch` of the concentrated flow, bounded to 0–0.95. |
+| [soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md) | Surface-soil saturated hydraulic conductivity (mm/h) enters the runoff-retention regressions. |
+
+#### Drainage partition and pollutant removal
+
+[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L107)
+
+```fortran
+      !! Calculate drainage area of vfs 1 2 3 in ha
+      drain_vfs1 = (1. - hru(j)%lumv%vfscon)* hru(j)%area_ha
+      drain_vfs2 = ((1. - hru(j)%lumv%vfsch) * hru(j)%lumv%vfscon)* hru(j)%area_ha
+      drain_vfs3 = hru(j)%lumv%vfscon * hru(j)%lumv%vfsch * hru(j)%area_ha
+
+      !! Calculate area of vfs 1 and 2 in ha
+      area_vfs1 = hru(j)%area_ha * 0.9 / hru(j)%lumv%vfsratio
+      area_vfs2 = hru(j)%area_ha * 0.1 / hru(j)%lumv%vfsratio
+
+      !!    Calculate drainage area to vfs area ratio (unitless)
+      vfs_ratio1 = drain_vfs1/area_vfs1
+      vfs_ratio2 = drain_vfs2/area_vfs2
+
+      !! calculate runoff depth over buffer area in mm
+      vfs_depth1 = vfs_ratio1 * surfq(j)
+      vfs_depth2 = vfs_ratio2 * surfq(j)
+
+      !! calculate sediment loading over buffer area in kg/m^2
+      vfs_sed1 = (sedyld(j) / hru(j)%area_ha * 1000. * drain_vfs1) / (area_vfs1 * 10000.)
+      vfs_sed2 = (sedyld(j) / hru(j)%area_ha * 1000. * drain_vfs2) / (area_vfs2 * 10000.)
+```
+
+The sediment loading conversion takes metric tonnes of daily HRU sediment yield to kilograms and hectares of filter area to square metres. The load-related removals apply to the sediment and nutrient variables present at the call site. The routine evaluates the regression only above 0.0001 mm of daily surface runoff and bounds individual removal estimates to 0–100%.
+
+#### Equation-to-code status
+
+| Equation or behavior | Status | Implementation at 43ce5456 |
+| --- | --- | --- |
+| 6:5.1.7 and 6:5.1.8, channelized bypass, section loading | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L107) uses explicit drainage and strip areas. The bypass has zero removal, while the divisor for the weighted removal remains the full HRU area. |
+| HRU-weighted removal | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L135) weights and applies sediment removal and computes the runoff retention estimate without debiting runoff. The nutrient and pesticide branches use the same weighting principle. |
+| Organic nitrogen, nitrate, and particulate phosphorus | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L218) applies separate empirical reductions to organic nitrogen, surface nitrate and the two mineral and one organic sediment-associated phosphorus pools. |
+| Soluble phosphorus | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L207-L231) assigns the concentrated-section soluble-P regression to `remove21` but uses `remove2` in the weighted result. The concentrated section therefore uses the preceding particulate-P estimate. This is a suspected bug in 43ce5456. |
+| Total sediment and particle-size classes | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L132-L174) reduces the total first, then computes the trapped mass from the already reduced yield. If the fraction removed is positive, this understates the class deduction relative to the total deduction. At 100% bulk removal the calculated class deduction is zero. This is a suspected bug in 43ce5456. |
+| Pesticide partition and soil return | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L238-L246) returns the initially trapped dissolved and sorbed masses to surface soil, then applies both reductions again to the remaining export. The second deduction lacks a corresponding soil credit. This is a suspected mass-balance bug in 43ce5456. |
+| Bacteria trapping | Not implemented | The strip has no bacteria or pathogen removal branch. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L582-L587) calls pathogen routines separately. |
+| Runoff gate and bounds | Code-only safeguard | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) sets the runoff gate, and [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L130) shows the percentage bounds. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) permits a zero area ratio even with a positive enable flag. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L107) divides by that ratio without a guard, a suspected bug in 43ce5456. |
+
+### Changes from SWAT 2009
+
+The 90%/10% geometry and the use of estimated runoff retention solely for pollutant reduction carry over from SWAT 2009. SWAT+ configures the strip through a named structural practice linked from the land-use record. The pinned routine handles pesticide trapping and surface-soil return and leaves pathogen processing to the separate HRU calls.
+
+### Related literature
+
+- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theoretical documentation, printed pp. 419–421. Verified the manual's two segment-ratio equations and its routing assumptions. Listed in the [theory bibliography](../../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447)
+- **Tier C (Inherited).** White and Arnold (2009), *Hydrological Processes* 23, 1602–1616. The abstract supports the field-scale concentration assumption. The original article equations were unavailable for verification. Listed in the theory bibliography. [Article record](https://digitalcommons.unl.edu/usdaarsfacpub/1067/)
+- **Tier E (Code-only safeguard).** The runoff gate and input and removal limits are implementation settings in the cited source.

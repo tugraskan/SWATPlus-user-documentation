@@ -18,12 +18,12 @@ Some phosphorus can move with drainage before the soil reaches its sorption capa
 
 #### Inputs used in phosphorus calculations
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [p_sorp](../../../../introduction-1/structural-practices/septic.str/p_sorp.md) and [p_sorp_max](../../../../introduction-1/structural-practices/septic.str/p_sorp_max.md) | Linear distribution coefficient `pdistrb` (L/kg) and maximum sorption `psorpmax` (mg P/kg soil). |
-| [solp_slp](../../../../introduction-1/structural-practices/septic.str/solp_slp.md) and [solp_int](../../../../introduction-1/structural-practices/septic.str/solp_init.md) | Dimensionless slope and intercept in kg P/ha of the linear labile-P update. The intercept's input header is `solp_int`. |
-| [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md) and [dp](../../../../introduction-1/soils/soils.sol/dp.md) | Biozone depth and bottom-of-profile depth set the thickness used for the sorption volume. Layer porosity supplies its solids fraction. |
-| [min_p](../../../../introduction-1/databases/septic.sep/min_p.md) and [org_p](../../../../introduction-1/databases/septic.sep/org_p.md) | Effluent mineral P would enter the labile pool. Effluent organic P would be split equally between the two organic pools updated here. Both loads use the missing effluent inflow. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Phosphorus isotherm parameters | `pdistrb` ($K_D$, L/kg), `psorpmax` (mg P/kg) | Input ([p_sorp](../../../../introduction-1/structural-practices/septic.str/p_sorp.md), [p_sorp_max](../../../../introduction-1/structural-practices/septic.str/p_sorp_max.md)) |
+| Linear labile-P partition parameters | `solpslp` (dimensionless), `solpintc` (`solp_int`, kg P/ha) | Input ([solp_slp](../../../../introduction-1/structural-practices/septic.str/solp_slp.md), [solp_int](../../../../introduction-1/structural-practices/septic.str/solp_init.md)) |
+| Sorption soil thickness and solids fraction | `dp_bioz`, `soil%phys(nly)%d`, `por` | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md)) |
+| Effluent mineral and organic P concentrations | `min_p`, `org_p` (`qin = 0` disables effluent loads) | Input ([min_p](../../../../introduction-1/databases/septic.sep/min_p.md), [org_p](../../../../introduction-1/databases/septic.sep/org_p.md)) |
 
 [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L35-L45) reads the sorption and partition coefficients into the system record in [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L46-L49). Both pinned [Osu_1hru system records](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.str#L2-L4) give 128 L/kg, 850 mg/kg, a slope of 0.04 and an intercept of 3.1 kg P/ha. The corresponding pinned [effluent database](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4) gives 6.0 mg/L mineral P and 1.0 mg/L organic P for the conventional row, and 5.1 mg/L mineral P and 0.9 mg/L organic P for the advanced row. [septic_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_parm_read.f90#L44-L50) reads those concentrations. The fixture values describe input records. Both system records have operation set to zero.
 
@@ -66,7 +66,7 @@ If the HRU-wide labile mass is strictly below that capacity, the code applies th
 
 After the test, the code recalculates concentration and transfers one percent of the concentration-times-outflow mass, converted to kg/ha, from the biozone labile pool to the layer below. This is soil-to-soil transfer. Both concentration calculations divide by the mixing volume without a zero-volume guard, and the final transfer has no explicit cap at the available labile P. If the outflow-to-mixing-volume ratio exceeds 100, the implied transfer exceeds the remaining labile pool. The recorded outflow can retain a previous value when the biozone percolation write is skipped, as described in [Soil Moisture and Percolation](soil-moisture-and-percolation.md).
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or behavior | Status | Implementation |
 | --- | --- | --- |
@@ -80,12 +80,12 @@ After the test, the code recalculates concentration and transfers one percent of
 
 ### Changes from SWAT 2009
 
-SWAT+ retains the linear approximation from the SWAT 2009 theory report (Tier A), with configurable sorption and capacity coefficients. The code uses a labile-pool regression and a separate downward transfer step. The manual's distribution and capacity statistics describe the literature. The system record supplies the coefficients used in the calculation. [SWAT 2009 theory, pp. 400–401](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=427)
+SWAT+ retains the linear approximation from the SWAT 2009 theory report, with configurable sorption and capacity coefficients. The code uses a labile-pool regression and a separate downward transfer step. The manual's distribution and capacity statistics describe the literature. The system record supplies the coefficients used in the calculation. [SWAT 2009 theory, pp. 400–401](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=427)
 
 ### Related literature
 
-- **Tier A — Neitsch et al. (2011).** The SWAT 2009 theory report gives equation (15) in section 6:4.1.7 and describes the empirical regression. Listed in the [theory references](../../../references.md). [Original report, pp. 400–401](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=427)
-- **Tier C — McCray et al. (2005).** Inherited source of the distribution-coefficient percentiles and median finite capacity. Listed in the [theory references](../../../references.md).
-- **Tier C — Zanini et al. (1998).** Inherited source for the higher sorption capacity example. Listed in the [theory references](../../../references.md).
-- **Tier C — Bond et al. (2006).** Inherited source of Figure 6:4-2 and the relationship between water-soluble and Mehlich-3 phosphorus. Listed in the [theory references](../../../references.md).
-- **Tier E — Source constants.** The fixed density conversion and 0.01 leaching multiplier appear in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L273-L293).
+- Neitsch et al. (2011), SWAT 2009 theory report, gives equation (15) in section 6:4.1.7 and describes the empirical regression. Listed in the [theory references](../../../references.md). [Original report, pp. 400–401](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=427)
+- McCray et al. (2005) is the source of the distribution-coefficient percentiles and median finite capacity. Listed in the [theory references](../../../references.md).
+- Zanini et al. (1998) is the source for the higher sorption capacity example. Listed in the [theory references](../../../references.md).
+- Bond et al. (2006) is the source of Figure 6:4-2 and the relationship between water-soluble and Mehlich-3 phosphorus. Listed in the [theory references](../../../references.md).
+- Source constants: The fixed density conversion and 0.01 leaching multiplier appear in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L273-L293).

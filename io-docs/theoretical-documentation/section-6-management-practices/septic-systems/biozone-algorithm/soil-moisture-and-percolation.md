@@ -66,17 +66,17 @@ As saturation capacity approaches field capacity, the space available for gravit
 
 #### Inputs used in biozone water routing
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md) and [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md) | Locate and size the biozone in [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L347). Thickness also scales the initial saturation depth. |
-| [bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), and [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md) | Biomass density converts plaque mass to a depth deduction and scales the field-capacity update. The two coefficients shape that update in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L199). |
-| [soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md) | Layer saturated conductivity controls the baseline travel time and scales and caps the effective biozone conductivity. |
-| [operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md), and [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md) | Biozone reactions require an operating system at or after its start year and soil above freezing. The failure-duration input sets the recovery threshold. |
-| [q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md) | The per-capita effluent rate is read into the database. The pinned source has no consumer of the stored rate. The [Osu_1hru database](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4) supplies 0.227 m³ per person per day for both generic rows. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Biozone placement depth and thickness | `dp_bioz`, `thk_bioz` (mm) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md)) via [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L347) |
+| Biomass density and field-capacity parameters | `bm_dens`, `fc_lin`, `fc_exp` | Input ([bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md)) via [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L199) |
+| Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
+| Operation flag, start year, and recovery duration | `opt`, `yr`, `t_fail` (days) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md), [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
+| Per-capita effluent rate | `q_rate` (unread at runtime; `0.227` m³/person/day in [Osu_1hru](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4)) | Input ([q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md)) |
 
 #### Effluent inflow and soil-water routing
 
-[allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L49-L56) initializes the effluent depth `qstemm` and the failure counter to zero. The whole-tree search at `43ce5456` found only zero initialization and reset for `qstemm`. This is a suspected missing-inflow bug. The soil-water branch adds zero even in an operating, unfrozen septic layer, and the biozone converts the same zero depth into an effluent volume.
+[allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L49-L56) initializes the effluent depth `qstemm` and the failure counter to zero. A whole-tree search of the current SWAT+ source found only zero initialization and reset for `qstemm`. This is a suspected missing-inflow bug. The soil-water branch adds zero even in an operating, unfrozen septic layer, and the biozone converts the same zero depth into an effluent volume.
 
 [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L46-L51)
 
@@ -158,7 +158,7 @@ In the active branch, the travel-time expression subtracts field capacity (mm) f
     endif
 ```
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) exits early for a system already failing and restores active operation and resets selected pools if the failure duration has elapsed. The failure counter increments only if already positive. Its initial and reset values are zero, and the transition to failing has no assignment to start it. The whole-tree search found no positive writer. This is a suspected recovery bug in `43ce5456`. A positive `t_fail` cannot be reached by this counter. A nonpositive threshold can be satisfied at zero.
+[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) exits early for a system already failing and restores active operation and resets selected pools if the failure duration has elapsed. The failure counter increments only if already positive. Its initial and reset values are zero, and the transition to failing has no assignment to start it. A whole-tree search found no positive writer. This is a suspected recovery bug in the current SWAT+ source. A positive `t_fail` cannot be reached by this counter. A nonpositive threshold can be satisfied at zero.
 
 [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L140)
 
@@ -174,7 +174,7 @@ In the active branch, the travel-time expression subtracts field capacity (mm) f
          sep(isep)%opt  = 1
 ```
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or behavior | Status | Implementation |
 | --- | --- | --- |
@@ -190,10 +190,10 @@ In the active branch, the travel-time expression subtracts field capacity (mm) f
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 theory report (Tier A) describes daily septic loading and starts the failure period after the upper layers become fully saturated. SWAT+ retains soil-water routing and the failure transition at this commit, with no working septic inflow assignment or start for the failure timer. [SWAT 2009 theory, pp. 398–402](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
+The SWAT 2009 theory report describes daily septic loading and starts the failure period after the upper layers become fully saturated. SWAT+ retains soil-water routing and the failure transition in the current source, with no working septic inflow assignment or start for the failure timer. [SWAT 2009 theory, pp. 398–402](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
 
 ### Related literature
 
-- **Tier A — Neitsch et al. (2011).** The SWAT 2009 theory report gives equations (8)–(12). The edition is listed in the [theory references](../../../references.md). [Original report, pp. 398–399](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
-- **Tier A — Neitsch et al. (2005).** The original SWAT 2005 theory manual gives the storage-routing exponential in section 2:3.2, the basis for (11). This edition is missing from the theory references. [Original report, pp. 146–147](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf#page=164)
-- **Tier E — Source constants.** The conductivity floor, 2 h travel-time floor, and failing travel time come from [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L79-L96).
+- Neitsch et al. (2011), SWAT 2009 theory report, gives equations (8)–(12). The edition is listed in the [theory references](../../../references.md). [Original report, pp. 398–399](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
+- Neitsch et al. (2005), SWAT 2005 theory manual, gives the storage-routing exponential in section 2:3.2, the basis for (11). [Original report, pp. 146–147](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf#page=164)
+- Source constants: The conductivity floor, 2 h travel-time floor, and failing travel time come from [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L79-L96).

@@ -29,11 +29,11 @@ The denominator is pore volume. Normalizing by that volume expresses reaction in
 
 #### Reaction coefficients and effluent inputs
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [bod_decay](../../../../introduction-1/structural-practices/septic.str/bod_decay.md), [fecal_decay](../../../../introduction-1/structural-practices/septic.str/fecal_decay.md), [nit](../../../../introduction-1/structural-practices/septic.str/nit.md), [denit](../../../../introduction-1/structural-practices/septic.str/denit.md) | Supply the BOD, fecal coliform, nitrification and denitrification coefficients, respectively. [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L35-L45) reads the system record with the order in [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L32-L45). |
-| [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md) and [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md) | Thickness times HRU area determines bulk biozone volume. Depth and thickness locate the biozone layer. |
-| [bod](../../../../introduction-1/databases/septic.sep/bod.md), [nh4_n](../../../../introduction-1/databases/septic.sep/nh4_n.md), [no3_n](../../../../introduction-1/databases/septic.sep/no3_n.md), [no2_n](../../../../introduction-1/databases/septic.sep/no2_n.md), [org_n](../../../../introduction-1/databases/septic.sep/org_n.md), and [fcoli](../../../../introduction-1/databases/septic.sep/fcoli.md) | Supply effluent concentrations. Nitrate and nitrite enter the nitrate pool together. Organic N is split equally between the two organic pools used here. Fecal coliform is mixed by volume. At this commit, the missing effluent volume prevents these inputs from supplying a load. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| First-order reaction coefficients $K_{1,k}$ | `bod_dc`, `fecal`, `nitr`, `denitr` | Input ([bod_decay](../../../../introduction-1/structural-practices/septic.str/bod_decay.md), [fecal_decay](../../../../introduction-1/structural-practices/septic.str/fecal_decay.md), [nit](../../../../introduction-1/structural-practices/septic.str/nit.md), [denit](../../../../introduction-1/structural-practices/septic.str/denit.md)) via [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L35-L45), [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L32-L45) |
+| Biozone volume and placement | `bz_vol = thk * bza * 10.`, `dp_bioz` | Input ([thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md)) |
+| Effluent nitrogen, BOD, and coliform concentrations | `sepdb` fields (`qin = 0` disables effluent loads) | Input ([bod](../../../../introduction-1/databases/septic.sep/bod.md), [nh4_n](../../../../introduction-1/databases/septic.sep/nh4_n.md), [no3_n](../../../../introduction-1/databases/septic.sep/no3_n.md), [no2_n](../../../../introduction-1/databases/septic.sep/no2_n.md), [org_n](../../../../introduction-1/databases/septic.sep/org_n.md), [fcoli](../../../../introduction-1/databases/septic.sep/fcoli.md)) |
 
 [septic_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_parm_read.f90#L44-L50) reads `septic.sep` using the column order in [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L5-L17). For example, the generic conventional and advanced rows in the pinned [Osu_1hru database](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4) give BOD of 170 and 22 mg/L, ammonium N of 42.4 and 18.9 mg/L, nitrate N of 0 and 9.6 mg/L, nitrite N of 0 mg/L in both rows, organic N of 10 and 3 mg/L, and fecal coliform of 10,000,000 and 543 CFU/100 mL. The fecal units follow the concentration used in the reaction routine. Separately, the pinned [Osu_1hru system records](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.str#L2-L4) give coefficients of 0.500, 1.300, 1.500, and 0.320, respectively, in the reaction order above. Both example records have operation set to zero.
 
@@ -86,7 +86,7 @@ The code computes live biomass divided by pore volume using HRU area and layer p
 
 BOD starts from mass per hectare converted to concentration with the mixing volume. The remaining concentration is converted back to mass per hectare using current stored water depth. Fecal coliform stays in concentration units. The nitrogen calculations apply the exponential loss directly to masses per hectare. Nitrification debits ammonium and credits nitrate by the same amount. Ammonium movement to the next layer uses 0.2 times the outflow-to-mixing-volume ratio, capped at half the remaining ammonium. Denitrification then debits nitrate, including any nitrate produced by nitrification that day.
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or behavior | Status | Implementation |
 | --- | --- | --- |
@@ -100,10 +100,10 @@ BOD starts from mass per hectare converted to concentration with the mixing volu
 
 ### Changes from SWAT 2009
 
-SWAT+ retains the SWAT 2009 exponential reaction (Tier A). Its nitrogen update uses mass per hectare, and its BOD calculation passes through concentrations before returning to mass per hectare. The four coefficients are read from the site record. Effluent concentrations are read separately, with their loading disabled by the missing inflow at this commit. [SWAT 2009 theory, pp. 399–400](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=426)
+SWAT+ retains the SWAT 2009 exponential reaction. Its nitrogen update uses mass per hectare, and its BOD calculation passes through concentrations before returning to mass per hectare. The four coefficients are read from the site record. Effluent concentrations are read separately, with their loading disabled by the missing inflow at this commit. [SWAT 2009 theory, pp. 399–400](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=426)
 
 ### Related literature
 
-- **Tier A — Neitsch et al. (2011).** The SWAT 2009 theory report gives equations (13) and (14) in section 6:4.1.6. Listed in the [theory references](../../../references.md). [Original report, pp. 399–400](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=426)
-- **Tier C — Siegrist et al. (2005).** The SWAT 2009 septic chapter credits this report as the basis for the biozone algorithm. Listed in the [theory references](../../../references.md).
-- **Tier E — Source constants.** The BOD ceiling, nonnegative rates, and ammonium movement factors are implementation settings in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L241-L268).
+- Neitsch et al. (2011), SWAT 2009 theory report, gives equations (13) and (14) in section 6:4.1.6. Listed in the [theory references](../../../references.md). [Original report, pp. 399–400](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=426)
+- Siegrist et al. (2005) is credited in the SWAT 2009 septic chapter as the basis for the biozone algorithm. Listed in the [theory references](../../../references.md).
+- Source constants: The BOD ceiling, nonnegative rates, and ammonium movement factors are implementation settings in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L241-L268).

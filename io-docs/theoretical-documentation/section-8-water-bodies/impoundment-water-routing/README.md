@@ -15,18 +15,57 @@ Routed inflow and direct rainfall add water. Evaporation and outlet discharge re
 
 ### Source Code Implementation
 
-**Network reservoirs.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L76) adds routed inflow and calls water allocation when the reservoir is a point of diversion. [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108) deducts the allocated reservoir withdrawal. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L124) records monthly means of daily inflow and demand before release is calculated. Initialization sets the history window to 60 months. [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L51) The decision-table branch evaluates and smooths the release and runs sediment settling. The alternate condition-table branch evaluates release without that smoothing or sediment call. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L166)
-
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L206) uses the carried surface area to compute rain, potential evaporation, and conventional seepage. It adds rain, deducts release, evaporation, and seepage in that order, limits each deduction by the storage available at that step, then recomputes surface area. The release rule sees storage before direct rainfall is added, while the storage limit on actual release includes that rainfall. The groundwater option calls a separate exchange routine.
-
-**HRU impoundments.** [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) handles routed run-on before evapotranspiration. The standing-water evaporation step precedes the wetland controller's additions of rainfall and applied irrigation. [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L205) [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L309-L347) [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L97) The wetland controller then determines seepage, deducts it, and computes outflow through the paddy weir or a release decision table. It evaluates sediment settling after the outflow step. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L99-L139) [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L168-L213) The HRU then passes the seepage depth to soil routing, which can return saturation excess to storage or route it as surface runoff. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L344-L360) [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92)
-
-| Input | How SWAT+ uses it |
+| Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| [`reservoir.res`](../../../introduction-1/reservoirs/reservoir.res/README.md) | Supplies the named input records for a reservoir on the routing network. |
-| [`wetland.wet`](../../../introduction-1/wetlands/wetland.wet/README.md) | Supplies the named input records for HRU surface storage. |
-| [`res_rel.dtl`](../../../introduction-1/decision-tables/res_rel.dtl/README.md) | Supplies release decision tables for reservoirs on the decision-table path and for non-paddy wetlands. Paddies use the separately scheduled weir path. |
-| [`res_conds.dat`](../../../introduction-1/reservoirs/res_conds.dat/README.md) | Supplies the alternate condition-table release rules for reservoirs. [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L118-L136) [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L162-L166) |
+| Network reservoirs ([Reservoirs](reservoirs/README.md)) | Direct sequential daily balance in `res_control` (`8:1.1.1`) across inflow, allocation withdrawals, precipitation, release, evaporation, and seepage. |
+| HRU impoundments ([Ponds, Wetlands, and Paddies](ponds-wetlands/README.md)) | Direct HRU-level balance (`8:1.2.1`) split across standing-water evaporation in `et_act`, rainfall/irrigation/seepage/outflow in `wetland_control`, and soil saturation excess in `swr_satexcess`. |
+
+**Network reservoirs.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L76) adds routed inflow, invokes `wallo_control` when the reservoir is a point of diversion ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)), and updates the 60-month inflow/demand history initialized in [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L51) ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L124)). After evaluating release via the decision-table or `ctbl_` condition-table path ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L166)), [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L175) computes evaporation, direct precipitation, and seepage (or calls `gwflow_reservoir`), and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L206) updates storage and surface area:
+
+```fortran
+        !! calculate water balance for day
+        res_wat_d(jres)%evap = 10. * res_hyd(jres)%evrsv * wst(iwst)%weat%pet * res_wat_d(jres)%area_ha
+        res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha
+        if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)
+          res_wat_d(jres)%seep = 240. * res_hyd(jres)%k * res_wat_d(jres)%area_ha
+        else
+          call gwflow_reservoir(jres)
+        endif
+```
+
+**HRU impoundments.** [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) applies routed run-on and [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L205) evaluates standing-water evaporation before [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L352) dispatches `wetland_control` and passes `hru(j)%water_seep` as soil infiltration:
+
+```fortran
+        !! wetland/paddy processes
+        ht2 = hz
+        wet_outflow = 0.
+        if (ires > 0) then
+          call wetland_control
+        else
+          ht2%flo = wet(j)%flo * hru(j)%area_ha * 10.
+          wet(j)%flo = 0.
+        end if
+ 
+        !! compute effective rainfall (amount that percs into soil)
+        if (ires > 0) then
+          !! for wetland use seepage into soil from ponded water
+          inflpcp = hru(j)%water_seep
+        else
+          !! no wetland (no ponded water)
+          inflpcp = precip_eff - surfq(j)
+        end if
+        inflpcp = Max(0., inflpcp)
+```
+
+[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L213) adds rainfall and irrigation, deducts seepage, evaluates paddy weir or decision-table outflow, and runs sediment settling; [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92) handles saturation excess during soil routing.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Net daily storage change $\Delta V$ | End minus start `res(jres)%flo` or `wet(j)%flo` | [Reservoirs](reservoirs/README.md) (`res_control`); [Ponds, Wetlands, and Paddies](ponds-wetlands/README.md) (`wetland_control`) (m³) |
+| Daily volume gains $V_{\text{gain}}$ | `ht1%flo`, `precip`, irrigation, run-on, groundwater gain | Upstream inflow, direct rain, paddy irrigation, and soil/groundwater return (m³) |
+| Daily volume losses $V_{\text{loss}}$ | `ht2%flo`, `evap`, `seep`, `wallo_withdraw` | Downstream release/outflow, evaporation, bed seepage, and withdrawals (m³) |
+| Reservoir & wetland inputs | `reservoir.res`, `wetland.wet` | [reservoir.res](../../../introduction-1/reservoirs/reservoir.res/README.md) and [wetland.wet](../../../introduction-1/wetlands/wetland.wet/README.md) |
+| Release rule inputs | `res_rel.dtl`, `res_conds.dat` | [res_rel.dtl](../../../introduction-1/decision-tables/res_rel.dtl/README.md); [res_conds.dat](../../../introduction-1/reservoirs/res_conds.dat/README.md) ([res_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L118-L136)) |
 
 ### Changes from SWAT 2009
 

@@ -16,14 +16,36 @@ Impoundments change when water moves downstream and what it carries. As storage 
 
 ### Source Code Implementation
 
-[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316) calls the reservoir controller for a network reservoir with incoming connections. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L69) checks whether it is operational before adding the incoming hydrograph. A reservoir that has yet to begin operating forwards its incoming hydrograph and tracked constituents unchanged. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263)
+[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316) dispatches network reservoir objects with incoming connections to `res_control`:
 
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) handles routed inflow and evapotranspiration within the HRU. It later calls the wetland controller when `ires > 0`. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L352) Both controllers can evaluate a release decision table. The wetland controller calls the shared sediment routine after computing release. The reservoir controller calls it on the decision-table path before deducting the day's water losses. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L213) [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L199)
+```fortran
+          case ("res")   ! reservoir
+            ires = ob(icmd)%num
+            if (ob(icmd)%rcv_tot > 0) then
+              call res_control (ires)
+            end if 
+```
+
+[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L69) checks whether the reservoir is operational before adding incoming flow (forwarding upstream water and constituents unchanged beforehand at [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263)), then evaluates release, sediment settling on the decision-table path, and water losses ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L199)).
+
+For HRU impoundments, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) handles routed run-on and standing-water evaporation before [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L342) dispatches `wetland_control` when `ires > 0` (which handles seepage, release, and sediment settling at [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L213)):
+
+```fortran
+        !! wetland/paddy processes
+        ht2 = hz
+        wet_outflow = 0.
+        if (ires > 0) then
+          call wetland_control
+        else
+          ht2%flo = wet(j)%flo * hru(j)%area_ha * 10.
+          wet(j)%flo = 0.
+        end if
+```
 
 | Input | How SWAT+ uses it |
 | --- | --- |
 | [`reservoir.res`](../../introduction-1/reservoirs/reservoir.res/README.md) | Links the reservoir to its initialization, hydrology, release, sediment, and nutrient records. |
-| [`wetland.wet`](../../introduction-1/wetlands/wetland.wet/README.md) | Supplies the named wetland record with initialization, hydrology, release, sediment, and nutrient pointers. The wetland reader consumes these fields and leaves the trailing example `WEIR` token unread. [`wet_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read.f90#L62-L68) [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L5-L14) |
+| [`wetland.wet`](../../introduction-1/wetlands/wetland.wet/README.md) | Supplies the named wetland record with initialization, hydrology, release, sediment, and nutrient pointers. The wetland reader consumes these fields and leaves the trailing example `WEIR` token unread ([`wet_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read.f90#L62-L68), [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L5-L14)). |
 
 ### Changes from SWAT 2009
 

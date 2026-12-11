@@ -35,16 +35,16 @@ The filter weights the two segment reductions by their contributing drainage are
 
 #### Input parameter mapping
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) | Selects the filter strip record. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) |
-| [flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md) | A positive flag enables the filter strip. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| [fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) | Field-to-strip area ratio. The strip area sets the runoff depth over each segment. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L103) |
-| [con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) | Fraction of the HRU draining toward the concentrated segment. Controls its contributing area and the weighting. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| [cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) | Channelized fraction of concentrated flow. Its contributing area bypasses the filter. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| [soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md) | Top-layer saturated hydraulic conductivity drives the runoff reduction regression for each segment. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118) |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Strip record selection | `vfs` matched to filter strip record | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) |
+| Active flag | `vfsi` (positive enables strip) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
+| Field-to-strip area ratio | `vfsratio` (sets segment runoff depth) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L103) |
+| Concentrated drainage fraction | `vfscon` (sets `drain_vfs1`, `drain_vfs2`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
+| Channelized bypass fraction | `vfsch` (sets bypass drainage area) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
+| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118) |
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or behavior | Status | Implementation |
 | --- | --- | --- |
@@ -59,6 +59,6 @@ SWAT+ retains the SWAT 2009 regression coefficients and applies the regression s
 
 ### Related literature
 
-- **Tier B (Secondary checked).** Neitsch et al. (2011) reproduces equation 6:5.1.4. [SWAT 2009 theory, p. 418](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=445)
-- **Tier C (Inherited).** White and Arnold (2009) developed the filter strip regressions. Dillaha et al. (1989) and Lee et al. (2000) supplied the field observations discussed above. [References](../../../../references.md)
-- **Tier E (Code-only safeguard).** SWAT+ checks daily runoff and bounds the segment values used in the calculation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199)
+- Neitsch et al. (2011) reproduces equation 6:5.1.4. [SWAT 2009 theory, p. 418](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=445)
+- White and Arnold (2009) developed the filter strip regressions. Dillaha et al. (1989) and Lee et al. (2000) supplied the field observations discussed above. [References](../../../../references.md)
+- Implementation safeguards: SWAT+ checks daily runoff and bounds the segment values used in the calculation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199)

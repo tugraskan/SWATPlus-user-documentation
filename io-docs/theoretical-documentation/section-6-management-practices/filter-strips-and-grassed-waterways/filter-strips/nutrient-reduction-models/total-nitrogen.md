@@ -39,16 +39,16 @@ The weighted organic nitrogen reduction divides by total HRU area, so the channe
 
 #### Input parameter mapping
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) | Looks up the named strip record. The strip reader loads its fields in record order, and initialization copies the matched values to the HRU. [scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L46) [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24) [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55) |
-| [flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md) | A positive value enables the filter routine for the HRU. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| [fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) | Field-to-strip area ratio. Setup sets nonpositive values to zero and caps the ratio at 300. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L53-L61) |
-| [con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) | Fraction draining toward the concentrated segment. Setup substitutes 0.5 for nonpositive values and bounds the result to 0.1–0.95. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
-| [cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) | Fraction of concentrated flow that bypasses treatment. Setup bounds it to 0–0.95. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
-| [soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md) | The active top soil layer's saturated hydraulic conductivity enters the runoff reduction for each segment. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L109-L118) |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Land-use strip record pointer | `vfs` lookup copied to HRU strip fields | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L46), [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122), [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24), [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55) |
+| Strip activation flag | `vfsi` (positive enables HRU call) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
+| Field-to-strip area ratio | `vfsratio` (`0` if nonpositive; capped at `300`) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L53-L61) |
+| Concentrated-flow drainage fraction | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
+| Channelized bypass fraction | `vfsch` (bounded `0–0.95`) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
+| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L109-L118) |
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or behavior | Status | Implementation |
 | --- | --- | --- |
@@ -63,6 +63,6 @@ The fit and its application to particulate nitrogen are retained. SWAT+ assigns 
 
 ### Related literature
 
-- **Tier B (Secondary checked).** Neitsch et al. (2011) reproduces equation 6:5.1.3 and its particulate application. [SWAT 2009 theory, p. 416](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443)
-- **Tier C (Inherited).** White and Arnold (2009) developed the filter strip regressions. Harmel et al. (2006) provides context on particulate and dissolved nitrogen in agricultural runoff. Magette et al. (1989) supplied the trials omitted from the fit. [References](../../../../references.md)
-- **Tier E (Code-only safeguard).** The daily runoff gate and explicit clamps on both organic nitrogen estimates are shown in the source. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185)
+- Neitsch et al. (2011) reproduces equation 6:5.1.3 and its particulate application. [SWAT 2009 theory, p. 416](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443)
+- White and Arnold (2009) developed the filter strip regressions. Harmel et al. (2006) provides context on particulate and dissolved nitrogen in agricultural runoff. Magette et al. (1989) supplied the trials omitted from the fit. [References](../../../../references.md)
+- Implementation safeguards: The daily runoff gate and explicit clamps on both organic nitrogen estimates are shown in the source. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185)

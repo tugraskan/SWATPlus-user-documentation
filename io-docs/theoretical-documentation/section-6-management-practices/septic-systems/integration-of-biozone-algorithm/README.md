@@ -52,15 +52,15 @@ The soil-water loop adds `qstemm(j)` at the designated layer for an operating sy
 
 The only source assignments to `qstemm` initialize or reset it to zero. No calculation turns the parsed per-capita flow and resident count into a nonzero depth. This is a suspected missing inflow calculation. The active chemistry terms that multiply influent volume by concentration therefore receive no septic input through that path. The active routine still contains transformations of the existing biozone pools. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L5-L16) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L20-L29) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L189) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L238-L268).
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [sep](../../../../introduction-1/landuse-and-management/landuse.lum/sep.md) | Names the structural septic record for the land use. |
-| [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), and [dp](../../../../introduction-1/soils/soils.sol/dp.md) | Provide the biozone top, thickness and soil-layer bottom depths, all in mm. |
-| [operation](../../../../introduction-1/structural-practices/septic.str/operation.md) and [yr](../../../../introduction-1/structural-practices/septic.str/yr.md) | Select operation state and the first eligible year for the call. Layer setup checks the state without a year test. |
-| [typ](../../../../introduction-1/structural-practices/septic.str/typ.md) and [septic effluent database](../../../../introduction-1/databases/septic.sep/README.md) | Select the effluent chemistry record by numeric index. |
-| [q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md) and [residents](../../../../introduction-1/structural-practices/septic.str/residents.md) | Parsed per-capita flow and resident count. Neither supplies `qstemm` at this revision. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Land-use septic record link | `sep` (`iseptic(j)`) | Input ([sep](../../../../introduction-1/landuse-and-management/landuse.lum/sep.md)) |
+| Biozone placement depths | `z`, `thk`, `soil%phys%d` (mm) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md)) |
+| Operation flag and start year | `opt`, `yr` (setup checks `opt` only) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
+| Effluent chemistry index | `typ` (`sepdb` lookup) | Input ([typ](../../../../introduction-1/structural-practices/septic.str/typ.md), [septic.sep](../../../../introduction-1/databases/septic.sep/README.md)) |
+| Per-capita flow and resident count | `q_rate`, `residents` (do not set `qstemm`) | Input ([q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md), [residents](../../../../introduction-1/structural-practices/septic.str/residents.md)) |
 
-| Equation or behavior | Status | SWAT+ implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | HRU representation and effluent chemistry by system type | Direct | A land-use pointer associates the HRU with a structural septic record, which selects a chemistry record. [proc_hru.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_hru.f90#L31-L39) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L187) |
 | Biozone top and base in the soil profile | Modified | Layer adjustment uses existing bottoms, a 25.4 mm proximity rule and a distinct profile-limit branch. A usable biozone index and a lower layer are not guaranteed. [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L348) [layersplit.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/layersplit.f90#L25-L51) |
@@ -74,6 +74,6 @@ SWAT 2009 described septic HRUs generated through ArcSWAT and an effluent-charac
 
 ### Related literature
 
-- **Tier A (primary checked)** — Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.2. The original SWAT integration description is prose. The depth-to-volume equation above is an unnumbered unit conversion. Listed in the [references](../../../references.md). [TR-406, pp. 402–403](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=429)
-- **Tier C (inherited)** — Neitsch et al. (2010), SWAT input/output documentation, is the historical input reference cited by §6:4.2. Listed in the [references](../../../references.md).
-- **Tier E (code-only safeguard)** — The layer-boundary tolerance and minimum positive split depth are implementation choices.
+- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.2. The original SWAT integration description is prose. The depth-to-volume equation above is an unnumbered unit conversion. Listed in the [references](../../../references.md). [TR-406, pp. 402–403](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=429)
+- Neitsch et al. (2010), SWAT input/output documentation, is the historical input reference cited by §6:4.2. Listed in the [references](../../../references.md).
+- Implementation safeguards: The layer-boundary tolerance and minimum positive split depth are implementation choices.

@@ -48,15 +48,15 @@ General soil saturation-excess routing shifts water above a layer's upper storag
 
 The failure counter starts at zero. Neither the transition to failure nor saturation-excess routing sets it to a positive value. The increment therefore cannot start, a suspected bug. A positive `tfail` is never reached by elapsed failure days. A zero or negative `tfail` satisfies the comparison on the first eligible failing call and resets the operation flag, saturation and field capacities, selected nutrient pools, biomass, plaque, biochemical oxygen demand and fecal coliform. That call then returns. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L160) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204).
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [operation](../../../../introduction-1/structural-practices/septic.str/operation.md) and [yr](../../../../introduction-1/structural-practices/septic.str/yr.md) | Set initial operation state and the earliest year of the biozone call. |
-| [typ](../../../../introduction-1/structural-practices/septic.str/typ.md) | Selects effluent chemistry. The failure transition writes `opt` and leaves `typ` unchanged. |
-| [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md) | Supplies the threshold compared with the HRU's failure counter (days). |
-| [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), and [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md) | Supply thickness, biomass density and field-capacity coefficients used to calculate the capacities tested for failure. Thickness also scales the capacity reset on repair. |
-| [soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md) | Supplies the layer's saturated conductivity for the active biozone percolation adjustment. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Operation state and start year | `sep(isep)%opt`, `sep(isep)%yr` | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
+| Effluent chemistry record index | `sep(isep)%typ` (`typ` unchanged on failure) | Input ([typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
+| Failure duration threshold | `sep(isep)%tfail` (days) | Input ([t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
+| Biozone capacity and biomass parameters | `thk`, `bm_dens`, `fc_lin`, `fc_exp` | Input ([thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md)) |
+| Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
 
-| Equation or behavior | Status | SWAT+ implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Saturation capacity at or below field capacity | Direct | Tests `ul <= fc` and sets the failing flag. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L204) |
 | Clamp saturation capacity to field capacity at failure | Code-only safeguard | Sets `ul = fc` at the transition. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204) |
@@ -73,6 +73,6 @@ The original schematic shows a failed drainfield backing up, followed by repair 
 
 ### Related literature
 
-- **Tier A (primary checked)** — Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.1.8 and §6:4.2.1. The original SWAT model states the failure criterion and repair sequence in prose. The inequality above expresses that criterion without assigning it a new equation number. Listed in the [references](../../../references.md). [TR-406, pp. 402–405](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=430)
-- **Tier C (inherited)** — Siegrist et al. (2005), report WU-HT-00-27, is the biozone modelling reference cited by SWAT 2009. Listed in the [references](../../../references.md).
-- **Tier E (code-only safeguard)** — The capacity clamp and large failing-layer travel time are implementation choices.
+- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.1.8 and §6:4.2.1. The original SWAT model states the failure criterion and repair sequence in prose. The inequality above expresses that criterion without assigning it a new equation number. Listed in the [references](../../../references.md). [TR-406, pp. 402–405](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=430)
+- Siegrist et al. (2005), report WU-HT-00-27, is the biozone modelling reference cited by SWAT 2009. Listed in the [references](../../../references.md).
+- Implementation safeguards: The capacity clamp and large failing-layer travel time are implementation choices.

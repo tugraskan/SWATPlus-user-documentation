@@ -8,6 +8,17 @@ Reservoirs and wetland surface stores receive sediment with inflow. SWAT+ estima
 
 ### Source Code Implementation
 
-The [reservoir sediment selector](../../../introduction-1/reservoirs/reservoir.res/sed.md) and the [wetland sediment selector](../../../introduction-1/wetlands/wetland.wet/sed.md) both point to named records in [sediment.res](../../../introduction-1/reservoirs/sediment.res/README.md). The selected record supplies the equilibrium concentration and median particle diameter used by the settling calculation. Initial sediment concentration comes from a separate [initial water record](../../../introduction-1/initialization/om_water.ini/sed.md).
+The [reservoir sediment selector](../../../introduction-1/reservoirs/reservoir.res/sed.md) and the [wetland sediment selector](../../../introduction-1/wetlands/wetland.wet/sed.md) both point to named records in [`sediment.res`](../../../introduction-1/reservoirs/sediment.res/README.md), which supply equilibrium concentration and median particle diameter (`nsed`, `d50`). Initial sediment concentration comes from [`om_water.ini`](../../../introduction-1/initialization/om_water.ini/sed.md).
 
-[res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L134-L166) calls [res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L1-L64) only on the reservoir decision-table branch (`rel_tbl == "d"`), before [res_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L205) adds precipitation and deducts release, evaporation, and seepage; the `ctbl_*` condition-table branch ([res_rel_conds](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L162-L165)) does not call `res_sediment`. By contrast, [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L180-L208) applies seepage and deducts wetland or paddy release before calling [res_sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L1-L64), and then runs a separate dry-flush check at [wetland_control](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L227-L236).
+In [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161-L166), [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L1-L64) runs only on the decision-table release branch (`rel_tbl == "d"`), before precipitation, release, evaporation, and seepage are updated ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L134-L205)); condition-table releases (`else` branch calling `res_rel_conds`) skip `res_sediment`:
+
+```fortran
+          call res_sediment
+        else
+          ictbl = res_dat(idat)%release                              !! Osvaldo
+          call res_rel_conds (ictbl, res(jres)%flo, ht1%flo, 0.)
+          
+        endif 
+```
+
+By contrast, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L180-L210) applies seepage and deducts wetland or paddy release before calling `res_sediment`, and then runs a separate dry-flush check at [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L227-L236).

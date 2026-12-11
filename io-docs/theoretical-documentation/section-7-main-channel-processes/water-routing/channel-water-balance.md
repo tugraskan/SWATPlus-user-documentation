@@ -33,26 +33,146 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
 
 ### Source Code Implementation
 
-For reaches longer than 1 m, [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) multiplies the initial fill fraction by bankfull depth, looks up storage by depth, and initializes the channel and floodplain compartments. Shorter reaches and reaches exactly 1 m long start with zero storage in both compartments.
-
-[`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L61-L128) starts `ht1` from `ob(icmd)%hin`, adds pending transfers above `1.e-6` m³, and adds the allocated fraction of baseflow from a linked geomorphic aquifer. The positive allocation branch divides by `ht1%flo` before adding the baseflow, so a dry incoming hydrograph can cause division by zero when rescaling `tsin`.
-
-With `gwflow == 1`, the calls in [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L145-L151) update `ch_stor` through [`gwflow_channel_exch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_channel_exch.f90#L90-L111), [`gwflow_canal.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_canal.f90#L132-L151), [`gwflow_tile.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_tile.f90#L56-L68), and [`gwflow_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_satexcess.f90#L53-L66). The floodplain exchange can also update `ch_stor` before routing through [`gwflow_floodplain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_floodplain.f90#L84-L103). These updates leave `tot_stor` untouched. [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L75-L88) records the separate starting volumes, but [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L124) routes from the existing `tot_stor`. Where routing reaches the storage split, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L163-L186) rewrites `ch_stor` from the routed remainder, discarding the pre-routing storage change from the reach calculation. The exchange routines still book their aquifer-side fluxes.
-
-[`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L109) adds rain to `ht1%flo` and rescales `tsin` only when incoming `ht1%flo` exceeds `1.e-6` m³. It calculates peak flow before adding the rain. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L181-L205) then deducts any wetland fill before [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) passes control to routing.
-
-[`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L186) adds inflow by routing substep using `tsin`, deducts routed flow, and splits the remainder at the second rating-curve point's channel volume. [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L192-L227) deducts bed transmission loss and evaporation in sequence. The bed loss uses bankfull width and is deducted even with gridded groundwater active, in which case the conventional seepage field `ch_wat_d(ich)%seep` is set to zero. The recharge hydrograph assignment is commented out in [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L495-L500). A configured water-allocation withdrawal acts on routed outflow before it is published downstream, as shown in [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L331-L338) and [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85).
-
-| Input | How SWAT+ uses it |
+| Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| [`cha_ini`](../../../introduction-1/channels/channel-lte.cha/cha_ini.md) | Selects the channel initialization record, which points to the organic-mineral water initialization set. |
-| [`vol`](../../../introduction-1/initialization/om_water.ini/vol.md) | Sets the initial depth as a fraction of bankfull depth. The rating curve converts that depth to storage. |
-| [`len`](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) | Reach length in km used for rating-curve storage and the area for rainfall, bed loss, and evaporation. |
-| [`wd`](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) | Bankfull top width used for rainfall, bed loss, and evaporation. |
-| [`k`](../../../introduction-1/channels/hyd-sed-lte.cha/k.md) | Bed hydraulic conductivity used to calculate conventional transmission loss. |
-| [`rte_cha`](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) | Selects Muskingum at `1` and variable-storage routing otherwise in `ch_rtmusk`. |
-| [`gwflow`](../../../introduction-1/basin-1/codes.bsn/gwflow.md) | Enables gridded groundwater exchange at `1` and zeros the conventional seepage reporting field. |
-| [`evap_adj`](../../../introduction-1/basin-1/parameters.bsn/evap_adj.md) | Supplies `bsn_prm%evrch`, the multiplier applied to potential evapotranspiration over the channel. |
+| Daily storage balance | Assembled in sequence. No single balance statement exists; terms are added or removed by the routines below. |
+| Direct rainfall | Direct. Added to the incoming hydrograph before routing. |
+| Transfers and linked aquifer flow | Direct. Added to the incoming hydrograph before routing. |
+| Overbank wetland diversion | Direct. Fills linked wetlands from the incoming hydrograph before routing. |
+| Routed outflow and bankfull split | Direct. Released water is removed from storage, and the rest is split at the bankfull volume. |
+| Transmission loss and evaporation | Direct, applied in sequence to main-channel water. |
+| Gridded groundwater exchange | Partly lost. Exchange routines change channel storage, but routing rewrites it. |
+
+**Initial storage — direct.** For reaches longer than 1 m, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) converts the initial fill fraction to a depth, looks up storage from the rating curve and partitions it between channel and floodplain. Shorter reaches start empty.
+
+**Incoming water.** [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L84) adds pending transfers to the object's inflow:
+
+```fortran
+      if (ob(icmd)%trans%flo > 1.e-6) then
+        !! add organic mineral
+        ht1 = ht1 + ob(icmd)%trans
+        ob(icmd)%trans = hz
+```
+
+When an aquifer is linked, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L125-L128) adds the allocated share of baseflow:
+
+```fortran
+          aqu_inflo = aq_ch(iaq)%ch(iaq_ch)%flo_fr * aq_ch(iaq)%hd%flo
+          rto = aqu_inflo / ht1%flo
+          ob(icmd)%tsin(:) = (1. + rto) * ob(icmd)%tsin(:)
+          ht1 = ht1 + aq_ch(iaq)%ch(iaq_ch)%flo_fr * aq_ch(iaq)%hd
+```
+
+The positive-allocation branch divides by the incoming flow before adding the baseflow, so a dry incoming hydrograph can cause division by zero when the subdaily inflow array is rescaled.
+
+**Direct rainfall — direct.** Rain is added only when incoming flow exceeds 1.e-6 m³, after the daily peak is calculated, so rain does not affect the peak ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106)):
+
+```fortran
+      !! add precip to inflow - km * m * 1000 m/km * ha/10000 m2 = ha
+      ch_wat_d(ich)%area_ha = sd_ch(ich)%chl * sd_ch(ich)%chw / 10.
+      !! m3 = 10. * mm * ha
+      precip = 10. * wst(iwst)%weat%precip * ch_wat_d(ich)%area_ha
+      ch_wat_d(ich)%precip = precip
+      rto = precip / ht1%flo
+      ob(icmd)%tsin(:) = (1. + rto) * ob(icmd)%tsin(:)
+      ht1%flo = ht1%flo + precip
+```
+
+**Overbank wetland diversion — direct.** Wetlands linked to the floodplain are filled up to their emergency volume from the overbank volume, and the diverted share is removed from the incoming hydrograph ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L186-L204)):
+
+```fortran
+          wet_fill = wet_ob(iihru)%evol - wet(iihru)%flo
+          !! calculate overbank volume left to fill wetland
+          flovol_ob = flovol_ob - wet_fill
+          if (flovol_ob < 0.) then
+            wet_fill = wet_fill + flovol_ob
+            flovol_ob = 0.
+          end if
+          if (ires > 0 .and. wet_fill > 0.) then
+            rto = wet_fill / ht1%flo
+            rto = Min (1., rto)
+            if (rto > 1.e-6) then
+              wet(iihru) = wet(iihru) + rto * ht1
+              wet_in_d(iihru) = wet_in_d(iihru) + rto * ht1
+              hru(iihru)%wet_obank_in = (rto * ht1%flo) / (10. * hru(iihru)%area_ha)
+              rto1 = 1. - rto
+              ob(icmd)%tsin(:) = rto1 * ob(icmd)%tsin(:)
+              ht1 = rto1 * ht1
+            end if
+          end if
+```
+
+**Routing, bankfull split — direct.** After [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) passes control to routing, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L164-L169) removes each step's release:
+
+```fortran
+          rto = outflo / tot_stor(jrch)%flo
+          rto = Min (1., rto)
+          ht2 = ht2 + rto * tot_stor(jrch)
+          ob(icmd)%hyd_flo(1,irtstep) = ob(icmd)%hyd_flo(1,irtstep) + outflo
+          !! subtract outflow from total storage
+          tot_stor(jrch) = (1. - rto) * tot_stor(jrch)
+```
+
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L176-L186) then partitions the remainder at the bankfull volume:
+
+```fortran
+          if (tot_stor(jrch)%flo > ch_rcurv(jrch)%elev(2)%vol_ch) then
+            !! fill channel to bank full if below
+            rto = (tot_stor(jrch)%flo - ch_rcurv(jrch)%elev(2)%vol_ch) / tot_stor(jrch)%flo
+            fp_stor(jrch) = rto * tot_stor(jrch)
+            ch_stor(jrch) = (1. - rto) * tot_stor(jrch)
+          else
+            ch_stor(jrch) = tot_stor(jrch)
+            fp_stor(jrch) = hz
+          end if
+        
+          tot_stor(jrch) = ch_stor(jrch) + fp_stor(jrch)
+```
+
+**Transmission loss — direct.** [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L197-L201) limits the loss to available main-channel water. [Line 196](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L196) is overwritten by line 197, so the active loss uses the bankfull width rather than the wetted perimeter. The loss is applied even with gridded groundwater active, in which case the reported conventional seepage is set to zero.
+
+```fortran
+        trans_loss = sd_ch(jrch)%chk * sd_ch(jrch)%chl * sd_ch(jrch)%chw * 24.
+        trans_loss = Min(trans_loss, ch_stor(jrch)%flo)
+        !! subtract transmission loses from outflow
+        rto = trans_loss / ch_stor(jrch)%flo
+        ch_stor(jrch) = (1. - rto) * ch_stor(jrch)
+```
+
+**Evaporation — direct.** [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L216-L223) applies the basin evaporation multiplier to potential evapotranspiration over the bankfull-width surface, limited to the water left in the channel. Floodplain evaporation is handled in the wetland routines.
+
+```fortran
+          topw = 1000. * sd_ch(jrch)%chl * sd_ch(jrch)%chw
+        !end if
+        iwst = ob(icmd)%wst
+        !! mm/day * m2 / 1000.
+        evap = bsn_prm%evrch * wst(iwst)%weat%pet * topw / 1000.
+        evap = Min(evap, ch_stor(jrch)%flo)
+        rto = evap / ch_stor(jrch)%flo
+        ch_stor(jrch)%flo = (1. - rto) * ch_stor(jrch)%flo
+```
+
+**Groundwater exchange.** With `gwflow == 1`, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L145-L151) calls the exchange routines ([gwflow_channel_exch.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_channel_exch.f90#L90-L111), [gwflow_canal.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_canal.f90#L132-L151), [gwflow_tile.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_tile.f90#L56-L68), [gwflow_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_satexcess.f90#L53-L66)), which update channel storage but leave the combined storage used by routing unchanged. [gwflow_floodplain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_floodplain.f90#L84-L103) does the same for the floodplain. [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L75-L88) records separate starting volumes, but routing starts from the existing combined volume, and [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L176-L186) rewrites channel storage from the routed remainder. The exchange routines still book their aquifer-side fluxes. The recharge hydrograph assignment is commented out ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L495-L500)).
+
+**Water allocation.** A configured withdrawal acts on routed outflow before it is published downstream ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L331-L338), [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85)).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Incoming volume $V_{\text{in}}$ | `ht1%flo`, `ob(icmd)%tsin` | Upstream hydrograph, transfers and linked-aquifer flow (m³) |
+| Rainfall $V_{\text{rain}}$ | `precip` | Calculated from daily precipitation and channel area (m³) |
+| Wetland diversion $V_{\text{wet}}$ | `wet_fill` | Calculated from the emergency volume of linked wetlands (m³) |
+| Release $V_{\text{out}}$ | `outflo`, `ht2%flo` | Routing result (m³) |
+| Channel and floodplain storage | `ch_stor(jrch)%flo`, `fp_stor(jrch)%flo` | State variables (m³) |
+| Transmission loss $V_{\text{seep}}$ | `trans_loss` | Calculated from conductivity, length and bankfull width (m³) |
+| Evaporation $V_{\text{evap}}$ | `evap` | Calculated from potential evapotranspiration (m³) |
+| Initial fill fraction | `om_init_water(iom_ini)%flo` | [vol](../../../introduction-1/initialization/om_water.ini/vol.md), selected by [cha_ini](../../../introduction-1/channels/channel-lte.cha/cha_ini.md) |
+| Reach length | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| Bankfull width | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) |
+| Bed conductivity | `sd_ch(jrch)%chk` | [k](../../../introduction-1/channels/hyd-sed-lte.cha/k.md) |
+| Routing method | `bsn_cc%rte` | [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) |
+| Gridded groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) |
+| Evaporation multiplier | `bsn_prm%evrch` | [evap_adj](../../../introduction-1/basin-1/parameters.bsn/evap_adj.md) |
+| Constants | `1.e-6`, `10.`, `24.`, `1000.` | Built into the code |
 
 ### Changes from SWAT 2009
 

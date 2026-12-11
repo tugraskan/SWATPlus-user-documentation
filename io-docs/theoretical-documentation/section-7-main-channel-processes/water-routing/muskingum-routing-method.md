@@ -126,21 +126,83 @@ where $c_k$ is wave celerity ($\text{m}/\text{s}$) and $v$ is mean water velocit
 
 ### Source Code Implementation
 
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| 7:1.4.1–7:1.4.3, 7:1.4.7 Prism-wedge storage and volume recurrence | Direct. The recurrence is applied to volumes per step, then bounded between zero and the available storage. |
+| 7:1.4.4–7:1.4.6 Coefficients | Direct, with sub-stepping at initialization, a clamp of the current-inflow weight at zero and renormalization to a sum of one. |
+| 7:1.4.8 Interval condition | Upper limit enforced by subdividing the interval; lower limit handled by the clamp. |
+| 7:1.4.9–7:1.4.12 Storage time constant | Direct. Wave celerity is 5/3 of Manning velocity at one-tenth and full bankfull depth. |
+
 #### Initialization
 
-[`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L127-L171) estimates velocities at `0.1 * chd` and `chd` using `Qman(1., rh, chn, chs)`. It multiplies them by `5. / 3.` and divides reach length in kilometres by `3.6 * celerity` to obtain travel times in hours. Dividing seconds by 3,600 in equation 7:1.4.10 gives this same conversion. [`qman.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L14-L21) uses the rounded hydraulic-radius exponent `0.6666` and divides by `n + 0.001`. The geometry calculation uses both the side-slope ratio and its reciprocal, and `a = b * dep + dep / sd_ch(i)%chss` omits a factor of depth in the side-triangle area. The resulting hydraulic radius affects the estimated wave travel times.
+**Storage time constants — direct, with geometry caveats.** [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L150-L166) estimates velocity at 0.1 and 1.0 times bankfull depth and converts it to hours with reach length in kilometres. Dividing seconds by 3,600 in equation 7:1.4.10 gives the same conversion.
 
-[`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L25-L29) replaces values below `1.e-6` with `0.75`, `0.25`, and `0.20` for `msk_co1`, `msk_co2`, and `msk_x`, respectively. [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L168-L204) divides each travel-time weight by their sum and stores the weighted time constant in `xkm`. If the base interval `det = time%dtm / 60.` exceeds `detmax = 2. * xkm * (1. - bsn_prm%msk_x)`, initialization sets `substeps = Int(det / detmax) + 1`. It evaluates equations 7:1.4.4–7:1.4.6 using the resulting subdivided interval, clamps a negative `c1` to zero and renormalizes all three weights. For valid storage times and wedge weights, the initialization applies the upper interval limit through subdivision and handles the lower limit through the coefficient clamp.
+```fortran
+      do i_dep = 1, 2
+        if (i_dep == 1) dep = 0.1 * sd_ch(i)%chd
+        if (i_dep == 2) dep = sd_ch(i)%chd
+        !! c^2=a^2+b^2 - a=dep; a/b=slope; b^2=a^2/slope^2
+        p = b + 2. * Sqrt(dep ** 2 * (1. + 1. / (sd_ch(i)%chss ** 2)))
+        a = b * dep + dep / sd_ch(i)%chss
+        rh = a / p
+        vel = Qman(1., rh, sd_ch(i)%chn, sd_ch(i)%chs)
+        celerity = vel * 5. / 3.
+        if (i_dep == 1) then
+          !! 0.1*bankfull storage discharge coef
+          sd_ch(i)%stor_dis_01bf = sd_ch(i)%chl / (3.6 * celerity)
+        else
+          !! bankfull storage discharge coef
+          sd_ch(i)%stor_dis_bf = sd_ch(i)%chl / (3.6 * celerity)
+        end if
+      end do
+```
 
-The same initialization at lines 187–191 seeds `in1_vol` and `out1_vol` when `nsteps > 0`. The expression at lines 189–190 divides a rate by seconds per step, which does not convert it to a volume. It also uses the shared `rcurv` before the channel's initial-depth rating is set in the later loop of [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L228).
+[qman.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L14-L21) uses the rounded exponent 0.6666 and divides by n + 0.001. In the area expression, `a = b * dep + dep / sd_ch(i)%chss` omits a factor of depth in the side-triangle term, and the perimeter uses both the side-slope ratio and its reciprocal, so the hydraulic radius, and therefore the travel times, are affected.
+
+**Weights and substeps — direct.** [basin_prm_default.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L25-L29) replaces values below 1.e-6 with 0.75, 0.25 and 0.20 for `msk_co1`, `msk_co2` and `msk_x`. [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L169-L171) normalizes the two weights and forms the weighted time constant `xkm`:
+
+```fortran
+      msk1 = bsn_prm%msk_co1 / (bsn_prm%msk_co1 + bsn_prm%msk_co2)
+      msk2 = bsn_prm%msk_co2 / (bsn_prm%msk_co1 + bsn_prm%msk_co2)
+      xkm = sd_ch(i)%stor_dis_bf * msk1 + sd_ch(i)%stor_dis_01bf * msk2
+```
+
+If the base interval exceeds the stability limit 2 K (1 − X), [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L174-L181) subdivides it:
+
+```fortran
+      detmax = 2.* xkm * (1.- bsn_prm%msk_x)
+      det = time%dtm / 60.      !hours
+      sd_ch(i)%msk%substeps = 1
+      
+      !! Discretize time interval to meet the stability criterion 
+      if (det > detmax) then
+        sd_ch(i)%msk%substeps = Int(det / detmax) + 1
+      end if
+```
+
+**Coefficients — direct, with clamp and renormalization.** Equations 7:1.4.4–7:1.4.6 are evaluated for the subdivided interval, the current-inflow weight is clamped to zero and all three weights are rescaled to sum to one ([sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L194-L204)):
+
+```fortran
+        det = det / sd_ch(i)%msk%substeps
+        denom = 2. * xkm * (1. - bsn_prm%msk_x) + det
+        sd_ch(i)%msk%c1 = (det - 2. * xkm * bsn_prm%msk_x) / denom
+        sd_ch(i)%msk%c1 = Max(0., sd_ch(i)%msk%c1)
+        sd_ch(i)%msk%c2 = (det + 2. * xkm * bsn_prm%msk_x) / denom
+        sd_ch(i)%msk%c3 = (2. * xkm * (1. - bsn_prm%msk_x) - det) / denom
+        !! c1+c2+c3 must equal 1
+        sumc = sd_ch(i)%msk%c1 + sd_ch(i)%msk%c2 + sd_ch(i)%msk%c3
+        sd_ch(i)%msk%c1 = sd_ch(i)%msk%c1 / sumc
+        sd_ch(i)%msk%c2 = sd_ch(i)%msk%c2 / sumc
+        sd_ch(i)%msk%c3 = sd_ch(i)%msk%c3 / sumc
+```
+
+For valid storage times and wedge weights, the upper interval limit is met by subdivision and the lower limit by the clamp.
+
+The seed values for the previous inflow and outflow volumes are set at [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L187-L191). The expression divides a rate by seconds per step, which does not give a volume, and it uses the shared `rcurv` before the channel's initial-depth rating is set in the later loop ([sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L228)).
 
 #### Routing
 
-[`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) calls the shared router. In [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124), the loop runs for `nsteps` and advances the base inflow index `irtstep` after each group of `substeps`. Line 119 overwrites the earlier inflow assignment, including the fallback to `ht1%flo`, with `ob(icmd)%tsin(irtstep) / substeps`. That value is assigned only when `ht1%flo > 1.e-6`. With water still in storage and no new inflow, the recurrence can reuse a stale `inflo` because the local is initialized at declaration and never reset on that path.
-
-Daily execution (`time%step == 1`) forces both routing counts to one in [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L101). If initialization had subdivided the daily interval, the runtime step uses coefficients calculated for a shorter interval. Also, the controller assigns the full daily inflow to `tsin(1)` only when the stored count is already one at [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L109-L115), which precedes the router's reset. On the first daily call after subdivision, the fallback assignment therefore cannot recover the daily volume if the array slot differs from it.
-
-For `bsn_cc%rte == 1`, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L132-L149) applies the volume recurrence, bounds routed outflow between zero and available storage, and saves the current inflow and bounded outflow volumes for the next interval or day. If storage is below `1.e-6` m³, it skips routing and zeros both saved volumes.
+**Step calculation — direct.** For `bsn_cc%rte == 1`, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L141-L148) applies the volume recurrence, bounds the routed outflow between zero and the available storage, and saves the current inflow and bounded outflow volumes for the next step or day. If storage is below 1.e-6 m³, routing is skipped and both saved volumes are zeroed ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L133-L137)).
 
 ```fortran
             outflo = sd_ch(jrch)%msk%c1 * inflo + sd_ch(jrch)%msk%c2 * sd_ch(jrch)%in1_vol +     &
@@ -153,20 +215,29 @@ For `bsn_cc%rte == 1`, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/
             sd_ch(jrch)%out1_vol = outflo
 ```
 
-[`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L73-L101) copies channel geometry and applies slope and roughness fallbacks. If the calculated bottom width is nonpositive, [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L41) sets it to half the bankfull top width and updates the channel side-slope ratio before Muskingum travel times are computed.
+**Inflow and daily execution.** [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L169-L170) calls the shared router, and [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124) loops over `nsteps`, advancing the base inflow index after each group of `substeps`. Line 119 overwrites the earlier inflow assignment, including the fallback to the daily hydrograph, and the value is assigned only when the incoming hydrograph exceeds 1.e-6 m³. With water in storage and no new inflow, the recurrence can reuse a stale `inflo`, because the local variable is initialized at declaration and not reset on that path.
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`rte_cha`](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) | Selects Muskingum with `1`. |
-| [`msk_co1`](../../../introduction-1/basin-1/parameters.bsn/msk_co1.md) | Weight on the wave travel time at bankfull depth, normalized with `msk_co2`. |
-| [`msk_co2`](../../../introduction-1/basin-1/parameters.bsn/msk_co2.md) | Weight on the wave travel time at one-tenth bankfull depth, normalized with `msk_co1`. |
-| [`msk_x`](../../../introduction-1/basin-1/parameters.bsn/msk_x.md) | Wedge weight used to compute the substep threshold and routing coefficients. |
-| [`len`](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) | Reach length in kilometres. |
-| [`slp`](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md) | Longitudinal slope used in Manning velocity. Values below `1.e-9` are replaced with `1.e-6`. |
-| [`mann`](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md) | Manning roughness for the main channel. Values below `0.01` are raised to `0.01`. |
-| [`wd`](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) | Top width at bankfull depth, used to derive bottom width. |
-| [`dp`](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md) | Bankfull depth, which sets the reference depths for the geometry. |
-| [`side_slp`](../../../introduction-1/channels/hyd-sed-lte.cha/side_slp.md) | Channel side-slope ratio used in section geometry, subject to the bottom-width fallback described above. |
+For a daily time step the router forces both counts to one ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L91-L94)). If initialization had subdivided the daily interval, the daily step therefore uses coefficients computed for a shorter interval. The controller assigns the daily inflow to the first inflow slot only when the stored count is already one ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115)), which precedes that reset.
+
+**Channel inputs.** [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L73-L101) copies channel geometry and applies slope and roughness fallbacks. If the calculated bottom width is nonpositive, [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L41) sets it to half the bankfull top width and updates the side-slope ratio before travel times are computed.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Routing method | `bsn_cc%rte` | [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md); `1` selects Muskingum |
+| Bankfull weight $w_{\text{bf}}$ | `msk1` | [msk_co1](../../../introduction-1/basin-1/parameters.bsn/msk_co1.md), normalized with [msk_co2](../../../introduction-1/basin-1/parameters.bsn/msk_co2.md) |
+| Shallow weight $w_{\text{shallow}}$ | `msk2` | [msk_co2](../../../introduction-1/basin-1/parameters.bsn/msk_co2.md), normalized with [msk_co1](../../../introduction-1/basin-1/parameters.bsn/msk_co1.md) |
+| Wedge weight $X$ | `bsn_prm%msk_x` | [msk_x](../../../introduction-1/basin-1/parameters.bsn/msk_x.md) |
+| Travel times $K_{\text{bf}}$, $K_{\text{shallow}}$ | `stor_dis_bf`, `stor_dis_01bf` | Calculated from the rating-curve geometry (h) |
+| Storage time constant $K$ | `xkm` | Calculated result (h) |
+| Weights $C_1$, $C_2$, $C_3$ | `sd_ch(i)%msk%c1`, `c2`, `c3` | Calculated at initialization |
+| Substeps | `sd_ch(i)%msk%substeps` | Calculated; reset to 1 for daily runs |
+| Previous inflow and outflow volumes | `in1_vol`, `out1_vol` | Saved each step (m³) |
+| Reach length | `sd_ch(i)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| Slope | `sd_ch(i)%chs` | [slp](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md); values below 1.e-9 become 1.e-6 |
+| Roughness | `sd_ch(i)%chn` | [mann](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md); values below 0.01 become 0.01 |
+| Bankfull width and depth | `sd_ch(i)%chw`, `sd_ch(i)%chd` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md), [dp](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md) |
+| Side slope | `sd_ch(i)%chss` | [side_slp](../../../introduction-1/channels/hyd-sed-lte.cha/side_slp.md) |
+| Constants | `0.1`, `5. / 3.`, `3.6`, `1.e-6` | Built into the code |
 
 ### Changes from SWAT 2009
 

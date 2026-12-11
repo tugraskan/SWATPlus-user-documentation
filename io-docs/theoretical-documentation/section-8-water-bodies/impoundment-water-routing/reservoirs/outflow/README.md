@@ -10,9 +10,42 @@ Daily inflow and direct rain can supply the requested release along with carried
 
 ### Source Code Implementation
 
-For `rel_tbl == "d"`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L128-L161) evaluates `conditions`, calls [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L103) and its selected release actions, smooths the resulting `ht2%flo`, then calls [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L17-L63). The controller saves the smoothed release for subsequent lag calculations before the final available-water cap at [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185).
+For `rel_tbl == "d"`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L127-L145) evaluates `conditions` and calls [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L103) to accumulate requested release into `ht2%flo`:
 
-A release name with the `ctbl_` prefix selects the condition-table path in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L119-L137). [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161-L166) calls [`res_rel_conds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_rel_conds.f90#L23-L70) on that path, bypassing smoothing and `res_sediment`. The condition-table routine assigns the matching module action volume to `ht2%flo`. If no top-level condition matches, it returns after setting a separate `release` variable, leaving `ht2%flo` at the zero set at entry by [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L41). Before the reservoir is operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L46) and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) pass the incoming hydrograph downstream.
+```fortran
+        idat = res_ob(jres)%props
+        if(res_ob(jres)%rel_tbl == "d") then
+          !! determine reservoir outflow
+          irel = res_dat(idat)%release
+          d_tbl => dtbl_res(irel)
+          pvol_m3 = res_ob(jres)%pvol
+          evol_m3 = res_ob(jres)%evol
+          if (res_wat_d(jres)%area_ha > 1.e-6) then
+            dep = wbody%flo / res_wat_d(jres)%area_ha / 10000.     !m = m3 / ha / 10000m2/ha
+          else
+            dep = 0.
+          end if
+          weir_hgt = res_ob(jres)%weir_hgt
+          call conditions (jres, irel)
+
+                  !! Retrospective information -> Inflow and irrigation demand memory of the reservoir
+
+          call res_hydro (jres, irel, pvol_m3, evol_m3)
+          
+```
+
+After smoothing `ht2%flo` ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L146-L160)), [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161-L166) calls [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L17-L63) on the decision-table path, or branches to [`res_rel_conds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_rel_conds.f90#L23-L70) for `ctbl_` tables (assigned in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L119-L137)):
+
+```fortran
+          call res_sediment
+        else
+          ictbl = res_dat(idat)%release                              !! Osvaldo
+          call res_rel_conds (ictbl, res(jres)%flo, ht1%flo, 0.)
+          
+        endif
+```
+
+The `ctbl_` branch bypasses outflow lag smoothing and `res_sediment`, and returns after setting a separate `release` variable when no top-level condition matches (leaving `ht2%flo` at zero from [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L41)). Before the reservoir becomes operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L46) and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) forward incoming flow downstream; once operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185) caps outflow at storage plus direct precipitation.
 
 | Input | How SWAT+ uses it |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 A controlled reservoir adjusts its release to meet an operating objective such as preserving flood storage, supplying irrigation, or providing water for hydropower. The release is calculated before the final check against available water. Storage used to choose a release includes routed inflow and any withdrawals already made, with direct rain credited later in the daily balance.
 
-#### Inflow-augmented storage target
+### Inflow-augmented storage target
 
 A target can be specified as a fraction of principal storage. Inflow supplements the release, while a storage deficit below the target reduces the request before it is floored at zero.
 
@@ -18,7 +18,7 @@ $$
 
 where $V_{\text{request}}$ is the requested daily release for this action alone ($\text{m}^3$), $V_{\text{in}}$ is daily inflow ($\text{m}^3$), $V$ is current storage including that inflow ($\text{m}^3$), and $V_{\text{target}}$ is target storage ($\text{m}^3$). The inflow therefore contributes both to current storage and separately to the release expression.
 
-#### Irrigation and non-irrigation operating rules
+### Irrigation and non-irrigation operating rules
 
 Hanasaki et al. (2006) calculate a provisional monthly release from the reservoir's purpose, then adjust it for storage and inflow. SWAT+ uses the most recent stored monthly mean daily rates and a rolling history of 60 monthly means. The capacity ratio measures how much of a typical year's inflow the reservoir can hold.
 
@@ -89,7 +89,7 @@ where
 - $V_{j,m}$ is the equivalent total monthly release volume ($\text{m}^3$), assuming the rate stays constant over the month.
 - $N_m$ is the number of days in month $m$.
 
-#### Seasonal hydropower release
+### Seasonal hydropower release
 
 In a HYPE-style operating rule, turbine releases can vary over an annual cycle. A periodic factor represents seasonal power demand, and a storage factor reduces the production release as the reservoir approaches the turbine intake. A conceptual seasonal factor following Gharari et al. (2024, Appendix B) is
 
@@ -119,7 +119,7 @@ where
 - $\bar I$ is long-term mean daily inflow ($\text{m}^3\,\text{d}^{-1}$).
 - $\Delta t$ is one day.
 
-#### Rising and receding outflow lag
+### Rising and receding outflow lag
 
 Release can change abruptly when an operating threshold is crossed. Exponential smoothing blends the new request with the carried smoothed release. Separate rising and receding weights let increases and decreases respond at different rates.
 
@@ -143,13 +143,64 @@ where
 
 ### Source Code Implementation
 
-[`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L182-L188) implements `inflo_targ`. It takes the integer part of `const` as the condition row index, scales `pvol_m3` by that row's `lim_const`, and floors the running action total after adding `ht1%flo + (wbody%flo - b_lo)`.
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| Inflow-augmented target ($V_{\text{target}}$, $V_{\text{request}}$) | Direct in `res_hydro` (`inflo_targ`); reads `lim_const` from condition row `int(const)` without dividing by `nstep`. |
+| Non-irrigation & irrigation rules ($c$, $k_r$, $R_{\text{nonirr},m}^{(0)}$, $R_{\text{irr},m}^{(0)}$, $R_{j,m}$) | Direct for `nonirr-h06`; transformed for `irr-h06` (high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, and uses `beta * I_mean` threshold); both overwrite `ht2%flo` when `c_ratio < 0.5`. |
+| Seasonal hydropower ($F_{\text{storage}}$, $F_{\text{season}}$, $V_{\text{power}}$) | Transformed (`hydrop`): `F_sin` omits the sine function, growing linearly with day of year; not divided by `nstep`. |
+| Outflow smoothing lag ($V_t^{\text{smooth}}$) | Direct in `res_control` using `lag_up`/`lag_down` (`shp_co1`/`shp_co2`), with a `1.e-15` m³ denormal flush before blending and `prev_flo` saved before the storage cap. |
 
-[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to the larger spillway capacity and the monthly histories to zero. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L61-L124) collects daily inflow and demand, then appends the month's mean daily values at month end before release calculation. The mean over the 60 stored monthly entries gives equal weight to each entry, including any remaining start-up zeros. The latest entry is used for monthly inflow and demand, and changes on the last day of the month.
+**Inflow-augmented storage target — direct.** [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L182-L188) implements `inflo_targ` using condition row `int(const)` and `pvol_m3`:
 
-[`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L287) and [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L289-L328) implement `nonirr-h06` and `irr-h06`. On the first of any month, they refresh `S_ini` if the latest stored monthly inflow is below its long-term mean or if storage exceeds principal capacity. Both compute `er` as the fill-based coefficient. For a capacity ratio of at least one half, they add the adjusted rate to the running release. Below one half, they assign the blend directly, replacing the running value. The daily water balance uses the rate numerically as a daily volume, with no division by month length. No explicit guard covers zero mean inflow, zero fill parameter, or zero mean demand in the high-demand division.
+```fortran
+            case ("inflo_targ")
+              !! release inflow + all volume over target (pvol_m3), use condition associated with action
+              ic = int (d_tbl%act(iac)%const)
+              b_lo = pvol_m3 * d_tbl%cond(ic)%lim_const
+              
+              ht2%flo = ht2%flo + ht1%flo + (wbody%flo - b_lo)
+              ht2%flo = max(0.,ht2%flo)
+```
 
-The `irr-h06` target in [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L293-L319) has this exact branching and numerical form.
+**Irrigation and non-irrigation rules — direct for `nonirr-h06`, transformed for `irr-h06`.** [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to `max(pvol, evol)` and zeroes the 60-month history arrays. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L61-L124) updates the rolling histories at month end before release calculation, giving equal weight to all 60 entries (including initial zeros). For `nonirr-h06` ([`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L275)), after refreshing `S_ini` on day 1 of the month when `I_mon < I_mean` or `vol > pvol_m3`, [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L276-L287) computes the fill coefficient and release:
+
+```fortran
+                !! Update release rate
+                er = res_ob(jres)%S_ini/(alpha*smax)
+
+                !! Define release target
+                target_rel =  res_ob(jres)%I_mean
+
+                !! Calculate release
+                if (res_ob(jres)%c_ratio >= 0.5) then
+                    ht2%flo = ht2%flo + er * target_rel
+                else
+                    ht2%flo = er*target_rel*(2*res_ob(jres)%c_ratio)**2 + (1-(2*res_ob(jres)%c_ratio)**2)*I_mon
+                end if
+```
+
+For `irr-h06` ([`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L289-L310)), the target branching in [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L311-L328) adds the dimensionless demand ratio multiplied by `0.9` directly to `0.10 * I_mean` without an inflow-rate factor (see equation below):
+
+```fortran
+                !! Update release rate
+                er = res_ob(jres)%S_ini/(alpha*smax)
+
+                !! Determine release target (Condition depends on wether the irrigation demand surpassess environmental flow requirements)
+                if (res_ob(jres)%d_mean >= beta*res_ob(jres)%I_mean) then
+                    target_rel = 0.10*res_ob(jres)%I_mean + 0.9*(d_mon/res_ob(jres)%d_mean)
+
+                else
+                    target_rel = res_ob(jres)%I_mean + d_mon - res_ob(jres)%d_mean
+
+                end if
+
+                !! Calculate release
+                if (res_ob(jres)%c_ratio >= 0.5) then
+                    ht2%flo = ht2%flo + er * target_rel
+                else
+                    ht2%flo = er*target_rel*(2*res_ob(jres)%c_ratio)**2 + (1-(2*res_ob(jres)%c_ratio)**2)*I_mon
+                end if
+```
 
 $$
 R_{\text{irr},m}^{(0)}=
@@ -159,44 +210,69 @@ R_{\text{irr},m}^{(0)}=
 \end{cases}
 $$
 
-where
+where $R_{\text{irr},m}^{(0)}$ is the numerical provisional irrigation release ($\text{m}^3\,\text{d}^{-1}$), $\bar I$ is long-term mean daily inflow ($\text{m}^3\,\text{d}^{-1}$), $D_m$ and $\bar D$ are latest monthly and long-term mean daily demands ($\text{m}^3\,\text{d}^{-1}$), and $\beta$ is the threshold from `const2`. Neither `nonirr-h06` nor `irr-h06` guards zero `I_mean`, `alpha`, or `d_mean`, and when `c_ratio < 0.5` both overwrite `ht2%flo` directly.
 
-- $R_{\text{irr},m}^{(0)}$ is the numerical provisional irrigation release for month $m$, used on the model's daily rate scale ($\text{m}^3\,\text{d}^{-1}$).
-- $\bar I$ is long-term mean daily inflow ($\text{m}^3\,\text{d}^{-1}$).
-- $D_m$ is the latest monthly mean daily irrigation demand ($\text{m}^3\,\text{d}^{-1}$).
-- $\bar D$ is long-term mean daily irrigation demand ($\text{m}^3\,\text{d}^{-1}$).
-- $\beta$ is the dimensionless high-demand threshold from `const2`.
-
-The high-demand branch adds the demand ratio multiplied by the numeric constant `0.9` directly to `0.10 * I_mean`. The ratio term lacks a flow-rate scale, so this is a transcription of the arithmetic rather than a dimensionally homogeneous form of the published equation.
-
-[`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L330-L343) implements `hydrop`. The storage multiplier is as shown above, but `F_sin` lacks a sine call. Before bounding at zero, its seasonal factor varies linearly with day of year.
+**Seasonal hydropower — transformed.** [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L330-L344) implements `hydrop` with `F_lin`, while `F_sin` omits the sine call and increases linearly with day of year before flooring at zero:
 
 $$
 F_{\text{season}}=\max\!\left(0,\,1+A\frac{2\pi d+B}{365}\right)
 $$
 
-where $F_{\text{season}}$ is the dimensionless factor in the active calculation, $A$ is the dimensionless multiplier from `const`, $d$ is day-of-year number, and $B$ is the dimensionless numerator offset from `const2`.
+where $F_{\text{season}}$ is the active seasonal factor, $A$ is `a_amp` from `const`, $d$ is day-of-year number, and $B$ is `b_phase` from `const2`.
 
 ```fortran
+            case ("hydrop")
+                !! HYPE Model Hydroelectric Power Reservoir release scheme (Scheme by Arheimer et al, 2019 and implementation by Gahari et al, 2024)
+                a_amp       = dtbl_res(id)%act(iac)%const
+                b_phase     = dtbl_res(id)%act(iac)%const2
+                s_min_hype  = 0.20 * pvol_m3
+                s_lim_hype  = 0.50 * pvol_m3
+                res_ob(jres)%I_mean  = sum(res_ob(jres)%I_mon_past)/size(res_ob(jres)%I_mon_past)           ! Long term mean inflow from rolling window (m3/day)
+
                 F_lin  = min(1.,max(0.,(vol-s_min_hype)/(s_lim_hype-s_min_hype)))                           ! Linear factor based on storage limitations for energy
                 F_sin  = max(0.,1.0 + a_amp *((2*pi*time%day + b_phase)/(365.)))                            ! Sinusoidal factor based on demand per day of the year
+
+                target_rel =  res_ob(jres)%I_mean
+
+                ht2%flo = ht2%flo + F_lin*F_sin*target_rel
+
 ```
 
-The outer loop at [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99) repeats actions across `nstep` without dividing any of these four release expressions by the step count. An additive branch can accumulate multiple daily-sized contributions, while the low-capacity branches overwrite the running value.
+The outer loop at [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99) repeats actions across `nstep` without dividing `inflo_targ`, `nonirr-h06`, `irr-h06`, or `hydrop` by `nstep`.
 
-[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) loads `lag_up` and `lag_down` from the two shape columns. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L146-L159) flushes raw and carried volumes with absolute value below `1.e-15` m³ to zero before blending. It saves the smoothed result as `prev_flo` before the cap at [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185).
+**Rising and receding outflow lag — direct.** [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) loads `lag_up` and `lag_down` from the shape columns, and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L146-L159) flushes sub-`1.e-15` values, blends with `exp(-lag)`, and saves `prev_flo` before the storage cap ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185)):
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`option`](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md) | Selects `inflo_targ`, `nonirr-h06`, `irr-h06`, or `hydrop` inside `res_hydro` |
-| [`const`](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) | Supplies condition index `ic` in `inflo_targ`, release scaling `alpha` in `nonirr-h06`/`irr-h06`, and seasonal amplitude `a_amp` in `hydrop` |
-| [`const2`](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) | Supplies demand-ratio threshold `beta` in `irr-h06` and seasonal phase `b_phase` in `hydrop` (unused in `inflo_targ` and `nonirr-h06`) |
-| [`shp_co1`](../../../../../introduction-1/reservoirs/hydrology.res/shp_co1.md) | Rising-limb exponential smoothing lag `lag_up` (`0` = no lag) |
-| [`shp_co2`](../../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md) | Receding-limb exponential smoothing lag `lag_down` (`0` = no lag) |
-| [`vol_ps`](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) | Principal capacity $V_{\text{pr}}$ anchoring `inflo_targ` |
-| [`vol_es-1`](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) | Emergency capacity $V_{\text{em}}$ used in Hanasaki capacity ratios (`smax = max(pvol_m3, evol_m3)` in `nonirr-h06` and `irr-h06`; unused in `inflo_targ` and `hydrop`) |
-| [`rel`](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) | Assigns the `res_rel.dtl` decision table for controlled release |
-| [`res_conds.dat`](../../../../../introduction-1/reservoirs/res_conds.dat/README.md) | Alternative condition-table controlled release (bypasses `res_hydro`, lag smoothing, and `res_sediment`) |
+```fortran
+          !! new lag to smooth condition jumps (volume or month conditions)
+          alpha_up = Exp(-res_ob(jres)%lag_up)
+          alpha_down = Exp(-res_ob(jres)%lag_down)
+          !! lag outflow when flows are receding
+          !! flush denormal outflow AND carried prev_flo to 0 before the lag multiplies
+          !! (both x*alpha terms underflow the FPE trap when a value has decayed to ~1e-40)
+          if (abs(ht2%flo) < 1.e-15) ht2%flo = 0.
+          if (abs(res_ob(jres)%prev_flo) < 1.e-15) res_ob(jres)%prev_flo = 0.
+          if (res_ob(jres)%prev_flo < ht2%flo) then
+            ht2%flo = ht2%flo * alpha_up + res_ob(jres)%prev_flo * (1. - alpha_up)
+          else
+            ht2%flo = ht2%flo * alpha_down + res_ob(jres)%prev_flo * (1. - alpha_down)
+          end if
+          res_ob(jres)%prev_flo = ht2%flo
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Target storage $V_{\text{target}}$ and multiplier $f_{\text{target}}$ | `b_lo`, `d_tbl%cond(ic)%lim_const` | `pvol_m3 * lim_const` using condition index `int(const)` (`inflo_targ`) |
+| Requested releases $V_{\text{request}}, V_{\text{day}}, V_{\text{power}}$ | `ht2%flo` increment | Computed per [option](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md) via [rel](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) (m³; alternate `ctbl_` path in [res_conds.dat](../../../../../introduction-1/reservoirs/res_conds.dat/README.md)) |
+| Inflow & current storage $V_{\text{in}}, V$ | `ht1%flo`, `wbody%flo` / `vol` | Daily inflow (m³) and storage including inflow minus withdrawals (m³) |
+| Principal and emergency capacity $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es-1](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³; `smax = max(pvol_m3, evol_m3)`) |
+| Capacity ratio $c$, reference year $T_y$ | `res_ob(jres)%c_ratio`, `365.25` | `smax / (I_mean * 365.25)` |
+| Long-term & monthly inflow $\bar{I}, I_m$ | `res_ob(jres)%I_mean`, `I_mon` | 60-month mean and latest entry in `I_mon_past` ($\text{m}^3/\text{d}$) |
+| Long-term & monthly demand $\bar{D}, D_m$ | `res_ob(jres)%d_mean`, `d_mon` | 60-month mean and latest entry in `d_mon_past` ($\text{m}^3/\text{d}$) |
+| Release coefficient $k_r$, start storage $S_{\text{start}}$, fill factor $a$ | `er`, `res_ob(jres)%S_ini`, `alpha` | `S_ini / (alpha * smax)` using [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) (`nonirr-h06`, `irr-h06`) |
+| Provisional rates $R_{\text{nonirr},m}^{(0)}, R_{\text{irr},m}^{(0)}, R_{j,m}$ | `target_rel`, `ht2%flo` | Computed in `res_hydro` (`V_j,m = N_m * R_j,m` conceptual identity; `V_day` used directly) |
+| Demand threshold $\beta$, hydropower $A, B, d$ | `beta`, `a_amp`, `b_phase`, `time%day` | [const2](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) (`irr-h06`, `hydrop`), [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) (`hydrop`), simulation day of year |
+| Hydropower factors $F_{\text{storage}}, F_{\text{season}}$ | `F_lin`, `F_sin` | `0.20`–`0.50 * pvol_m3` ramp and linear `F_sin` (`365.` d cycle) |
+| Smoothed/raw releases & lags $V_t^{\text{smooth}}, V_t^{\text{raw}}, L_{\uparrow}, L_{\downarrow}$ | `ht2%flo` after/before lag, `lag_up`, `lag_down` | [shp_co1](../../../../../introduction-1/reservoirs/hydrology.res/shp_co1.md) and [shp_co2](../../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md); `prev_flo` carries $V_{t-1}^{\text{smooth}}$ |
 
 ### Changes from SWAT 2009
 

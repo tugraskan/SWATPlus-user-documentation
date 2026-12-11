@@ -28,16 +28,77 @@ A separate withdrawal for water supply reduces the water available for release a
 
 ### Source Code Implementation
 
-[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L89-L124) initializes water and surface area for reservoirs operational at the start of simulation. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L69) gates operation by `iyres` and `mores`, adds `ht1` to storage and invokes `wallo_control` for a reservoir water-allocation point of diversion. [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108) removes the allocated fraction from reservoir storage. Before operation, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) forwards the incoming hydrograph and any tracked constituents.
+**Classification: Direct daily water balance (8:1.1.1) assembled sequentially across inflow, allocation withdrawal, precipitation, release, evaporation, and seepage.**
 
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L124) updates inflow and demand history. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L166) calculates release and applies lag smoothing and `res_sediment` on the decision-table path. The `ctbl_*` path calls `res_rel_conds` and skips `res_sediment`. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L206) adds precipitation, deducts and caps release, evaporation and seepage in that order, then recalculates surface area. The release rules act on storage before that day's direct precipitation. That rain is available when the calculated release is deducted.
+[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L89-L124) initializes water and surface area for reservoirs operational at the start of simulation. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L69) gates operation by `iyres` and `mores`, adds incoming flow `ht1` to `res(jres)`, and invokes `wallo_control` when the reservoir is a water-allocation point of diversion ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)):
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`reservoir.res`](../../../../introduction-1/reservoirs/reservoir.res/README.md) | Assigns `init`, `hyd`, `rel`, `sed`, and `nut` pointers for each reservoir |
-| [`hydrology.res`](../../../../introduction-1/reservoirs/hydrology.res/README.md) | Defines operational start date, principal/emergency volume & area, `k`, `evap_co`, and outflow smoothing lags |
-| [`res_rel.dtl`](../../../../introduction-1/decision-tables/res_rel.dtl/README.md) | Decision tables governing reservoir outflow when `rel_tbl == "d"` |
-| [`res_conds.dat`](../../../../introduction-1/reservoirs/res_conds.dat/README.md) | Alternative condition-table release rules when `rel_tbl /= "d"` |
+```fortran
+      if (time%yrc > res_hyd(jres)%iyres .or. (time%mo >= res_hyd(jres)%mores   &
+                                   .and. time%yrc == res_hyd(jres)%iyres)) then
+        iob = res_ob(jres)%ob
+        iwst = ob(iob)%wst
+      
+        !! adjust precip and temperature for elevation using lapse rates
+        w = wst(iwst)%weat
+        if (bsn_cc%lapse == 1) call cli_lapse
+        wst(iwst)%weat = w
+      
+        !! set water body pointer to res
+        wbody => res(jres)
+        wbody_wb => res_wat_d(jres)
+        wbody_prm => res_prm(jres)
+      
+        !! add incoming flow to reservoir
+        res(jres) = res(jres) + ht1
+
+        dom          = time%day_mo
+        mon          = time%mo
+        end_of_mo    = time%end_mo
+        daily_inflow = ht1%flo
+
+        !! if channel is a POD, allocate water for users and adjust flow in channel accordingly
+        if (res_ob(jres)%wallo_pod > 0) then
+          call wallo_control (res_ob(jres)%wallo_pod)
+        end if
+```
+
+Before operation starts, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) forwards the incoming hydrograph downstream unchanged. Once operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L166) updates rolling monthly inflow/demand history, evaluates release via the decision-table ([Outflow](outflow/README.md)) or `ctbl_` condition-table path (skipping `res_sediment` on `ctbl_`), and computes precipitation, evaporation, and seepage ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L175)). [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L199) then updates storage in sequence, capping each deduction at zero, before refreshing surface area ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L201-L206)):
+
+```fortran
+        !! add precip to reservoir storage
+        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
+
+        !! subtract outflow from reservoir storage
+        res(jres)%flo = res(jres)%flo - ht2%flo
+        if (res(jres)%flo < 0.) then
+          ht2%flo = ht2%flo + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+
+        !! subtract evaporation from reservoir storage
+        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%evap
+        if (res(jres)%flo < 0.) then
+          res_wat_d(jres)%evap = res_wat_d(jres)%evap + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+      
+        !! subtract seepage from reservoir storage
+        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%seep
+        if (res(jres)%flo < 0.) then
+          res_wat_d(jres)%seep = res_wat_d(jres)%seep + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Start and end storage $V_{\text{stored}}, V$ | `res(jres)%flo` before/after balance | Initialized in `res_initial`, updated daily (m³) |
+| Incoming flow $V_{\text{in}}$ | `ht1%flo` | Routed upstream inflow (`ob(icmd)%hin%flo`, m³) |
+| Direct precipitation $V_{\text{pcp}}$ | `res_wat_d(jres)%precip` | [Precipitation](precipitation.md) using [Surface Area](surface-area.md) (m³) |
+| Downstream release $V_{\text{out}}$ | `ht2%flo` after cap | [Outflow](outflow/README.md) via [res_rel.dtl](../../../../introduction-1/decision-tables/res_rel.dtl/README.md) or [res_conds.dat](../../../../introduction-1/reservoirs/res_conds.dat/README.md) (m³) |
+| Evaporation loss $V_{\text{evap}}$ | `res_wat_d(jres)%evap` after cap | [Evaporation](evaporation.md) (m³) |
+| Net seepage $V_{\text{seep}}$ | `res_wat_d(jres)%seep` after cap | [Seepage](seepage.md) (m³; positive = loss, negative = groundwater gain) |
+| Reservoir pointers & hydrology | `reservoir.res`, `hydrology.res` | [reservoir.res](../../../../introduction-1/reservoirs/reservoir.res/README.md) and [hydrology.res](../../../../introduction-1/reservoirs/hydrology.res/README.md) |
 
 ### Changes from SWAT 2009
 

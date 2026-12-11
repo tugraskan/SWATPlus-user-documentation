@@ -44,18 +44,16 @@ In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the
 
 ### Source Code Implementation
 
-#### Inputs used in lateral flow calculations
-
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [latq\_co in hydrology.hyd](../../../../introduction-1/hydrology/hydrology.hyd/cn_plntet.md) | Dimensionless linear multiplier `hru(j)%hyd%latq_co` (struct default `0.3`) applied directly in `swr_percmicro`. |
-| [slp in topography.hyd](../../../../introduction-1/hydrology/topography.hyd/slp.md) | HRU slope steepness `hru(j)%topo%slope` ($\text{m m}^{-1}$). |
-| [lat\_len in topography.hyd](../../../../introduction-1/hydrology/topography.hyd/lat_len.md) | Lateral flow slope length `hru(j)%topo%lat_len` ($\text{m}$). `topohyd_init` substitutes `50.` m when `< 1.e-6`. |
-| [soil\_k](../../../../introduction-1/soils/soils.sol/soil_k.md), [bd](../../../../introduction-1/soils/soils.sol/bd.md), [awc](../../../../introduction-1/soils/soils.sol/awc.md), [clay](../../../../introduction-1/soils/soils.sol/clay.md) in `soils.sol` | Supply layer `k` ($\text{mm h}^{-1}$) and layer capacities `ul`, `fc`, and `thick` used to compute drainable porosity `(ul - fc) / thick`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Drainable layer volume | `2:3.5.1`, `2:3.5.4` & `2:3.5.5` ($SW_{\text{ly,excess}}$) | **Exact match in `swr_percmain` / `swr_percmicro`** (`sw_excess = st - fc`; routine runs when `sw_excess > 1.e-5`) |
+| Saturated thickness at outlet | `2:3.5.2` ($H_o$) | **Rearranged in `swr_percmicro`** (`ho = 2. * sw_excess / ((ul - fc) / thick)`, representing $1000\,L_{\text{hill}}H_o$ in mm) |
+| Drainable porosity | `2:3.5.3` ($\phi_d$) | **Exact match** (`(ul - fc) / thick`, equivalent to $\phi_{\text{soil}} - \phi_{\text{fc}}$) |
+| Daily subsurface lateral discharge | `2:3.5.9` ($Q_{\text{lat}}$) | **Exact match in `swr_percmicro`** for unfrozen layers `ly1 >= 2` (`0` for `ly1 == 1`), bounded to `[0, sw_excess]` and proportionally balanced with `sepday` |
 
 #### Layer calculation and bounds
 
-[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L73) skips frozen layers (`tmp <= 0.`), sets `latlyr = 0.` for the first layer (`ly1 == 1`), and evaluates equation `2:3.5.9` with local variable `ho = 2. * sw_excess / ((ul - fc) / thick)` ($\text{mm}$, equivalent to $1000 \, L_{\text{hill}} H_o$):
+[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58) skips frozen layers (`tmp <= 0.`), and [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L74) sets `latlyr = 0.` for `ly1 == 1` and evaluates equation `2:3.5.9` for deeper layers using `ho`:
 
 ```fortran
         !! COMPUTE LATERAL FLOW USING HILLSLOPE STORAGE METHOD
@@ -75,6 +73,16 @@ In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the
 ```
 
 If combined percolation and lateral flow exceed `sw_excess`, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L110-L114) scales both proportionally (`ratio = sepday / (latlyr + sepday)`).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Drainable water $SW_{\text{ly,excess}}, SW_{\text{ly}}, FC_{\text{ly}}$ | `sw_excess`, `st`, `fc` | Layer excess above field capacity in `swr_percmain` / `swr_percmicro` (mm) |
+| Saturated thickness factor $H_o$ | `ho / (1000. * lat_len)` | `ho = 2. * sw_excess / ((ul - fc) / thick)` in `swr_percmicro` (mm) |
+| Drainable porosity $\phi_d$ ($\phi_{\text{soil}} - \phi_{\text{fc}}$) | `(ul - fc) / thick` | Computed in `swr_percmicro` from [`bd`](../../../../introduction-1/soils/soils.sol/bd.md), [`awc`](../../../../introduction-1/soils/soils.sol/awc.md), [`clay`](../../../../introduction-1/soils/soils.sol/clay.md), `thick` |
+| Daily lateral outflow $Q_{\text{lat}}$ | `latlyr` | Subsurface lateral flow for `ly1 >= 2` in `swr_percmicro` (mm) |
+| Lateral adjustment multiplier $c_{\text{lat}}$ | `hru(j)%hyd%latq_co` | [`latq_co`](../../../../introduction-1/hydrology/hydrology.hyd/cn_plntet.md) in `hydrology.hyd` (default `0.3`) |
+| Saturated conductivity $K_{\text{sat}}$ | `soil(j)%phys(ly1)%k` | [`soil_k`](../../../../introduction-1/soils/soils.sol/soil_k.md) in `soils.sol` ($\text{mm h}^{-1}$) |
+| Hillslope steepness $slp$ & length $L_{\text{hill}}$ | `hru(j)%topo%slope`, `%lat_len` | [`slp`](../../../../introduction-1/hydrology/topography.hyd/slp.md) ($\text{m m}^{-1}$) and [`lat_len`](../../../../introduction-1/hydrology/topography.hyd/lat_len.md) (m; `50.` m fallback if `< 1.e-6`) |
 
 ### Changes from SWAT 2009
 

@@ -25,13 +25,13 @@ The wetland additions use the HRU area conversion in [wetland_control.f90](https
       wet(j)%no3 = wet(j)%no3 + irrig(j)%no3 * irrig(j)%applied * wsa1 * 0.001 !kg
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Management schedule](../../../introduction-1/landuse-and-management/management.sch/README.md) | Schedules irrigation and paddy operations for an HRU. |
-| [Land management decision tables](../../../introduction-1/decision-tables/lum.dtl/README.md) | Set conditions and actions for irrigation demand and application. |
-| [Point of diversion](../../../introduction-1/water-allocation/point_of_diver.wro/README.md) and [place of use](../../../introduction-1/water-allocation/place_of_use.wro/README.md) | Connect withdrawal objects to uses and return-flow destinations. |
-| [Wetland hydraulic conductivity](../../../introduction-1/wetlands/hydrology.wet/k.md) | Initializes the HRU wetland conductivity used for seepage in the standard wetland pathway. [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L131-L131) |
-| [Recall record type](../../../introduction-1/point-sources-and-inlets/recall.rec/type.md) and [series file](../../../introduction-1/point-sources-and-inlets/recall.rec/fname.md) | Select the resolution and file for point-source time series. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Scheduled irrigation and paddy operations | `sched` operation records | Input ([management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md)) |
+| Conditional irrigation demand and application | `dtbl_lum` action records | Input ([lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md)) |
+| Diversion and use routing connections | `wallo` diversion and use records | Input ([point_of_diver.wro](../../../introduction-1/water-allocation/point_of_diver.wro/README.md), [place_of_use.wro](../../../introduction-1/water-allocation/place_of_use.wro/README.md)) |
+| Wetland seepage conductivity | `wet_hyd(ihyd)%k` (mm/h) | Input ([hydrology.wet](../../../introduction-1/wetlands/hydrology.wet/k.md)) via [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L131-L131) |
+| Point-source time-series selection and data | `recall(irec)%typ`, `recall(irec)%filename` | Input ([type](../../../introduction-1/point-sources-and-inlets/recall.rec/type.md), [fname](../../../introduction-1/point-sources-and-inlets/recall.rec/fname.md)) |
 
 | Equation or behavior | Status | SWAT+ implementation |
 | --- | --- | --- |
@@ -49,5 +49,5 @@ SWAT 2009 §6:2 described consumptive withdrawals using subbasin `.wus` files an
 
 ### Related literature
 
-- **Tier A (primary report checked)** · Neitsch et al. (2011), SWAT 2009 theory, §6:2, gives the historical management layout and input conventions. Listed in [References](../../references.md). [Technical Report 406, pp. 374–379](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=401)
-- **Tier D (SWAT+ module paper)** · Sánchez-Gómez et al. (2025), Appendix B, describes an application of the SWAT+ water allocation module to irrigation and transfers. [Water Resources Management](https://doi.org/10.1007/s11269-024-04071-9)
+- Neitsch et al. (2011), SWAT 2009 theory, §6:2, gives the historical management layout and input conventions. Listed in [References](../../references.md). [Technical Report 406, pp. 374–379](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=401)
+- Sánchez-Gómez et al. (2025), Appendix B, describes an application of the SWAT+ water allocation module to irrigation and transfers. [Water Resources Management](https://doi.org/10.1007/s11269-024-04071-9)

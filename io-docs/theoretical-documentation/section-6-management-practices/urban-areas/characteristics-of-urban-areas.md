@@ -47,13 +47,14 @@ Daily surface runoff uses `fcimp` and its complement. The complement includes bo
         real :: fcimp = 0.05       !! fraction          |fraction of HRU that is classified as directly connected imp
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Urban database pointer](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md) and [urban record name](../../../introduction-1/databases/urban.urb/name_urbdb.md) | Match an HRU land use to the record containing its impervious fractions. |
-| [Total impervious fraction](../../../introduction-1/databases/urban.urb/frac_imp.md) | Supplies `fimp` for urban loads. The daily land-surface load blend uses `1. - fimp` for the pervious contribution. |
-| [Directly connected impervious fraction](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) | Supplies `fcimp` for the runoff partition. It is a fraction of the entire HRU. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Pervious fraction $f_{\text{perv}}$ | `1. - urbdb(ulu)%fimp` (loading) / `1. - fcimp` (runoff) | Weights background pervious load in `hru_urban`; remainder fraction (`1 - fcimp`) enters `sq_daycn` / `sq_greenampt` |
+| Total impervious fraction $f_{\text{tot}}$ | `urbdb(ulu)%fimp` | [`frac_imp`](../../../introduction-1/databases/urban.urb/frac_imp.md) in `urban.urb` (default `0.05`) |
+| Connected impervious fraction | `urbdb(ulu)%fcimp` | [`frac_dc_imp`](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` (default `0.05`) |
+| Urban record lookup | `hru%luse%urb_lu` | [`urb_ro-1`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md) and [`name_urbdb`](../../../introduction-1/databases/urban.urb/name_urbdb.md) in `plant_init` |
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Pervious fraction | Direct | [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L100-L109) and [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L165-L172) use `1. - fimp` to weight pervious loads. |
 | Separate connected-impervious runoff | Direct | [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) and [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) weight the remainder by `1. - fcimp` and add connected-impervious runoff. |
@@ -66,4 +67,4 @@ The cover definitions and historical example ranges still describe the physical 
 
 ### Related literature
 
-- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theory, Table 6:3-1 and section 6:3.1. The original model report supplies the historical ranges. [SWAT 2009 theory, p. 383](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=410). [Shared references](../../references.md).
+- Neitsch et al. (2011), SWAT 2009 theory, Table 6:3-1 and section 6:3.1, supplies the historical urban impervious ranges ([SWAT 2009 theory, p. 383](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=410); [shared references](../../references.md)).

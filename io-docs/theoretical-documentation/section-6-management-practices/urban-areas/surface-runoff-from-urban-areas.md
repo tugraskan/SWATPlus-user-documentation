@@ -122,18 +122,18 @@ On the traced surface path, [surface.f90](https://github.com/swat-model/swatplus
 
 The pinned Green–Ampt code has a suspected units bug: [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L98-L102) computes intensity in mm/h, while the comment at the `0.017` threshold describes mm/min. [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L132-L149) updates abstraction with effective step water but computes the connected contribution from raw station rainfall. The abstraction recovery branch is inside the generation call, so it is skipped on days at or below the effective-input threshold. The successive substitution also starts at the step conductivity depth without adding prior cumulative infiltration at [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L113-L129). These source behaviors are recorded in the model issue tracker.
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Curve-number table pointer](../../../introduction-1/landuse-and-management/landuse.lum/cn2.md) and [soil hydrologic group](../../../introduction-1/soils/soils.sol/hyd_grp.md) | Select the baseline curve number for the HRU, which feeds the moisture adjustment and the remainder's daily runoff. |
-| [Connected impervious fraction](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) | Weights the separately generated connected-impervious runoff in both methods. |
-| [Total impervious fraction](../../../introduction-1/databases/urban.urb/frac_imp.md) | Used in urban loading. It does not change either urban runoff split. |
-| [Impervious curve number](../../../introduction-1/databases/urban.urb/urb_cn.md) | Stored as `urbcn2`. The daily connected curve number is fixed at 98. |
-| [Runoff method](../../../introduction-1/basin-1/codes.bsn/gampt.md) and [steps per day](../../../introduction-1/simulation-settings/time.sim/step.md) | Select the runoff method and define the simulation step resolution. |
-| [Saturated conductivity](../../../introduction-1/soils/soils.sol/soil_k.md) | Supplies top-layer conductivity to the Green–Ampt adjustment. |
-| [Urban initial abstraction](../../../introduction-1/basin-1/parameters.bsn/urb_init_abst.md) | Caps the recovery of the available paved-surface abstraction. The state starts at zero in [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L148-L150). |
-| [Surface runoff lag](../../../introduction-1/basin-1/parameters.bsn/surq_lag.md) | Helps set the release fraction for the runoff store. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Potential retention $S$ | `r2` (`25400. / cn - 254.`) | `sq_daycn` (`98.` for connected cover; moisture-adjusted [`cn2`](../../../introduction-1/landuse-and-management/landuse.lum/cn2.md) / [`hyd_grp`](../../../introduction-1/soils/soils.sol/hyd_grp.md) in `sq_dailycn` for remainder; mm) |
+| Curve number $CN$ | `cnimp = 98.`, `cnday(j)` | Connected impervious fixed at `98.` ([`urb_cn`](../../../introduction-1/databases/urban.urb/urb_cn.md) `urbcn2` unused); remainder uses HRU CN |
+| Runoff depths $Q, Q_{\text{rem}}, Q_{\text{con}}, Q_{\text{HRU}}$ | `surfq(j)`, `surfqimp`, `hhqday`, `ubnrunoff` | Daily `sq_daycn` or subdaily `sq_greenampt` (`ubnrunoff` = connected impervious; mm) |
+| Effective water input $P$ | `precip_eff`, `wst%weat%ts(k)` | Effective rainfall in `surface`/`sq_daycn`; subdaily rainfall in `sq_greenampt` (mm) |
+| Connected impervious fraction $f_{\text{con}}$ | `urbdb(ulu)%fcimp` | [`frac_dc_imp`](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` (weights connected vs. remainder runoff) |
+| Total & disconnected fractions $f_{\text{tot}}, f_{\text{disc}}$ | `urbdb(ulu)%fimp`; no `f_disc` runoff term | [`frac_imp`](../../../introduction-1/databases/urban.urb/frac_imp.md) (used in loading; `6:3.2.1`–`6:3.2.3` historical composite CN unimplemented) |
+| Composite, pervious & impervious CNs $CN_{\text{comp}}, CN_{\text{perv}}, CN_{\text{imp}}$ | Historical SWAT 2009 only | Replaced by dual-path `(1 - fcimp)` remainder + `fcimp` connected (`cnimp = 98.`) calculation |
+| Runoff switches, conductivity & lag | `gampt`, `step`, `k`, `urb_init_abst`, `surq_lag` | [`gampt`](../../../introduction-1/basin-1/codes.bsn/gampt.md), [`step`](../../../introduction-1/simulation-settings/time.sim/step.md), [`soil_k`](../../../introduction-1/soils/soils.sol/soil_k.md), [`urb_init_abst`](../../../introduction-1/basin-1/parameters.bsn/urb_init_abst.md), [`surq_lag`](../../../introduction-1/basin-1/parameters.bsn/surq_lag.md) |
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Curve-number retention and runoff | Direct | [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L51) evaluates both equations with a moisture-adjusted curve number for the remainder and 98 for connected cover. |
 | Connected-area weighting | Direct | [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L52-L55) applies the daily blend. [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) uses the same area split for infiltration excess and connected runoff. |
@@ -150,9 +150,9 @@ SWAT 2009 described a composite curve-number adjustment using total and disconne
 
 ### Related literature
 
-- **Tier A (Primary checked).** Soil Conservation Service Engineering Division (1986), TR-55 chapter 2. Equations 2-1 through 2-4 give the underlying curve-number runoff procedure, and Figures 2-3 and 2-4 give the graphical composite method. The chapter gives the 30% branch boundary. [TR-55, p. 2-1](https://caee.webhost.utexas.edu/prof/maidment/CE365KSpr14/Docs/TR55Manual.pdf#page=13), [pp. 2-9 to 2-10](https://caee.webhost.utexas.edu/prof/maidment/CE365KSpr14/Docs/TR55Manual.pdf#page=21).
-- **Tier B (Secondary checked).** Neitsch et al. (2011), SWAT 2009 theory section 6:3.2, is the checked source for the numbered algebraic expressions that represent the TR-55 urban curve-number treatment. [SWAT 2009 theory, p. 384](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=411).
-- **Tier C (Inherited).** Green and Ampt (1911) is the underlying infiltration reference cited in SWAT 2009. The original paper was not used to verify the current urban implementation.
-- **Tier E (Code-only safeguard).** The runoff gate and bounds in the implementation table come from the pinned source.
+- Soil Conservation Service Engineering Division (1986), TR-55 chapter 2: Equations 2-1 through 2-4 give the curve-number runoff procedure, and Figures 2-3 and 2-4 give the graphical composite method and 30% boundary ([TR-55, p. 2-1](https://caee.webhost.utexas.edu/prof/maidment/CE365KSpr14/Docs/TR55Manual.pdf#page=13), [pp. 2-9 to 2-10](https://caee.webhost.utexas.edu/prof/maidment/CE365KSpr14/Docs/TR55Manual.pdf#page=21)).
+- Neitsch et al. (2011), SWAT 2009 theory section 6:3.2, documents the numbered algebraic expressions for the TR-55 urban curve-number treatment ([SWAT 2009 theory, p. 384](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=411)).
+- Green and Ampt (1911) is the underlying infiltration formulation cited in SWAT 2009.
+- The `0.1` mm generation gate, `3` mm minimum retention, and non-negative connected runoff check above reflect numerical safeguards in the SWAT+ source code.
 
 These publications are listed in the [shared references](../../references.md).

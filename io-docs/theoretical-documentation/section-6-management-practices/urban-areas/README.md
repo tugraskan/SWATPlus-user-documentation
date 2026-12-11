@@ -62,17 +62,16 @@ The concentration-cap routine is a separate water-quality step. [hru_control.f90
         endif
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Urban database pointer](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md) | Matches an urban record and enables the urban loading call for the HRU. |
-| [Daily urban loading option](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) | Selects USGS regression or buildup and washoff in the single-step loading routine. |
-| [Runoff method](../../../introduction-1/basin-1/codes.bsn/gampt.md) | Selects the runoff-generation method separately from the urban loading calculation. |
-| [Steps per day](../../../introduction-1/simulation-settings/time.sim/step.md) | Selects daily loading at one step and sub-daily loading at multiple steps. |
-| [Total impervious fraction](../../../introduction-1/databases/urban.urb/frac_imp.md) and [connected impervious fraction](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) | Total cover weights daily loads. Connected cover affects the sub-daily runoff that drives washoff. |
-| [Maximum solids buildup](../../../introduction-1/databases/urban.urb/dirt_max.md), [buildup half-time](../../../introduction-1/databases/urban.urb/t_halfmax.md), [washoff coefficient](../../../introduction-1/databases/urban.urb/urb_wash.md), [curb density](../../../introduction-1/databases/urban.urb/curb_den.md) | Define buildup, removal by runoff, and conversion from curb-length to area-based solids loads. |
-| [Total nitrogen](../../../introduction-1/databases/urban.urb/conc_totn.md), [total phosphorus](../../../introduction-1/databases/urban.urb/conc_totp.md), [nitrate nitrogen](../../../introduction-1/databases/urban.urb/conc_no3.md) | Convert washed-off solids to nutrient loads. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Blended HRU load $L$ | Updated `sedyld`, `surqno3`, `sedorgn`, `sedorgp`, `surqsolp` | Weighted average in `hru_urban` / `hru_urbanhr` (kg/ha; `sedyld` t/ha) |
+| Impervious load $L_{\text{imp}}$ | `Regres(...)` or `sus_sol`, `tno3`, `tn`, `tp` | Daily `usgs_reg` / `buildup_washoff` (`hru_urban`) or subdaily `hru_urbanhr` (using [`dirt_max`](../../../introduction-1/databases/urban.urb/dirt_max.md), [`t_halfmax`](../../../introduction-1/databases/urban.urb/t_halfmax.md), [`urb_wash`](../../../introduction-1/databases/urban.urb/urb_wash.md), [`curb_den`](../../../introduction-1/databases/urban.urb/curb_den.md), [`conc_totn`](../../../introduction-1/databases/urban.urb/conc_totn.md), [`conc_totp`](../../../introduction-1/databases/urban.urb/conc_totp.md), [`conc_no3`](../../../introduction-1/databases/urban.urb/conc_no3.md)) |
+| Pervious background load $L_{\text{perv}}$ | Pre-urban `sedyld`, `surqno3`, `sedorgn`, `sedorgp`, `surqsolp` | Upland HRU erosion and nutrient generation prior to urban weighting |
+| Total impervious fraction $f_{\text{tot}}$ | `urbdb(ulu)%fimp` | [`frac_imp`](../../../introduction-1/databases/urban.urb/frac_imp.md) in `urban.urb` (weight in daily and subdaily loading) |
+| Connected impervious cover | `urbdb(ulu)%fcimp` | [`frac_dc_imp`](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` (controls runoff partition feeding subdaily washoff) |
+| Urban pointer, option & steps | `urb_ro`, `gampt`, `time%step` | [`urb_ro-1`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md), [`urb_ro`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md), [`gampt`](../../../introduction-1/basin-1/codes.bsn/gampt.md), [`step`](../../../introduction-1/simulation-settings/time.sim/step.md) |
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Daily constituent load weighting | Direct | [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L165-L172) applies the displayed expression to nitrate and other nutrient terms in the washoff branch. |
 | Daily regression and buildup/washoff | Direct | [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L91-L101) and [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L122-L150) evaluate the two daily loading options. |
@@ -87,6 +86,6 @@ SWAT 2009 chapter 6:3 presents the two loading methods together. In this SWAT+ s
 
 ### Related literature
 
-- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theory, chapter 6:3. The original model report describes the runoff and loading methods. [SWAT 2009 theory, pp. 382–389](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=409). [Shared references](../../references.md).
-- **Tier C (Inherited).** Driver and Tasker (1988), USGS storm-runoff regression, and Huber and Dickinson (1988), SWMM version 4, are cited by the SWAT 2009 chapter. Both are listed in the [shared references](../../references.md).
-- **Tier E (Code-only safeguard).** The loading thresholds and concentration-limit gate above are from the pinned source.
+- Neitsch et al. (2011), SWAT 2009 theory, chapter 6:3, describes the urban runoff and loading methods ([SWAT 2009 theory, pp. 382–389](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=409); [shared references](../../references.md)).
+- Driver and Tasker (1988), USGS storm-runoff regression, and Huber and Dickinson (1988), SWMM version 4, are cited by SWAT 2009 ([shared references](../../references.md)).
+- The loading thresholds (`0.1` mm rain/runoff, `0.025` mm/h) and concentration-limit gate above reflect checks in the current SWAT+ source code.

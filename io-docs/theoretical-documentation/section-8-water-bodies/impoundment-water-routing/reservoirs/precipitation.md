@@ -12,14 +12,39 @@ The calculation assumes the same rainfall depth across the water surface and hol
 
 ### Source Code Implementation
 
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L185) computes `res_wat_d(jres)%precip` using `wst(iwst)%weat%precip` and the carried `area_ha`, then adds it to `res(jres)%flo` before deducting and capping outflow. Evaporation and seepage are deducted next, and area is refreshed by [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L187-L206).
+**Classification: Direct implementation.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L170) evaluates equation 8:1.1.5 using station precipitation and the carried surface area:
 
-When `bsn_cc%lapse == 1`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L48-L51) calls `cli_lapse`. [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L20-L35) writes `ob%plaps` and `ob%tlaps`, but the reservoir routine writes the original `w` back to the station. The reservoir water balance therefore uses station precipitation without the computed lapse offset.
+```fortran
+        res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha
+```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`area_ps`](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md) | Shapes the area-volume curve determining daily reservoir surface area $SA$ |
-| [`area_es`](../../../../introduction-1/reservoirs/hydrology.res/area_es.md) | Anchors the upper end of the area-volume curve determining $SA$ |
-| [`vol_ps`](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) | Principal volume scaling `br1`/`br2` for surface area $SA$ |
-| [`vol_es-1`](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) | Emergency volume scaling `br1`/`br2` for surface area $SA$ |
-| [`lapse`](../../../../introduction-1/basin-1/codes.bsn/lapse.md) | Ignored for reservoirs: `cli_lapse` runs in `res_control`, but `ob%plaps`/`ob%tlaps` are never applied to `w` |
+After evaluating potential evaporation and seepage, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L178) adds direct precipitation to reservoir storage before deducting and capping outflow, evaporation, and seepage; surface area is refreshed afterward ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L180-L206)):
+
+```fortran
+        !! add precip to reservoir storage
+        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
+```
+
+When `bsn_cc%lapse == 1`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L48-L51) invokes [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L20-L35) (which writes `ob%plaps` and `ob%tlaps`), then restores the unlapsed station weather `w`, so reservoir precipitation uses station values without elevation lapse adjustment:
+
+```fortran
+        !! adjust precip and temperature for elevation using lapse rates
+        w = wst(iwst)%weat
+        if (bsn_cc%lapse == 1) call cli_lapse
+        wst(iwst)%weat = w
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Direct precipitation $V_{\text{pcp}}$ | `res_wat_d(jres)%precip` | Calculated daily volume added to `res(jres)%flo` (m³) |
+| Daily precipitation $R_{\text{day}}$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm; `cli_lapse` offsets when [lapse](../../../../introduction-1/basin-1/codes.bsn/lapse.md) `= 1` are not applied) |
+| Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) using [area_ps](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md), [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md), [vol_ps](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md), and [vol_es-1](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (ha) |
+| Unit conversion | `10.` | Cubic metres per millimetre of depth over one hectare |
+
+### Changes from SWAT 2009
+
+SWAT+ retains equation 8:1.1.5 directly from SWAT 2009, using the surface area carried from the end of the previous day before deducting outflow, evaporation, and seepage ([SWAT 2009 theoretical documentation, §8:1.1.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=545)).
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, §8:1.1.2, Eq. 8:1.1.5. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=545)

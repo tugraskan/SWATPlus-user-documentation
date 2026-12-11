@@ -26,13 +26,23 @@ Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/i
 
 ### Source Code Implementation
 
-After transmission loss, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L210-L225) applies evaporation when `ch_stor(jrch)%flo > 1.e-6` m³. The assignment at line 216 uses `sd_ch(jrch)%chl` and `sd_ch(jrch)%chw` to compute `topw` as an area in square metres. The stage-dependent area assignment is commented out.
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| Potential evaporation $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
+| Availability cap $V_{\text{evap}}$ | Direct. Limits the loss to main-channel water remaining after transmission loss. |
+| Reach evaporation coefficient | Direct. Basin parameter with a fallback applied when the entered value is below 1.e-6. |
+
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L211-L224) applies evaporation after transmission loss, only when main-channel storage exceeds 1.e-6 m³. A stage-dependent surface-area branch is commented out ([lines 213–215](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L213-L215)), so the area is always the bankfull rectangle. The code stores it in `topw` as square metres.
+
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L216)
 
 ```fortran
           topw = 1000. * sd_ch(jrch)%chl * sd_ch(jrch)%chw
 ```
 
-The next executable lines obtain daily potential evapotranspiration from the object's assigned weather station, cap the loss at available water, and update only `ch_stor(jrch)%flo`.
+The next lines read daily potential evapotranspiration from the weather station assigned to the channel object, cap the loss at available water, and reduce only the water component of main-channel storage. Sediment and dissolved mass are untouched.
+
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L218-L223)
 
 ```fortran
         iwst = ob(icmd)%wst
@@ -43,13 +53,38 @@ The next executable lines obtain daily potential evapotranspiration from the obj
         ch_stor(jrch)%flo = (1. - rto) * ch_stor(jrch)%flo
 ```
 
-The routine stores the daily loss in `ch_wat_d(ich)%evap` and includes it in the end-of-day water balance. During basin initialization, values of `bsn_prm%evrch` below `1.e-6` are reset to `0.60`. [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L224-L231) · [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L30-L33)
+The daily value is then stored for output and included in the end-of-day balance. The assignment sits outside the storage test, so on a day when the channel is effectively empty it records the current value of the local variable without a fresh calculation.
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`evap_adj`](../../../introduction-1/basin-1/parameters.bsn/evap_adj.md) | Dimensionless multiplier $\eta_{\text{ch}}$, stored in `bsn_prm%evrch`. The initialization fallback is `0.60`. |
-| [`len`](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) | Reach length $L$ ($\text{km}$), multiplied by 1,000 when computing `topw`. |
-| [`wd`](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) | Bankfull top width $W_{\text{bf}}$ ($\text{m}$), used as the fixed evaporating width. |
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L225)
+
+```fortran
+      ch_wat_d(ich)%evap = evap
+```
+
+The coefficient has a default of 0.60 in its declaration and is reset to 0.60 during basin initialization if the entered value is below 1.e-6.
+
+[basin_prm_default.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L32)
+
+```fortran
+         if (bsn_prm%evrch < 1.e-6) bsn_prm%evrch = 0.60          !! reach evaporation adjustment factor
+```
+
+[basin_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_module.f90#L109)
+
+```fortran
+        real :: evrch = 0.60        !! reach evaporation adjustment factor
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Evaporation coefficient $\eta_{\text{ch}}$ | `bsn_prm%evrch` | [evap_adj](../../../introduction-1/basin-1/parameters.bsn/evap_adj.md); 0.60 when entered below 1.e-6 |
+| Potential evapotranspiration $E_0$ | `wst(iwst)%weat%pet` | Daily weather-station value (mm) |
+| Reach length $L$ | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| Bankfull top width $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
+| Surface area | `topw` | Calculated as `1000. * chl * chw` (m²) |
+| Unit conversion | `1000.` | Built-in constant (mm to m) |
+| Available water $V_{\text{avail}}$ | `ch_stor(jrch)%flo` | Main-channel water after transmission loss (m³) |
+| Actual loss $V_{\text{evap}}$ | `evap` | Calculated (m³); reported as `ch_wat_d(ich)%evap` |
 
 ### Changes from SWAT 2009
 

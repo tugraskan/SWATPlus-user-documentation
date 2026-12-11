@@ -24,14 +24,14 @@ The two segments receive separate runoff and sediment loadings. Their estimated 
 
 #### Input parameter mapping
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) in landuse.lum | Initial record pointer. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24) |
-| [flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md) in filterstrip.str | Copied to `vfsi`. A positive value enables the daily call. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| [fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) in filterstrip.str | Supplies `vfsratio`, the whole-field ratio $D$. Values above 300 become 300 and nonpositive values become zero. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L52-L61) |
-| [con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) in filterstrip.str | Supplies `vfscon`, or $f_{\mathrm{con}}$. Nonpositive inputs become 0.5 and positive inputs are bounded to 0.1–0.95. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
-| [cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) in filterstrip.str | Supplies `vfsch`, or $f_{\mathrm{ch}}$, bounded to 0–0.95. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
-| [act_typ](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md) and [fp](../../../../introduction-1/decision-tables/lum.dtl/fp.md) in lum.dtl | The `fstrip_install` action looks up the named strip and applies its parameters. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1183-L1197) |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Initial filter-strip record pointer | `vfs` record lookup | Input ([vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122), [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24) |
+| Active flag | `vfsi` | Input ([flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
+| Whole-field ratio $D$ | `vfsratio` (capped at `300`, floored at `0`) | Input ([fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L52-L61) |
+| Concentrated-flow fraction $f_{\mathrm{con}}$ | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
+| Channelized bypass fraction $f_{\mathrm{ch}}$ | `vfsch` (bounded `0–0.95`) | Input ([cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
+| Decision-table strip installation | `act_typ = "fstrip_install"`, `file_pointer` | Input ([act_typ](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [fp](../../../../introduction-1/decision-tables/lum.dtl/fp.md)) via [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1183-L1197) |
 
 #### Contributing areas and delivered loads
 
@@ -57,7 +57,7 @@ The daily HRU controller calls the strip after surface storage, using shared HRU
 
 #### Equation-to-code status
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | 6:5.1.7, broad segment | Direct | The drainage-area and strip-area calculations give `vfs_ratio1`. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L89-L98) |
 | 6:5.1.8, heavily loaded segment | Direct | The bypass fraction reduces the treated source area used to compute `vfs_ratio2`. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L90-L99) |
@@ -74,6 +74,6 @@ The original two-segment ratios and weighted retention are still used. The activ
 
 ### Related literature
 
-- **Tier A (Primary checked)** — [Neitsch et al. (2011), SWAT 2009 theoretical documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447), printed pp. 419–421, gives equations 6:5.1.7 and 6:5.1.8 and describes the channelized bypass. Listed in the [theory bibliography](../../../references.md).
-- **Tier C (Inherited)** — [White and Arnold (2009)](https://doi.org/10.1002/hyp.7291) describes the field-scale partition. Listed in the [theory bibliography](../../../references.md).
-- **Tier E (Code-only safeguard)** — The setter's concentration and bypass bounds apply before the area split. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L68)
+- [Neitsch et al. (2011), SWAT 2009 theoretical documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447), printed pp. 419–421, gives equations 6:5.1.7 and 6:5.1.8 and describes the channelized bypass. Listed in the [theory bibliography](../../../references.md).
+- [White and Arnold (2009)](https://doi.org/10.1002/hyp.7291) describes the field-scale partition. Listed in the [theory bibliography](../../../references.md).
+- Implementation safeguard: The setter's concentration and bypass bounds apply before the area split. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L68)

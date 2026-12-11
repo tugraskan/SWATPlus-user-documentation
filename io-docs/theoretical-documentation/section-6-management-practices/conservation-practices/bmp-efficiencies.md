@@ -75,20 +75,21 @@ Within [hru_urb_bmp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613
 
 ```
 
-The dormant branch has three suspected bugs in `43ce5456`. The integer conversion truncates the scale and becomes zero above 100 mm. On a combined nitrate exceedance, each component is assigned the entire allowed load, so the resulting sum can exceed the limit. The phosphorus exceedance branch writes the phosphorus-derived value to organic nitrogen and both mineral phosphorus pools while leaving organic phosphorus unchanged. These branches do not implement a reliable concentration cap.
+The dormant branch has three suspected bugs in the current implementation. The integer conversion truncates the scale and becomes zero above 100 mm. On a combined nitrate exceedance, each component is assigned the entire allowed load, so the resulting sum can exceed the limit. The phosphorus exceedance branch writes the phosphorus-derived value to organic nitrogen and both mineral phosphorus pools while leaving organic phosphorus unchanged. These branches do not implement a reliable concentration cap.
 
-#### Input parameter mapping
+#### Symbol and parameter mapping
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Land-use BMP](../../../introduction-1/landuse-and-management/landuse.lum/bmp.md), [decision-table file pointer](../../../introduction-1/decision-tables/lum.dtl/fp.md) | Select the [named BMP record](../../../introduction-1/structural-practices/bmpuser.str/name_bmpdb.md) at setup or through `user_def_bmp`. |
-| [Flag](../../../introduction-1/structural-practices/bmpuser.str/flag.md) | Parsed in the record. The setter enables the HRU BMP with a literal `1`. |
-| [Sediment](../../../introduction-1/structural-practices/bmpuser.str/sed_eff.md), [particulate P](../../../introduction-1/structural-practices/bmpuser.str/ptlp_eff.md), [soluble P](../../../introduction-1/structural-practices/bmpuser.str/solp_eff.md) | Dimensionless fractions for total HRU sediment, each sediment-bound P pool and dissolved surface-runoff P, respectively. |
-| [Particulate N](../../../introduction-1/structural-practices/bmpuser.str/ptln_eff.md), [soluble N](../../../introduction-1/structural-practices/bmpuser.str/soln_eff.md) | Dimensionless fractions for sediment organic N and nitrate in surface runoff and lateral flow, respectively. |
-| [Bacteria](../../../introduction-1/structural-practices/bmpuser.str/bact_eff.md) | Read and copied, with no resulting load reduction. |
-| [Urban land use](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md), [urban database](../../../introduction-1/databases/urban.urb/README.md) | Urban inputs describe the land use and pollutant generation. The concentration limits have no corresponding input in this commit. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Incoming & remaining loads $L_{\text{in}}, L_{\text{out}}$ | `sedyld`, `sedminpa/ps`, `sedorgp`, `surqsolp`, `sedorgn`, `surqno3`, `latno3` | Reduced daily before HRU outflow routing in `smp_bmpfixed` |
+| Removal fraction $e$ | `bmp_sed`, `bmp_pp`, `bmp_sp`, `bmp_pn`, `bmp_sn` | [`sed_eff`](../../../introduction-1/structural-practices/bmpuser.str/sed_eff.md), [`ptlp_eff`](../../../introduction-1/structural-practices/bmpuser.str/ptlp_eff.md), [`solp_eff`](../../../introduction-1/structural-practices/bmpuser.str/solp_eff.md), [`ptln_eff`](../../../introduction-1/structural-practices/bmpuser.str/ptln_eff.md), [`soln_eff`](../../../introduction-1/structural-practices/bmpuser.str/soln_eff.md); [`bact_eff`](../../../introduction-1/structural-practices/bmpuser.str/bact_eff.md) unused |
+| Concentration & limit $C, C_{\max}$ | `sedppm`/`solnppm`/`solpppm`/`sednppm`, `*_con(j)` | Checked in dormant `hru_urb_bmp` (no active reader populates `*_con` thresholds) |
+| Normalized & max load $M, M_{\max}$ | `sed_con / xx`, `soln_con / xx`, `solp_con / xx`, `orgn_con / xx` | Dormant concentration-cap assignments using integer `xx = 100. / qdr` in `hru_urb_bmp` (kg/ha) |
+| Daily runoff depth $q$ | `qdr` | `qday + latq(j) + qtile` checked (`> 0.1` mm) in `hru_urb_bmp` (mm) |
+| Record selector & flag | `bmp`, `fp`, `flag` -> `bmp_flag = 1` | [`bmp`](../../../introduction-1/landuse-and-management/landuse.lum/bmp.md), [`fp`](../../../introduction-1/decision-tables/lum.dtl/fp.md), [`name_bmpdb`](../../../introduction-1/structural-practices/bmpuser.str/name_bmpdb.md), [`flag`](../../../introduction-1/structural-practices/bmpuser.str/flag.md) |
+| Urban setup | `urb_ro`, `urban.urb` | [`urb_ro`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) and [`urban.urb`](../../../introduction-1/databases/urban.urb/README.md) (concentration limits not populated from these inputs) |
 
-#### Equation-to-code status at 43ce5456
+#### Equation-to-code status
 
 | Equation or rule | Status | Pinned implementation |
 | --- | --- | --- |
@@ -101,9 +102,8 @@ The dormant branch has three suspected bugs in `43ce5456`. The integer conversio
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 generic conservation operation used scheduled percentage fields for sediment, particulate and soluble N and P, and bacteria. SWAT+ selects a named structural record through land use or a decision table, applies the five active efficiencies as fractions, and leaves the bacteria field unused. The historical input format is documented in [SWAT 2009 Input/Output File Documentation, chapter 33, section 33.2.10](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=14), with the field definitions on the following page (Tier A).
+The SWAT 2009 generic conservation operation used scheduled percentage fields for sediment, particulate and soluble N and P, and bacteria. SWAT+ selects a named structural record through land use or a decision table, applies the five active efficiencies as fractions, and leaves the bacteria field unused. The concentration threshold-sum test and minimum runoff depth are implementation conditions in the SWAT+ urban BMP routine. The historical input format is documented in [SWAT 2009 Input/Output File Documentation, chapter 33, section 33.2.10](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=14), with the field definitions on the following page.
 
 ### Related literature
 
-- **Tier A (primary checked).** Neitsch et al., *SWAT 2009 Input/Output File Documentation*, chapter 33, section 33.2.10, documents the original generic fixed-removal operation and its percentage inputs. The chapter provides the input rules and examples. The SWAT+ load assignments above come from the pinned source. The manual has an entry in the [theory bibliography](../../references.md). [Original operation and input fields](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=14)
-- **Tier E (code-only safeguard).** The concentration threshold-sum test and minimum runoff depth are implementation conditions with no literature source assigned here.
+- Neitsch et al., *SWAT 2009 Input/Output File Documentation*, chapter 33, section 33.2.10, documents the original generic fixed-removal operation and its percentage inputs ([PDF](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=14); see also [theory bibliography](../../references.md)).

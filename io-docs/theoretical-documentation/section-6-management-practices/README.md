@@ -34,14 +34,14 @@ Excerpt from [smp_bmpfixed.f90](https://github.com/swat-model/swatplus/blob/43ce
       latno3(j) = latno3(j) * (1. - hru(j)%lumv%bmp_sn)
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Management schedule pointer](../../introduction-1/landuse-and-management/landuse.lum/mgt.md), [automatic table name](../../introduction-1/landuse-and-management/management.sch/auto_name.md) | Select the HRU's schedule and its automatic rules. |
-| [Decision-table condition](../../introduction-1/decision-tables/lum.dtl/var.md) and [action outcome](../../introduction-1/decision-tables/lum.dtl/outcome.md) | Specify what the model tests and which actions a matching alternative enables. |
-| [Manure allocation table](../../introduction-1/landuse-and-management/manure_allo.mnu/dtbl.md) and [manure source type](../../introduction-1/landuse-and-management/manure_allo.mnu/manure_typ.md) | Describe demand rules and the material in the supply records. |
-| [Points of diversion](../../introduction-1/water-allocation/point_of_diver.wro/README.md) and [places of use](../../introduction-1/water-allocation/place_of_use.wro/README.md) | Connect withdrawals, water demands, and return destinations. |
-| [Urban runoff method](../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md), [septic system](../../introduction-1/landuse-and-management/landuse.lum/sep.md), [filter strip](../../introduction-1/landuse-and-management/landuse.lum/vfs.md), and [grassed waterway](../../introduction-1/landuse-and-management/landuse.lum/grww.md) | Select the urban runoff method and the practices associated with a land-use record. |
-| [Sediment removal efficiency](../../introduction-1/structural-practices/bmpuser.str/sed_eff.md) and [soluble nitrogen removal efficiency](../../introduction-1/structural-practices/bmpuser.str/soln_eff.md) | Supply examples of the constituent-specific removal fractions. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Incoming & remaining loads $L_{\text{in}}, L_{\text{out}}$ | `sedyld`, `sedminpa/ps`, `sedorgp`, `surqsolp`, `sedorgn`, `surqno3`, `latno3` | Reduced daily in `smp_bmpfixed` |
+| Removal fraction $\eta$ | `hru(j)%lumv%bmp_sed`, `%bmp_pp`, `%bmp_sp`, `%bmp_pn`, `%bmp_sn` | [`sed_eff`](../../introduction-1/structural-practices/bmpuser.str/sed_eff.md), [`soln_eff`](../../introduction-1/structural-practices/bmpuser.str/soln_eff.md) in `bmpuser.str` (`bmp_bac` copied, unused) |
+| Explicit & automatic schedule | `mgt%op`, `auto_name` | [`mgt`](../../introduction-1/landuse-and-management/landuse.lum/mgt.md), [`auto_name`](../../introduction-1/landuse-and-management/management.sch/auto_name.md) in `management.sch` |
+| Decision-table rules | `d_tbl%cond`, `d_tbl%act` | [`var`](../../introduction-1/decision-tables/lum.dtl/var.md) and [`outcome`](../../introduction-1/decision-tables/lum.dtl/outcome.md) in `lum.dtl` |
+| Manure & water allocation | `mallo`, `wallo` | [`dtbl`](../../introduction-1/landuse-and-management/manure_allo.mnu/dtbl.md), [`manure_typ`](../../introduction-1/landuse-and-management/manure_allo.mnu/manure_typ.md), [`point_of_diver.wro`](../../introduction-1/water-allocation/point_of_diver.wro/README.md), [`place_of_use.wro`](../../introduction-1/water-allocation/place_of_use.wro/README.md) |
+| Urban & edge-of-field practices | `urb_ro`, `sep`, `vfs`, `grww` | [`urb_ro`](../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md), [`sep`](../../introduction-1/landuse-and-management/landuse.lum/sep.md), [`vfs`](../../introduction-1/landuse-and-management/landuse.lum/vfs.md), [`grww`](../../introduction-1/landuse-and-management/landuse.lum/grww.md) in `landuse.lum` |
 
 | Equation or structural rule | Status | Implementation |
 | --- | --- | --- |

@@ -28,4 +28,24 @@ Water entering the soil profile may be held in soil storage, removed by plant ro
 
 During each daily HRU step in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L303-L360), SWAT+ updates crack volume if crack flow is enabled (`sq_crackvol`), calculates potential and actual evapotranspiration (`et_pot`, `et_act`), computes surface runoff (`surface`, including `sq_crackflow`) or wetland/paddy storage (`wetland_control`), sets daily infiltration `inflpcp`, and invokes [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L61-L224). Later in the HRU step, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L605) lags daily lateral and tile flows through subsurface storage (`swr_substor`).
 
-Inside [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L65-L224), incoming water (`inflpcp + irrig(j)%applied + ht1%flo / (hru(j)%area_ha * 10.)` on unponded HRUs, or `inflpcp + ht1%flo / (hru(j)%area_ha * 10.)` on ponded HRUs) enters the soil profile after any gridded groundwater soil transfer (`gwflow_soil`). Optional crack bypass flow (`swr_percmacro`) runs first and deducts `sepcrktot` from `sepday`. Remaining `sepday` is routed downward in 1000 mm slugs through the soil layers via `swr_percmicro`, `swr_satexcess` pushes any water above layer saturation upward, and `wt_shall` and optional tile drainage (`swr_drains` or `swr_origtile`) are evaluated when the second soil layer is unfrozen.
+Inside [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L69-L83), incoming water (`inflpcp + irrig(j)%applied + ht1%flo / (hru(j)%area_ha * 10.)` on unponded HRUs, or `inflpcp + ht1%flo / (hru(j)%area_ha * 10.)` on ponded HRUs) enters the soil profile after any gridded groundwater soil transfer ([`gwflow_soil`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L65-L67)):
+
+```fortran
+      !! initialize water entering first soil layer
+      !! ht1%flo is infiltration from overland flow routing
+      if (ires==0) then
+        sepday = inflpcp + irrig(j)%applied + ht1%flo / (hru(j)%area_ha * 10.)
+      else
+        sepday = inflpcp + ht1%flo / (hru(j)%area_ha * 10.)
+      endif
+      
+      !hru(j)%water_seep = 0.
+
+      !! calculate crack flow 
+      if (bsn_cc%crk == 1) then 
+        call swr_percmacro
+        sepday = sepday - sepcrktot
+      endif
+```
+
+Optional crack bypass flow (`swr_percmacro`) runs first and deducts `sepcrktot` from `sepday`. Remaining `sepday` is then routed downward in `1000` mm slugs through soil layers via `swr_percmicro`, `swr_satexcess` pushes any water above layer saturation upward, and `wt_shall` and optional tile drainage (`swr_drains` or `swr_origtile`) are evaluated when the second soil layer is unfrozen ([`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L85-L224)).

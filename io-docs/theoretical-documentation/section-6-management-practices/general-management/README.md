@@ -42,13 +42,13 @@ Excerpt from [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5
 
 #### Input mapping
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Month](../../../introduction-1/landuse-and-management/management.sch/mon.md) and [day](../../../introduction-1/landuse-and-management/management.sch/day.md) | Calendar date for the current scheduled operation. |
-| [Heat-unit threshold](../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) | Sets `husc` for the positive, strict threshold test. |
-| [Operation type](../../../introduction-1/landuse-and-management/management.sch/op_typ.md) | Selects the scheduled operation. |
-| [Automatic table](../../../introduction-1/landuse-and-management/management.sch/auto_name.md), [condition variable](../../../introduction-1/decision-tables/lum.dtl/var.md), and [action type](../../../introduction-1/decision-tables/lum.dtl/act_typ.md) | Select the table, model state to test, and action to execute. |
-| [Irrigation amount](../../../introduction-1/management-practices/irr.ops/irr_amt.md) and [fraction burned](../../../introduction-1/management-practices/fire.ops/frac_burn.md) | Supply operation-specific settings. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Scheduled calendar month and day | `mgt%mon`, `mgt%day` | Input ([mon](../../../introduction-1/landuse-and-management/management.sch/mon.md), [day](../../../introduction-1/landuse-and-management/management.sch/day.md)) |
+| Heat-unit scheduling threshold | `husc` (positive strict comparison) | Input ([hu_sch](../../../introduction-1/landuse-and-management/management.sch/hu_sch.md)) |
+| Scheduled operation selector | `mgt%op_typ` | Input ([op_typ](../../../introduction-1/landuse-and-management/management.sch/op_typ.md)) |
+| Decision-table dispatch and rules | `auto_name`, `var`, `act_typ` | Input ([auto_name](../../../introduction-1/landuse-and-management/management.sch/auto_name.md), [var](../../../introduction-1/decision-tables/lum.dtl/var.md), [act_typ](../../../introduction-1/decision-tables/lum.dtl/act_typ.md)) |
+| Operation-specific inputs | `amt_mm`, `fr_burn` | Input ([irr_amt](../../../introduction-1/management-practices/irr.ops/irr_amt.md), [frac_burn](../../../introduction-1/management-practices/fire.ops/frac_burn.md)) |
 
 | Equation or structural rule | Status | Implementation |
 | --- | --- | --- |

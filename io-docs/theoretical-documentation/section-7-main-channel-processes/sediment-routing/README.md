@@ -4,19 +4,54 @@ Sediment entering a reach can leave in downstream flow, remain suspended in stor
 
 The daily calculation estimates the flood peak from incoming water and uses a rating curve to relate discharge to flow velocity. It evaluates deposition and erosion before routing the remaining suspended load with the water. Potential bed incision is tracked separately from the suspended sediment budget.
 
+- [Overbank Flow and Floodplain Deposition](overbank-flow-and-floodplain-deposition.md) describes peak discharge estimation, the overbank spill fraction, and exponential floodplain sediment and nutrient trapping.
+- [Bank Erosion and Channel Deposition](bank-erosion-and-channel-deposition.md) describes cohesive bank retreat and local fresh-bank sediment redeposition.
+- [Potential Bed Incision](potential-bed-incision.md) describes the slope and velocity thresholds used for bed-incision diagnostics.
 - [Sediment Routing in Stream Channels](sediment-routing-in-stream-channels/README.md) describes the suspended sediment budget, wetland diversion, and the mass carried by outflow and seepage.
-- [Bank, Bed Erosion, and Floodplain Deposition](bank-bed-erosion-and-floodplain-deposition.md) describes how discharge, channel dimensions, and sediment properties determine trapping, bank retreat, and potential bed incision.
 
 ### Source Code Implementation
 
-[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L381) calls the controller for `chandeg` reaches longer than `1.e-3` km. Shorter reaches and reaches equal to that cutoff pass their incoming hydrograph through. [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L153-L170) records the incoming load, calls [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L63-L298) to calculate floodplain trapping, wetland diversion, and bank and bed erosion, then calls [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L201) to route the adjusted hydrograph. The sediment routine evaluates the daily exchanges only if incoming `ht1%flo > 1.e-6` m³, before adding direct channel precipitation.
+[command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L381) dispatches to the degradation-reach controller when channel length exceeds 0.001 km. At or below that length the incoming hydrograph passes through.
 
-| Input | How SWAT+ uses it |
+```fortran
+          case ("chandeg")  !swatdeg channel
+            isdch = ob(icmd)%num
+            isd_chsur = ob(icmd)%props2
+            if (sd_ch(isdch)%chl > 1.e-3) then
+              call sd_channel_control3
+            else
+                !! artificial channel - length=0 - no transformations
+                ob(icmd)%hd(1) = ob(icmd)%hin
+```
+
+The controller [records the incoming load](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L153-L157). [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) then runs the sediment–nutrient exchanges and routes the adjusted hydrograph with the Muskingum or variable-storage method.
+
+```fortran
+      !! compute flood plain deposition and channel erosion   
+      call sd_channel_sediment3
+        
+      !! call Muskingum and variable storage coefficient flood routing method
+      call ch_rtmusk
+```
+
+[sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L86) calculates the exchanges only when incoming water volume exceeds `1.e-6` m³ before direct channel rainfall. On that branch, floodplain deposition and any wetland diversion precede bank erosion and redeposition. Potential bed incision is tracked in the morphology and sediment budgets.
+
+```fortran
+      !! calculate channel sed and nutrient processes if inflow > 0
+      if (ht1%flo > 1.e-6) then
+
+      !! peak daily flow rate - m3/s using the Fuller and Peck (1974) equation for peak to mean flow ratio
+      pk_rto = sd_ch(ich)%pk_rto * (1. + 2.66 * (ob(icmd)%area_ha / 100.) ** (-.3))
+      peakrate = pk_rto * ht1%flo / 86400.     !m3/s
+```
+
+| Input record | How SWAT+ uses it |
 | --- | --- |
-| [`hyd-sed-lte.cha`](../../../introduction-1/channels/hyd-sed-lte.cha/README.md) | Supplies reach geometry, bankfull discharge multiplier, sinuosity through `wd_rto`, bank clay content, bulk density, and median bed grain size. The sediment routine overwrites the stored values from `erod_fact` and `cov_fact` before applying its bank-erosion equations. The equations leave `eq_slp` unused. |
-| [`sed_nut.cha`](../../../introduction-1/channels/sed_nut.cha/README.md) | Supplies peak-flow scaling, deposition enrichment ratios, the bank deposition fraction, and the exponent for potential bed incision. The active trapping equation supersedes the one using `fp_inun_days`, and bank retreat uses the full reach length regardless of `arc_len_fr`. |
+| [channel-lte.cha](../../../introduction-1/channels/channel-lte.cha/README.md) | The [cha_hyd](../../../introduction-1/channels/channel-lte.cha/cha_hyd.md) name selects both records below. |
+| [hyd-sed-lte.cha](../../../introduction-1/channels/hyd-sed-lte.cha/README.md) | Supplies geometry, the bankfull discharge multiplier, sinuosity, clay content, bulk density and median bed grain size. |
+| [sed_nut.cha](../../../introduction-1/channels/sed_nut.cha/README.md) | Supplies peak-flow scaling, nutrient enrichment ratios, the fresh-bank deposition fraction and the exponent for potential bed incision. |
 
-[`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L275-L289) matches both records by the hydraulic record name `hydc` in `channel-lte.cha`. [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L116) copies the selected values into the reach. The sediment?nutrient index starts at 1 and keeps that value if no name matches. [`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L132-L143)
+[sd_channel_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L275-L289) matches both names against `hydc`. The sediment–nutrient index [defaults to 1](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L132-L143) and stays there if no record name matches. [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L116) copies the selected values into the reach.
 
 ### Changes from SWAT 2009
 

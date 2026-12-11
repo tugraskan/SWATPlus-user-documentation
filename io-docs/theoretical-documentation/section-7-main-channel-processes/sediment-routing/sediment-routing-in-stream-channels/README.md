@@ -1,80 +1,151 @@
 # Sediment Routing in Stream Channels
 
-A reach receives sediment with water from upstream reaches and other connected contributors. During overbank flow, some of that sediment settles on the floodplain and some of the remaining load can enter connected wetlands. Bank erosion then supplies fresh sediment, a fraction of which settles in the channel. These exchanges act on the daily incoming load before it enters reach storage.
+A reach receives sediment with the water arriving from upstream reaches and other connected sources. During overbank flow, some of that sediment settles on the floodplain, and some of the remaining load can be carried into connected wetlands. Bank erosion then supplies fresh sediment, part of which settles in the channel. These exchanges act on the day's incoming load before it enters reach storage.
 
 ### Daily suspended sediment budget
 
-The daily mass balance combines those exchanges with downstream export and seepage, assuming the full adjusted daily load enters reach storage.
+The daily mass balance combines those exchanges with downstream export and seepage, assuming the full adjusted daily load enters reach storage:
 
 $$
 \Delta M = M_{\text{in}} - M_{\text{fp}} - M_{\text{wet}} + M_{\text{bank}} - M_{\text{dep}} - M_{\text{out}} - M_{\text{seep}}
 $$
 
-where
+where:
 
-- $\Delta M$ is the change in suspended sediment stored in the channel and floodplain water over the day ($\text{t}$).
-- $M_{\text{in}}$ is the incoming daily sediment load before the reach exchanges ($\text{t}$).
-- $M_{\text{fp}}$ is sediment deposited on the floodplain ($\text{t}$).
-- $M_{\text{wet}}$ is sediment carried into connected wetlands ($\text{t}$).
-- $M_{\text{bank}}$ is sediment eroded from the bank ($\text{t}$).
-- $M_{\text{dep}}$ is fresh bank sediment redeposited within the channel ($\text{t}$).
-- $M_{\text{out}}$ is sediment routed downstream ($\text{t}$).
-- $M_{\text{seep}}$ is sediment removed with transmission seepage ($\text{t}$).
+- $\Delta M$ is the change in suspended sediment stored in the channel and floodplain water over the day (t).
+- $M_{\text{in}}$ is the incoming daily sediment load before the reach exchanges (t).
+- $M_{\text{fp}}$ is the sediment deposited on the floodplain (t).
+- $M_{\text{wet}}$ is the sediment carried into connected wetlands (t).
+- $M_{\text{bank}}$ is the sediment eroded from the banks (t).
+- $M_{\text{dep}}$ is the fresh bank sediment redeposited in the channel (t).
+- $M_{\text{out}}$ is the sediment routed downstream (t).
+- $M_{\text{seep}}$ is the sediment removed with transmission seepage (t).
 
-During wetland filling, the transferred water takes the same fraction of the post-deposition suspended load. The wetland's available storage up to its emergency volume and the overbank water available for diversion limit the transfer. Potential bed incision is a separate diagnostic. [Bank, Bed Erosion, and Floodplain Deposition](../bank-bed-erosion-and-floodplain-deposition.md)
+When overbank water fills a connected wetland, the water transferred carries the same fraction of the suspended load remaining after floodplain deposition. The transfer is limited by the wetland's available storage up to its emergency volume and by the overbank water available. [Overbank Flow and Floodplain Deposition](../overbank-flow-and-floodplain-deposition.md), [Bank Erosion and Channel Deposition](../bank-erosion-and-channel-deposition.md), and [Potential Bed Incision](../potential-bed-incision.md) describe the reach exchange processes and bed diagnostics.
 
 ### Downstream export and seepage
 
-At each water-routing step, the incoming portion mixes with water and sediment already in the reach. The downstream outflow takes the same fraction of sediment as of water.
+At each water-routing step, the incoming water and sediment mix with what is already in the reach. The downstream outflow takes the same fraction of the sediment as of the water:
 
 $$
 M_{\text{out},i} = M_{\text{mix}} \frac{V_{\text{out},i}}{V_{\text{mix}}} \qquad \text{7:2.2.35}
 $$
 
-where $M_{\text{out},i}$ is sediment exported in routing step $i$ ($\text{t}$), $M_{\text{mix}}$ is the mixed sediment mass immediately before outflow ($\text{t}$), $V_{\text{out},i}$ is outflow in that step ($\text{m}^3$), and $V_{\text{mix}}$ is the mixed water volume before outflow ($\text{m}^3$).
+where $M_{\text{out},i}$ is the sediment exported in routing step $i$ (t), $M_{\text{mix}}$ is the mixed sediment mass immediately before outflow (t), $V_{\text{out},i}$ is the outflow volume in that step (m³), and $V_{\text{mix}}$ is the mixed water volume before outflow (m³).
 
-After outflow, water and suspended sediment still in the reach are partitioned between the channel and floodplain using the bankfull storage volume. Transmission seepage removes a proportion of the remaining **channel** load after the final routing step.
+After each outflow, the water and suspended sediment left in the reach are divided between the channel and the floodplain at the bankfull volume. After the last routing step of the day, [transmission seepage](../../water-routing/transmission-losses.md) removes the same fraction of the **channel** sediment as of the channel water:
 
 $$
 M_{\text{seep}} = M_{\text{ch}} \frac{V_{\text{seep}}}{V_{\text{ch}}}
 $$
 
-where $M_{\text{seep}}$ is sediment removed with seepage ($\text{t}$), $M_{\text{ch}}$ is suspended sediment in the channel before seepage ($\text{t}$), $V_{\text{seep}}$ is the seepage volume ($\text{m}^3$), and $V_{\text{ch}}$ is the remaining channel water volume before seepage ($\text{m}^3$).
+where $M_{\text{seep}}$ is the sediment removed with seepage (t), $M_{\text{ch}}$ is the suspended sediment in the channel before seepage (t), $V_{\text{seep}}$ is the seepage volume (m³), and $V_{\text{ch}}$ is the channel water volume before seepage (m³).
 
-Evaporation reduces channel water volume, which can raise the concentration of the sediment left in storage. Water retained above bankfull may hold suspended sediment. That suspended mass remains available for routing on later days, alongside the floodplain deposition accounted for earlier in the daily budget.
+Evaporation removes water but not sediment, so it raises the concentration of the sediment left in the channel. Suspended sediment held in water above bankfull stays in storage and is available for routing on later days.
 
 ### Source Code Implementation
 
-[`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L82-L106) calculates `peakrate` from the pre-rainfall daily volume and interpolates the rating curve for `vel`. It then adds direct precipitation to `ht1%flo` and scales `tsin`. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L131-L162) estimates overbank volume using the post-rainfall inflow and subtracts `fp_dep`. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L181-L205) visits linked floodplain HRUs in order. A qualifying wetland receives `rto * ht1`, and the same fraction is removed from `ht1` and `tsin`. The available overbank volume is adjusted before testing the wetland pointer and positive fill. An already overfull wetland can therefore increase the volume available to a later entry.
-
-[`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L234-L271) adds `bank_ero` and subtracts `ch_dep` from `ht1`. The addition of `bed_ero` is commented out. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L275-L298)
-
-[`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124) adds a fraction of `ht1` to `tot_stor` at each routing step. In the single-step path, the nominal `inflo = ht1%flo` assignment is immediately overwritten by `tsin(irtstep) / substeps`. The inflow fraction is clamped to the range zero to one, so when that time-series volume is less than `ht1%flo`, only a proportional share of the adjusted load enters storage. [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L186) uses Muskingum or variable-storage routing to estimate water outflow, applies equation 7:2.2.35 to the mixed storage each step, and accumulates the routed load in `ht2`. The bankfull partition then divides the residual storage.
-
-[`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L192-L227) caps `trans_loss` at the remaining channel volume and reduces the whole `ch_stor` hydrograph by the corresponding fraction. The printed seepage value is set to zero when `gwflow` is active even though the proportional storage deduction is outside that reporting guard. Evaporation reduces `ch_stor%flo` alone. [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydrograph_module.f90#L1440-L1476) guards hydrograph multiplication against underflow, which can zero very small terms in the mass balance.
-
-| Input | How SWAT+ uses it |
+| Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| [`cha_hyd`](../../../../introduction-1/channels/channel-lte.cha/cha_hyd.md) | Matches the names in both the hydraulic and sediment–nutrient lookup tables. [`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L275-L289) |
-| [`cha_sed`](../../../../introduction-1/channels/channel-lte.cha/cha_sed.md) | Read into `sd_dat%sedc`. Sediment–nutrient lookup uses `sd_dat%hydc`. [`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L218-L224) [`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L283-L289) |
-| [`d50`](../../../../introduction-1/channels/hyd-sed-lte.cha/d50.md) | Median bed grain diameter for the potential incision calculation. |
-| [`clay`](../../../../introduction-1/channels/hyd-sed-lte.cha/clay.md) | Sets the clay-dependent bank critical velocity. |
-| [`dry_bd`](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) | Converts eroded bank or bed volume to mass. |
-| [`erod_fact`](../../../../introduction-1/channels/hyd-sed-lte.cha/erod_fact.md) | The bank-erosion routine overwrites `w_yr` with `0.02`. |
-| [`cov_fact`](../../../../introduction-1/channels/hyd-sed-lte.cha/cov_fact.md) | The bank-erosion routine overwrites `cov` with `1.0`. |
-| [`eq_slp`](../../../../introduction-1/channels/hyd-sed-lte.cha/eq_slp.md) | Stored as `vcr_coef`. The erosion equations leave it unused. |
-| [`pk_rto`](../../../../introduction-1/channels/sed_nut.cha/pk_rto.md) | Multiplies the drainage-area peak-flow adjustment. The adjusted peak drives the rating-curve velocity, floodplain trapping, and bank retreat. |
-| [`fp_inun_days`](../../../../introduction-1/channels/sed_nut.cha/fp_inun_days.md) | Evaluated in a logarithmic trapping expression that is overwritten before deposition. |
-| [`n_dep_enr`](../../../../introduction-1/channels/sed_nut.cha/n_dep_enr.md) | Scales organic nitrogen deposited on the floodplain and in the channel. |
-| [`p_dep_enr`](../../../../introduction-1/channels/sed_nut.cha/p_dep_enr.md) | Scales sediment-bound phosphorus deposited on the floodplain and in the channel. |
-| [`arc_len_fr`](../../../../introduction-1/channels/sed_nut.cha/arc_len_fr.md) | The bank mass calculation uses the full reach length. |
-| [`bed_exp`](../../../../introduction-1/channels/sed_nut.cha/bed_exp.md) | Sets the exponent of the velocity ratio in the diagnostic incision calculation. |
-| [`wash_bed_fr`](../../../../introduction-1/channels/sed_nut.cha/wash_bed_fr.md) | Sets the deposited fraction of fresh bank sediment and scales the bed-erosion diagnostic. |
+| Daily suspended sediment budget | Accounting summary. The code applies the exchanges to the incoming daily hydrograph in sequence, then routes the adjusted load. |
+| Wetland diversion | Direct. Each linked wetland takes the fraction of the incoming hydrograph equal to its fill volume divided by the inflow volume. |
+| 7:2.2.35 Proportional outflow | Direct at each routing step. |
+| Transmission seepage | Direct, once per day after routing. |
+
+**Wetland diversion — direct.** After floodplain deposition, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205) visits the wetland HRUs linked to the floodplain in order. Each takes water up to its emergency volume, limited by the overbank volume still available, and the same fraction of every constituent:
+
+```fortran
+        do ihru = 1, sd_ch(ich)%fp%hru_tot
+          iihru = sd_ch(ich)%fp%hru(ihru)
+          ires= hru(iihru)%dbs%surf_stor
+          !! fill wetland storage to emergency volume
+          wet_fill = wet_ob(iihru)%evol - wet(iihru)%flo
+          !! calculate overbank volume left to fill wetland
+          flovol_ob = flovol_ob - wet_fill
+          if (flovol_ob < 0.) then
+            wet_fill = wet_fill + flovol_ob
+            flovol_ob = 0.
+          end if
+          if (ires > 0 .and. wet_fill > 0.) then
+            rto = wet_fill / ht1%flo
+            rto = Min (1., rto)
+            if (rto > 1.e-6) then
+              wet(iihru) = wet(iihru) + rto * ht1
+              wet_in_d(iihru) = wet_in_d(iihru) + rto * ht1
+              hru(iihru)%wet_obank_in = (rto * ht1%flo) / (10. * hru(iihru)%area_ha)
+              rto1 = 1. - rto
+              ob(icmd)%tsin(:) = rto1 * ob(icmd)%tsin(:)
+              ht1 = rto1 * ht1
+            end if
+          end if
+        end do
+```
+
+The available overbank volume is reduced before the code checks for a wetland and a positive fill, so a wetland already above its emergency volume increases the volume available to the next entry. The diversion runs only on overbank days, when the overbank fraction exceeds 0.05 ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L137)). Bank erosion is then added and redeposited bank material removed ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L248-L271)); the calculated bed erosion is [not added](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L296-L298) to the load.
+
+**Inflow mixing — direct.** At each routing step, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L118-L123) adds the step's share of the adjusted daily hydrograph to the reach storage:
+
+```fortran
+          !! subdaily inflow
+          inflo = ob(icmd)%tsin(irtstep) / sd_ch(jrch)%msk%substeps
+          rto = inflo / ht1%flo
+          rto = Max(0., rto)
+          rto = Min(1., rto)
+          tot_stor(jrch) = tot_stor(jrch) + rto * ht1
+```
+
+The step inflow always comes from the inflow time series; the daily-step assignment of the whole daily volume [just before](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L111-L116) is overwritten. Because the fraction is capped at one, the full adjusted load enters storage only when the time series adds up to the adjusted daily volume.
+
+**Proportional outflow — direct.** The water outflow comes from the [Muskingum](../../water-routing/muskingum-routing-method.md) or [variable storage](../../water-routing/variable-storage-routing-method.md) method ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L156)). [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L163-L169) then applies equation 7:2.2.35 to the whole mixed storage and adds the result to the outflow hydrograph:
+
+```fortran
+          !! add outflow to daily hydrograph and subdaily flow
+          rto = outflo / tot_stor(jrch)%flo
+          rto = Min (1., rto)
+          ht2 = ht2 + rto * tot_stor(jrch)
+          ob(icmd)%hyd_flo(1,irtstep) = ob(icmd)%hyd_flo(1,irtstep) + outflo
+          !! subtract outflow from total storage
+          tot_stor(jrch) = (1. - rto) * tot_stor(jrch)
+```
+
+The remaining storage is then [divided at the bankfull channel volume](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L175-L186), with water and sediment in the same proportion.
+
+**Transmission seepage — direct.** After the routing loop, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) removes seepage from channel storage. The seepage volume is the alluvium hydraulic conductivity times reach length times bankfull width; the wetted-perimeter form on the first assignment is overwritten on the next line:
+
+```fortran
+      if (ch_stor(jrch)%flo > 1.e-6) then
+        !! mm/hr * km * m * 24. = m3
+        trans_loss = sd_ch(jrch)%chk * sd_ch(jrch)%chl * rcurv%wet_perim * 24.
+        trans_loss = sd_ch(jrch)%chk * sd_ch(jrch)%chl * sd_ch(jrch)%chw * 24.
+        trans_loss = Min(trans_loss, ch_stor(jrch)%flo)
+        !! subtract transmission loses from outflow
+        rto = trans_loss / ch_stor(jrch)%flo
+        ch_stor(jrch) = (1. - rto) * ch_stor(jrch)
+      end if
+```
+
+The storage deduction happens whether or not gridded groundwater is active; with it active, only the [reported seepage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L203-L208) is set to zero. [Evaporation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L210-L224) then reduces only the channel water volume.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Incoming load $M_{\text{in}}$ | `ht1%sed` | Incoming daily hydrograph of the channel |
+| Floodplain deposition $M_{\text{fp}}$ | `fp_dep%sed` | Calculated ([Overbank Flow and Floodplain Deposition](../overbank-flow-and-floodplain-deposition.md)) |
+| Wetland transfer $M_{\text{wet}}$ | `rto * ht1%sed`, added to `wet(iihru)` | Calculated for each linked wetland HRU |
+| Wetland fill volume | `wet_fill` | Emergency volume `wet_ob(iihru)%evol` minus current wetland volume; the emergency volume is normally HRU area times [dp_es](../../../../introduction-1/wetlands/hydrology.wet/dp_es.md) ([wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L133)) |
+| Overbank volume available | `flovol_ob` | Overbank fraction times daily inflow |
+| Bank erosion $M_{\text{bank}}$ | `bank_ero%sed` | Calculated ([Bank Erosion and Channel Deposition](../bank-erosion-and-channel-deposition.md)) |
+| Redeposited bank sediment $M_{\text{dep}}$ | `ch_dep%sed` | [wash_bed_fr](../../../../introduction-1/channels/sed_nut.cha/wash_bed_fr.md) times bank erosion |
+| Mixed storage $M_{\text{mix}}$, $V_{\text{mix}}$ | `tot_stor(jrch)%sed`, `tot_stor(jrch)%flo` | Calculated at each routing step |
+| Step outflow $V_{\text{out},i}$ | `outflo` | Routing method set by [rte_cha](../../../../introduction-1/basin-1/codes.bsn/rte_cha.md) |
+| Exported load $M_{\text{out}}$ | `ht2%sed` | Accumulated over the routing steps |
+| Bankfull channel volume | `ch_rcurv(jrch)%elev(2)%vol_ch` | Rating curve ([Channel Characteristics](../../water-routing/channel-characteristics.md)) |
+| Channel storage $M_{\text{ch}}$, $V_{\text{ch}}$ | `ch_stor(jrch)%sed`, `ch_stor(jrch)%flo` | Calculated |
+| Seepage volume $V_{\text{seep}}$ | `trans_loss` | [k](../../../../introduction-1/channels/hyd-sed-lte.cha/k.md) (mm/h) times [len](../../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) times [wd](../../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) times 24 h |
 
 ### Changes from SWAT 2009
 
-The proportional outflow equation is retained from the physics-based routing discussion, where it is numbered 7:2.2.35. The same relation appears as equation 7:2.2.7 in the simplified Bagnold method. SWAT+ first adjusts the daily incoming load for floodplain trapping, wetland diversion, bank erosion, and redeposition of fresh bank material, then applies the outflow ratio to mixed storage at each routing step. [SWAT 2009 theoretical documentation, §7:2.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=486)
+SWAT 2009 gives the proportional outflow relation as equation 7:2.2.35 in its physically based routing and as equation 7:2.2.7 in the simplified Bagnold method. SWAT+ first adjusts the daily incoming load for floodplain deposition, wetland diversion, bank erosion and redeposition of fresh bank material, then applies the outflow ratio to the mixed storage at each routing step.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute Technical Report 406, pp. 458–459. Source of the proportional outflow equation number. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=486)
+The proportional outflow relation and its equation number come from section 7:2.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=486) (Neitsch et al., 2011), pp. 458–459.

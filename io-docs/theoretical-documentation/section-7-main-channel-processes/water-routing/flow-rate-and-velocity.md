@@ -1,93 +1,171 @@
 # Flow Rate and Velocity
 
-A reach rating curve relates water depth to discharge, velocity, storage, and travel time. In steady, uniform open-channel flow, gravity drives the current and friction along the wetted boundary resists it. A deeper flow can carry more water because it has a larger cross section and usually more flow area per metre of wetted boundary.
+In steady, uniform open-channel flow, gravity drives the current and friction along the wetted boundary resists it. A deeper flow carries more water because it has a larger cross section and, usually, more flow area per metre of wetted boundary. That ratio is the hydraulic radius:
 
 $$
 R = \frac{A}{P}
 $$
 
-where $R$ is hydraulic radius (m), $A$ is the cross-sectional area occupied by water (m²), and $P$ is the wetted perimeter along the bed and banks (m).
+where $R$ is the hydraulic radius (m), $A$ is the cross-sectional area occupied by water (m²), and $P$ is the wetted perimeter along the bed and banks (m).
 
-Manning's equation gives the discharge. Dividing discharge by flow area gives the cross-sectional mean velocity.
+Manning's equation gives the discharge:
 
 $$
 Q = \frac{A R^{2/3} S^{1/2}}{n} \qquad \text{7:1.2.1}
 $$
 
-where
+where:
 
-- $Q$ is discharge (m³/s).
-- $A$ is wetted cross-sectional area (m²).
-- $R$ is hydraulic radius (m).
+- $Q$ is the discharge (m³/s).
+- $A$ is the wetted cross-sectional area (m²).
+- $R$ is the hydraulic radius (m).
 - $S$ is the longitudinal slope (m/m), used as the energy slope for uniform flow.
-- $n$ is the Manning roughness coefficient in SI units ($\text{s}\,\text{m}^{-1/3}$).
+- $n$ is the Manning roughness coefficient ($\text{s}\,\text{m}^{-1/3}$).
+
+Dividing discharge by flow area gives the cross-sectional mean velocity:
 
 $$
 v = \frac{R^{2/3} S^{1/2}}{n} \qquad \text{7:1.2.2}
 $$
 
-where $v$ is mean velocity (m/s), $R$ is hydraulic radius (m), $S$ is slope (m/m), and $n$ is Manning roughness ($\text{s}\,\text{m}^{-1/3}$).
+where $v$ is the mean velocity (m/s), $R$ is the hydraulic radius (m), $S$ is the slope (m/m), and $n$ is the Manning roughness ($\text{s}\,\text{m}^{-1/3}$).
 
-At the two in-bank rating points, water volume is the wetted area multiplied by reach length. Rearranging gives the area for a uniform in-bank section.
+For a uniform in-bank section, the volume of water is the wetted area multiplied by the reach length, so the area follows from the volume:
 
 $$
 A = \frac{V}{1000 L} \qquad \text{7:1.2.3}
 $$
 
-where $A$ is wetted cross-sectional area (m²), $V$ is in-bank storage (m³), and $L$ is reach length (km). The factor 1000 converts kilometres to metres.
+where $A$ is the wetted cross-sectional area (m²), $V$ is the in-bank storage (m³), and $L$ is the reach length (km). The factor 1000 converts kilometres to metres.
 
-At each rating point the travel time represents how long water moving at the calculated mean velocity would take to traverse the reach.
+The travel time is how long water moving at the mean velocity takes to traverse the reach:
 
 $$
 T = \frac{L}{3.6 v}
 $$
 
-where $T$ is reach travel time (h), $L$ is reach length (km), and $v$ is mean velocity (m/s). The factor 3.6 converts m/s to km/h.
+where $T$ is the reach travel time (h), $L$ is the reach length (km), and $v$ is the mean velocity (m/s). The factor 3.6 converts m/s to km/h.
 
-The curve uses two in-bank depths, one-tenth of bankfull and bankfull, and two overbank depths, 1.2 and 2 times bankfull. The overbank points combine the channel and floodplain flow areas, with floodplain roughness applied to the combined section. Values between points are interpolated. See [Channel Characteristics](channel-characteristics.md) for the cross-sectional geometry.
+SWAT+ evaluates these relationships at a few depths, two within the banks and two above them, and interpolates between the results. See [Channel Characteristics](channel-characteristics.md) for the cross-sectional geometry at each depth.
 
-The daily mean inflow rate smooths short peaks that matter for sediment movement and [overbank flow](floodplain-exchange.md). The reach peak estimate scales the mean with an area-dependent ratio. All else equal, the area term increases the estimated peak more in a small drainage area than in a large one.
+A daily mean inflow rate smooths short peaks that matter for sediment movement and [overbank flow](floodplain-exchange.md). The daily peak inflow is estimated by scaling the mean with a ratio that depends on drainage area; the area term raises the peak more for a small drainage area than for a large one:
 
 $$
 Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t}
 $$
 
-where
+where:
 
 - $Q_{\text{peak}}$ is the estimated daily peak inflow rate (m³/s).
 - $r_{\text{peak}}$ is a dimensionless reach multiplier.
-- $A_{\text{drain}}$ is the positive contributing drainage area assigned to the reach (km²).
-- $V_{\text{in}}$ is the volume entering the reach before direct channel rainfall and wetland diversion (m³).
-- $\Delta t$ is the daily interval (86,400 s).
+- $A_{\text{drain}}$ is the drainage area of the reach (km²).
+- $V_{\text{in}}$ is the daily volume entering the reach (m³).
+- $\Delta t$ is the length of the day (86,400 s).
 
 ### Source Code Implementation
 
-[`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L76-L107) copies the hydraulic and sediment parameters and applies initialization limits. [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L63) constructs the in-bank points and [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L65-L88) constructs the overbank points. Both use `chs` as the longitudinal slope. At each point, [`qman.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L15-L24) evaluates the Manning form with an exponent of `.6666` and a denominator of `n + .001`. Passing an area of `1.` gives velocity.
-
-The in-bank area and perimeter in [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L49) use different side-slope conventions from the in-bank top width, and the area expression is missing a factor of depth in its side term. Above bankfull, the added cross-sectional area uses the channel bottom width as its base, while the top width expands from the bankfull top width. Overbank storage is computed from top width times excess depth times reach length, plus bankfull channel storage. The stored `surf_area` field multiplies width in metres by length in kilometres without converting the latter. These details affect how the numerical rating points compare with ideal trapezoidal geometry.
-
-[`rcurv_interp_flo.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_flo.f90#L15-L37) looks up hydraulic properties by discharge. [`rcurv_interp_dep.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_dep.f90#L15-L37) uses the same approach with depth, including when initializing storage in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L214-L228). [`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L948-L981) scales entries from the first point below the tabulated range and linearly blends adjacent entries within the range. At or above the last point it scales entries in proportion to the requested discharge or depth relative to that point. Both lookup routines hold travel time at the nearest endpoint outside the tabulated range.
-
-[`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L106) estimates `peakrate` from `ht1%flo` when incoming flow exceeds `1.e-6` m³, using `ob(icmd)%area_ha / 100.` for area in km². It interpolates `rcurv%vel` at the estimated peak and separately recalculates `rttime` as length divided by that velocity with the unit conversion in the travel-time equation. This recalculated time can differ from the time interpolated from the curve. Direct rainfall is added after the peak and velocity calculations.
-
-| Input | How SWAT+ uses it |
+| Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| [`mann`](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md) | In-bank Manning coefficient `chn`. Values below `.01` are raised to `.01` at initialization, before the Manning denominator offset. |
-| [`slp`](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md) | Longitudinal slope at all four points. Values below `1.e-9` become `1.e-6`. |
-| [`len`](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) | Reach length in km for rating-curve storage and travel time. |
-| [`wd`](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) | Bankfull top width for the rating-curve geometry. |
-| [`dp`](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md) | Bankfull depth anchoring all four rating points. |
-| [`side_slp`](../../../introduction-1/channels/hyd-sed-lte.cha/side_slp.md) | Main-channel side-slope input. The rating-curve builder can replace `chss` if the calculated bottom width is nonpositive. |
-| [`fps`](../../../introduction-1/channels/hyd-sed-lte.cha/fps.md) | Controls overbank geometry. Initialization first caps it at `chs` and then replaces values at or below `1.e-6` with `1.e-5`. |
-| [`fpn`](../../../introduction-1/channels/hyd-sed-lte.cha/fpn.md) | Manning coefficient for the entire wetted cross section at the two overbank points. |
-| [`pk_rto`](../../../introduction-1/channels/sed_nut.cha/pk_rto.md) | Reach multiplier applied in the daily peak estimate. |
-| [`adj_pkrt_sed`](../../../introduction-1/basin-1/parameters.bsn/adj_pkrt_sed.md) | Supplies the basin NRCS peak-runoff factor `bsn_prm%prf`. The main-channel peak estimate here uses the reach multiplier. |
+| Hydraulic radius | Direct at each rating-curve point. |
+| 7:1.2.1 Manning discharge | Direct, with exponent 0.6666 and roughness offset by 0.001. |
+| 7:1.2.2 Mean velocity | Direct, using the same function with an area of 1. |
+| 7:1.2.3 Area from volume | Inverted. The code calculates storage from area at the two in-bank points; above bankfull, storage adds a separate floodplain volume. |
+| Travel time | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
+| Intermediate values | Linear interpolation by discharge between the four rating-curve points. |
+| Daily peak inflow | Direct. |
+
+**Manning's equation — direct, with numerical changes.** [qman.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L21) evaluates
+
+$$
+Q_{\text{code}} = \frac{x_1 R^{0.6666} S^{1/2}}{n + 0.001}
+$$
+
+where $x_1$ is the flow area (m²) for discharge or 1 for velocity, and the other symbols are as in equation 7:1.2.1. The exponent 0.6666 truncates 2/3, and the offset 0.001 slightly lowers discharge and velocity; with the minimum roughness of 0.01, it lowers them by about 9%.
+
+```fortran
+      qman = x1 * x2 ** .6666 * Sqrt(x4) / (x3 + .001)
+```
+
+**Rating-curve points — direct.** At each in-bank point, [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L53-L55) evaluates discharge, velocity and travel time with the channel roughness:
+
+```fortran
+        ch_rcurv(i)%elev(i_dep)%flo_rate = Qman(a, rh, sd_ch(i)%chn, sd_ch(i)%chs)
+        ch_rcurv(i)%elev(i_dep)%vel = Qman(1., rh, sd_ch(i)%chn, sd_ch(i)%chs)
+        ch_rcurv(i)%elev(i_dep)%ttime = sd_ch(i)%chl / (3.6 * ch_rcurv(i)%elev(i_dep)%vel)
+```
+
+The two overbank points use the [same expressions](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L85-L87) with the floodplain roughness applied to the whole cross section. All four points use the channel's longitudinal slope. In-bank storage is $1000LA$, the inverse of equation 7:1.2.3; above bankfull, storage is the bankfull channel volume plus a floodplain volume ([Channel Characteristics](channel-characteristics.md)).
+
+**Interpolation — linear by discharge.** [rcurv_interp_flo.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_flo.f90#L16-L39) finds the first point with a larger discharge and interpolates every property between it and the point below:
+
+```fortran
+        do ielev = 1, ch_rcurv(icha)%npts
+          if (flo_rate < ch_rcurv(icha)%elev(ielev)%flo_rate) then
+            if (ielev == 1) then
+              rto = flo_rate / ch_rcurv(icha)%elev(ielev)%flo_rate
+              rcurv = ch_rcurv(icha)%elev(ielev) * rto
+              rcurv%ttime = ch_rcurv(icha)%elev(ielev)%ttime
+              exit
+            end if
+            if (ielev > 1) then
+              rto = (flo_rate - ch_rcurv(icha)%elev(ielev-1)%flo_rate) /     &
+                (ch_rcurv(icha)%elev(ielev)%flo_rate - ch_rcurv(icha)%elev(ielev-1)%flo_rate)
+              call chrc_interp (ch_rcurv(icha)%elev(ielev-1), ch_rcurv(icha)%elev(ielev), rto, rcurv)
+              exit
+            end if
+          end if
+          if (ielev == 4) then
+            rto = 1. + (flo_rate - ch_rcurv(icha)%elev(ielev)%flo_rate) / ch_rcurv(icha)%elev(ielev)%flo_rate
+            rcurv = ch_rcurv(icha)%elev(ielev) * rto
+            !! keep max travel time at max bankfull
+            rcurv%ttime = rcurv%ttime / rto
+            exit
+          end if
+          
+        end do
+```
+
+The [multiplication and interpolation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L948-L981) apply to every property. Below the first point and above the last, all properties, including velocity and depth, scale in proportion to discharge, while travel time is held at the endpoint value. [rcurv_interp_dep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_dep.f90#L16-L39) does the same with depth, for example when [initial channel storage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L219-L228) is set.
+
+**Daily peak and travel time — direct.** When the daily inflow exceeds 10⁻⁶ m³, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L84-L95) estimates the peak rate, interpolates the rating curve at that rate, and recalculates travel time from the interpolated velocity:
+
+```fortran
+      !! peak daily flow rate - m3/s using the Fuller and Peck (1974) equation for peak to mean flow ratio
+      pk_rto = sd_ch(ich)%pk_rto * (1. + 2.66 * (ob(icmd)%area_ha / 100.) ** (-.3))
+      peakrate = pk_rto * ht1%flo / 86400.     !m3/s
+
+      !! interpolate rating curve using peak rate
+      call rcurv_interp_flo (ich, peakrate)
+      
+      !! channel velocity from the interpolated rating curve
+      !! (rating-curve vel avoids the unrealistically high velocities at low flow from continuity Q/A)
+      vel = rcurv%vel
+
+      rttime = sd_ch(ich)%chl / (3.6 * vel)
+```
+
+The recalculated travel time can differ from the travel time interpolated from the curve. Direct rainfall on the channel is added to the inflow [after these calculations](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106), so it does not affect the peak estimate.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Discharge $Q$ | `flo_rate` at each point; `peakrate` at the daily peak | Calculated results |
+| Flow area $A$ and hydraulic radius $R$ | `a`, `rh` | Rating-curve geometry ([Channel Characteristics](channel-characteristics.md)) |
+| Slope $S$ | `sd_ch(i)%chs` | [slp](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md); values below 10⁻⁹ become 10⁻⁶ |
+| Roughness $n$, in bank | `sd_ch(i)%chn` | [mann](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md); values below 0.01 become 0.01 |
+| Roughness $n$, above bankfull | `sd_ch(i)%fpn` | [fpn](../../../introduction-1/channels/hyd-sed-lte.cha/fpn.md) |
+| Mean velocity $v$ | `vel` | Calculated result |
+| Storage $V$ | `vol` | Calculated result |
+| Reach length $L$ | `sd_ch(i)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| Travel time $T$ | `ttime`; `rttime` at the daily peak | Calculated results (h) |
+| Reach multiplier $r_{\text{peak}}$ | `sd_ch(ich)%pk_rto` | [pk_rto](../../../introduction-1/channels/sed_nut.cha/pk_rto.md) in `sed_nut.cha` |
+| Drainage area $A_{\text{drain}}$ | `ob(icmd)%area_ha / 100.` | [area](../../../introduction-1/connectivity/hru.con/area.md) of the channel object in its connectivity file (ha), converted to km² |
+| Daily inflow $V_{\text{in}}$ | `ht1%flo` | Incoming daily hydrograph, including transfers and linked aquifer flow, before direct rainfall (m³); set in [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L128) |
+| Constants | `.6666`, `.001`, `3.6`, `2.66`, `-.3`, `86400.` | Built-in |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 derived flow depth by inverting the channel geometry from stored volume, then evaluated Manning's equation at that depth. SWAT+ retains the Manning relationships and the in-bank volume-to-area relation at the tabulated points. It obtains intermediate hydraulic properties from the four-point rating curve, so the analytical depth inversions from equations 7:1.2.4 and 7:1.2.5 do not describe that lookup.
+SWAT 2009 calculated flow depth by inverting the channel geometry from stored volume (its equations 7:1.2.4 and 7:1.2.5), then evaluated Manning's equation at that depth. SWAT+ keeps Manning's equations and the in-bank volume–area relation, but evaluates them only at the four rating-curve depths and interpolates by discharge between them. SWAT 2009 scaled the mean flow by a single peak rate adjustment factor for sediment routing; the drainage-area term in the peak estimate is new in SWAT+.
 
 ### Related literature
 
-- Chow, V. T. (1959). *Open-Channel Hydraulics*. McGraw-Hill. Background on uniform flow, hydraulic radius, and Manning's equation.
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, section 7:1.2. The earlier formulation for Manning flow and depth. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=460)
+Chow (1959) presents uniform flow, the hydraulic radius and Manning's equation. The earlier formulation is in section 7:1.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=460) (Neitsch et al., 2011).

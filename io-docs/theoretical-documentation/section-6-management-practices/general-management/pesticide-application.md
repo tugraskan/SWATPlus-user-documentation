@@ -56,17 +56,17 @@ On days with at least 2.54 mm of precipitation, wash-off moves a fraction of eac
 
 #### Inputs used in pesticide application and fate
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Scheduled product](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [method](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [rate](../../../introduction-1/landuse-and-management/management.sch/op_data3.md) | Identify the pesticide and application method and supply the nominal rate in kg/ha. |
-| [Decision-table product](../../../introduction-1/decision-tables/lum.dtl/option.md), [method](../../../introduction-1/decision-tables/lum.dtl/fp.md), [rate](../../../introduction-1/decision-tables/lum.dtl/const.md) | Provide the corresponding decision-table inputs. |
-| [Configured pesticides](../../../introduction-1/constituents/constituents.cs/pests.md), [pesticide database](../../../introduction-1/databases/pesticide.pes/README.md) | Identify simulated pesticides and their fate parameters. |
-| [Application efficiency](../../../introduction-1/management-practices/chem_app.ops/app_eff.md), [surface placement fraction](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) | Scale the applied rate and divide the soil deposit between the first two layers. |
-| [Foliar wash-off fraction](../../../introduction-1/databases/pesticide.pes/frac_wash.md), [foliage half-life](../../../introduction-1/databases/pesticide.pes/hl_foliage.md), [soil half-life](../../../introduction-1/databases/pesticide.pes/hl_soil.md) | Control subsequent residue transfer and degradation. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Scheduled product, method, and rate | `op_data1`, `op_data2`, `op_data3` (kg/ha) | Input ([op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
+| Decision-table product, method, and rate | `option`, `fp`, `const` (kg/ha) | Input ([option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md)) |
+| Active pesticide list and properties | `pests`, `pestdb` fate parameters | Input ([pests](../../../introduction-1/constituents/constituents.cs/pests.md), [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md)) |
+| Application efficiency and placement | `chemapp_db%app_eff`, `chemapp_db%surf_frac` | Input ([app_eff](../../../introduction-1/management-practices/chem_app.ops/app_eff.md), [surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
+| Wash-off and half-life parameters | `frac_wash`, `hl_foliage`, `hl_soil` | Input ([frac_wash](../../../introduction-1/databases/pesticide.pes/frac_wash.md), [hl_foliage](../../../introduction-1/databases/pesticide.pes/hl_foliage.md), [hl_soil](../../../introduction-1/databases/pesticide.pes/hl_soil.md)) |
 
 #### Equation-to-code status
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | 6:1.10.1 | Direct | [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L428-L431) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L761-L764) scale the nominal dose by application efficiency. |
 | 6:1.10.2 | Direct | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L42) uses the original report's canopy equation with the sum of current plant leaf area indices. |
@@ -83,6 +83,6 @@ The application method now supplies efficiency and soil placement. Foliage inter
 
 ### Related literature
 
-- **Tier A (primary checked).** Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.10, p. 370, gives the numbered application and cover equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=397)
-- **Tier C (inherited).** Leonard, Knisel and Still (1987), *GLEAMS: Groundwater Loading Effects of Agricultural Management Systems*, is cited by SWAT 2009 for land-phase pesticide transport. It is listed in [References](../../references.md).
-- **Tier E (code-only safeguard).** The cover floor, leaf area guard and nonpositive half-life handling follow the cited source.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.10, p. 370, gives the numbered application and cover equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=397)
+- Leonard, Knisel and Still (1987), *GLEAMS: Groundwater Loading Effects of Agricultural Management Systems*, is cited by SWAT 2009 for land-phase pesticide transport. It is listed in [References](../../references.md).
+- Implementation safeguards: The cover floor, leaf area guard and nonpositive half-life handling follow the cited source.

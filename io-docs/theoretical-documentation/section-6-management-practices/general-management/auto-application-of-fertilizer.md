@@ -50,18 +50,18 @@ The `fert_future` action uses the action object number as a slot index and store
 
 #### Inputs used in automatic application
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Automatic table attachment](../../../introduction-1/landuse-and-management/management.sch/auto_name.md) | Identifies the land-use management table evaluated for the HRU. |
-| [Condition variable](../../../introduction-1/decision-tables/lum.dtl/var.md), [condition object number](../../../introduction-1/decision-tables/lum.dtl/obj_num.md), [limit](../../../introduction-1/decision-tables/lum.dtl/lim_const.md) | Select nitrogen or phosphorus stress, identify the HRU and supply the threshold. Object number zero uses the current HRU. |
-| [Alternative](../../../introduction-1/decision-tables/lum.dtl/alt.md), [action outcome](../../../introduction-1/decision-tables/lum.dtl/outcome.md) | Specify the comparison and which matching alternatives activate the action. |
-| [Action type](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [product](../../../introduction-1/decision-tables/lum.dtl/option.md), [method](../../../introduction-1/decision-tables/lum.dtl/fp.md) | Select the operation, product and chemical application method. |
-| [Application rate](../../../introduction-1/decision-tables/lum.dtl/const.md), [second constant](../../../introduction-1/decision-tables/lum.dtl/const2.md), [action object number](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md) | Supply kg product/ha and an immediate-action count limit or future day of year. For future fertilizer, the action object number identifies the slot. |
-| [Surface fraction](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) | Partitions soil applications between the surface and the next layer. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| HRU decision-table link | `auto_name` on management schedule | Input ([auto_name](../../../introduction-1/landuse-and-management/management.sch/auto_name.md)) |
+| Stress condition selector and threshold | `var`, `obj_num`, `lim_const` | Input ([var](../../../introduction-1/decision-tables/lum.dtl/var.md), [obj_num](../../../introduction-1/decision-tables/lum.dtl/obj_num.md), [lim_const](../../../introduction-1/decision-tables/lum.dtl/lim_const.md)) |
+| Alternative and action activation | `alt`, `outcome` | Input ([alt](../../../introduction-1/decision-tables/lum.dtl/alt.md), [outcome](../../../introduction-1/decision-tables/lum.dtl/outcome.md)) |
+| Action type, product, and method | `act_typ`, `option`, `fp` | Input ([act_typ](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md)) |
+| Application rate and count/date control | `const`, `const2`, `ob_num` | Input ([const](../../../introduction-1/decision-tables/lum.dtl/const.md), [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md), [obj_num](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md)) |
+| Soil placement fraction | `surf_frac` | Input ([surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
 
 #### Equation-to-code status
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Mean nitrogen or phosphorus growth factor and zero-growing-plant branch | Direct | [conditions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L87-L119) averages growing plants and compares zero when none are growing. |
 | Conditional trigger and product rate | Modified | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L420) use matching alternatives and configured rates. The action names are `fertilize` and `manure`, with `n_stress` and `p_stress` conditions. |
@@ -76,5 +76,5 @@ SWAT 2009 forecast crop nitrogen removal, subtracted nitrogen already present in
 
 ### Related literature
 
-- **Tier A (primary checked).** Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.8, pp. 365–368, gives the legacy yield and deficit equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=392)
-- **Tier D (SWAT+ module paper).** Arnold et al. (2018), *Use of Decision Tables to Simulate Management in SWAT+*, section 2.1, describes conditions, alternatives, action outcomes and fertilizer application amounts. The shared reference list lacks this article. [Water 10, 713](https://doi.org/10.3390/w10060713)
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.8, pp. 365–368, gives the legacy yield and deficit equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=392)
+- Arnold et al. (2018), *Use of Decision Tables to Simulate Management in SWAT+*, section 2.1, describes conditions, alternatives, action outcomes and fertilizer application amounts. [Water 10, 713](https://doi.org/10.3390/w10060713)

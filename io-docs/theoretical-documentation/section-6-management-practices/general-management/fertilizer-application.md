@@ -44,15 +44,15 @@ where $W_{\ell}$ is water depth added to layer $\ell$ (mm), $F_{\ell}$ is the dr
 
 #### Inputs used in application
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Schedule product](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [method](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [application rate](../../../introduction-1/landuse-and-management/management.sch/op_data3.md) | Selects the product, chemical application method and event mass per area. |
-| [Decision-table product](../../../introduction-1/decision-tables/lum.dtl/option.md), [method](../../../introduction-1/decision-tables/lum.dtl/fp.md), [application rate](../../../introduction-1/decision-tables/lum.dtl/const.md) | Supplies the same choices for the immediate fertilizer and manure actions. |
-| [Surface fraction](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) | Sets the share assigned to layer 1; the complement goes to layer 2. This is the current counterpart of the historical surface placement input. |
-| [Fertilizer composition](../../../introduction-1/databases/fertilizer.frt/README.md) | Provides mineral and organic N and P fractions and the ammonium fraction of mineral N. [fert_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fert_parm_read.f90#L46-L49) |
-| [Manure catalog](../../../introduction-1/databases/manure_db.frt/README.md), [manure composition](../../../introduction-1/databases/manure_om.frt/README.md) | Supply the product identifier, mineral and organic N and P, ammonium fraction, organic carbon and water. The composition lookup caveat is below. [manure_db_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_db_read.f90#L46-L57), [manure_orgmin_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_orgmin_read.f90#L46-L50) |
-| [Fresh organic fraction](../../../introduction-1/carbon/carbon.bsn/rtof.md) | Supplies the organic partition coefficient. [carbon_bsn_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/carbon_bsn_read.f90#L74) |
-| [Salt composition](../../../introduction-1/databases/salt_fertilizer.frt/README.md), [constituent composition](../../../introduction-1/databases/fertilizer.frt_cs/README.md) | Supply the ion and selenium/boron fractions used by the corresponding addition routines. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Scheduled product, method, and rate | `op_data1`, `op_data2`, `op_data3` | Input ([op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
+| Decision-table product, method, and rate | `option`, `fp`, `const` | Input ([option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md)) |
+| Layer 1 placement fraction $s$ | `chemapp_db%surf_frac` | Input ([surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
+| Fertilizer nutrient fractions | `fertdb` (`fminn`, `fminp`, `fnh3n`, `forgn`, `forgp`) | Input ([fertilizer.frt](../../../introduction-1/databases/fertilizer.frt/README.md)) via [fert_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fert_parm_read.f90#L46-L49) |
+| Manure catalog and composition | `manure_db`, `manure_om` fractions and water | Input ([manure_db.frt](../../../introduction-1/databases/manure_db.frt/README.md), [manure_om.frt](../../../introduction-1/databases/manure_om.frt/README.md)) via [manure_db_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_db_read.f90#L46-L57), [manure_orgmin_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_orgmin_read.f90#L46-L50) |
+| Fresh organic partition coefficient $r$ | `rtof` | Input ([rtof](../../../introduction-1/carbon/carbon.bsn/rtof.md)) via [carbon_bsn_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/carbon_bsn_read.f90#L74) |
+| Salt and generic constituent fractions | `salt_fertilizer`, `fertilizer.frt_cs` ions and trace constituents | Input ([salt_fertilizer.frt](../../../introduction-1/databases/salt_fertilizer.frt/README.md), [fertilizer.frt_cs](../../../introduction-1/databases/fertilizer.frt_cs/README.md)) |
 
 #### Soil, standing water and manure allocation
 
@@ -80,7 +80,7 @@ The [manure allocation](../../../introduction-1/landuse-and-management/manure_al
 
 #### Equation-to-code status
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Layer placement | Direct | [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L73-L78) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L71-L82) use the surface fraction and its complement. |
 | 6:1.7.1, 6:1.7.2, 6:1.7.5 | Direct | Mineral additions use layer-specific application mass in [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L80-L86), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L84-L85) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L167-L171). |
@@ -98,5 +98,5 @@ The mineral equations carry over to each receiving layer. The fixed organic spli
 
 ### Related literature
 
-- **Tier A (primary checked).** Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, sections 6:1.7 and 6:1.9, pp. 362–365 and 368–369. The original report documents the numbered nutrient and bacteria equations and the continuous operation. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=389)
-- **Tier E (code-only safeguard).** The SWAT-C metabolic-fraction bounds follow the two application routines cited above.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, sections 6:1.7 and 6:1.9, pp. 362–365 and 368–369. The original report documents the numbered nutrient and bacteria equations and the continuous operation. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=389)
+- Implementation safeguard: The SWAT-C metabolic-fraction bounds follow the two application routines cited above.

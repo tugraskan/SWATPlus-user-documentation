@@ -77,12 +77,12 @@ The daily biomass balance and state update are in [sep_biozone.f90](https://gith
     biom(j) = biom(j) + rbiom(j)
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Effluent BOD](../../../../introduction-1/databases/septic.sep/bod.md), [septic type](../../../../introduction-1/structural-practices/septic.str/typ.md) | The type selects the database BOD concentration used for the incoming mass. The inflow volume is zero on the pinned input path. |
-| [BOD-to-biomass yield](../../../../introduction-1/structural-practices/septic.str/bod_conv.md), [BOD decay coefficient](../../../../introduction-1/structural-practices/septic.str/bod_decay.md) | Supply the biomass conversion factor and the coefficient that determines the concentration carried by percolation. |
-| [Respiration](../../../../introduction-1/structural-practices/septic.str/resp.md), [mortality](../../../../introduction-1/structural-practices/septic.str/mort.md) | Multiply the current live biomass to give the two daily losses. |
-| [Sloughing coefficient](../../../../introduction-1/structural-practices/septic.str/slough1.md), [sloughing exponent](../../../../introduction-1/structural-practices/septic.str/slough2.md) | Scale the power of biozone percolation depth, which is then multiplied by live biomass. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Effluent BOD concentration $C_{\text{in}}$ | `sepdb(sep(isep)%typ)%bodconcs` (with zero `qin` on input path) | Input ([bod](../../../../introduction-1/databases/septic.sep/bod.md), [typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
+| BOD yield and decay coefficients | `bod_conv` ($\alpha$), `bod_decay` | Input ([bod_conv](../../../../introduction-1/structural-practices/septic.str/bod_conv.md), [bod_decay](../../../../introduction-1/structural-practices/septic.str/bod_decay.md)) |
+| Biomass respiration and mortality rates | `rsp` ($\gamma$), `mrt` ($\phi$) | Input ([resp](../../../../introduction-1/structural-practices/septic.str/resp.md), [mort](../../../../introduction-1/structural-practices/septic.str/mort.md)) |
+| Biomass sloughing parameters | `slg1` ($\eta$), `slg2` ($\delta$) | Input ([slough1](../../../../introduction-1/structural-practices/septic.str/slough1.md), [slough2](../../../../introduction-1/structural-practices/septic.str/slough2.md)) |
 
 #### Equation-to-code status
 
@@ -100,7 +100,7 @@ Equation (1) above retains the original number and expresses the historical bala
 
 ### Related literature
 
-- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theory, chapter 6:4, Eqs. (1)–(4). It is listed in the [theory references](../../../references.md). [TR-406, pp. 395–397](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=422)
-- **Tier A (Primary checked).** Jeong et al. (2011), *Development of Algorithms for Modeling Onsite Wastewater Systems within SWAT*, Eqs. (1)–(2), documents the original SWAT adaptation with a temperature multiplier on growth, respiration, and mortality. This paper is missing from the [theory references](../../../references.md). [Transactions of the ASABE 54(5), 1693–1704](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf#page=3)
-- **Tier C (Inherited).** Siegrist et al. (2005), project WU-HT-00-27, is the underlying model cited in the SWAT 2009 manual and is listed in the [theory references](../../../references.md).
-- **Tier E (Code-only safeguard).** The minimum daily biomass increment comes from the pinned source. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L303-L306)
+- Neitsch et al. (2011), SWAT 2009 theory, chapter 6:4, Eqs. (1)–(4). It is listed in the [theory references](../../../references.md). [TR-406, pp. 395–397](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=422)
+- Jeong et al. (2011), *Development of Algorithms for Modeling Onsite Wastewater Systems within SWAT*, Eqs. (1)–(2), documents the original SWAT adaptation with a temperature multiplier on growth, respiration, and mortality. [Transactions of the ASABE 54(5), 1693–1704](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf#page=3)
+- Siegrist et al. (2005), project WU-HT-00-27, is the underlying model cited in the SWAT 2009 manual and is listed in the [theory references](../../../references.md).
+- Implementation safeguard: The minimum daily biomass increment comes from the pinned source. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L303-L306)

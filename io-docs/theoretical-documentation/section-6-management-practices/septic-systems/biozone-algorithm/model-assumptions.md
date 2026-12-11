@@ -21,14 +21,14 @@ The HRU controller calls the biozone routine only for a nonzero operation flag, 
 
 The soil-water routine has a positive-temperature gate for adding effluent at the biozone layer. The inflow variable `qstemm` is allocated and reset to zero, with no nonzero writer at this commit. The active plaque term reads the database's total suspended solids concentration. The assumptions about grass cover and failure repair are independent of that loading term. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L96-L101) [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224).
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md) | Supplies `thk` in mm for biozone geometry and volume. |
-| [operation](../../../../introduction-1/structural-practices/septic.str/operation.md) and [yr](../../../../introduction-1/structural-practices/septic.str/yr.md) | Supply `opt` and `yr` for the biozone call and septic soil-temperature adjustment. |
-| [tds_conv](../../../../introduction-1/structural-practices/septic.str/tds_conv.md) and [tss](../../../../introduction-1/databases/septic.sep/tss.md) | Supply the plaque conversion factor and suspended solids concentration in the effluent-dependent plaque term. |
-| [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md) | Sets the repair comparison in days. See [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md) for the counter defect. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Biozone thickness | `sep(isep)%thk` (mm; sets `bz_vol`) | Input ([thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md)) |
+| Operation flag and start year | `opt`, `yr` | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
+| Plaque conversion and suspended solids | `tds_conv`, `tss` | Input ([tds_conv](../../../../introduction-1/structural-practices/septic.str/tds_conv.md), [tss](../../../../introduction-1/databases/septic.sep/tss.md)) |
+| Failure repair delay | `sep(isep)%tfail` (days; see [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md)) | Input ([t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
 
-| Equation or behavior | Status | SWAT+ implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Thin biozone | Direct | Thickness is configurable. The historical 2–5 cm describes a typical physical range. [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L27-L29) |
 | Transfer into underlying soil | Direct | The soil-water loop passes percolation into the next layer. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L92-L116) |
@@ -40,10 +40,10 @@ The soil-water routine has a positive-temperature gate for adding effluent at th
 
 ### Changes from SWAT 2009
 
-The historical assumptions describe a loaded drainfield, a freezing cutoff and a saturation-triggered repair clock. At `43ce5456` the soil-water coupling has a zero inflow depth, the freezing gate uses adjusted soil temperature, and a positive repair interval cannot expire through the failure counter.
+The historical assumptions describe a loaded drainfield, a freezing cutoff and a saturation-triggered repair clock. In the current SWAT+ source, the soil-water coupling has a zero inflow depth, the freezing gate uses adjusted soil temperature, and a positive repair interval cannot expire through the failure counter.
 
 ### Related literature
 
-- **Tier A (primary checked)** — Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.1.8. The original SWAT description supplies these assumptions and gives them as prose. Listed in the [references](../../../references.md). [TR-406, p. 402](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=429)
-- **Tier C (inherited)** — Siegrist et al. (2005), report WU-HT-00-27, is credited in SWAT 2009 for the biozone formulation. Listed in the [references](../../../references.md).
-- **Tier E (code-only safeguard)** — The 10 °C soil-temperature adjustment and fixed reaction multiplier are implementation choices described above.
+- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.1.8. The original SWAT description supplies these assumptions and gives them as prose. Listed in the [references](../../../references.md). [TR-406, p. 402](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=429)
+- Siegrist et al. (2005), report WU-HT-00-27, is credited in SWAT 2009 for the biozone formulation. Listed in the [references](../../../references.md).
+- Implementation safeguards: The 10 °C soil-temperature adjustment and fixed reaction multiplier are implementation choices described above.

@@ -19,13 +19,13 @@ The failure test and transition are in [sep_biozone.f90](https://github.com/swat
     endif
 ```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Biozone depth](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thickness](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md) | Inform layer placement. Thickness also sets biozone volume and contributes to saturation capacity. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L108) |
-| [Field capacity coefficient](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [field capacity exponent](../../../../introduction-1/structural-practices/septic.str/fc_exp.md), [biomass density](../../../../introduction-1/structural-practices/septic.str/bm_dens.md) | Scale the field capacity update. Biomass density also converts plaque mass to lost water storage. |
-| [Plaque conversion](../../../../introduction-1/structural-practices/septic.str/tds_conv.md), [effluent suspended solids](../../../../introduction-1/databases/septic.sep/tss.md) | Supply the solids term in the plaque increment, which is multiplied by effluent volume. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224) |
-| [Saturated soil conductivity](../../../../introduction-1/soils/soils.sol/soil_k.md) | Sets the conductivity scale for active biozone drainage. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L78-L84) |
-| [Operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [repair delay](../../../../introduction-1/structural-practices/septic.str/t_fail.md) | Select the active or failing branch and set the threshold for reactivation. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Biozone placement depth and thickness | `z`, `thk` (mm; thickness sets `bz_vol`) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md)) via [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L108) |
+| Field capacity and biomass density parameters | `fc_lin`, `fc_exp`, `bm_dens` | Input ([fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md), [bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md)) |
+| Plaque conversion and suspended solids | `tds_conv`, `tss` (multiplied by effluent volume) | Input ([tds_conv](../../../../introduction-1/structural-practices/septic.str/tds_conv.md), [tss](../../../../introduction-1/databases/septic.sep/tss.md)) via [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224) |
+| Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) via [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L78-L84) |
+| Operation flag and repair delay | `opt`, `t_fail` (days) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) via [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) |
 
 #### Equation-to-code status
 
@@ -45,6 +45,6 @@ The historical algorithm couples live biomass, plaque, and drainage and describe
 
 ### Related literature
 
-- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theory, pp. 396–398, gives the plaque and storage equations. It is listed in the [theory references](../../../references.md). [TR-406, Eqs. (5)–(8)](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=424)
-- **Tier C (Inherited).** Siegrist et al. (2005), project WU-HT-00-27, is the source of the biozone model cited by the manual and is listed in the [theory references](../../../references.md).
-- **Tier E (Code-only safeguard).** The pinned routine bounds the plaque increment and BOD reaction rate. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L219-L224) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L242-L246)
+- Neitsch et al. (2011), SWAT 2009 theory, pp. 396–398, gives the plaque and storage equations. It is listed in the [theory references](../../../references.md). [TR-406, Eqs. (5)–(8)](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=424)
+- Siegrist et al. (2005), project WU-HT-00-27, is the source of the biozone model cited by the manual and is listed in the [theory references](../../../references.md).
+- Implementation safeguards: The pinned routine bounds the plaque increment and BOD reaction rate. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L219-L224) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L242-L246)

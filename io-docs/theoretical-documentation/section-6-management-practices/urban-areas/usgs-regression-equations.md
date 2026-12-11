@@ -51,16 +51,16 @@ For HRUs with a resolved urban land type, [hru_control.f90](https://github.com/s
 
 The daily routine converts predicted suspended solids from kg to metric tons, weights the urban term by `fimp`, and retains the prior sediment and particle loads at weight `1 - fimp`. It assigns all of the regression sediment contribution to silt. The area term inside the regression already uses impervious area, and the additional `fimp` multiplier is a separate load-blending step. For nitrogen and phosphorus, the routine first divides the predicted kg by HRU area in hectares, then blends the urban and prior loads using the same weights. See [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L100-L119).
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Urban land type](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) and [urban loading method](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md) | Resolve the urban record and select `usgs_reg` in the daily routine. |
-| [Impervious fraction](../../../introduction-1/databases/urban.urb/frac_imp.md) | Supplies `fimp` for both impervious predictors and for the urban and pervious weights. |
-| [HRU area](../../../introduction-1/connectivity/hru.con/area.md) | Initializes `hru(j)%km` by dividing hectares by 100 in [hrudb_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L25-L26). The daily nutrient update uses `hru(j)%km * 100.`. |
-| [Precipitation series](../../../introduction-1/climate/pcp.cli-and-precipitation-data-files.md) | Daily precipitation supplied to `w%precip` enters the regression and its threshold. |
-| [Weather station](../../../introduction-1/connectivity/hru.con/wst.md), [weather generator station](../../../introduction-1/climate/weather-sta.cli/wgn.md), and [monthly precipitation](../../../introduction-1/climate/weather-wgn.cli/pcp_ave.md) | Identify the monthly precipitation totals used to choose the regression region. |
-| [Time steps per day](../../../introduction-1/simulation-settings/time.sim/step.md) | One step per day reaches the daily method selector. Multiple steps reach the subdaily build-up/wash-off routine. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Predicted constituent load $Y$ | `Regres(1..4)` (`cod`, `sus_sol`, `tn`, `tp`) | Converted from lb to kg in `regres`; blended into `sedyld`, `silyld`, `surqno3`, `sedorgn`, `sedorgp`, `surqsolp` in `hru_urban` (`cod` unused) |
+| Daily precipitation depth $R_{\text{day}}$ | `w%precip` | Assigned weather station precipitation via [pcp.cli](../../../introduction-1/climate/pcp.cli-and-precipitation-data-files.md) (`> 0.1` mm threshold; mm) |
+| HRU drainage area $A_{\text{HRU}}$ | `hru(j)%km` | [HRU area](../../../introduction-1/connectivity/hru.con/area.md) divided by `100.` in `hrudb_init` ($\text{km}^2$) |
+| Impervious fraction $f_{\text{imp}}$ | `urbdb(ulu)%fimp` | [Impervious fraction](../../../introduction-1/databases/urban.urb/frac_imp.md) in `urban.urb` (`2.589` $\text{km}^2/\text{mi}^2$ divisor in `regres`) |
+| Regression coefficients $\beta_0$–$\beta_4$ | `beta(1..5, ii)` | Built-in regional regression arrays in `regres` chosen via [wst](../../../introduction-1/connectivity/hru.con/wst.md), [wgn](../../../introduction-1/climate/weather-sta.cli/wgn.md), [pcp_ave](../../../introduction-1/climate/weather-wgn.cli/pcp_ave.md) |
+| Urban dispatch & time step | `urb_ro`, `urb_ro-1`, `time%step` | [`urb_ro`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md), [`urb_ro-1`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md), [`step`](../../../introduction-1/simulation-settings/time.sim/step.md) |
 
-| Equation or behavior | Status | SWAT+ at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | 6:3.3.1, load regression | Modified | [regres.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/regres.f90#L77-L82) retains the power-law form and uses 2.589 km²/mi² in place of 2.59. |
 | Precipitation-region selection | Direct | [cli_initwgn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L303-L310) assigns exactly 508 mm/year to region II and exactly 1,016 mm/year to region III. |
@@ -77,7 +77,7 @@ SWAT+ selects the coefficient region through the HRU's weather generator and use
 
 ### Related literature
 
-- **Tier A (Primary checked)** Driver and Tasker (1988), USGS Open-File Report 88-191. Equation 3 and Table 3 give the back-transformed, bias-corrected form and selected storm-load coefficients. The report's predictor is total contributing drainage area in square miles. SWAT substituted impervious HRU area for that predictor. [USGS report](https://pubs.usgs.gov/of/1988/0191/report.pdf)
-- **Tier B (Secondary checked)** Neitsch et al. (2011), SWAT 2009 Theoretical Documentation, pp. 385-386. Equation 6:3.3.1 and Table 6:3-3 document the SWAT adaptation. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=412)
-- **Tier C (Inherited)** Northern Virginia Planning District Commission (1979), cited by SWAT 2009 for the nitrogen and phosphorus splits. [Theory references](../../references.md)
-- **Tier E (Code-only safeguard)** The paired 0.1 mm thresholds come from the pinned daily branch.
+- Driver and Tasker (1988), USGS Open-File Report 88-191: Equation 3 and Table 3 give the back-transformed, bias-corrected form and selected storm-load coefficients ([USGS report](https://pubs.usgs.gov/of/1988/0191/report.pdf)).
+- Neitsch et al. (2011), SWAT 2009 Theoretical Documentation, pp. 385–386: Equation 6:3.3.1 and Table 6:3-3 document the SWAT adaptation ([TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=412)).
+- Northern Virginia Planning District Commission (1979), cited by SWAT 2009 for the nitrogen and phosphorus splits ([theory references](../../references.md)).
+- The paired `0.1` mm thresholds reflect runoff-activation checks in the daily SWAT+ branch.

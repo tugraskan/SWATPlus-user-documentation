@@ -49,7 +49,7 @@ The first subdaily sweep check runs inside each interval that fails either wash-
           end if
 ```
 
-[hru_urbanhr.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urbanhr.f90#L147-L162) repeats the date or heat-unit check after the interval loop when daily HRU surface runoff is strictly below 0.1 mm. On an otherwise wet day, the in-loop check can still be reached during intervals at or below 0.025 mm/h. The two checks use a day-of-year trigger `isweep` or a heat-unit trigger `phusw`. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L92-L93) initializes both to zero, and a source-wide search found no later assignments to either trigger. The scheduled `swep` operation sets factors but never activates those triggers. **This disconnected scheduling path is a suspected bug in 43ce5456.**
+[hru_urbanhr.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urbanhr.f90#L147-L162) repeats the date or heat-unit check after the interval loop when daily HRU surface runoff is strictly below 0.1 mm. On an otherwise wet day, the in-loop check can still be reached during intervals at or below 0.025 mm/h. The two checks use a day-of-year trigger `isweep` or a heat-unit trigger `phusw`. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L92-L93) initializes both to zero, and a source-wide search found no later assignments to either trigger. The scheduled `swep` operation sets factors but never activates those triggers (**disconnected scheduling path, suspected bug**).
 
 #### Solids remaining after a sweep
 
@@ -69,18 +69,18 @@ The first subdaily sweep check runs inside each interval that fails either wash-
       twash(j) = urbdb(ulu)%thalf * dirt / (urbdb(ulu)%dirtmx - dirt)
 ```
 
-[hru_sweep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_sweep.f90#L26-L35) imports `sweepeff` from the HRU module and declares a separate local `fr_curb` initialized to zero. The scheduled curb fraction is assigned to a local variable in [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L478-L482). The zero in the sweep routine makes the multiplier unity if a call is reached with finite inputs. The small-residual cutoff and the age conversion still execute. **The unused curb-fraction input is a separate suspected bug in 43ce5456.**
+[hru_sweep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_sweep.f90#L26-L35) imports `sweepeff` from the HRU module and declares a separate local `fr_curb` initialized to zero. The scheduled curb fraction is assigned to a local variable in [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L478-L482). The zero in the sweep routine makes the multiplier unity if a call is reached with finite inputs. The small-residual cutoff and the age conversion still execute (**unused curb-fraction input, suspected bug**).
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [Operation type](../../../../introduction-1/landuse-and-management/management.sch/op_typ.md) and [operation name](../../../../introduction-1/landuse-and-management/management.sch/op_data1.md) | Select `swep` and resolve its named [sweep operation record](../../../../introduction-1/management-practices/sweep.ops/name_sweep.md). |
-| [Month](../../../../introduction-1/landuse-and-management/management.sch/mon.md), [day](../../../../introduction-1/landuse-and-management/management.sch/day.md), and [heat-unit threshold](../../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) | Determine when the management schedule dispatches the operation. The urban sweep checks use separate trigger arrays. |
-| [Removal efficiency](../../../../introduction-1/management-practices/sweep.ops/swp_eff.md) | Supplies `sweepeff` through the scheduled operation. |
-| [Available curb fraction](../../../../introduction-1/management-practices/sweep.ops/frac_curb.md) | Read from the named record and stored locally in the scheduler. The sweep calculation uses its own zero-initialized variable. |
-| [Maximum solids](../../../../introduction-1/databases/urban.urb/dirt_max.md) and [half-maximum time](../../../../introduction-1/databases/urban.urb/t_halfmax.md) | Supply `dirtmx` and `thalf` to reconstruct deposited solids and update the effective age. |
-| [Urban land type](../../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) and [time steps per day](../../../../introduction-1/simulation-settings/time.sim/step.md) | A resolved urban record and multiple steps per day select the subdaily path that contains the sweep checks. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Solids before & after sweeping $S_{\text{before}}, S_{\text{after}}$ | `dirt` before/after `dirt * (1. - fr_curb * sweepeff)` | Computed in `hru_sweep` from `dirtmx`, `thalf`, and `twash` (kg per curb km) |
+| Available curb fraction $f_{\text{av}}$ | Local `fr_curb = 0.` in `hru_sweep` | [`frac_curb`](../../../../introduction-1/management-practices/sweep.ops/frac_curb.md) read in `mgt_sched`, shadowed by zero local in `hru_sweep` |
+| Solids removal efficiency $e_{\text{r}}$ | `sweepeff` (`sweepop%eff`) | [`swp_eff`](../../../../introduction-1/management-practices/sweep.ops/swp_eff.md) in `sweep.ops` via `mgt_sched` |
+| Scheduled sweep & timing | `op_typ = "swep"`, `op_data1`, `mon`, `day`, `hu_sch` | [`op_typ`](../../../../introduction-1/landuse-and-management/management.sch/op_typ.md), [`op_data1`](../../../../introduction-1/landuse-and-management/management.sch/op_data1.md) -> [`name_sweep`](../../../../introduction-1/management-practices/sweep.ops/name_sweep.md), [`mon`](../../../../introduction-1/landuse-and-management/management.sch/mon.md), [`day`](../../../../introduction-1/landuse-and-management/management.sch/day.md), [`hu_sch`](../../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) |
+| Max solids & half-time | `urbdb(ulu)%dirtmx`, `%thalf` | [`dirt_max`](../../../../introduction-1/databases/urban.urb/dirt_max.md) and [`t_halfmax`](../../../../introduction-1/databases/urban.urb/t_halfmax.md) in `urban.urb` (kg/curb km, d) |
+| Urban dispatch & time step | `urb_ro`, `time%step` | [`urb_ro`](../../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) and [`step`](../../../../introduction-1/simulation-settings/time.sim/step.md) (`step > 1` reaches `hru_urbanhr`) |
 
-| Equation or behavior | Status | SWAT+ at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | 6:3.4.4, swept solids | Modified | [hru_sweep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_sweep.f90#L40-L50) retains the equation, but the local availability factor in [hru_sweep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_sweep.f90#L26-L35) is zero. Suspected bug. |
 | Effective age after sweeping | Direct | [hru_sweep.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_sweep.f90#L48-L50) inverts the build-up equation to represent the solids remaining. |
@@ -95,6 +95,6 @@ The SWAT 2009 manual describes sweeping on days with surface runoff below 0.1 mm
 
 ### Related literature
 
-- **Tier B (Secondary checked)** Neitsch et al. (2011), SWAT 2009 Theoretical Documentation, pp. 389-390, gives equation 6:3.4.4 and example efficiencies. The USACE HEC-HMS technical reference reproduces the removal equation. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=416) and [HEC-HMS build-up/wash-off](https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/erosion-and-sediment-transport-under-construction/erosion-methods/build-up-wash-off)
-- **Tier C (Inherited)** Huber and Dickinson (1988) is the source credited by SWAT 2009 for the sweeping model. Pitt (1979) is cited for removal efficiencies, and U.S. EPA (1983) for the observed effects of sweeping frequency. [Theory references](../../../references.md)
-- **Tier E (Code-only safeguard)** The pinned routine applies the small-residual cutoff described above.
+- Neitsch et al. (2011), SWAT 2009 Theoretical Documentation, pp. 389–390, gives equation 6:3.4.4 and example efficiencies ([TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=416); also reproduced in [HEC-HMS build-up/wash-off](https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/erosion-and-sediment-transport-under-construction/erosion-methods/build-up-wash-off)).
+- Huber and Dickinson (1988) is credited by SWAT 2009 for the sweeping formulation; Pitt (1979) and U.S. EPA (1983) are cited for removal efficiencies and sweeping frequency ([theory references](../../../references.md)).
+- The `1.e-6` kg/curb-km small-residual cutoff reflects a numerical safeguard in `hru_sweep`.

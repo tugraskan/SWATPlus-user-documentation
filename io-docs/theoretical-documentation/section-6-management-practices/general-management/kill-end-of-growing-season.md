@@ -24,12 +24,12 @@ The operation ends growth for the selected plants and clears their current canop
 
 In [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md), [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L71) runs the current operation on a matching month and day or when a positive threshold is strictly exceeded. The heat-unit comparison uses the selected plant’s accumulated fraction while it is growing and the HRU base fraction otherwise. The plant slot defaults to the first when no slot is resolved. For [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190) evaluates conditions, and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109) runs an action when a satisfied alternative enables it. Scheduled `kill` requires a growing crop that matches the specified plant or `all`, and sets `days_kill` to one before the call in [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L244-L250). Automatic `kill` matches plants by name or `all` without testing growth status, sets `days_kill` to one before plant selection, and records the last matched crop. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L602-L613)
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`op_typ`](../../../introduction-1/landuse-and-management/management.sch/op_typ.md), [`mon`](../../../introduction-1/landuse-and-management/management.sch/mon.md), [`day`](../../../introduction-1/landuse-and-management/management.sch/day.md), [`hu_sch`](../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) | Select `kill` and schedule it by date or heat-unit threshold. |
-| [`op_data1`](../../../introduction-1/landuse-and-management/management.sch/op_data1.md) | Name the plant to kill or select `all`. |
-| [`act_typ`](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [`option`](../../../introduction-1/decision-tables/lum.dtl/option.md), [`const2`](../../../introduction-1/decision-tables/lum.dtl/const2.md) | Select the `kill` action, target a plant or `all`, and set the action-count threshold (tested as count less than or equal to the truncated value). |
-| [`rt_depco`](../../../introduction-1/databases/plants.plt/rt_depco.md), [`dp`](../../../introduction-1/soils/soils.sol/dp.md) | Indirect inputs. Root growth uses the depth-rate coefficient for the nonannual branch. Soil layer depths help determine the root fractions used by kill. [pl_root_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_root_gro.f90#L22-L35), [pl_rootfr.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_rootfr.f90#L50-L74) |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Scheduled kill timing | `op_typ` (`kill`), `mon`, `day`, `hu_sch` | Input ([`op_typ`](../../../introduction-1/landuse-and-management/management.sch/op_typ.md), [`mon`](../../../introduction-1/landuse-and-management/management.sch/mon.md), [`day`](../../../introduction-1/landuse-and-management/management.sch/day.md), [`hu_sch`](../../../introduction-1/landuse-and-management/management.sch/hu_sch.md)) |
+| Target plant selector | `op_data1` (plant name or `all`) | Input ([`op_data1`](../../../introduction-1/landuse-and-management/management.sch/op_data1.md)) |
+| Decision-table kill action | `act_typ` (`kill`), `option` (plant/`all`), `const2` | Input ([`act_typ`](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [`option`](../../../introduction-1/decision-tables/lum.dtl/option.md), [`const2`](../../../introduction-1/decision-tables/lum.dtl/const2.md)) |
+| Root depth-rate and soil layer depths | `rt_depco`, `soil%phys%d` (`rtfr`) | Input ([`rt_depco`](../../../introduction-1/databases/plants.plt/rt_depco.md), [`dp`](../../../introduction-1/soils/soils.sol/dp.md)) via [pl_root_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_root_gro.f90#L22-L35), [pl_rootfr.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_rootfr.f90#L50-L74) |
 
 #### Residue and plant state
 
@@ -57,7 +57,7 @@ In [management.sch](../../../introduction-1/landuse-and-management/management.sc
       pcom(j)%plcur(ipl)%curyr_mat = 1
 ```
 
-| Equation or behavior | Status | SWAT+ implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | Surface residue addition | Direct | [mgt_killop.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_killop.f90#L31-L38) adds the standing aboveground record to the plant's residue pool and recomputes the community total. |
 | Layered root residue addition | Direct | [mgt_killop.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_killop.f90#L28-L44) uses the root fraction for each layer to route root dry mass, C, N, and P to belowground residue. Organic mass scaling applies a trace cutoff of $10^{-30}$ per component. [organic_mineral_mass_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L387-L394), [organic_mineral_mass_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L488-L496) |
@@ -74,4 +74,4 @@ Both versions terminate growth and convert plant material to residue. SWAT+ dist
 
 ### Related literature
 
-**Tier A (original model documentation).** Neitsch et al. (2011), §6:1.5, describes termination and residue return in prose. [References](../../references.md) · [TR-406, p. 360](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=387).
+Neitsch et al. (2011), §6:1.5, describes termination and residue return in prose. [References](../../references.md) · [TR-406, p. 360](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=387).

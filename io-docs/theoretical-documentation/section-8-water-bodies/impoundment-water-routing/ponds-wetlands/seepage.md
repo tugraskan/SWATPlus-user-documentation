@@ -3,7 +3,7 @@
 Standing water can infiltrate through the bed of a pond, wetland, or rice paddy into the soil below. In the conductivity-based calculation, the bed's effective saturated hydraulic conductivity sets the potential depth of drainage under a unit hydraulic gradient. Water can pass through the bed faster when conductivity is higher or when more of the bed is wetted.
 
 $$
-V_{\text{pot}} = 240 K_{\text{bed}} SA \qquad \text{8:1.2.10}
+V_{\text{pot}} = 240 K_{\text{bed}} SA
 $$
 
 where $V_{\text{pot}}$ is potential seepage volume over one day ($\text{m}^3$), $K_{\text{bed}}$ is effective saturated bed hydraulic conductivity ($\text{mm h}^{-1}$), and $SA$ is the wetted surface area ($\text{ha}$), used as a proxy for bed area. The factor of 240 combines 24 hours in the daily step with 10 cubic metres per millimetre over one hectare. For a paddy the wetted area is taken as the full hydrologic response unit. For other wetlands it varies with storage.
@@ -19,8 +19,8 @@ where $V_{\text{seep}}$ is daily seepage after the soil acceptance check ($\text
 $$
 f_{\text{seep}} =
 \begin{cases}
-V_{\text{seep}}/V_{\text{before}}, & V_{\text{before}} > 0.01\,\text{m}^3,\\
-0, & V_{\text{before}} \le 0.01\,\text{m}^3.
+V_{\text{seep}}/V_{\text{before}}, & V_{\text{before}} > 0,\\
+0, & V_{\text{before}} = 0.
 \end{cases}
 $$
 
@@ -47,23 +47,78 @@ Inflow from each cell is limited by its available groundwater storage and is add
 
 ### Source Code Implementation
 
-[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L105) initializes `wsa1` as `10 * hru(j)%area_ha` and adds precipitation and irrigation using that full area. For wetland hydrology names other than `'paddy'`, it computes `wet_wat_d(j)%area_ha` from the full area times `wet_fr`, bounded from `0.01` to `1.`. The `'paddy'` name retains the full area. The conductivity branch caps `hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.` against standing storage before release is calculated in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L168-L193).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Potential bed seepage | $V_{\text{pot}} = 240 K_{\text{bed}} SA$ | **Exact match** when `gwflow == 0` (`hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.`) |
+| Net seepage after soil check | $V_{\text{seep}} = \max(0, \min(V_{\text{pond}}, V_{\text{pot}}) - 10 A_{\text{HRU}} D_{\text{rej}})$ | **Exact match in `wetland_control`** when proposed seepage depth exceeds `0.1` mm (`swst(20)` temporary check) |
+| Seepage mass transfer fraction | $f_{\text{seep}} = V_{\text{seep}} / V_{\text{before}}$ ($V_{\text{before}} > 0$) | **Guarded by `0.01` m³ floor** (`wet_wat_d(j)%seep + wet(j)%flo > 0.01` in `wetland_control`) |
+| Darcy groundwater exchange | $Q = K_{\text{bed,day}} A_{\text{cell}} (H_{\text{wet}} - H_{\text{gw}}) / B$ | **Active when `bsn_cc%gwflow == 1` and `gw_wet_flag == 1`** in `gwflow_wetland` |
 
-[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L99-L106) calls `gwflow_wetland(j)` when `bsn_cc%gwflow == 1`. [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L37-L89) requires `gw_wet_flag == 1` and connected cells for exchange. It distributes the wetted area by cell overlap fraction and books inflow as an aquifer withdrawal. [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L101-L149) adds nitrate and soluble phosphorus to the wetland on inflow when solute transport is enabled. It adds water to the wetland and returns the capped outward volume for soil infiltration. When the exchange flag is off, seepage retains its stored value and the bed-conductivity branch is skipped.
+[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L99) initializes `wsa1` as `10 * hru(j)%area_ha`, adds precipitation and irrigation, and computes `wet_wat_d(j)%area_ha` (using bounded `wet_fr` when `hyd /= 'paddy'`, or full HRU area for `'paddy'`). [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L100-L106) selects either `gwflow_wetland` or the storage-capped conductivity estimate before release is calculated ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L168-L193)):
 
-[`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_read.f90#L1164-L1171) initializes bed thickness to `0.25` m. [`wet_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L73-L97) stores overrides from `gwflow.wetland` by HRU index. [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L37-L42) sets `ires` from the wetland database pointer, and [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L64-L83) and [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L126-L131) use `wet_thick(ires)`. An override can therefore affect a different wetland or be missed. For a nonpositive thickness the outward branch uses `0.10` m. The inflow branch divides by the stored thickness without that safeguard.
+```fortran
+        if(bsn_cc%gwflow == 1) then !rtb gwflow
+          call gwflow_wetland(j)
+        else !original seepage calculations
+          !! infiltration of the standing water to the topsoil layer. 
+          !! Any excess infiltration volume estimated here is reverted (back to waterbody) in swr_satexcess.
+          wet_wat_d(j)%seep = min(wet(j)%flo, hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.) !m3   
+        end if !check for gwflow
+```
 
-[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L108-L139) applies the soil acceptance check to both estimates using temporary layer storage `swst`. In the upward pass, `volex` is left unchanged when the receiving layer stays below or at saturation. Excess already absorbed by that layer can be carried further upward and counted as rejection. The temporary array is declared as `swst(20)` in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L45-L52), so this check can access it out of bounds for profiles with more than 20 model layers. Once the estimate is deducted from storage, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L141-L165) apportions nitrate, ammonium, soluble phosphorus, organic nitrogen, and sediment-associated phosphorus to the top soil layer. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L344-L360) supplies `hru(j)%water_seep` as `inflpcp` and calls soil water routing. During that routing, [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L111) can return further excess to storage or send it to outflow when the weir height is below `0.001` m. It adjusts the HRU seepage depth while leaving the earlier wetland seepage volume in place.
+[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L108-L139) applies the two-pass soil acceptance check using `swst(20)` (which assumes at most 20 soil layers, and leaves `volex` unchanged when a receiving layer remains below or at saturation during the upward pass). [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L134-L146) finalizes `wet_wat_d(j)%seep`, deducts it from `wet(j)%flo`, sets `hru(j)%water_seep`, and computes `seep_rto` above `0.01` m³:
 
-The groundwater inflow water budget records a withdrawal, but the solute budget stores the transferred mass with a positive sign in [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L103-L122). [`gwflow_simulate.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_simulate.f90#L282-L299) adds that term to the cell source total, and [`gwflow_solute.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_solute.f90#L98-L117) adds the total in the cell mass update. With heat transport on, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L89-L99) computes the heat withdrawal using the cell's available volume rather than the volume transferred.
+```fortran
+          wet_wat_d(j)%seep = max(0., wet_wat_d(j)%seep - volex * wsa1) !m3
+        endif               
+                
+        wet(j)%flo = wet(j)%flo - wet_wat_d(j)%seep
+        !wet_wat_d(j)%area_ha = hru(j)%area_ha 
+        hru(j)%water_seep = wet_wat_d(j)%seep / wsa1   !mm=m3/(10*ha)
+      
+        ! calculate dissolved nutrient infiltration Jaehak 2022
+        if (wet_wat_d(j)%seep + wet(j)%flo > 0.01)then
+          seep_rto = wet_wat_d(j)%seep / (wet_wat_d(j)%seep + wet(j)%flo)
+        else 
+          seep_rto = 0.
+        endif
+```
 
-On dry days, the ponding branch leaves `wet_wat_d(j)%seep` unchanged. [`wetland_output.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_output.f90#L19-L34) can carry that value forward in the wetland output, even though the HRU seepage depth is reset in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L83).
+[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L147-L165) apportions nitrate, ammonium, soluble phosphorus, organic nitrogen, and sediment-associated phosphorus to the top soil layer. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L344-L360) passes `hru(j)%water_seep` as `inflpcp` to soil routing, where [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L111) can return further saturation excess to ponded storage or runoff while leaving `wet_wat_d(j)%seep` unchanged. On dry days (`wet(j)%flo <= 0.`), `wet_wat_d(j)%seep` is never reset in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L83), so [`wetland_output.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_output.f90#L19-L34) can report stale values.
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`k`](../../../../introduction-1/wetlands/hydrology.wet/k.md) | Provides the initial bed conductivity `hru(j)%wet_hc` in [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L127-L134). For nonpositive entries, [`wet_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L53-L63) uses first-layer conductivity from the soil array at the hydrology row index. Puddling can replace `wet_hc` through [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L965-L974) or [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L592-L600). |
-| [`gwflow`](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) | Selects the cell exchange routine at `1`. Exchange requires its own wetland flag. With the basin switch off, the bed-conductivity estimate is used. |
-| [`hru_frac`](../../../../introduction-1/wetlands/hydrology.wet/hru_frac.md) | Read into `frac` in [`wet_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L53-L58) and declared in [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L82-L96). It is unused in the seepage calculation. The wetted area comes from the storage-area relation or full paddy area. |
+When `bsn_cc%gwflow == 1` and `gw_wet_flag == 1`, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L65-L73) computes bed conductivity and cell-level groundwater inflow by Darcy's law:
+
+```fortran
+            wet_k = hru(hru_id)%wet_hc * 24 / 1000. !mm/hr --> m/day
+            wet_area = hru_cells_fract(hru_id,icell) * (wet_wat_d(hru_id)%area_ha * 10000.) !m2
+
+            !compute groundwater inflow to wetland, if water table > wetland stage (Darcy's law)
+            gw_inflow = 0.
+            if(wt > wet_stage) then !groundwater inflow to wetland
+
+              gw_inflow = wet_area * wet_k * ((wt-wet_stage)/wet_thick(ires)) !m3/day
+              !check against available groundwater storage (m3) in the grid cell
+```
+
+[`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_read.f90#L1164-L1171) initializes `wet_thick` to `0.25` m, while [`wet_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L73-L97) stores `gwflow.wetland` overrides by HRU index; because [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L37-L42) and [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L126-L131) index `wet_thick(ires)` by database pointer `ires` (and only apply the `0.10` m nonpositive guard in the outward branch), an override can miss or hit the wrong wetland. In [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L103-L122), groundwater inflow books a negative water sink in `gw_hyd_ss` but adds positive `solmass(s)` into `gwsol_ss%solute(s)%wetl`, which [`gwflow_simulate.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_simulate.f90#L282-L299) and [`gwflow_solute.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_solute.f90#L98-L117) then add to cell solute mass instead of removing it. With heat transport active, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L92-L99) computes heat flux using `gwvol_avail` rather than `gw_inflow`.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Potential bed seepage $V_{\text{pot}}$ | `hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.` | Conductivity branch in `wetland_control` ($\text{m}^3$) |
+| Saturated bed conductivity $K_{\text{bed}}$ | `hru(j)%wet_hc` | [k](../../../../introduction-1/wetlands/hydrology.wet/k.md) via `wet_initial` (or `actions` / `mgt_sched` puddling; $\text{mm h}^{-1}$) |
+| Wetted surface area $SA$ | `wet_wat_d(j)%area_ha` | Bounded quadratic area for non-paddies, full HRU for `'paddy'` (ha) |
+| Net seepage volume $V_{\text{seep}}$ | `wet_wat_d(j)%seep` | Capped potential/gwflow seepage after upward `swst` rejection ($\text{m}^3$) |
+| Pre-seepage storage $V_{\text{pond}}$ | `wet(j)%flo` | Active ponded volume before seepage deduction ($\text{m}^3$) |
+| HRU area $A_{\text{HRU}}$ | `hru(j)%area_ha` | [hru-data.hru](../../../../introduction-1/hydrologic-response-units/hru-data.hru/README.md) via `wsa1 = hru(j)%area_ha * 10.` (ha) |
+| Rejected soil depth $D_{\text{rej}}$ | `volex` | Upward saturation-excess depth returned in `wetland_control` (mm) |
+| Mass transfer fraction $f_{\text{seep}}$ | `seep_rto` | Ratio `wet_wat_d%seep / (wet_wat_d%seep + wet%flo)` when sum `> 0.01` |
+| Standing volume before deduction $V_{\text{before}}$ | `wet_wat_d(j)%seep + wet(j)%flo` | Total wetland storage before seepage subtraction ($\text{m}^3$) |
+| Darcy cell exchange $Q$ | `gw_inflow` or `wet_seep` component | Head-driven rate in `gwflow_wetland` when [gwflow](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) `== 1` ($\text{m}^3\,\text{d}^{-1}$) |
+| Daily bed conductivity $K_{\text{bed,day}}$ | `wet_k` | `hru(hru_id)%wet_hc * 24 / 1000.` ($\text{m}\,\text{d}^{-1}$) |
+| Overlapping cell wetted area $A_{\text{cell}}$ | `wet_area` | `hru_cells_fract * wet_wat_d%area_ha * 10000.` ($\text{m}^2$) |
+| Wetland stage & cell head $H_{\text{wet}}, H_{\text{gw}}$ | `wet_stage`, `wt` | HRU elevation + depth (`wet_stage`) and `gwflow` cell head (m) |
+| Effective bed thickness $B$ | `wet_thick(ires)` | Default `0.25` m in `gwflow_read`; `0.10` m fallback for outward seepage (`ires` mismatch vs HRU read) |
+| HRU drainage fraction | `wet_hyd%frac` | [hru_frac](../../../../introduction-1/wetlands/hydrology.wet/hru_frac.md) parsed by `wet_read_hyd` but unused in seepage |
 
 ### Changes from SWAT 2009
 

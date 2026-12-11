@@ -15,7 +15,7 @@ Table 7:1-4 gives example hydraulic conductivities for bed materials (after Lane
 The daily reach calculation represents the infiltrating surface as a rectangle with the reach length and bankfull top width. The effective conductivity gives a depth of water lost per hour. Multiplying by a full day's duration and by the representative area gives the potential loss.
 
 $$
-V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t
+V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t \qquad \text{7:1.5.1}
 $$
 
 where:
@@ -29,7 +29,7 @@ where:
 The length conversion from kilometres to metres cancels the infiltration-depth conversion from millimetres to metres. Available water then limits the actual loss.
 
 $$
-V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}})
+V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{7:1.5.2}
 $$
 
 where $V_{\text{seep}}$ is the actual transmission loss over one day ($\text{m}^3$), $V_{\text{avail}}$ is the water remaining in the main channel after outflow routing ($\text{m}^3$), and $V_{\text{pot}}$ is the potential daily loss ($\text{m}^3$).
@@ -40,8 +40,8 @@ The cap lets the channel empty before the full potential loss is met. Seepage re
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Potential loss $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
-| Availability cap $V_{\text{seep}}$ | Direct. Limits the loss to main-channel storage. |
+| 7:1.5.1 Potential loss $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
+| 7:1.5.2 Availability cap $V_{\text{seep}}$ | Direct. Limits the loss to main-channel storage. |
 | Gridded groundwater switch | Reporting only. The storage deduction still happens, but the reported seepage is zeroed. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies the loss after the routing loop and only when main-channel storage exceeds 1.e-6 m³. A preceding line based on the wetted perimeter is immediately overwritten by the bankfull-width line, so the perimeter never enters the result. The loss is capped at available storage, and the whole storage hydrograph (water, sediment and dissolved constituents) is scaled by the remaining fraction.
@@ -115,7 +115,7 @@ The routine has no check that the conductivity is positive, so a zero value give
 The SWAT 2009 theory used flow travel time and the wetted perimeter, which measures contact with the bed and submerged banks. [Neitsch et al. (2011), §7:1.5](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=466)
 
 $$
-V_{\text{2009}} = K_{\text{ch}} T P_{\text{ch}} L \qquad \text{7:1.5.1}
+V_{\text{2009}} = K_{\text{ch}} T P_{\text{ch}} L
 $$
 
 where:

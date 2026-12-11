@@ -5,7 +5,7 @@ SWAT+ evaluates potential channel-bed incision whenever the bed slope exceeds $1
 For positive median bed grain size, the critical velocity increases with the square root of grain diameter:
 
 $$
-v_{\text{cr,bed}} = (0.293\,\text{m/s}) \sqrt{\frac{d_{50}}{1\,\text{mm}}}
+v_{\text{cr,bed}} = (0.293\,\text{m/s}) \sqrt{\frac{d_{50}}{1\,\text{mm}}} \qquad \text{7:2.3.1}
 $$
 
 where $v_{\text{cr,bed}}$ is bed critical velocity ($\text{m/s}$) and $d_{50}$ is median bed grain diameter ($\text{mm}$).
@@ -13,13 +13,13 @@ where $v_{\text{cr,bed}}$ is bed critical velocity ($\text{m/s}$) and $d_{50}$ i
 When channel slope exceeds $10^{-6}\,\text{m/m}$ and the peak rating-curve velocity (see [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)) exceeds $v_{\text{cr,bed}}$, potential daily incision depth and eroded bed mass are:
 
 $$
-D_{\text{bed}} = (10^{-4}\,\text{m}) \left(\frac{v}{v_{\text{cr,bed}}}\right)^{\beta}
+D_{\text{bed}} = (10^{-4}\,\text{m}) \left(\frac{v}{v_{\text{cr,bed}}}\right)^{\beta} \qquad \text{7:2.3.2}
 $$
 
 where $D_{\text{bed}}$ is potential daily incision depth ($\text{m}$), $v$ is rating-curve velocity at peak discharge ($\text{m/s}$), $v_{\text{cr,bed}}$ is bed critical velocity ($\text{m/s}$), and $\beta$ is a dimensionless bed-erosion exponent. When the slope or velocity condition is not met, $D_{\text{bed}} = 0$.
 
 $$
-M_{\text{bed,pot}} = D_{\text{bed}} W_{\text{bf}} L \rho_b
+M_{\text{bed,pot}} = D_{\text{bed}} W_{\text{bf}} L \rho_b \qquad \text{7:2.3.3}
 $$
 
 where:
@@ -32,7 +32,7 @@ where:
 
 ### Source Code Implementation
 
-**Classification: Direct implementation (diagnostic output only).** [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L275-L289) evaluates the slope and grain-size velocity thresholds and records potential incision depth and mass, while leaving the hydrograph addition commented out at [lines 297–298](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L297-L298).
+**Classification: Direct implementation of equations 7:2.3.1–7:2.3.3 (diagnostic output only).** [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L275-L289) evaluates the slope and grain-size velocity thresholds and records potential incision depth and mass, while leaving the hydrograph addition commented out at [lines 297–298](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L297-L298).
 
 ```fortran
       if (sd_ch(ich)%chs > 0.000001) then

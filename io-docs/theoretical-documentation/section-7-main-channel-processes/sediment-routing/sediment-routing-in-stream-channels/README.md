@@ -7,7 +7,7 @@ A reach receives sediment with the water arriving from upstream reaches and othe
 The daily mass balance combines those exchanges with downstream export and seepage, assuming the full adjusted daily load enters reach storage:
 
 $$
-\Delta M = M_{\text{in}} - M_{\text{fp}} - M_{\text{wet}} + M_{\text{bank}} - M_{\text{dep}} - M_{\text{out}} - M_{\text{seep}}
+\Delta M = M_{\text{in}} - M_{\text{fp}} - M_{\text{wet}} + M_{\text{bank}} - M_{\text{dep}} - M_{\text{out}} - M_{\text{seep}} \qquad \text{7:2.4.1}
 $$
 
 where:
@@ -28,7 +28,7 @@ When overbank water fills a connected wetland, the water transferred carries the
 At each water-routing step, the incoming water and sediment mix with what is already in the reach. The downstream outflow takes the same fraction of the sediment as of the water:
 
 $$
-M_{\text{out},i} = M_{\text{mix}} \frac{V_{\text{out},i}}{V_{\text{mix}}} \qquad \text{7:2.2.35}
+M_{\text{out},i} = M_{\text{mix}} \frac{V_{\text{out},i}}{V_{\text{mix}}} \qquad \text{7:2.4.2}
 $$
 
 where $M_{\text{out},i}$ is the sediment exported in routing step $i$ (t), $M_{\text{mix}}$ is the mixed sediment mass immediately before outflow (t), $V_{\text{out},i}$ is the outflow volume in that step (m³), and $V_{\text{mix}}$ is the mixed water volume before outflow (m³).
@@ -36,7 +36,7 @@ where $M_{\text{out},i}$ is the sediment exported in routing step $i$ (t), $M_{\
 After each outflow, the water and suspended sediment left in the reach are divided between the channel and the floodplain at the bankfull volume. After the last routing step of the day, [transmission seepage](../../water-routing/transmission-losses.md) removes the same fraction of the **channel** sediment as of the channel water:
 
 $$
-M_{\text{seep}} = M_{\text{ch}} \frac{V_{\text{seep}}}{V_{\text{ch}}}
+M_{\text{seep}} = M_{\text{ch}} \frac{V_{\text{seep}}}{V_{\text{ch}}} \qquad \text{7:2.4.3}
 $$
 
 where $M_{\text{seep}}$ is the sediment removed with seepage (t), $M_{\text{ch}}$ is the suspended sediment in the channel before seepage (t), $V_{\text{seep}}$ is the seepage volume (m³), and $V_{\text{ch}}$ is the channel water volume before seepage (m³).
@@ -47,10 +47,10 @@ Evaporation removes water but not sediment, so it raises the concentration of th
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Daily suspended sediment budget | Accounting summary. The code applies the exchanges to the incoming daily hydrograph in sequence, then routes the adjusted load. |
+| 7:2.4.1 Daily suspended sediment budget | Accounting summary. The code applies the exchanges to the incoming daily hydrograph in sequence, then routes the adjusted load. |
 | Wetland diversion | Direct. Each linked wetland takes the fraction of the incoming hydrograph equal to its fill volume divided by the inflow volume. |
-| 7:2.2.35 Proportional outflow | Direct at each routing step. |
-| Transmission seepage | Direct, once per day after routing. |
+| 7:2.4.2 Proportional outflow | Direct at each routing step (carries over SWAT 2009 equation 7:2.2.35). |
+| 7:2.4.3 Transmission seepage | Direct, once per day after routing. |
 
 **Wetland diversion — direct.** After floodplain deposition, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205) visits the wetland HRUs linked to the floodplain in order. Each takes water up to its emergency volume, limited by the overbank volume still available, and the same fraction of every constituent:
 
@@ -96,7 +96,7 @@ The available overbank volume is reduced before the code checks for a wetland an
 
 The step inflow always comes from the inflow time series; the daily-step assignment of the whole daily volume [just before](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L111-L116) is overwritten. Because the fraction is capped at one, the full adjusted load enters storage only when the time series adds up to the adjusted daily volume.
 
-**Proportional outflow — direct.** The water outflow comes from the [Muskingum](../../water-routing/muskingum-routing-method.md) or [variable storage](../../water-routing/variable-storage-routing-method.md) method ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L156)). [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L163-L169) then applies equation 7:2.2.35 to the whole mixed storage and adds the result to the outflow hydrograph:
+**Proportional outflow — direct.** The water outflow comes from the [Muskingum](../../water-routing/muskingum-routing-method.md) or [variable storage](../../water-routing/variable-storage-routing-method.md) method ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L156)). [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L163-L169) then applies equation 7:2.4.2 to the whole mixed storage and adds the result to the outflow hydrograph:
 
 ```fortran
           !! add outflow to daily hydrograph and subdaily flow
@@ -148,4 +148,4 @@ SWAT 2009 gives the proportional outflow relation as equation 7:2.2.35 in its ph
 
 ### Related literature
 
-The proportional outflow relation and its equation number come from section 7:2.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=486) (Neitsch et al., 2011), pp. 458–459.
+The proportional outflow relation (equation 7:2.4.2) originates as equation 7:2.2.35 in section 7:2.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=486) (Neitsch et al., 2011), pp. 458–459.

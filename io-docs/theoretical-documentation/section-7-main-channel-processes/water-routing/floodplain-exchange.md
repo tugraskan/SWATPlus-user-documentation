@@ -7,7 +7,7 @@ When water rises above the channel banks, it can spread over the floodplain, div
 The overbank flow fraction rises smoothly with estimated peak discharge relative to an adjusted bankfull discharge, reaching $0.4$ at adjusted bankfull flow and approaching $0.8$ at large flood peaks:
 
 $$
-f_{\text{ob}} = 0.8\,\frac{Q_{\text{peak}}^3}{Q_{\text{peak}}^3 + Q_{\text{bf}}^3}
+f_{\text{ob}} = 0.8\,\frac{Q_{\text{peak}}^3}{Q_{\text{peak}}^3 + Q_{\text{bf}}^3} \qquad \text{7:1.8.1}
 $$
 
 where $f_{\text{ob}}$ is the dimensionless overbank fraction, $Q_{\text{peak}}$ is the [estimated daily peak inflow rate](flow-rate-and-velocity.md) ($\text{m}^3/\text{s}$), and $Q_{\text{bf}}$ is the rating-curve bankfull discharge scaled by a dimensionless multiplier ($\text{m}^3/\text{s}$).
@@ -15,7 +15,7 @@ where $f_{\text{ob}}$ is the dimensionless overbank fraction, $Q_{\text{peak}}$ 
 SWAT+ activates overbank exchange and wetland filling only when $f_{\text{ob}} > 0.05$. On those days, the overbank water volume is drawn from the daily inflow including direct channel rainfall:
 
 $$
-V_{\text{ob}} = f_{\text{ob}} V_{\text{in}}
+V_{\text{ob}} = f_{\text{ob}} V_{\text{in}} \qquad \text{7:1.8.2}
 $$
 
 where $V_{\text{ob}}$ is the daily overbank water volume available for exchange ($\text{m}^3$), $f_{\text{ob}}$ is the dimensionless overbank fraction, and $V_{\text{in}}$ is daily reach inflow including direct channel rain ($\text{m}^3$).
@@ -27,7 +27,7 @@ From that overbank volume, SWAT+ fills linked floodplain wetlands sequentially u
 At the end of each routing substep, the main channel retains water up to its bankfull storage volume, and any remaining water stays in the floodplain compartment:
 
 $$
-V_{\text{fp}} = \max(0,\; V_{\text{rem}} - V_{\text{bf}})
+V_{\text{fp}} = \max(0,\; V_{\text{rem}} - V_{\text{bf}}) \qquad \text{7:1.8.3}
 $$
 
 where $V_{\text{fp}}$ is floodplain storage ($\text{m}^3$), $V_{\text{rem}}$ is the combined reach storage left after the substep's outflow ($\text{m}^3$), and $V_{\text{bf}}$ is the bankfull channel storage volume ($\text{m}^3$).
@@ -38,10 +38,10 @@ Above bankfull, the rating curve extends channel geometry using a floodplain sid
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Overbank fraction $f_{\text{ob}}$ & volume $V_{\text{ob}}$ | Direct cubic Hill relation with `[0, 1]` bounds, active when `fr_ob > 0.05`; overwrites preliminary estimates. |
+| 7:1.8.1–7:1.8.2 Overbank fraction $f_{\text{ob}}$ & volume $V_{\text{ob}}$ | Direct cubic Hill relation with `[0, 1]` bounds, active when `fr_ob > 0.05`; overwrites preliminary estimates. |
 | Wetland filling | Direct ordered transfer up to each linked wetland's emergency storage volume. |
 | Gridded groundwater floodplain exchange | Active only when `gwflow == 1` on overbank days; channel-storage edits are overwritten by routing. |
-| Floodplain storage $V_{\text{fp}}$ | Direct split of post-routing storage at bankfull volume `elev(2)%vol_ch`. |
+| 7:1.8.3 Floodplain storage $V_{\text{fp}}$ | Direct split of post-routing storage at bankfull volume `elev(2)%vol_ch`. |
 
 **Overbank fraction and volume — direct, overwriting preliminary estimates.** [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L131-L138) replaces the preliminary logistic and ratio estimates of `flovol_ob` and `fr_ob` ([lines 109–122](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L109-L122)) with the bounded cubic expression and activates overbank exchange whenever `fr_ob > 0.05`:
 

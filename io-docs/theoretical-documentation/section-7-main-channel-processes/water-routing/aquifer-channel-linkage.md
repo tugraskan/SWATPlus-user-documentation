@@ -22,7 +22,7 @@ The inherited equation describes the recession calculation. Actual discharge is 
 One linkage method allows more of the channel network to receive baseflow on wetter days. It estimates the length of network that can receive discharge from the ratio of daily baseflow to a reference baseflow.
 
 $$
-L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}}
+L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}} \qquad \text{7:1.9.1}
 $$
 
 where $L_{\text{target}}$ is the target contributing length (km), $L_{\text{net}}$ is total linked channel length (km), $B$ is today's aquifer baseflow depth (mm), and $B_{\text{ref}}$ is the reference daily baseflow depth (mm).
@@ -34,7 +34,7 @@ The procedure ranks reaches by drainage area. It starts with the smallest draina
 A stream gains water where groundwater head exceeds the stream surface elevation. It loses water where groundwater head is lower. The bed limits exchange, so a thicker or less permeable bed passes less water for the same difference in head. Where the water table is below the bed, the model uses water depth as the driving head for stream leakage.
 
 $$
-Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}}
+Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}} \qquad \text{7:1.9.2}
 $$
 
 where:
@@ -51,8 +51,8 @@ The contact area is reach width times the length of stream in the cell. The dail
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
 | 2:4.2.9 Lumped-aquifer baseflow recession | Direct in `aqu_1d_control`, gated by `dep_wt <= flo_min` and bounded to `[0, stor]`. |
-| Contributing length $L_{\text{target}}$ and reach allocation | Direct geomorphic distribution across `aqu_cha.lin` reaches when `db_mx%aqu2d > 0`, added in `sd_channel_control3`. |
-| Gridded streambed exchange $Q_{\text{bed}}$ | Direct three-branch Darcy exchange in `gwflow_channel_exch` when `bsn_cc%gwflow == 1`, supplemented by canal, tile, and saturation-excess transfers. |
+| 7:1.9.1 Contributing length $L_{\text{target}}$ and reach allocation | Direct geomorphic distribution across `aqu_cha.lin` reaches when `db_mx%aqu2d > 0`, added in `sd_channel_control3`. |
+| 7:1.9.2 Gridded streambed exchange $Q_{\text{bed}}$ | Direct three-branch Darcy exchange in `gwflow_channel_exch` when `bsn_cc%gwflow == 1`, supplemented by canal, tile, and saturation-excess transfers. |
 
 **Lumped-aquifer baseflow recession — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches aquifers without spatial definition elements to the 1D controller, and [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_initial.f90#L165-L169) precomputes `alpha_e = Exp(-aqu_dat(iaq)%alpha)`. When the water table is at or above `flo_min`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120) applies equation 2:4.2.9, bounds baseflow by storage, and converts depth to cubic metres over the aquifer area:
 

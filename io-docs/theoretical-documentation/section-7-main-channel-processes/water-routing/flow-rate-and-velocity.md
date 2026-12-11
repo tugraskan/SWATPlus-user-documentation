@@ -3,7 +3,7 @@
 In steady, uniform open-channel flow, gravity drives the current and friction along the wetted boundary resists it. A deeper flow carries more water because it has a larger cross section and, usually, more flow area per metre of wetted boundary. That ratio is the hydraulic radius:
 
 $$
-R = \frac{A}{P}
+R = \frac{A}{P} \qquad \text{7:1.1.6}
 $$
 
 where $R$ is the hydraulic radius (m), $A$ is the cross-sectional area occupied by water (m²), and $P$ is the wetted perimeter along the bed and banks (m).
@@ -41,7 +41,7 @@ where $A$ is the wetted cross-sectional area (m²), $V$ is the in-bank storage (
 The travel time is how long water moving at the mean velocity takes to traverse the reach:
 
 $$
-T = \frac{L}{3.6 v}
+T = \frac{L}{3.6 v} \qquad \text{7:1.2.4}
 $$
 
 where $T$ is the reach travel time (h), $L$ is the reach length (km), and $v$ is the mean velocity (m/s). The factor 3.6 converts m/s to km/h.
@@ -51,7 +51,7 @@ SWAT+ evaluates these relationships at a few depths, two within the banks and tw
 A daily mean inflow rate smooths short peaks that matter for sediment movement and [overbank flow](floodplain-exchange.md). The daily peak inflow is estimated by scaling the mean with a ratio that depends on drainage area; the area term raises the peak more for a small drainage area than for a large one:
 
 $$
-Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t}
+Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t} \qquad \text{7:1.2.5}
 $$
 
 where:
@@ -66,13 +66,13 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Hydraulic radius | Direct at each rating-curve point. |
+| 7:1.1.6 Hydraulic radius | Direct at each rating-curve point. |
 | 7:1.2.1 Manning discharge | Direct, with exponent 0.6666 and roughness offset by 0.001. |
 | 7:1.2.2 Mean velocity | Direct, using the same function with an area of 1. |
 | 7:1.2.3 Area from volume | Inverted. The code calculates storage from area at the two in-bank points; above bankfull, storage adds a separate floodplain volume. |
-| Travel time | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
+| 7:1.2.4 Travel time | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
 | Intermediate values | Linear interpolation by discharge between the four rating-curve points. |
-| Daily peak inflow | Direct. |
+| 7:1.2.5 Daily peak inflow | Direct. |
 
 **Manning's equation — direct, with numerical changes.** [qman.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L21) evaluates
 

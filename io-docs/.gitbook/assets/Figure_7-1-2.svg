@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#222">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="400" fill="#ffffff"/>
+  <line x1="450" y1="20" x2="450" y2="385" stroke="#ddd" stroke-width="1"/>
+
+  <!-- ===== Panel (a): SWAT+ overbank rating-curve cross section ===== -->
+  <text x="225" y="34" text-anchor="middle" font-size="14" font-weight="bold">(a) SWAT+ overbank rating-curve section</text>
+  <text x="225" y="52" text-anchor="middle" fill="#666" font-size="12">No floodplain benches (<tspan font-style="italic">B</tspan><tspan dy="3" font-size="9">bench</tspan><tspan dy="-3"> = 0); overbank walls at </tspan><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">fp</tspan><tspan dy="-3"> (rise/run)</tspan></text>
+
+  <!-- Overbank water fill up to 2.0 * D_bf (y=120 to y=230) -->
+  <polygon points="45,120 405,120 295,230 155,230" fill="#d9ebf7"/>
+  <!-- In-bank water fill (y=230 to y=310) -->
+  <polygon points="155,230 295,230 265,310 185,310" fill="#b7daf2"/>
+
+  <!-- Earth fill outside section -->
+  <polygon points="20,100 25,100 155,230 185,310 265,310 295,230 425,100 430,100 430,360 20,360" fill="#efece4"/>
+  <!-- Ground/channel profile -->
+  <polyline points="20,100 25,100 155,230 185,310 265,310 295,230 425,100 430,100" fill="none" stroke="#555" stroke-width="2"/>
+
+  <!-- Bankfull level and 1.2 / 2.0 * D_bf rating points -->
+  <line x1="155" y1="230" x2="295" y2="230" stroke="#2c6f99" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="133" y1="208" x2="317" y2="208" stroke="#2c6f99" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="45" y1="120" x2="405" y2="120" stroke="#1f5a82" stroke-width="1.6"/>
+
+  <!-- Water surface triangles -->
+  <polygon points="225,120 220,111 230,111" fill="none" stroke="#1f5a82" stroke-width="1.2"/>
+  <text x="195" y="203" text-anchor="middle" fill="#1f5a82" font-size="11">1.2 <tspan font-style="italic">D</tspan><tspan dy="3" font-size="8">bf</tspan><tspan dy="-3"> (<tspan font-style="italic">d</tspan><tspan dy="3" font-size="8">fp</tspan><tspan dy="-3"> = 0.2 </tspan><tspan font-style="italic">D</tspan><tspan dy="3" font-size="8">bf</tspan><tspan dy="-3">)</tspan></tspan></text>
+
+  <!-- Dimension arrows: W_code, W_bf, W_b -->
+  <line x1="45" y1="90" x2="405" y2="90" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="45" y1="84" x2="45" y2="120" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <line x1="405" y1="84" x2="405" y2="120" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="225" y="83" text-anchor="middle"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">code</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">bf</tspan><tspan dy="-3"> + 2</tspan><tspan font-style="italic">d</tspan><tspan dy="3" font-size="9">fp</tspan><tspan dy="-3"> / </tspan><tspan font-style="italic">s</tspan><tspan dy="3" font-size="9">fp</tspan></text>
+
+  <line x1="155" y1="244" x2="295" y2="244" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="225" y="260" text-anchor="middle" font-size="12"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">bf</tspan></text>
+
+  <line x1="185" y1="326" x2="265" y2="326" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="225" y="342" text-anchor="middle" font-size="12"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">b</tspan></text>
+
+  <!-- Depth arrows: d_fp and D_bf -->
+  <line x1="340" y1="120" x2="340" y2="230" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="295" y1="230" x2="352" y2="230" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="348" y="179" font-size="12"><tspan font-style="italic">d</tspan><tspan dy="3" font-size="9">fp</tspan></text>
+
+  <line x1="340" y1="230" x2="340" y2="310" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="265" y1="310" x2="352" y2="310" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="348" y="275" font-size="12"><tspan font-style="italic">D</tspan><tspan dy="3" font-size="9">bf</tspan></text>
+
+  <!-- Slope triangles -->
+  <polyline points="85,160 115,160 115,190" fill="none" stroke="#444" stroke-width="1.1"/>
+  <text x="97" y="154" text-anchor="middle" font-size="11">1</text>
+  <text x="123" y="179" font-size="11" font-style="italic">s<tspan dy="3" font-size="8">fp</tspan></text>
+
+  <polyline points="170,270 155,270 155,230" fill="none" stroke="#444" stroke-width="1.1"/>
+  <text x="162" y="285" text-anchor="middle" font-size="11" font-style="italic">z<tspan dy="3" font-size="8">ch</tspan></text>
+  <text x="147" y="254" text-anchor="end" font-size="11">1</text>
+
+  <!-- ===== Panel (b): Historical SWAT 2009 compound section ===== -->
+  <text x="675" y="34" text-anchor="middle" font-size="14" font-weight="bold">(b) Historical SWAT 2009 compound section</text>
+  <text x="675" y="52" text-anchor="middle" fill="#666" font-size="12">Flat floodplain benches (<tspan font-style="italic">B</tspan><tspan dy="3" font-size="9">fp</tspan><tspan dy="-3"> = 5</tspan><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">bf</tspan><tspan dy="-3">); 4:1 outer slopes</tspan></text>
+
+  <!-- Overbank water fill (y=165 to y=230) -->
+  <polygon points="500,165 850,165 785,230 565,230" fill="#d9ebf7"/>
+  <!-- In-bank water fill (y=230 to y=310) -->
+  <polygon points="635,230 715,230 695,310 655,310" fill="#b7daf2"/>
+
+  <!-- Earth fill outside compound section -->
+  <polygon points="470,135 470,135 565,230 635,230 655,310 695,310 715,230 785,230 880,135 880,360 470,360" fill="#efece4"/>
+  <polyline points="470,135 565,230 635,230 655,310 695,310 715,230 785,230 880,135" fill="none" stroke="#555" stroke-width="2"/>
+
+  <!-- Bankfull level and water surface -->
+  <line x1="635" y1="230" x2="715" y2="230" stroke="#2c6f99" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="500" y1="165" x2="850" y2="165" stroke="#1f5a82" stroke-width="1.6"/>
+  <polygon points="675,165 670,156 680,156" fill="none" stroke="#1f5a82" stroke-width="1.2"/>
+
+  <!-- Bench labels and B_fp -->
+  <line x1="565" y1="215" x2="635" y2="215" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="715" y1="215" x2="785" y2="215" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="600" y="207" text-anchor="middle" font-size="11">bench</text>
+  <text x="750" y="207" text-anchor="middle" font-size="11">bench</text>
+
+  <line x1="565" y1="115" x2="785" y2="115" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="565" y1="109" x2="565" y2="230" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <line x1="785" y1="109" x2="785" y2="230" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="675" y="108" text-anchor="middle" font-size="12"><tspan font-style="italic">B</tspan><tspan dy="3" font-size="9">fp</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">bf</tspan><tspan dy="-3"> + </tspan><tspan font-style="italic">B</tspan><tspan dy="3" font-size="9">bench</tspan></text>
+
+  <line x1="635" y1="244" x2="715" y2="244" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="675" y="260" text-anchor="middle" font-size="12"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">bf</tspan></text>
+
+  <line x1="655" y1="326" x2="695" y2="326" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="675" y="342" text-anchor="middle" font-size="12"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="9">b</tspan></text>
+
+  <!-- Depth arrows -->
+  <line x1="812" y1="165" x2="812" y2="230" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="785" y1="230" x2="824" y2="230" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="820" y="201" font-size="12"><tspan font-style="italic">d</tspan><tspan dy="3" font-size="9">fp</tspan></text>
+
+  <line x1="812" y1="230" x2="812" y2="310" stroke="#444" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="695" y1="310" x2="824" y2="310" stroke="#888" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="820" y="275" font-size="12"><tspan font-style="italic">D</tspan><tspan dy="3" font-size="9">bf</tspan></text>
+
+  <!-- Outer slope z_fp = 4 -->
+  <polyline points="500,165 535,165 535,200" fill="none" stroke="#444" stroke-width="1.1"/>
+  <text x="517" y="159" text-anchor="middle" font-size="11" font-style="italic">z<tspan dy="3" font-size="8">fp</tspan></text>
+  <text x="543" y="187" font-size="11">1</text>
+
+  <!-- Bottom note -->
+  <text x="450" y="380" text-anchor="middle" fill="#666" font-size="11">Figure 7:1-2: Overbank geometry in SWAT+ (a, no benches) and historical SWAT 2009 (b, flat floodplain benches).</text>
+</svg>

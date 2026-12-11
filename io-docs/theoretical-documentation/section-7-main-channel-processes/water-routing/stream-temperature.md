@@ -7,7 +7,7 @@ Stream temperature affects reaction rates, dissolved oxygen solubility, and aqua
 When source waters mix, each contributes heat in proportion to its water volume and temperature. For water of uniform density and specific heat, the heat balance gives a flow-weighted temperature.
 
 $$
-T_{\text{mix}}=\frac{\sum_i Q_i T_i}{\sum_i Q_i}
+T_{\text{mix}}=\frac{\sum_i Q_i T_i}{\sum_i Q_i} \qquad \text{7:1.10.1}
 $$
 
 where $T_{\text{mix}}$ is the mixed temperature (°C), and $Q_i$ and $T_i$ are the flow rate (cubic metres per second) and temperature (°C) of source $i$. The index runs over the contributing sources. Daily volumes give the same average when all sources use the same time interval.
@@ -27,7 +27,7 @@ where $T_{\text{reg}}$ is the empirical water temperature (°C) and $T_{\text{ai
 Equilibrium temperature is the temperature at which net surface heat exchange would be zero under the day's weather. Absorbed shortwave radiation warms the reach, while shade reduces that input. Atmospheric longwave radiation and exchange with the air also affect the balance. The bulk heat-exchange coefficient summarizes how quickly net heat flux changes with the difference between actual and equilibrium temperature.
 
 $$
-H=K\left(T_{\text{eq}}-T\right)
+H=K\left(T_{\text{eq}}-T\right) \qquad \text{7:1.10.2}
 $$
 
 where $H$ is the net surface heat flux (watts per square metre, positive into the water), $K$ is the bulk heat-exchange coefficient (watts per square metre per degree Celsius), and $T_{\text{eq}}$ and $T$ are equilibrium and actual water temperature (°C).
@@ -35,7 +35,7 @@ where $H$ is the net surface heat flux (watts per square metre, positive into th
 A shallow stream has less water to heat per unit surface area, and a slower passage gives the atmosphere more time to act. The dimensionless exchange factor compares travel time with the thermal response time of the water column.
 
 $$
-r=\frac{K\,\Delta t}{\rho c_p d}
+r=\frac{K\,\Delta t}{\rho c_p d} \qquad \text{7:1.10.3}
 $$
 
 where:
@@ -49,7 +49,7 @@ where:
 If depth, atmospheric conditions and the coefficient are held constant while evaluating heat flux continuously, the fraction of the initial temperature difference removed is exponential.
 
 $$
-T_{\text{exact}}=T_{\text{mix}}+(T_{\text{eq}}-T_{\text{mix}})\bigl(1-\exp(-r)\bigr)
+T_{\text{exact}}=T_{\text{mix}}+(T_{\text{eq}}-T_{\text{mix}})\bigl(1-\exp(-r)\bigr) \qquad \text{7:1.10.4}
 $$
 
 where $T_{\text{exact}}$ is the analytical outlet temperature (°C), $T_{\text{mix}}$ is the initial mixed temperature (°C), $T_{\text{eq}}$ is the equilibrium temperature (°C), and $r$ is the dimensionless exchange factor.
@@ -57,7 +57,7 @@ where $T_{\text{exact}}$ is the analytical outlet temperature (°C), $T_{\text{m
 SWAT+ evaluates heat flux once at the initial temperature and applies that flux over the full travel time. This forward Euler step approximates the exponential response when the exchange factor is small. When the factor exceeds one, the computed temperature can cross equilibrium.
 
 $$
-T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}})
+T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}}) \qquad \text{7:1.10.5}
 $$
 
 where $T_{\text{out}}$ is the calculated outlet temperature (°C), $T_{\text{mix}}$ is the initial mixed temperature (°C), $T_{\text{eq}}$ is the equilibrium temperature (°C), and $r$ is the dimensionless exchange factor.
@@ -66,9 +66,9 @@ where $T_{\text{out}}$ is the calculated outlet temperature (°C), $T_{\text{mix
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Incoming mixing $T_{\text{mix}}$ | Transformed. Pairwise tributary loop, lagged air-temperature source components with mixed flow/depth units, and a `5` °C day-to-day fallback. |
+| 7:1.10.1 Incoming mixing $T_{\text{mix}}$ | Transformed. Pairwise tributary loop, lagged air-temperature source components with mixed flow/depth units, and a `5` °C day-to-day fallback. |
 | 1:1.3.13 Air-temperature regression $T_{\text{reg}}$ | Direct fallback inside `ch_temp`, initial scalar assignment in `sd_channel_control3`, and final overwrite of shared `wtemp`. |
-| Surface heat flux $H$, exchange factor $r$, and outlet temperature $T_{\text{out}}$ | Direct forward-Euler step in `ch_temp` using `w_temp(0)` defaults, triangular depth approximation, and a `0.001` °C lower bound; analytical $T_{\text{exact}}$ is not evaluated. |
+| 7:1.10.2–7:1.10.5 Surface heat flux $H$, exchange factor $r$, and outlet temperature $T_{\text{out}}$ | Direct forward-Euler step in `ch_temp` using `w_temp(0)` defaults, triangular depth approximation, and a `0.001` °C lower bound; analytical $T_{\text{exact}}$ is not evaluated. |
 
 **Weather and tributary mixing — transformed.** [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L106-L115) sets initial `ht1%temp` and shared `wtemp` from equation 1:1.3.13, calls [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L17-L35) when `lapse == 1`, and writes back the unlapsed weather record before [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L126-L146) reloads station weather. In [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L154-L176), tributary mixing pairs each `"chandeg"` inflow with the immediately preceding inflow of any type, so input order and non-channel inflows can overwrite tributary estimates:
 

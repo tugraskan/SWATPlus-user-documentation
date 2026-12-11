@@ -64,9 +64,9 @@ where $V_{\text{ch}}$ is the in-bank storage (m³), $L_{\text{ch}}$ is the reach
 
 ### Overbank geometry
 
-Above bankfull, water spreads laterally onto the floodplain, and a small rise in stage can flood a wide area when the floodplain sides are gently sloped. Figure 7:1-2 shows the historical compound cross section, with floodplain benches on both sides of the main channel.
+Above bankfull, water spreads laterally onto the floodplain, and a small rise in stage can flood a wide area when the floodplain sides are gently sloped. Figure 7:1-2 contrasts the SWAT+ overbank rating-curve cross section (no floodplain benches) with the historical SWAT 2009 compound cross section (with flat floodplain benches on both sides of the main channel).
 
-![Figure 7:1-2: Illustration of flood plain dimensions.](../../../.gitbook/assets/new6.jpg)
+![Figure 7:1-2: Overbank channel and floodplain cross-section geometry: (a) SWAT+ rating-curve section without benches and (b) historical SWAT 2009 compound section with floodplain benches.](../../../.gitbook/assets/Figure_7-1-2.svg)
 
 The water depth measured from the channel bed is the bankfull depth plus the depth above the banks:
 
@@ -79,7 +79,7 @@ where $d$ is the total water depth above the channel bed (m), $D_{\text{bf}}$ is
 For an ideal compound section, the flow area above bankfull is a shallow trapezoid whose base spans the channel opening and the floodplain benches:
 
 $$
-A = A_{\text{bf}} + B_{\text{fp}}d_{\text{fp}} + z_{\text{fp}}d_{\text{fp}}^2
+A = A_{\text{bf}} + B_{\text{fp}}d_{\text{fp}} + z_{\text{fp}}d_{\text{fp}}^2 \qquad \text{7:1.1.9}
 $$
 
 where:
@@ -93,7 +93,7 @@ where:
 The wetted boundary above bankfull adds the submerged benches and the outer floodplain sides. The channel opening at bank level is an internal boundary between in-bank and overbank water, so it does not add to the perimeter:
 
 $$
-P = P_{\text{bf}} + B_{\text{bench}} + 2d_{\text{fp}}\sqrt{1 + z_{\text{fp}}^2}
+P = P_{\text{bf}} + B_{\text{bench}} + 2d_{\text{fp}}\sqrt{1 + z_{\text{fp}}^2} \qquad \text{7:1.1.10}
 $$
 
 where:
@@ -117,7 +117,7 @@ SWAT+ does not evaluate these equations at every time step. During initializatio
 | 7:1.1.6 Hydraulic radius | Direct, using the implemented area and perimeter. |
 | 7:1.1.7 In-bank storage | Direct, using the implemented area. |
 | 7:1.1.8 Total depth | Direct at the two overbank points, with depth above the banks of 0.2 and 1.0 times bankfull depth. |
-| Overbank area, perimeter and storage | Transformed. No benches; the added area uses the bottom width as its base, and floodplain storage is a rectangle of top width times depth above the banks. |
+| 7:1.1.9–7:1.1.10 Overbank area, perimeter and storage | Transformed. No benches; the added area uses the bottom width as its base, and floodplain storage is a rectangle of top width times depth above the banks. |
 
 **Bottom width — direct.** [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L33) applies equations 7:1.1.1 and 7:1.1.2 and saves the revised side slope in the channel record:
 
@@ -204,7 +204,7 @@ The hydraulic record is selected by [cha_hyd](../../../introduction-1/channels/c
 
 ### Changes from SWAT 2009
 
-SWAT 2009 assumed a 2:1 run-to-rise ratio for the channel banks, a 4:1 ratio for the outer floodplain sides, and a floodplain bottom width five times the bankfull width, and evaluated the compound-section area and perimeter (its equations 7:1.1.9 and 7:1.1.10) from the depth of water in storage. SWAT+ takes both side slopes from input, has no floodplain benches, and evaluates the geometry only at the four rating-curve depths. Figure 7:1-2 shows the earlier geometry. The five-width assumption remains in the floodplain area used for overbank sediment trapping ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L145)).
+SWAT 2009 assumed a 2:1 run-to-rise ratio for the channel banks, a 4:1 ratio for the outer floodplain sides, and a floodplain bottom width five times the bankfull width, and evaluated the compound-section area and perimeter (its equations 7:1.1.9 and 7:1.1.10) from the depth of water in storage. SWAT+ takes both side slopes from input, has no floodplain benches, and evaluates the geometry only at the four rating-curve depths, as shown in Figure 7:1-2. The five-width assumption remains in the floodplain area used for overbank sediment trapping ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L145)).
 
 ### Related literature
 

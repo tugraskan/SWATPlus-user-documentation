@@ -3,7 +3,7 @@
 Evaporation transfers water from the stream surface to the atmosphere. Daily potential evapotranspiration describes atmospheric demand as an equivalent water depth. An empirical reach coefficient scales that depth for the open-water surface. The calculation represents the exposed surface as reach length times bankfull top width, so the same area is used at shallow and bankfull stages.
 
 $$
-V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}}
+V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}} \qquad \text{7:1.6.1}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 Converting the reach length to metres and the evaporation depth to metres introduces reciprocal factors of 1,000. The resulting volume is limited to the water still in the main channel.
 
 $$
-V_{\text{evap}} = \min(V_{\text{avail}}, V_{\text{pot}})
+V_{\text{evap}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{7:1.6.2}
 $$
 
 where $V_{\text{evap}}$ is the actual evaporation volume over one day ($\text{m}^3$), $V_{\text{avail}}$ is the water remaining in the main channel after outflow routing and [transmission loss](transmission-losses.md) ($\text{m}^3$), and $V_{\text{pot}}$ is the potential daily evaporation volume ($\text{m}^3$).
@@ -28,8 +28,8 @@ Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/i
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Potential evaporation $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
-| Availability cap $V_{\text{evap}}$ | Direct. Limits the loss to main-channel water remaining after transmission loss. |
+| 7:1.6.1 Potential evaporation $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
+| 7:1.6.2 Availability cap $V_{\text{evap}}$ | Direct. Limits the loss to main-channel water remaining after transmission loss. |
 | Reach evaporation coefficient | Direct. Basin parameter with a fallback applied when the entered value is below 1.e-6. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L211-L224) applies evaporation after transmission loss, only when main-channel storage exceeds 1.e-6 m³. A stage-dependent surface-area branch is commented out ([lines 213–215](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L213-L215)), so the area is always the bankfull rectangle. The code stores it in `topw` as square metres.
@@ -91,7 +91,7 @@ The coefficient has a default of 0.60 in its declaration and is reset to 0.60 du
 The SWAT 2009 theory used the width at the water level and scaled the daily loss by the fraction of the time step with flow. [Neitsch et al. (2011), §7:1.6](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=467)
 
 $$
-V_{\text{2009}} = \eta_{\text{ch}} E_0 L W f \qquad \text{7:1.6.1}
+V_{\text{2009}} = \eta_{\text{ch}} E_0 L W f
 $$
 
 where:

@@ -5,7 +5,7 @@ When daily inflow produces a flood peak large enough to spill onto the floodplai
 Daily mean discharge smooths out the short-duration flood peaks that drive overbank spilling. SWAT+ estimates the daily peak discharge by scaling the incoming mean flow with a drainage-area factor that increases as contributing area decreases (see also [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)):
 
 $$
-Q_{\text{pk}} = k_{\text{pk}} \left[1 + 2.66\left(\frac{A_{\text{dr}}}{A_0}\right)^{-0.3}\right]\frac{V_{\text{in}}}{\Delta t}
+Q_{\text{pk}} = k_{\text{pk}} \left[1 + 2.66\left(\frac{A_{\text{dr}}}{A_0}\right)^{-0.3}\right]\frac{V_{\text{in}}}{\Delta t} \qquad \text{7:2.1.1}
 $$
 
 where:
@@ -20,7 +20,7 @@ where:
 The fraction of flow entering the floodplain follows a smooth cubic curve against an adjusted bankfull discharge, reaching $0.4$ at adjusted bankfull flow and approaching an upper bound of $0.8$:
 
 $$
-f_{\text{ob}} = 0.8\,\frac{Q_{\text{pk}}^3}{Q_{\text{pk}}^3 + Q_{\text{bf,adj}}^3}
+f_{\text{ob}} = 0.8\,\frac{Q_{\text{pk}}^3}{Q_{\text{pk}}^3 + Q_{\text{bf,adj}}^3} \qquad \text{7:2.1.2}
 $$
 
 where $f_{\text{ob}}$ is the dimensionless overbank flow fraction, $Q_{\text{pk}}$ is estimated peak discharge ($\text{m}^3/\text{s}$), and $Q_{\text{bf,adj}}$ is the rating-curve bankfull discharge scaled by a dimensionless multiplier ($\text{m}^3/\text{s}$).
@@ -28,7 +28,7 @@ where $f_{\text{ob}}$ is the dimensionless overbank flow fraction, $Q_{\text{pk}
 Floodplain deposition activates when $f_{\text{ob}} > 0.05$. On those days, overbank volume is drawn from the inflow volume after direct channel rainfall is added:
 
 $$
-V_{\text{ob}} = f_{\text{ob}} V_{\text{rain}}
+V_{\text{ob}} = f_{\text{ob}} V_{\text{rain}} \qquad \text{7:2.1.3}
 $$
 
 where $V_{\text{ob}}$ is daily overbank water volume ($\text{m}^3$), $f_{\text{ob}}$ is the dimensionless overbank fraction, and $V_{\text{rain}}$ is incoming water volume including direct channel rainfall ($\text{m}^3$).
@@ -36,7 +36,7 @@ where $V_{\text{ob}}$ is daily overbank water volume ($\text{m}^3$), $f_{\text{o
 Trap efficiency uses an exponential settling relation over an effective floodplain area equal to five channel widths along the full reach length ($A_{\text{fp}} = 5 W_{\text{bf}} L$):
 
 $$
-\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right)
+\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right) \qquad \text{7:2.1.4}
 $$
 
 where $\eta_{\text{fp}}$ is dimensionless trap efficiency, $\ell_0$ is an implicit daily settling distance ($1\,\text{m}$), $A_{\text{fp}}$ is effective floodplain area ($\text{m}^2$), and $V_{\text{ob}}$ is daily overbank water volume ($\text{m}^3$).
@@ -44,13 +44,13 @@ where $\eta_{\text{fp}}$ is dimensionless trap efficiency, $\ell_0$ is an implic
 Floodplain sediment and particulate nutrient loads are proportional to the overbank fraction and trap efficiency:
 
 $$
-M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}}
+M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}} \qquad \text{7:2.1.5}
 $$
 
 where $M_{\text{fp}}$ is sediment deposited on the floodplain ($\text{t}$), $\eta_{\text{fp}}$ is dimensionless trap efficiency, $f_{\text{ob}}$ is the dimensionless overbank fraction, and $M_{\text{in}}$ is incoming suspended sediment mass ($\text{t}$).
 
 $$
-M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j}
+M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j} \qquad \text{7:2.1.6}
 $$
 
 where:
@@ -65,10 +65,10 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Peak daily discharge | Direct calculation when incoming water exceeds `1.e-6` m³. |
-| Overbank flow fraction & volume | Direct Hill-style cubic fraction with `[0, 1]` bounds; overwrites preliminary logistic and mean-flow estimates in the same block. |
-| Floodplain trap efficiency | Adapted SedNet exponential using daily volume and an implicit 1 m settling distance; overwrites an earlier logarithmic estimate using `fp_inun_days`. |
-| Sediment and nutrient deposition | Direct removal of sediment, organic N, and sediment-bound P from `ht1`; nitrate and soluble P terms are set to zero. |
+| 7:2.1.1 Peak daily discharge | Direct calculation when incoming water exceeds `1.e-6` m³. |
+| 7:2.1.2–7:2.1.3 Overbank flow fraction & volume | Direct Hill-style cubic fraction with `[0, 1]` bounds; overwrites preliminary logistic and mean-flow estimates in the same block. |
+| 7:2.1.4 Floodplain trap efficiency | Adapted SedNet exponential using daily volume and an implicit 1 m settling distance; overwrites an earlier logarithmic estimate using `fp_inun_days`. |
+| 7:2.1.5–7:2.1.6 Sediment and nutrient deposition | Direct removal of sediment, organic N, and sediment-bound P from `ht1`; nitrate and soluble P terms are set to zero. |
 
 **Peak discharge and velocity — direct.** [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L84-L93) estimates `peakrate` from pre-rainfall inflow and interpolates the rating curve at that peak before [adding direct channel rainfall](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106):
 

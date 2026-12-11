@@ -5,7 +5,7 @@ A reach can store water in the main channel and temporarily on its floodplain. B
 Over a day, the change in combined channel and floodplain storage follows conservation of water.
 
 $$
-V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}}
+V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}} \qquad \text{7:1.7.1}
 $$
 
 where
@@ -24,7 +24,7 @@ where
 The day's direct rainfall volume is based on the reach length and bankfull top width.
 
 $$
-V_{\text{rain}} = P L W_{\text{bf}}
+V_{\text{rain}} = P L W_{\text{bf}} \qquad \text{7:1.7.2}
 $$
 
 where $V_{\text{rain}}$ is direct channel rainfall (m³), $P$ is daily precipitation depth (mm), $L$ is reach length (km), and $W_{\text{bf}}$ is bankfull top width (m). The kilometre-to-metre and millimetre-to-metre conversions cancel.
@@ -35,8 +35,8 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Daily storage balance | Assembled sequentially across initialization, incoming transfers, overbank diversion, routing, and main-channel losses. |
-| Direct rainfall $V_{\text{rain}}$ | Direct calculation added to the incoming hydrograph before routing. |
+| 7:1.7.1 Daily storage balance | Assembled sequentially across initialization, incoming transfers, overbank diversion, routing, and main-channel losses. |
+| 7:1.7.2 Direct rainfall $V_{\text{rain}}$ | Direct calculation added to the incoming hydrograph before routing. |
 
 **Daily storage balance — assembled sequentially.** For reaches longer than 1 m, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) initializes storage from the fill fraction and partitions it at the bankfull volume; shorter reaches start empty. On each day, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L84) adds pending managed transfers to the incoming hydrograph:
 

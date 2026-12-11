@@ -12,9 +12,30 @@ The same increase in flow that raises the water level can mobilize sediment from
 
 ### Source Code Implementation
 
-In SWAT+ at `43ce5456`, [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L408) sends `chandeg` reaches longer than 0.001 km to [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L170). At or below that length, the connector forwards the incoming hydrograph without running the reach controller. The legacy `chan` dispatch is commented out in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L305-L310).
+[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L381) dispatches `chandeg` reaches longer than 0.001 km to [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L170); at or below that length, the connector forwards the incoming hydrograph without running the reach controller:
 
-The reach controller assembles inflow and groundwater exchanges, calls [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L82-L205) for precipitation and overbank processing, and uses the same sediment routine for bank and bed processes ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L210-L294)). It then calls [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L128-L190) to release water and its associated mass from storage and partition the remaining storage between the channel and floodplain. Later, the controller invokes water-quality, pesticide and pathogen routines when `ht1%flo > 1.e-6` ([`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L192-L269)) and calls [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L1-L12) for stream temperature at [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L356-L360).
+```fortran
+          case ("chandeg")  !swatdeg channel
+            isdch = ob(icmd)%num
+            isd_chsur = ob(icmd)%props2
+            if (sd_ch(isdch)%chl > 1.e-3) then
+              call sd_channel_control3
+            else
+                !! artificial channel - length=0 - no transformations
+                ob(icmd)%hd(1) = ob(icmd)%hin
+```
+
+The legacy `chan` dispatch is commented out in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L305-L310). Inside the active controller, [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L170) assembles inflow and groundwater exchanges, then calls [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L82-L294) (for direct precipitation, overbank floodplain trapping, wetland diversion, bank erosion, and channel deposition) and [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L128-L190) (for water and mass routing plus channel/floodplain partitioning) at [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170):
+
+```fortran
+      !! compute flood plain deposition and channel erosion   
+      call sd_channel_sediment3
+        
+      !! call Muskingum and variable storage coefficient flood routing method
+      call ch_rtmusk
+```
+
+Later in the day, [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L192-L269) invokes water-quality, pesticide, and pathogen routines when `ht1%flo > 1.e-6`, and calls [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L1-L12) for stream temperature at [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L356-L360).
 
 | Input | How SWAT+ uses it |
 | --- | --- |

@@ -12,11 +12,40 @@ Routing estimates how an incoming hydrograph changes as it travels downstream. V
 
 ### Source Code Implementation
 
-[`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L170) combines the incoming hydrograph with transfers and applicable aquifer or GWFlow exchanges. Before routing, [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L82-L106) adds direct precipitation when `ht1%flo > 1.e-6`, using bankfull width times reach length for the exposed area. The sediment routine can also transfer overbank water to linked wetlands ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L137-L205)).
+[`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L170) combines the incoming hydrograph with transfers and applicable aquifer or GWFlow exchanges. Before routing, [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L82-L106) adds direct precipitation when `ht1%flo > 1.e-6`, using bankfull width times reach length for the exposed area, and can also transfer overbank water to linked wetlands ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L137-L205)). [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) then dispatches sediment processing and flood routing:
 
-Both routing methods use the loop in [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L190). In that loop, the assignment from `ob(icmd)%tsin(irtstep)` divided by the substep count supersedes the earlier daily inflow assignment. Muskingum combines current inflow with the previous inflow and outflow and bounds release by available storage and zero. The Variable Storage branch first calculates a coefficient from current inflow and previous outflow travel times, then immediately overwrites it. The coefficient that controls release uses the previous outflow travel time and `bsn_prm%scoef`, with an upper limit of one. After release, the routine places water above the bankfull storage volume in floodplain storage.
+```fortran
+      !! compute flood plain deposition and channel erosion   
+      call sd_channel_sediment3
+        
+      !! call Muskingum and variable storage coefficient flood routing method
+      call ch_rtmusk
+```
 
-After the routing loop, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L192-L225) calculates conductivity-based seepage using bankfull width and deducts it from channel storage. This deduction occurs before the GWFlow condition that controls the reported seepage value. The evaporation calculation also uses bankfull width times reach length and limits the loss to the channel water remaining after seepage. The standalone daily routine [`ch_rtday.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtday.f90#L1-L15) has no callers in the pinned source.
+Both routing methods execute in the substep loop of [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L190), where the assignment from `ob(icmd)%tsin(irtstep)` divided by the substep count supersedes the earlier daily inflow assignment. Within that loop, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L156) selects Muskingum (`bsn_cc%rte == 1`) or Variable Storage (where the second `scoef` line using `ch_rcurv(jrch)%out1%ttime` and `bsn_prm%scoef` overwrites the two-travel-time expression above it):
+
+```fortran
+          if (bsn_cc%rte == 1) then
+          !! Muskingum flood routing method
+            outflo = sd_ch(jrch)%msk%c1 * inflo + sd_ch(jrch)%msk%c2 * sd_ch(jrch)%in1_vol +     &
+                                                sd_ch(jrch)%msk%c3 * sd_ch(jrch)%out1_vol
+            outflo = Min (outflo, tot_stor(jrch)%flo)
+            outflo = Max (outflo, 0.)
+               
+            !! save inflow/outflow volumes for next time step (and day) for Muskingum
+            sd_ch(jrch)%in1_vol = inflo
+            sd_ch(jrch)%out1_vol = outflo
+          else
+
+            !! Variable Storage Coefficient method - sc=2*dt/(2*ttime+dt) - ttime=(in2+out1)/2
+            scoef = dthr / (ch_rcurv(jrch)%in2%ttime + ch_rcurv(jrch)%out1%ttime + dthr)
+            scoef = bsn_prm%scoef * 2. * dthr / (2.* ch_rcurv(jrch)%out1%ttime + dthr)
+            scoef = Min (scoef, 1.)
+            outflo = scoef * tot_stor(jrch)%flo
+          end if
+```
+
+After release, [`ch_rtmusk.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L175-L225) places storage above bankfull into `fp_stor`, deducts conductivity-based seepage using bankfull width before the GWFlow reporting check, and limits evaporation to remaining main-channel storage. The standalone daily routine [`ch_rtday.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtday.f90#L1-L15) has no callers in the pinned source.
 
 | Input | How SWAT+ uses it |
 | --- | --- |

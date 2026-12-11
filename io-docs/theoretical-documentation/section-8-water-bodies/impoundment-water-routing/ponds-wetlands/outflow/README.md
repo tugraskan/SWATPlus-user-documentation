@@ -14,17 +14,50 @@ where $R_{\text{out}}$ is the equivalent runoff depth ($\text{mm}$), $V_{\text{o
 
 ### Source Code Implementation
 
-The hydrology record name in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L168-L196) selects `res_weir_release` for `paddy`. Otherwise the routine evaluates `conditions` and calls `res_hydro` with the wetland’s principal and emergency storage. The controller converts the resulting `ht2%flo` to `surfq(j)` using the full HRU area. When `time%step > 1`, it divides that daily depth equally among the `hhsurfq` intervals. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62), [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L195-L205)
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Equivalent runoff depth | $R_{\text{out}} = V_{\text{out}} / (10 A)$ | **Exact match in `wetland_control`** (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
 
-For positive `ht2%flo`, the HRU controller converts that volume to `wet_outflow`, adds it directly to `qday` and `qdr(j)`, and clears `ht2%flo`. The surface runoff lag then recomputes `qday` from storage fed by `surfq` or `hhsurfq`, and the controller recomputes `qdr(j)` using the lagged runoff. The direct additions are overwritten, while the outlet release remains an input to the lag. The HRU water balance records `wet_outflow` separately in `hwb_d(j)%wet_out`. Soil-water routing can also add saturation excess to `ht2%flo` and `surfq` when the wetland crest is below 1 mm, after the wetland controller has saved its outlet hydrograph on reporting days. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L365), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L626-L635), [`sq_surfst.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_surfst.f90#L45-L69), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L654-L659), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L743-L751), [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L92), [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L270-L274)
+The hydrology record name in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L203) selects `res_weir_release` when `hyd == "paddy"`, and otherwise evaluates `conditions` and `res_hydro` using the wetland's `pvol` and `evol`, then converts `ht2%flo` into `surfq(j)` (and splits equally into `hhsurfq` when `time%step > 1`):
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`hyd`](../../../../../introduction-1/wetlands/wetland.wet/hyd.md) | The hydrology record name `paddy` selects the paddy weir routine. Other names select release through the decision table. |
-| [`rel`](../../../../../introduction-1/wetlands/wetland.wet/rel.md) | Names the `res_rel.dtl` table used for non-paddy release. |
-| [`weir`](../../../../../introduction-1/wetlands/wetland.wet/weir.md) | Trailing example column. The wetland reader discards it, so it cannot assign a weir. |
-| [`res_rel.dtl`](../../../../../introduction-1/decision-tables/res_rel.dtl/README.md) | Supplies the release conditions and actions for non-paddy impoundments. |
-| [`weir.res`](../../../../../introduction-1/reservoirs/weir.res/README.md) | Supplies the initial crest height and the rating parameters for weir discharge. A scheduled operation can set a different crest height and select a rating record by name. |
+```fortran
+      !! wetland outflow using weir equation or decision table
+      if (wet_dat_c(ires)%hyd == "paddy") then
+        !! weir discharge by manual operation Jaehak 2025
+        call res_weir_release (j, irel, ihyd, evol_m3, dep, weir_hgt)
+        wet(j)%flo = wbody%flo
+      else
+        !! discharge (ht2) by decision tables
+        d_tbl => dtbl_res(irel)
+        wbody => wet(j)
+        wbody_wb => wet_wat_d(j)
+        call conditions (j, irel)
+        call res_hydro (j, irel, pvol_m3, evol_m3)
+        !! subtract outflow from wetland storage (similar to res_control)
+        wet(j)%flo = max(0., wet(j)%flo - ht2%flo)
+      end if
+      
+      !! surface runoff from wetland is discharge (outflow) ht2
+      surfq(j) = ht2%flo / wsa1 !mm
+        
+      if (time%step > 1) then
+        do ii = 1, time%step
+          !! daily total runoff
+          hhsurfq(j,ii) = surfq(j) / real(time%step)
+        end do
+      end if
+```
+
+For positive `ht2%flo`, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L365) converts release to `wet_outflow`, records `hwb_d(j)%wet_out`, temporarily adds it to `qday` and `qdr(j)`, and clears `ht2%flo`; [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L626-L659) and [`sq_surfst.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_surfst.f90#L45-L69) then recompute lagged `qday` from `surfq` / `hhsurfq` and overwrite `qdr(j)` ([`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L743-L751)). Soil routing in [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L92) can also add saturation excess to `ht2%flo` and `surfq` when the weir crest is below `0.001` m after reporting in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L270-L274).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Equivalent runoff depth $R_{\text{out}}$ | `surfq(j)` (`ht2%flo / wsa1`) | Wetland outlet depth converted over full HRU area (mm) |
+| Released volume $V_{\text{out}}$ | `ht2%flo` | `res_weir_release` (`paddy`) or `res_hydro` (`res_rel.dtl`; $\text{m}^3$) |
+| HRU area $A$ | `hru(j)%area_ha` | [hru-data.hru](../../../../../introduction-1/hydrologic-response-units/hru-data.hru/README.md) via `wsa1 = hru(j)%area_ha * 10.` (ha) |
+| Hydrology type switch | `wet_dat_c(ires)%hyd` | [hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md) selects `res_weir_release` at `paddy`, else `res_hydro` |
+| Release table pointer | `wet_dat(ires)%release` | [rel](../../../../../introduction-1/wetlands/wetland.wet/rel.md) -> [res_rel.dtl](../../../../../introduction-1/decision-tables/res_rel.dtl/README.md) |
+| Weir table & pointer | `res_weir(iweir)` | [weir.res](../../../../../introduction-1/reservoirs/weir.res/README.md) (initial crest & rating); [weir](../../../../../introduction-1/wetlands/wetland.wet/weir.md) token unread by `wet_read` |
 
 ### Changes from SWAT 2009
 
@@ -32,4 +65,4 @@ SWAT 2009 documented separate pond and wetland rules. Pond release used a target
 
 ### Related literature
 
-- [Sakaguchi et al. (2014)](https://doi.org/10.1016/j.agwat.2014.01.009) studied ponded-water management and drainage in a paddy module developed for SWAT.
+- [Sakaguchi et al. (2014b)](https://doi.org/10.1016/j.agwat.2014.01.009) studied ponded-water management and drainage in a paddy module developed for SWAT.

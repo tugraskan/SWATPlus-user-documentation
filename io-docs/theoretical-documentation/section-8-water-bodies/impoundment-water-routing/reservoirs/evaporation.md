@@ -9,7 +9,7 @@ $$
 where $V_{\text{pot}}$ is potential evaporation volume over one day ($\text{m}^3$), $\eta_{\text{res}}$ is the dimensionless evaporation coefficient, $E_0$ is daily potential evapotranspiration depth ($\text{mm}$), and $SA$ is the water surface area carried into the day ($\text{ha}$). The factor of 10 converts a millimetre over a hectare to cubic metres.
 
 $$
-V_{\text{evap}} = \min(V_{\text{avail}}, V_{\text{pot}})
+V_{\text{evap}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{8:1.1.7}
 $$
 
 where $V_{\text{evap}}$ is actual evaporation over one day ($\text{m}^3$), $V_{\text{avail}}$ is storage after inflow, any withdrawals, direct precipitation, and outflow ($\text{m}^3$), and $V_{\text{pot}}$ is potential evaporation volume ($\text{m}^3$).

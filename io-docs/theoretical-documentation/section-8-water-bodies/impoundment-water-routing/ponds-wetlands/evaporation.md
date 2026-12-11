@@ -7,7 +7,7 @@ E_{\text{max}} =
 \begin{cases}
 \eta_{\text{wet}} \left(1-\dfrac{L}{4}\right) E_{\text{rem}}, & L \le 4,\\
 0, & L > 4.
-\end{cases}
+\end{cases} \qquad \text{8:1.2.14}
 $$
 
 where $E_{\text{max}}$ is the maximum daily evaporation depth at the ground surface ($\text{mm}$), $\eta_{\text{wet}}$ is the dimensionless wetland evaporation coefficient, $L$ is the summed leaf area index across plants ($\text{m}^2/\text{m}^2$), and $E_{\text{rem}}$ is daily potential evapotranspiration remaining after evaporation of canopy interception ($\text{mm}$).
@@ -15,7 +15,7 @@ where $E_{\text{max}}$ is the maximum daily evaporation depth at the ground surf
 Snow can consume part or all of this demand through sublimation on days with mean air temperature above freezing. The remaining demand is met from standing water up to the volume already ponded when evaporation is calculated. Any demand still left after the ponded water is exhausted is available for soil evaporation.
 
 $$
-V_{\text{evap}} = \min\!\left(V_{\text{pond}},\;10 A_{\text{HRU}} E_{\text{surf}}\right)
+V_{\text{evap}} = \min\!\left(V_{\text{pond}},\;10 A_{\text{HRU}} E_{\text{surf}}\right) \qquad \text{8:1.2.15}
 $$
 
 where $V_{\text{evap}}$ is the volume evaporated over the day ($\text{m}^3$), $V_{\text{pond}}$ is the standing volume before this evaporation step ($\text{m}^3$), $A_{\text{HRU}}$ is the full area of the hydrologic response unit ($\text{ha}$), and $E_{\text{surf}}$ is the daily evaporation demand remaining after any snow sublimation ($\text{mm}$). The factor of 10 converts a millimetre over a hectare to cubic metres. This calculation expresses evaporation over the full response unit even when the wetted surface is smaller. It removes water from storage while leaving dissolved mass in the remaining water.
@@ -24,8 +24,8 @@ where $V_{\text{evap}}$ is the volume evaporated over the day ($\text{m}^3$), $V
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Canopy-shaded demand | $E_{\text{max}} = \eta_{\text{wet}}(1 - L/4) E_{\text{rem}}$ ($L \le 4$) or $0$ | **Exact match in `et_act`** (uses `ihyd` database index to read HRU-indexed `wet_hyd`) |
-| Standing-water evaporation | $V_{\text{evap}} = \min(V_{\text{pond}}, 10 A_{\text{HRU}} E_{\text{surf}})$ | **Exact match in `et_act`** (over full HRU area; evaluated before rain and irrigation) |
+| 8:1.2.14 Canopy-shaded demand | $E_{\text{max}} = \eta_{\text{wet}}(1 - L/4) E_{\text{rem}}$ ($L \le 4$) or $0$ | **Exact match in `et_act`** (uses `ihyd` database index to read HRU-indexed `wet_hyd`) |
+| 8:1.2.15 Standing-water evaporation | $V_{\text{evap}} = \min(V_{\text{pond}}, 10 A_{\text{HRU}} E_{\text{surf}})$ | **Exact match in `et_act`** (over full HRU area; evaluated before rain and irrigation) |
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L305-L310) calls `et_act` before management and before the wetland balance in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) adds the day's rain and irrigation. [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L110) subtracts canopy storage from `pet_day`, and remaining `pet` must exceed `1.0e-6` mm to reach the wetland calculation.
 

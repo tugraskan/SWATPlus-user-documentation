@@ -23,7 +23,7 @@ Canopy cover reduces evaporative demand at the water surface. Evaporation draws 
 For a flat paddy, the mean ponding depth follows from dividing stored volume by the field area.
 
 $$
-d = \frac{V_{\text{pond}}}{10^4 A_{\text{field}}}
+d = \frac{V_{\text{pond}}}{10^4 A_{\text{field}}} \qquad \text{8:1.2.2}
 $$
 
 where $d$ is mean ponding depth ($\text{m}$), $V_{\text{pond}}$ is the volume at the time of evaluation ($\text{m}^3$), and $A_{\text{field}}$ is the HRU area ($\text{ha}$). The factor $10^4$ converts hectares to square metres. The same volume produces shallower ponding on a larger field, so field area affects whether the water reaches the crest.
@@ -39,8 +39,8 @@ where $d$ is mean ponding depth ($\text{m}$), $V_{\text{pond}}$ is the volume at
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily wetland water balance | $V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}}$ | **Sequential HRU/channel steps** (`et_act` runs before `wetland_control`; run-on has unit mismatch; dry-day fluxes can skip zeroing) |
-| Flat paddy mean ponding depth | $d = V_{\text{pond}} / (10^4 A_{\text{field}})$ | **Exact match in `wetland_control`** (`dep = wet(j)%flo / wsa1 / 1000.` where `wsa1 = 10 * area_ha`) |
+| 8:1.2.1 Daily wetland water balance | $V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}}$ | **Sequential HRU/channel steps** (`et_act` runs before `wetland_control`; run-on has unit mismatch; dry-day fluxes can skip zeroing) |
+| 8:1.2.2 Flat paddy mean ponding depth | $d = V_{\text{pond}} / (10^4 A_{\text{field}})$ | **Exact match in `wetland_control`** (`dep = wet(j)%flo / wsa1 / 1000.` where `wsa1 = 10 * area_ha`) |
 
 **Initialization and area.** [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L37-L82) matches the HRU's `surf_stor` name to a wetland record and copies the named hydrology row into `wet_hyd(iihru)`. [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L130-L156) initializes principal and emergency volumes from depth times full HRU area, subject to the weir override when a weir index is already set; `psa` scales only initial wetted area ([`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L203-L217)), whereas daily routing uses the bounded quadratic fraction for non-paddies and full HRU area for paddies ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L97)).
 

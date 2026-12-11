@@ -7,7 +7,7 @@ A bunded rice field can retain a shallow layer of water for crop growth. Water a
 The paddy is treated as flat with a fixed water surface equal to the area of its hydrologic response unit. Ponded depth is the stored volume divided by that area, expressed in square metres. Head is the part of that depth above the outlet crest.
 
 $$
-h=\max\!\left(0,\frac{V}{10000A}-z_{\text{c}}\right)
+h=\max\!\left(0,\frac{V}{10000A}-z_{\text{c}}\right) \qquad \text{8:1.2.21}
 $$
 
 where $h$ is head above the crest ($\text{m}$), $V$ is ponded storage ($\text{m}^3$), $A$ is the positive paddy area ($\text{ha}$), and $z_{\text{c}}$ is crest height above the field bed ($\text{m}$). The factor of 10000 converts hectares to square metres.
@@ -15,7 +15,7 @@ where $h$ is head above the crest ($\text{m}$), $V$ is ponded storage ($\text{m}
 If the weir is active and there is positive head at the start of release, any storage above emergency capacity spills first.
 
 $$
-V_{\text{spill}}=\max(0,V_{\text{start}}-V_{\text{em}})
+V_{\text{spill}}=\max(0,V_{\text{start}}-V_{\text{em}}) \qquad \text{8:1.2.22}
 $$
 
 where $V_{\text{spill}}$ is emergency spill volume ($\text{m}^3$), $V_{\text{start}}$ is storage at the start of release ($\text{m}^3$), and $V_{\text{em}}$ is emergency storage ($\text{m}^3$).
@@ -23,7 +23,7 @@ where $V_{\text{spill}}$ is emergency spill volume ($\text{m}^3$), $V_{\text{sta
 After emergency spill, the remaining storage determines the head for the first hourly calculation. For a positive head exponent, runoff over a wider crest or under a larger head gives a higher instantaneous flow. The area multiplier is empirical and uses the numerical field area in hectares.
 
 $$
-q= (0.45 A) C_d W h^k
+q= (0.45 A) C_d W h^k \qquad \text{8:1.2.23}
 $$
 
 where
@@ -38,7 +38,7 @@ where
 An hourly release is limited to the volume above the crest. The storage and head fall after each hourly deduction, so the next hour begins with a lower discharge when water was released. The daily outlet volume is the emergency spill plus the sum of up to 24 hourly releases.
 
 $$
-V_{\text{hour}}=\min\!\left(3600q,\ 10000Ah\right)
+V_{\text{hour}}=\min\!\left(3600q,\ 10000Ah\right) \qquad \text{8:1.2.24}
 $$
 
 where $V_{\text{hour}}$ is the hourly release ($\text{m}^3$), $q$ is discharge at the start of the hour ($\text{m}^3\,\text{s}^{-1}$), $A$ is the paddy area ($\text{ha}$), and $h$ is head at the start of the hour ($\text{m}$). The factor of 3600 converts discharge to an hourly volume.
@@ -51,7 +51,7 @@ When the release rules select no action below normal storage, they reproduce the
 
 $$
 V_{\text{out}}=0
-\quad \text{for } V<V_{\text{nor}}
+\quad \text{for } V<V_{\text{nor}} \qquad \text{8:1.2.25}
 $$
 
 where $V_{\text{out}}$ is the daily release ($\text{m}^3$), $V$ is current storage ($\text{m}^3$), and $V_{\text{nor}}$ is normal storage ($\text{m}^3$).
@@ -60,7 +60,7 @@ A single drawdown action can reproduce the historical ten-day drawdown when its 
 
 $$
 V_{\text{out}}=\frac{V-V_{\text{nor}}}{10}
-\quad \text{for } V_{\text{nor}}\le V\le V_{\text{mx}}
+\quad \text{for } V_{\text{nor}}\le V\le V_{\text{mx}} \qquad \text{8:1.2.26}
 $$
 
 where $V_{\text{out}}$ is the daily release ($\text{m}^3$), $V$ is current storage ($\text{m}^3$), $V_{\text{nor}}$ is normal storage ($\text{m}^3$), and $V_{\text{mx}}$ is maximum storage ($\text{m}^3$). The divisor is the number of days in the drawdown period.
@@ -69,7 +69,7 @@ If the emergency action is selected on its own above maximum storage, with the e
 
 $$
 V_{\text{out}}=V-V_{\text{mx}}
-\quad \text{for } V>V_{\text{mx}}
+\quad \text{for } V>V_{\text{mx}} \qquad \text{8:1.2.27}
 $$
 
 where $V_{\text{out}}$ is the daily release ($\text{m}^3$), $V$ is current storage ($\text{m}^3$), and $V_{\text{mx}}$ is maximum storage ($\text{m}^3$).
@@ -78,13 +78,13 @@ where $V_{\text{out}}$ is the daily release ($\text{m}^3$), $V$ is current stora
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Head above weir crest | $h = \max(0, V / (10000 A) - z_{\text{c}})$ | **Exact match** (`wetland_control` depth `dep`, `res_weir_release` head `hgt_above`) |
-| Emergency spillway discharge | $V_{\text{spill}} = \max(0, V_{\text{start}} - V_{\text{em}})$ | **Gated match in `res_weir_release`** (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
-| Instantaneous weir discharge | $q = (0.45 A) C_d W h^k$ | **Exact match in `res_weir_release`** (uses `wbody_wb%area_ha * 0.45`; `nstep > 1` sub-branch unreachable) |
-| Hourly weir drawdown step | $V_{\text{hour}} = \min(3600 q, 10000 A h)$ | **Exact match in `res_weir_release`** (`ic = 1, 24` hourly loop with `0.001` m³ / `0.0001` m early exit) |
-| Below-normal rule release | $V_{\text{out}} = 0$ ($V < V_{\text{nor}}$) | **Exact match** when `res_rel.dtl` selects no actions below `pvol` |
-| Ten-day drawdown rule | $V_{\text{out}} = (V - V_{\text{nor}}) / 10$ ($V_{\text{nor}} \le V \le V_{\text{mx}}$) | **Exact match in `res_hydro`** (`days` action with `file_pointer = pvol`, `const2 = 1`, `const = 10`, daily step) |
-| Emergency spill rule | $V_{\text{out}} = V - V_{\text{mx}}$ ($V > V_{\text{mx}}$) | **Exact match in `res_hydro`** (`ab_emer` action on a daily step when `evol` equals $V_{\text{mx}}$) |
+| 8:1.2.21 Head above weir crest | $h = \max(0, V / (10000 A) - z_{\text{c}})$ | **Exact match** (`wetland_control` depth `dep`, `res_weir_release` head `hgt_above`) |
+| 8:1.2.22 Emergency spillway discharge | $V_{\text{spill}} = \max(0, V_{\text{start}} - V_{\text{em}})$ | **Gated match in `res_weir_release`** (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
+| 8:1.2.23 Instantaneous weir discharge | $q = (0.45 A) C_d W h^k$ | **Exact match in `res_weir_release`** (uses `wbody_wb%area_ha * 0.45`; `nstep > 1` sub-branch unreachable) |
+| 8:1.2.24 Hourly weir drawdown step | $V_{\text{hour}} = \min(3600 q, 10000 A h)$ | **Exact match in `res_weir_release`** (`ic = 1, 24` hourly loop with `0.001` m³ / `0.0001` m early exit) |
+| 8:1.2.25 Below-normal rule release | $V_{\text{out}} = 0$ ($V < V_{\text{nor}}$) | **Exact match** when `res_rel.dtl` selects no actions below `pvol` |
+| 8:1.2.26 Ten-day drawdown rule | $V_{\text{out}} = (V - V_{\text{nor}}) / 10$ ($V_{\text{nor}} \le V \le V_{\text{mx}}$) | **Exact match in `res_hydro`** (`days` action with `file_pointer = pvol`, `const2 = 1`, `const = 10`, daily step) |
+| 8:1.2.27 Emergency spill rule | $V_{\text{out}} = V - V_{\text{mx}}$ ($V > V_{\text{mx}}$) | **Exact match in `res_hydro`** (`ab_emer` action on a daily step when `evol` equals $V_{\text{mx}}$) |
 
 #### Paddy release and crest setting
 

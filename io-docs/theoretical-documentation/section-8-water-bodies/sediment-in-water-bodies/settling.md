@@ -3,7 +3,7 @@
 When the suspended sediment concentration exceeds the equilibrium concentration, SWAT+ reduces the excess by a factor based on the median particle diameter. A larger diameter gives a smaller remaining fraction of the excess concentration.
 
 $$
-C_i=\frac{10^6 M}{V}
+C_i=\frac{10^6 M}{V} \qquad \text{8:2.2.1}
 $$
 
 where $C_i$ is the initial suspended sediment concentration in mg/L, $M$ is the suspended sediment mass in metric tonnes, and $V$ is the water volume in m$^3$ supplied to the sediment routine.
@@ -13,13 +13,13 @@ C_f =
 \begin{cases}
 C_{\text{eq}}+(C_i-C_{\text{eq}})\exp(-0.184\,d_{50}), & C_i>C_{\text{eq}},\\
 C_i, & C_i\le C_{\text{eq}}.
-\end{cases}
+\end{cases} \qquad \text{8:2.2.2}
 $$
 
 where $C_f$ and $C_{\text{eq}}$ are the final and equilibrium concentrations in mg/L, and $d_{50}$ is the median particle diameter entered in µm. The mass removed from suspension uses the volume on which the concentration was based.
 
 $$
-M_{\text{settled}}=\frac{(C_i-C_f)V}{10^6}
+M_{\text{settled}}=\frac{(C_i-C_f)V}{10^6} \qquad \text{8:2.2.3}
 $$
 
 where $M_{\text{settled}}$ is the settled mass in metric tonnes and the concentration and volume terms have the units defined above.
@@ -28,9 +28,9 @@ where $M_{\text{settled}}$ is the settled mass in metric tonnes and the concentr
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Suspended sediment concentration | $C_i = 10^6 M / V$ | **Guarded in `res_sediment`** (`abs(wbody%sed) >= 1.e-30` denormal guard and `1.e-6` mg/L floor) |
-| Post-settling concentration | $C_f = C_{\text{eq}} + (C_i - C_{\text{eq}})\exp(-0.184\,d_{50})$ ($C_i > C_{\text{eq}}$) or $C_i$ | **Exact match in `res_sediment`** using `sed_stlr_co` computed from `d50` at init; zeroes stored size fractions when `sed_ppm > nsed` |
-| Settled sediment mass | $M_{\text{settled}} = (C_i - C_f)V / 10^6$ | **Implicit difference** (`wbody%sed` updated directly from new `sed_ppm * wbody%flo / 1000000.`) |
+| 8:2.2.1 Suspended sediment concentration | $C_i = 10^6 M / V$ | **Guarded in `res_sediment`** (`abs(wbody%sed) >= 1.e-30` denormal guard and `1.e-6` mg/L floor) |
+| 8:2.2.2 Post-settling concentration | $C_f = C_{\text{eq}} + (C_i - C_{\text{eq}})\exp(-0.184\,d_{50})$ ($C_i > C_{\text{eq}}$) or $C_i$ | **Exact match in `res_sediment`** using `sed_stlr_co` computed from `d50` at init; zeroes stored size fractions when `sed_ppm > nsed` |
+| 8:2.2.3 Settled sediment mass | $M_{\text{settled}} = (C_i - C_f)V / 10^6$ | **Implicit difference** (`wbody%sed` updated directly from new `sed_ppm * wbody%flo / 1000000.`) |
 
 [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L139-L148) and [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L95-L106) compute `sed_stlr_co = exp(-0.184 * d50)` at initialization from the selected `sediment.res` record. When `wbody%flo >= 1.e-6` m³, [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L29-L31) evaluates total concentration and floors it at `1.e-6` mg/L:
 

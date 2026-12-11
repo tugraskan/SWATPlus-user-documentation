@@ -7,7 +7,7 @@ For a daily water budget, the major additions can be expressed on a common volum
 $$
 V_{\text{in}} =
 V_{\text{runon}} + V_{\text{rain}} + V_{\text{irr}} +
-V_{\text{ob}} + V_{\text{gw}}
+V_{\text{ob}} + V_{\text{gw}} \qquad \text{8:1.2.12}
 $$
 
 where
@@ -24,7 +24,7 @@ This budget describes the physical pathways. The implementation below details a 
 A managed paddy can request irrigation to make up the depth shortfall after allowing for the day's precipitation. It checks whether ponding is below a trigger before evaluating this request.
 
 $$
-V_{\text{demand}} = 10 A_{\text{H}}\max(0,D_{\text{target}}-D_{\text{stored}}-R)
+V_{\text{demand}} = 10 A_{\text{H}}\max(0,D_{\text{target}}-D_{\text{stored}}-R) \qquad \text{8:1.2.13}
 $$
 
 where
@@ -42,8 +42,8 @@ For a linked reach, the wetland's emergency storage defines the upper target for
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily wetland inflow sum | $V_{\text{in}} = V_{\text{runon}} + V_{\text{rain}} + V_{\text{irr}} + V_{\text{ob}} + V_{\text{gw}}$ | **Conceptual sum; unit/timing caveats** (rain/irr in `wetland_control`; run-on mixes mm with $\text{m}^3$; overbank in channel loop) |
-| Paddy irrigation demand | $V_{\text{demand}} = 10 A_{\text{H}} \max(0, D_{\text{target}} - D_{\text{stored}} - R)$ | **Exact match in `wet_irrp`** (application depends on daily `irrig%eff`, reset to `0` daily unless `irrp` runs) |
+| 8:1.2.12 Daily wetland inflow sum | $V_{\text{in}} = V_{\text{runon}} + V_{\text{rain}} + V_{\text{irr}} + V_{\text{ob}} + V_{\text{gw}}$ | **Conceptual sum; unit/timing caveats** (rain/irr in `wetland_control`; run-on mixes mm with $\text{m}^3$; overbank in channel loop) |
+| 8:1.2.13 Paddy irrigation demand | $V_{\text{demand}} = 10 A_{\text{H}} \max(0, D_{\text{target}} - D_{\text{stored}} - R)$ | **Exact match in `wet_irrp`** (application depends on daily `irrig%eff`, reset to `0` daily unless `irrp` runs) |
 
 #### Land run-on and overbank flow
 

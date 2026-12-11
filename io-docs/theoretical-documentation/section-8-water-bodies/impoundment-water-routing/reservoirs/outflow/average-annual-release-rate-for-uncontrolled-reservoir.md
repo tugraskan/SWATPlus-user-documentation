@@ -7,7 +7,7 @@ Passive operation can route water according to storage, head above a spillway, a
 A drawdown rule releases a fraction of the water above a reference storage. The reference can be zero or a selected fraction of principal or emergency spillway storage. Increasing the drawdown time reduces the daily share.
 
 $$
-V_{\text{draw}}=\max\!\left(0,\frac{V-V_{\text{ref}}}{N_d}\right)
+V_{\text{draw}}=\max\!\left(0,\frac{V-V_{\text{ref}}}{N_d}\right) \qquad \text{8:1.1.12}
 $$
 
 where $V_{\text{draw}}$ is requested daily release ($\text{m}^3$), $V$ is storage after inflow and withdrawals but before rain ($\text{m}^3$), $V_{\text{ref}}$ is reference storage ($\text{m}^3$), and $N_d$ is the positive drawdown time expressed as a number of days.
@@ -15,7 +15,7 @@ where $V_{\text{draw}}$ is requested daily release ($\text{m}^3$), $V$ is storag
 A combined rule adds a fixed share of principal storage before applying the lower bound.
 
 $$
-V_{\text{draw+rate}}=\max\!\left(0,\frac{V-V_{\text{ref}}}{N_d}+\frac{P}{100}V_{\text{pr}}\right)
+V_{\text{draw+rate}}=\max\!\left(0,\frac{V-V_{\text{ref}}}{N_d}+\frac{P}{100}V_{\text{pr}}\right) \qquad \text{8:1.1.13}
 $$
 
 where
@@ -36,7 +36,7 @@ V_{\text{pr}}+(V_{\text{em}}-V_{\text{pr}})x & \text{fraction above principal st
 (V_{\text{em}}-V_{\text{pr}})+x & \text{band shifted upward}\\
 (V_{\text{em}}-V_{\text{pr}})-x & \text{band shifted downward}\\
 (V_{\text{em}}-V_{\text{pr}})/x & \text{divided band}
-\end{cases}\right)
+\end{cases}\right) \qquad \text{8:1.1.14}
 $$
 
 where $V_{\text{ref}}$ is reference storage ($\text{m}^3$), $V_{\text{pr}}$ and $V_{\text{em}}$ are principal and emergency spillway storage ($\text{m}^3$), and $x$ is the factor (dimensionless for scaling and division, $\text{m}^3$ for shifting, and nonzero for division).
@@ -44,7 +44,7 @@ where $V_{\text{ref}}$ is reference storage ($\text{m}^3$), $V_{\text{pr}}$ and 
 A separate emergency spill action requests the entire excess above emergency storage.
 
 $$
-V_{\text{spill}}=\max(0,V-V_{\text{em}})
+V_{\text{spill}}=\max(0,V-V_{\text{em}}) \qquad \text{8:1.1.15}
 $$
 
 where $V_{\text{spill}}$ is requested daily spill ($\text{m}^3$), $V$ is current storage ($\text{m}^3$), and $V_{\text{em}}$ is emergency storage ($\text{m}^3$).
@@ -54,13 +54,13 @@ where $V_{\text{spill}}$ is requested daily spill ($\text{m}^3$), $V$ is current
 The weir estimates water depth from volume and a fixed surface area. Only positive head above the crest contributes to discharge.
 
 $$
-h_{\text{above}}=\max\!\left(0,\frac{V}{10000 SA}-h_{\text{crest}}\right)
+h_{\text{above}}=\max\!\left(0,\frac{V}{10000 SA}-h_{\text{crest}}\right) \qquad \text{8:1.1.16}
 $$
 
 where $h_{\text{above}}$ is head above the crest ($\text{m}$), $V$ is current storage ($\text{m}^3$), $SA$ is the positive carried area ($\text{ha}$), and $h_{\text{crest}}$ is crest height above the bottom ($\text{m}$). The factor of 10000 converts hectares to square metres.
 
 $$
-q_{\text{weir}}=0.45\,SA\, C_d W h_{\text{above}}^k
+q_{\text{weir}}=0.45\,SA\, C_d W h_{\text{above}}^k \qquad \text{8:1.1.17}
 $$
 
 where
@@ -75,7 +75,7 @@ where
 The daily calculation sums up to 24 hourly releases, updating the depth after each deduction.
 
 $$
-V_{\text{hour}}=\min(3600 q_{\text{weir}},\,10000 SA h_{\text{above}})
+V_{\text{hour}}=\min(3600 q_{\text{weir}},\,10000 SA h_{\text{above}}) \qquad \text{8:1.1.18}
 $$
 
 where $V_{\text{hour}}$ is the hourly release ($\text{m}^3$), $q_{\text{weir}}$ is discharge at the start of the hour ($\text{m}^3\,\text{s}^{-1}$), $SA$ is the carried area ($\text{ha}$), and $h_{\text{above}}$ is head at the start of the hour ($\text{m}$). The factors 3600 and 10000 convert hours to seconds and hectares to square metres.
@@ -85,7 +85,7 @@ where $V_{\text{hour}}$ is the hourly release ($\text{m}^3$), $q_{\text{weir}}$ 
 A fixed flow rate can represent an average annual operating discharge. Its daily volume is the same each day the action applies.
 
 $$
-V_{\text{fixed}}=86400 q_{\text{fixed}}
+V_{\text{fixed}}=86400 q_{\text{fixed}} \qquad \text{8:1.1.19}
 $$
 
 where $V_{\text{fixed}}$ is requested daily release ($\text{m}^3$), $q_{\text{fixed}}$ is prescribed discharge ($\text{m}^3\,\text{s}^{-1}$), and 86400 is the number of seconds in a day.
@@ -93,7 +93,7 @@ where $V_{\text{fixed}}$ is requested daily release ($\text{m}^3$), $q_{\text{fi
 A fixed volume can instead be specified as a share of principal storage.
 
 $$
-V_{\text{percent}}=\frac{P}{100}V_{\text{pr}}
+V_{\text{percent}}=\frac{P}{100}V_{\text{pr}} \qquad \text{8:1.1.20}
 $$
 
 where $V_{\text{percent}}$ is requested daily release ($\text{m}^3$), $P$ is the daily percentage of principal storage (%), and $V_{\text{pr}}$ is principal storage ($\text{m}^3$).
@@ -101,7 +101,7 @@ where $V_{\text{percent}}$ is requested daily release ($\text{m}^3$), $P$ is the
 An inflow-based rule can add a signed offset and enforce a minimum.
 
 $$
-V_{\text{offset}}=\max(V_{\text{in}}+86400q_{\text{adj}},\,86400q_{\min})
+V_{\text{offset}}=\max(V_{\text{in}}+86400q_{\text{adj}},\,86400q_{\min}) \qquad \text{8:1.1.21}
 $$
 
 where $V_{\text{offset}}$ is requested daily release ($\text{m}^3$), $V_{\text{in}}$ is daily incoming volume ($\text{m}^3$), $q_{\text{adj}}$ is the signed offset ($\text{m}^3\,\text{s}^{-1}$), and $q_{\min}$ is the minimum discharge ($\text{m}^3\,\text{s}^{-1}$). The factor of 86400 converts rates to daily volumes.
@@ -109,7 +109,7 @@ where $V_{\text{offset}}$ is requested daily release ($\text{m}^3$), $V_{\text{i
 An inflow fraction lets the release follow changes in incoming volume directly.
 
 $$
-V_{\text{fraction}}=f V_{\text{in}}
+V_{\text{fraction}}=f V_{\text{in}} \qquad \text{8:1.1.22}
 $$
 
 where $V_{\text{fraction}}$ is requested daily release ($\text{m}^3$), $f$ is the dimensionless inflow multiplier, and $V_{\text{in}}$ is daily incoming volume ($\text{m}^3$).
@@ -121,7 +121,7 @@ Natural lake outflow increases with active storage. The inactive pool is the vol
 $$
 V_{\text{lake}}=\kappa\Delta t\,(V-V_0)
 \left(\frac{V-V_0}{V_{\text{pr}}-V_0}\right)^{1.5}
-\qquad (V\ge V_0,\ V_{\text{pr}}>V_0)
+\qquad (V\ge V_0,\ V_{\text{pr}}>V_0) \qquad \text{8:1.1.23}
 $$
 
 where
@@ -137,10 +137,10 @@ where
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Fixed & inflow-based rules ($V_{\text{fixed}}$, $V_{\text{percent}}$, $V_{\text{offset}}$, $V_{\text{fraction}}$) | Direct in `res_hydro` (`rate`, `rate_pct`, `inflo_rate`, `inflo_frac`); `inflo_rate` applies `const` as a lower bound (`max`), unlike its comment, and none divide by `nstep`. |
-| Drawdown & emergency spill ($V_{\text{draw}}$, $V_{\text{draw+rate}}$, $V_{\text{ref}}$, $V_{\text{spill}}$) | Direct in `res_hydro` (`days`, `dyrt`, `dyrt1`, `ab_emer`); `dyrt`/`dyrt1` divide only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
-| Broad-crested weir ($h_{\text{above}}$, $q_{\text{weir}}$, $V_{\text{hour}}$) | Direct 24-hour loop on daily steps (`weir`), reading crest height from `wet_ob(jres)%weir_hgt`; subdaily `nstep > 1` overwrites `ht2%flo` with a single step estimate. |
-| Natural lake release ($V_{\text{lake}}$) | Direct power-law expression (`natlake`) without a domain guard when storage falls below `so` or `so == pvol_m3`, and without `nstep` division. |
+| 8:1.1.19–8:1.1.22 Fixed & inflow-based rules ($V_{\text{fixed}}$, $V_{\text{percent}}$, $V_{\text{offset}}$, $V_{\text{fraction}}$) | Direct in `res_hydro` (`rate`, `rate_pct`, `inflo_rate`, `inflo_frac`); `inflo_rate` applies `const` as a lower bound (`max`), unlike its comment, and none divide by `nstep`. |
+| 8:1.1.12–8:1.1.15 Drawdown & emergency spill ($V_{\text{draw}}$, $V_{\text{draw+rate}}$, $V_{\text{ref}}$, $V_{\text{spill}}$) | Direct in `res_hydro` (`days`, `dyrt`, `dyrt1`, `ab_emer`); `dyrt`/`dyrt1` divide only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
+| 8:1.1.16–8:1.1.18 Broad-crested weir ($h_{\text{above}}$, $q_{\text{weir}}$, $V_{\text{hour}}$) | Direct 24-hour loop on daily steps (`weir`), reading crest height from `wet_ob(jres)%weir_hgt`; subdaily `nstep > 1` overwrites `ht2%flo` with a single step estimate. |
+| 8:1.1.23 Natural lake release ($V_{\text{lake}}$) | Direct power-law expression (`natlake`) without a domain guard when storage falls below `so` or `so == pvol_m3`, and without `nstep` division. |
 
 **Fixed, inflow-based, and emergency-spill actions — direct.** [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L104-L122) implements `rate`, `rate_pct`, `inflo_rate`, `inflo_frac`, and `ab_emer` inside the `nstep` loop ([lines 75–99](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)) without dividing by `nstep`:
 

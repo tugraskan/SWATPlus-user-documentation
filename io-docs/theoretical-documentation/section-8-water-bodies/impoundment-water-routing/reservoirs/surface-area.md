@@ -25,7 +25,7 @@ where
 The emergency spillway pair sets the scale of the unconstrained fit.
 
 $$
-\beta_1 = \frac{SA_{\text{em}}}{V_{\text{em}}^{\beta_2}}
+\beta_1 = \frac{SA_{\text{em}}}{V_{\text{em}}^{\beta_2}} \qquad \text{8:1.1.4}
 $$
 
 where $\beta_1$ is the area multiplier ($\text{ha}/(\text{m}^3)^{\beta_2}$), $SA_{\text{em}}$ is emergency surface area ($\text{ha}$), $V_{\text{em}}$ is emergency storage ($\text{m}^3$), and $\beta_2$ is the dimensionless shape exponent.
@@ -37,7 +37,7 @@ The area is held fixed while daily precipitation, evaporation, and conductivity-
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
 | 8:1.1.2 Surface-area power curve | Direct in `res_initial` and updated daily after the water balance in `res_control` (`0.` when storage $\le 0$). |
-| 8:1.1.3 & $\beta_1$ Log–log fit | Direct in `res_initial` when area and volume both increase, with a `0.001` denominator fallback (`lnvol <= 1.e-4`), a `0.9` cap on `br2` (re-anchoring to principal spillway), and a non-increasing fallback (`0.9` exponent). |
+| 8:1.1.3 & 8:1.1.4 ($\beta_2, \beta_1$) Log–log fit | Direct in `res_initial` when area and volume both increase, with a `0.001` denominator fallback (`lnvol <= 1.e-4`), a `0.9` cap on `br2` (re-anchoring to principal spillway), and a non-increasing fallback (`0.9` exponent). |
 | Shape-input columns | Repurposed. `res_hyd%br1` and `%br2` are assigned to `lag_up` and `lag_down` before `br1` and `br2` are computed from spillway geometry. |
 
 [`res_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_hyd.f90#L49-L60) substitutes defaults for nonpositive spillway values: if `pvol + evol > 0`, a nonpositive `pvol` becomes `0.9 * evol` (otherwise `60000.`), and nonpositive `evol`, `psa`, and `esa` become `1.11 * pvol`, `0.08 * pvol`, and `1.5 * psa`, respectively. [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L27-L35) converts spillway volumes from ha·m to cubic metres, and [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L85) copies the shape inputs to outflow lags before computing `br2` and `br1`:

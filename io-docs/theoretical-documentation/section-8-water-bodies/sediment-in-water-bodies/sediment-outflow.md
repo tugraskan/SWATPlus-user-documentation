@@ -13,7 +13,7 @@ where $M_{\text{out}}$ and $M_{\text{store}}$ are the released and available sed
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Outgoing suspended sediment load | $M_{\text{out}} = \min(M_{\text{store}}, C_f V_{\text{out}} / 10^6)$ | **Guarded in `res_sediment`** (`abs(ht2%flo) >= 1.e-30`; reservoir uses pre-capped `ht2%flo` and skips on `ctbl_*`; wetland dry flush overwrites via MUSLE) |
+| 8:2.3.1 Outgoing suspended sediment load | $M_{\text{out}} = \min(M_{\text{store}}, C_f V_{\text{out}} / 10^6)$ | **Guarded in `res_sediment`** (`abs(ht2%flo) >= 1.e-30`; reservoir uses pre-capped `ht2%flo` and skips on `ctbl_*`; wetland dry flush overwrites via MUSLE) |
 
 Outgoing load is driven by the [reservoir release](../impoundment-water-routing/reservoirs/outflow/README.md) or [wetland outlet](../impoundment-water-routing/ponds-wetlands/outflow/README.md) volume `ht2%flo` and post-settling concentration `sed_ppm`. [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L55-L59) computes `ht2%sed` (setting `0.` when outflow is below `1.e-30` m³), caps it at `wbody%sed`, and subtracts it from storage:
 

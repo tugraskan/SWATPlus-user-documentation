@@ -7,13 +7,13 @@ A controlled reservoir adjusts its release to meet an operating objective such a
 A target can be specified as a fraction of principal storage. Inflow supplements the release, while a storage deficit below the target reduces the request before it is floored at zero.
 
 $$
-V_{\text{target}}=f_{\text{target}} V_{\text{pr}}
+V_{\text{target}}=f_{\text{target}} V_{\text{pr}} \qquad \text{8:1.1.24}
 $$
 
 where $V_{\text{target}}$ is target storage ($\text{m}^3$), $f_{\text{target}}$ is a dimensionless target multiplier, and $V_{\text{pr}}$ is principal storage ($\text{m}^3$).
 
 $$
-V_{\text{request}}=\max(0,\,V_{\text{in}}+V-V_{\text{target}})
+V_{\text{request}}=\max(0,\,V_{\text{in}}+V-V_{\text{target}}) \qquad \text{8:1.1.25}
 $$
 
 where $V_{\text{request}}$ is the requested daily release for this action alone ($\text{m}^3$), $V_{\text{in}}$ is daily inflow ($\text{m}^3$), $V$ is current storage including that inflow ($\text{m}^3$), and $V_{\text{target}}$ is target storage ($\text{m}^3$). The inflow therefore contributes both to current storage and separately to the release expression.
@@ -23,7 +23,7 @@ where $V_{\text{request}}$ is the requested daily release for this action alone 
 Hanasaki et al. (2006) calculate a provisional monthly release from the reservoir's purpose, then adjust it for storage and inflow. SWAT+ uses the most recent stored monthly mean daily rates and a rolling history of 60 monthly means. The capacity ratio measures how much of a typical year's inflow the reservoir can hold.
 
 $$
-c=\frac{\max(V_{\text{pr}},V_{\text{em}})}{T_y\bar I}
+c=\frac{\max(V_{\text{pr}},V_{\text{em}})}{T_y\bar I} \qquad \text{8:1.1.26}
 $$
 
 where $c$ is the dimensionless capacity ratio, $V_{\text{pr}}$ and $V_{\text{em}}$ are principal and emergency storage ($\text{m}^3$), $T_y=365.25\,\text{d}$ is the reference year length, and $\bar I$ is long-term mean inflow ($\text{m}^3\,\text{d}^{-1}$).
@@ -31,7 +31,7 @@ where $c$ is the dimensionless capacity ratio, $V_{\text{pr}}$ and $V_{\text{em}
 A storage coefficient reduces releases following low starting storage and increases them when starting storage is high.
 
 $$
-k_r=\frac{S_{\text{start}}}{a\max(V_{\text{pr}}, V_{\text{em}})}
+k_r=\frac{S_{\text{start}}}{a\max(V_{\text{pr}}, V_{\text{em}})} \qquad \text{8:1.1.27}
 $$
 
 where $k_r$ is the dimensionless fill-based release coefficient, $S_{\text{start}}$ is reference starting storage ($\text{m}^3$), $a$ is the dimensionless reference fill fraction, and $V_{\text{pr}}$ and $V_{\text{em}}$ are principal and emergency storage ($\text{m}^3$).
@@ -39,7 +39,7 @@ where $k_r$ is the dimensionless fill-based release coefficient, $S_{\text{start
 For non-irrigation reservoirs, the provisional mean daily rate for the month is the long-term mean inflow.
 
 $$
-R_{\text{nonirr},m}^{(0)}=\bar I
+R_{\text{nonirr},m}^{(0)}=\bar I \qquad \text{8:1.1.28}
 $$
 
 where $R_{\text{nonirr},m}^{(0)}$ is the provisional mean daily release rate for month $m$ ($\text{m}^3\,\text{d}^{-1}$), $m$ is the monthly period used by the operating rule, and $\bar I$ is long-term mean inflow ($\text{m}^3\,\text{d}^{-1}$).
@@ -51,7 +51,7 @@ R_{\text{irr},m}^{(0,\text{published})}=
 \begin{cases}
 \frac{\bar I}{2}\left(1+\frac{D_m}{\bar D}\right), & \bar D\ge 0.5\bar I\\
 \bar I+D_m-\bar D, & \bar D<0.5\bar I
-\end{cases}
+\end{cases} \qquad \text{8:1.1.29}
 $$
 
 where $R_{\text{irr},m}^{(0,\text{published})}$ is the published provisional irrigation release rate for monthly period $m$ ($\text{m}^3\,\text{d}^{-1}$), $D_m$ is mean daily demand for that monthly period ($\text{m}^3\,\text{d}^{-1}$), $\bar D$ is long-term mean daily demand ($\text{m}^3\,\text{d}^{-1}$), and $\bar I$ is long-term mean daily inflow ($\text{m}^3\,\text{d}^{-1}$).
@@ -63,7 +63,7 @@ R_{j,m}=
 \begin{cases}
 k_r R_{j,m}^{(0)}, & c\ge 0.5\\
 (2c)^2 k_r R_{j,m}^{(0)}+[1-(2c)^2] I_m, & 0\le c<0.5
-\end{cases}
+\end{cases} \qquad \text{8:1.1.30}
 $$
 
 where
@@ -78,7 +78,7 @@ where
 The release is already expressed as a daily rate. Multiplying by one day gives the volume for the daily balance. If starting from a monthly total computed at a constant rate, dividing by the days in the month gives the same daily volume.
 
 $$
-V_{\text{day}}=R_{j,m}\Delta t=\frac{V_{j,m}}{N_m}
+V_{\text{day}}=R_{j,m}\Delta t=\frac{V_{j,m}}{N_m} \qquad \text{8:1.1.31}
 $$
 
 where
@@ -94,7 +94,7 @@ where
 In a HYPE-style operating rule, turbine releases can vary over an annual cycle. A periodic factor represents seasonal power demand, and a storage factor reduces the production release as the reservoir approaches the turbine intake. A conceptual seasonal factor following Gharari et al. (2024, Appendix B) is
 
 $$
-F_{\text{season}}=\max\!\left(0,\,1+A\sin\!\left(\frac{2\pi d+B}{365}\right)\right)
+F_{\text{season}}=\max\!\left(0,\,1+A\sin\!\left(\frac{2\pi d+B}{365}\right)\right) \qquad \text{8:1.1.32}
 $$
 
 where $F_{\text{season}}$ is the dimensionless seasonal factor, $A$ is dimensionless amplitude, $d$ is the day-of-year number, and $B$ is the phase offset in the numerator, with $B/365$ giving the angular shift in radians. The denominator is the reference number of days in the cycle. The active SWAT+ factor is given below.
@@ -102,13 +102,13 @@ where $F_{\text{season}}$ is the dimensionless seasonal factor, $A$ is dimension
 SWAT+ represents production limits with two storage thresholds set at 20% and 50% of principal capacity.
 
 $$
-F_{\text{storage}}=\min\!\left(1,\max\!\left(0,\frac{V-0.20V_{\text{pr}}}{0.50V_{\text{pr}}-0.20V_{\text{pr}}}\right)\right)
+F_{\text{storage}}=\min\!\left(1,\max\!\left(0,\frac{V-0.20V_{\text{pr}}}{0.50V_{\text{pr}}-0.20V_{\text{pr}}}\right)\right) \qquad \text{8:1.1.33}
 $$
 
 where $F_{\text{storage}}$ is the dimensionless production factor, $V$ is current storage ($\text{m}^3$), and $V_{\text{pr}}$ is principal storage ($\text{m}^3$).
 
 $$
-V_{\text{power}}=F_{\text{storage}}F_{\text{season}}\bar I\,\Delta t
+V_{\text{power}}=F_{\text{storage}}F_{\text{season}}\bar I\,\Delta t \qquad \text{8:1.1.34}
 $$
 
 where
@@ -130,7 +130,7 @@ e^{-L_{\uparrow}}V_t^{\text{raw}}+(1-e^{-L_{\uparrow}})V_{t-1}^{\text{smooth}}, 
 V_t^{\text{raw}}> V_{t-1}^{\text{smooth}}\\
 e^{-L_{\downarrow}}V_t^{\text{raw}}+(1-e^{-L_{\downarrow}})V_{t-1}^{\text{smooth}}, &
 V_t^{\text{raw}}\le V_{t-1}^{\text{smooth}}
-\end{cases}
+\end{cases} \qquad \text{8:1.1.35}
 $$
 
 where
@@ -145,10 +145,10 @@ where
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| Inflow-augmented target ($V_{\text{target}}$, $V_{\text{request}}$) | Direct in `res_hydro` (`inflo_targ`); reads `lim_const` from condition row `int(const)` without dividing by `nstep`. |
-| Non-irrigation & irrigation rules ($c$, $k_r$, $R_{\text{nonirr},m}^{(0)}$, $R_{\text{irr},m}^{(0)}$, $R_{j,m}$) | Direct for `nonirr-h06`; transformed for `irr-h06` (high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, and uses `beta * I_mean` threshold); both overwrite `ht2%flo` when `c_ratio < 0.5`. |
-| Seasonal hydropower ($F_{\text{storage}}$, $F_{\text{season}}$, $V_{\text{power}}$) | Transformed (`hydrop`): `F_sin` omits the sine function, growing linearly with day of year; not divided by `nstep`. |
-| Outflow smoothing lag ($V_t^{\text{smooth}}$) | Direct in `res_control` using `lag_up`/`lag_down` (`shp_co1`/`shp_co2`), with a `1.e-15` m³ denormal flush before blending and `prev_flo` saved before the storage cap. |
+| 8:1.1.24–8:1.1.25 Inflow-augmented target ($V_{\text{target}}$, $V_{\text{request}}$) | Direct in `res_hydro` (`inflo_targ`); reads `lim_const` from condition row `int(const)` without dividing by `nstep`. |
+| 8:1.1.26–8:1.1.31 Non-irrigation & irrigation rules ($c$, $k_r$, $R_{\text{nonirr},m}^{(0)}$, $R_{\text{irr},m}^{(0)}$, $R_{j,m}$, $V_{\text{day}}$) | Direct for `nonirr-h06`; transformed for `irr-h06` (high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, and uses `beta * I_mean` threshold); both overwrite `ht2%flo` when `c_ratio < 0.5`. |
+| 8:1.1.32–8:1.1.34 Seasonal hydropower ($F_{\text{season}}$, $F_{\text{storage}}$, $V_{\text{power}}$) | Transformed (`hydrop`): `F_sin` omits the sine function, growing linearly with day of year; not divided by `nstep`. |
+| 8:1.1.35 Outflow smoothing lag ($V_t^{\text{smooth}}$) | Direct in `res_control` using `lag_up`/`lag_down` (`shp_co1`/`shp_co2`), with a `1.e-15` m³ denormal flush before blending and `prev_flo` saved before the storage cap. |
 
 **Inflow-augmented storage target — direct.** [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L182-L188) implements `inflo_targ` using condition row `int(const)` and `pvol_m3`:
 

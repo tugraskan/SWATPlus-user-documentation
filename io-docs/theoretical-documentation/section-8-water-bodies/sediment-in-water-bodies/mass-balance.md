@@ -13,7 +13,7 @@ where $M_{\text{start}}$ and $M_{\text{end}}$ are the suspended sediment masses 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Suspended sediment mass balance | $M_{\text{end}} = M_{\text{start}} + M_{\text{in}} - M_{\text{settled}} - M_{\text{out}}$ | **Shared settling/outflow core with order/bypass caveats** (`res_sediment` uses pre-loss water volume in reservoirs and post-release volume in wetlands; skipped on reservoir `ctbl_*` branch; overridden on wetland dry flush) |
+| 8:2.1.1 Suspended sediment mass balance | $M_{\text{end}} = M_{\text{start}} + M_{\text{in}} - M_{\text{settled}} - M_{\text{out}}$ | **Shared settling/outflow core with order/bypass caveats** (`res_sediment` uses pre-loss water volume in reservoirs and post-release volume in wetlands; skipped on reservoir `ctbl_*` branch; overridden on wetland dry flush) |
 
 Reservoirs and wetlands initialize stored sediment from [`sed`](../../../introduction-1/initialization/om_water.ini/sed.md) in mg/L (`ppm`), with initial water volume given as a fraction of principal storage by [`vol`](../../../introduction-1/initialization/om_water.ini/vol.md). [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L92-L107) and [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L151-L156) load the initial water records, and `res_convert_mass` in [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydrograph_module.f90#L1285-L1306) converts concentration to metric tonnes using `hyd1%flo * pvol`.
 

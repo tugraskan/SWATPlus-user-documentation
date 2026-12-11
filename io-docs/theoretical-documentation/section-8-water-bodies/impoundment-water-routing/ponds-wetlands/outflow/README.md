@@ -5,7 +5,7 @@ A pond or wetland temporarily stores surface water. Its outlet determines how mu
 To express a released volume as an equivalent runoff depth, spread it over the entire hydrologic response unit.
 
 $$
-R_{\text{out}}=\frac{V_{\text{out}}}{10A}
+R_{\text{out}}=\frac{V_{\text{out}}}{10A} \qquad \text{8:1.2.20}
 $$
 
 where $R_{\text{out}}$ is the equivalent runoff depth ($\text{mm}$), $V_{\text{out}}$ is released water volume ($\text{m}^3$), and $A$ is the area of the hydrologic response unit ($\text{ha}$). One millimetre of water spread over one hectare has a volume of $10\,\text{m}^3$.
@@ -16,7 +16,7 @@ where $R_{\text{out}}$ is the equivalent runoff depth ($\text{mm}$), $V_{\text{o
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Equivalent runoff depth | $R_{\text{out}} = V_{\text{out}} / (10 A)$ | **Exact match in `wetland_control`** (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
+| 8:1.2.20 Equivalent runoff depth | $R_{\text{out}} = V_{\text{out}} / (10 A)$ | **Exact match in `wetland_control`** (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
 
 The hydrology record name in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L203) selects `res_weir_release` when `hyd == "paddy"`, and otherwise evaluates `conditions` and `res_hydro` using the wetland's `pvol` and `evol`, then converts `ht2%flo` into `surfq(j)` (and splits equally into `hhsurfq` when `time%step > 1`):
 

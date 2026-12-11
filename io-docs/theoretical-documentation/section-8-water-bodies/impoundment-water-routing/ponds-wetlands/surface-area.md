@@ -7,13 +7,13 @@ The same volume of water can cover a small, deep depression or spread across a b
 The principal and emergency depths define two reference volumes at the respective outlet elevations. Without a weir override, each depth is expressed over the full HRU area. One millimetre over one hectare is ten cubic metres.
 
 $$
-V_{\text{pr}} = 10 A_{\text{H}} D_{\text{pr}}
+V_{\text{pr}} = 10 A_{\text{H}} D_{\text{pr}} \qquad \text{8:1.2.3}
 $$
 
 where $V_{\text{pr}}$ is principal storage ($\text{m}^3$), $A_{\text{H}}$ is the full HRU area ($\text{ha}$), $D_{\text{pr}}$ is the principal depth ($\text{mm}$), and $10$ converts millimetres over hectares to cubic metres.
 
 $$
-V_{\text{em}} = 10 A_{\text{H}} D_{\text{em}}
+V_{\text{em}} = 10 A_{\text{H}} D_{\text{em}} \qquad \text{8:1.2.4}
 $$
 
 where $V_{\text{em}}$ is emergency storage ($\text{m}^3$), $A_{\text{H}}$ is the full HRU area ($\text{ha}$), $D_{\text{em}}$ is the emergency depth ($\text{mm}$), and $10$ is the same conversion factor.
@@ -21,7 +21,7 @@ where $V_{\text{em}}$ is emergency storage ($\text{m}^3$), $A_{\text{H}}$ is the
 A configured weir replaces the principal depth at initialization. Its crest height is given in metres, so the conversion uses the number of square metres in a hectare.
 
 $$
-V_{\text{pr}}^{(\text{weir})} = 10^4 A_{\text{H}} H_{\text{w}}
+V_{\text{pr}}^{(\text{weir})} = 10^4 A_{\text{H}} H_{\text{w}} \qquad \text{8:1.2.5}
 $$
 
 where $V_{\text{pr}}^{(\text{weir})}$ is principal storage with the weir ($\text{m}^3$), $A_{\text{H}}$ is full HRU area ($\text{ha}$), $H_{\text{w}}$ is weir crest height ($\text{m}$), and $10^4$ converts hectares to square metres. The initial emergency volume is raised to at least 120% of this principal volume.
@@ -31,7 +31,7 @@ where $V_{\text{pr}}^{(\text{weir})}$ is principal storage with the weir ($\text
 For a ponded wetland, a quadratic shape relation converts relative storage to a dimensionless depth index that characterizes basin geometry. Physical water depth for release is calculated separately from the standing volume spread over the full HRU. The daily area calculation uses the storage after precipitation and irrigation have been added and before seepage and release are applied.
 
 $$
-\Delta = b^2 + 4c\left(1-\frac{V}{V_{\text{pr}}}\right)
+\Delta = b^2 + 4c\left(1-\frac{V}{V_{\text{pr}}}\right) \qquad \text{8:1.2.6}
 $$
 
 where
@@ -42,13 +42,13 @@ where
 - $V_{\text{pr}}$ is the principal storage in effect that day ($\text{m}^3$).
 
 $$
-z = b + \frac{-b-\sqrt{\Delta}}{2c}
+z = b + \frac{-b-\sqrt{\Delta}}{2c} \qquad \text{8:1.2.7}
 $$
 
 where $z$ is the dimensionless depth index, $\Delta$ is the dimensionless discriminant ($\Delta \ge 0$), and $b$ and $c$ are the dimensionless volume–depth coefficients.
 
 $$
-f = 1 + az
+f = 1 + az \qquad \text{8:1.2.8}
 $$
 
 where $f$ is the dimensionless wetted fraction ($0 < f \le 1$) used for a ponded wetland, $a$ is the dimensionless volume–area coefficient, and $z$ is the dimensionless depth index.
@@ -58,7 +58,7 @@ SA =
 \begin{cases}
 A_{\text{H}} f, & V>0 \text{ in a non-paddy wetland},\\
 A_{\text{H}}, & \text{otherwise}.
-\end{cases}
+\end{cases} \qquad \text{8:1.2.9}
 $$
 
 where $SA$ is the daily modeled area ($\text{ha}$), $A_{\text{H}}$ is the full HRU area ($\text{ha}$), $f$ is the dimensionless wetted fraction, and $V$ is the standing volume ($\text{m}^3$). On a dry day the routine retains the full HRU area placeholder and skips the positive-storage seepage calculation; at initialization a dry wetland begins with zero area.
@@ -67,13 +67,13 @@ where $SA$ is the daily modeled area ($\text{ha}$), $A_{\text{H}}$ is the full H
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Principal storage (depth basis) | $V_{\text{pr}} = 10 A_{\text{H}} D_{\text{pr}}$ | **Exact match** in `wet_initial` when no weir is linked (`wet_hyd%pdep * hru%area_ha * 10.`) |
-| Emergency storage (depth basis) | $V_{\text{em}} = 10 A_{\text{H}} D_{\text{em}}$ | **Exact match** in `wet_initial` (`wet_hyd%edep * hru%area_ha * 10.`, floored at `1.2 * pvol` on weir init) |
-| Principal storage (weir basis) | $V_{\text{pr}}^{(\text{weir})} = 10^4 A_{\text{H}} H_{\text{w}}$ | **Exact match** in `wet_initial` when `db_mx%res_weir > 0` and `wet_ob%iweir > 0` |
-| Basin-shape discriminant | $\Delta = b^2 + 4c(1 - V / V_{\text{pr}})$ | **Modified with numerical guard** (`+ 1.e-9` added to `pvol` in `wetland_control`) |
-| Dimensionless depth index | $z = b + (-b - \sqrt{\Delta}) / (2c)$ | **Modified with numerical guards** (`wet_h = 0.` when `x1 < 1.e-6`; `+ 1.e-9` on `2 * ccoef`) |
-| Wetted area fraction | $f = 1 + az$ | **Clamped in code** (`wet_fr` bounded to `[0.01, 1.]` in `wetland_control`; `1.` cap only in `wet_initial`) |
-| Daily surface area | $SA = A_{\text{H}} f$ (non-paddy, $V>0$) or $A_{\text{H}}$ | **Exact match in `wetland_control`** (`hyd == 'paddy'` keeps full HRU area; omits `psa` & `frac`) |
+| 8:1.2.3 Principal storage (depth basis) | $V_{\text{pr}} = 10 A_{\text{H}} D_{\text{pr}}$ | **Exact match** in `wet_initial` when no weir is linked (`wet_hyd%pdep * hru%area_ha * 10.`) |
+| 8:1.2.4 Emergency storage (depth basis) | $V_{\text{em}} = 10 A_{\text{H}} D_{\text{em}}$ | **Exact match** in `wet_initial` (`wet_hyd%edep * hru%area_ha * 10.`, floored at `1.2 * pvol` on weir init) |
+| 8:1.2.5 Principal storage (weir basis) | $V_{\text{pr}}^{(\text{weir})} = 10^4 A_{\text{H}} H_{\text{w}}$ | **Exact match** in `wet_initial` when `db_mx%res_weir > 0` and `wet_ob%iweir > 0` |
+| 8:1.2.6 Basin-shape discriminant | $\Delta = b^2 + 4c(1 - V / V_{\text{pr}})$ | **Modified with numerical guard** (`+ 1.e-9` added to `pvol` in `wetland_control`) |
+| 8:1.2.7 Dimensionless depth index | $z = b + (-b - \sqrt{\Delta}) / (2c)$ | **Modified with numerical guards** (`wet_h = 0.` when `x1 < 1.e-6`; `+ 1.e-9` on `2 * ccoef`) |
+| 8:1.2.8 Wetted area fraction | $f = 1 + az$ | **Clamped in code** (`wet_fr` bounded to `[0.01, 1.]` in `wetland_control`; `1.` cap only in `wet_initial`) |
+| 8:1.2.9 Daily surface area | $SA = A_{\text{H}} f$ (non-paddy, $V>0$) or $A_{\text{H}}$ | **Exact match in `wetland_control`** (`hyd == 'paddy'` keeps full HRU area; omits `psa` & `frac`) |
 
 [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L130-L149) calculates `pvol` and `evol` from `pdep` and `edep` over the full HRU area (`hru(iihru)%area_ha`), and stores `wet_ob%psa` and `wet_ob%esa`. When `db_mx%res_weir > 0` and `wet_ob(iihru)%iweir > 0`, it takes the crest height and width from `weir.res`, replaces `pvol`, and raises `evol` to at least `1.2 * pvol` without a positive-height check; otherwise crest height defaults to `pdep / 1000.` m and width to `2.5` m:
 

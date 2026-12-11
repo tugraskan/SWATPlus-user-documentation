@@ -3,13 +3,13 @@
 Water can move from a reservoir into the material beneath it. The simple seepage model treats that loss as vertical drainage at the effective hydraulic conductivity of the bed. It assumes a unit hydraulic gradient and uses the carried water surface area as a proxy for seepage area.
 
 $$
-V_{\text{pot}} = 240 K_{\text{res}} SA \qquad \text{8:1.1.7}
+V_{\text{pot}} = 240 K_{\text{res}} SA \qquad \text{8:1.1.8}
 $$
 
 where $V_{\text{pot}}$ is potential seepage volume over one day ($\text{m}^3$), $K_{\text{res}}$ is effective bed hydraulic conductivity ($\text{mm h}^{-1}$), and $SA$ is water surface area ($\text{ha}$). The factor of 240 combines 24 hours per day with 10 cubic metres per millimetre over one hectare.
 
 $$
-V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}})
+V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{8:1.1.9}
 $$
 
 where $V_{\text{seep}}$ is actual seepage over one day ($\text{m}^3$), $V_{\text{avail}}$ is water remaining after inflow, any withdrawals, rain, outflow, and evaporation ($\text{m}^3$), and $V_{\text{pot}}$ is potential daily seepage ($\text{m}^3$).
@@ -20,11 +20,11 @@ A spatial groundwater model can instead calculate lateral exchange across connec
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.7 Potential bed seepage $V_{\text{pot}}$ | Direct in `res_control` when `bsn_cc%gwflow == 0`, acting on water volume only. |
-| Availability cap $V_{\text{seep}}$ | Direct. Positive net seepage is deducted and floored at zero storage after precipitation, outflow, and evaporation. |
+| 8:1.1.8 Potential bed seepage $V_{\text{pot}}$ | Direct in `res_control` when `bsn_cc%gwflow == 0`, acting on water volume only. |
+| 8:1.1.9 Availability cap $V_{\text{seep}}$ | Direct. Positive net seepage is deducted and floored at zero storage after precipitation, outflow, and evaporation. |
 | Gridded groundwater exchange (`gwflow == 1`) | Optional cell-level exchange in `gwflow_reservoir` when `gw_res_flag == 1`, returning signed `res_wat_d%seep`. |
 
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175) evaluates equation 8:1.1.7 when `bsn_cc%gwflow == 0` and otherwise calls `gwflow_reservoir`:
+[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175) evaluates equation 8:1.1.8 when `bsn_cc%gwflow == 0` and otherwise calls `gwflow_reservoir`:
 
 ```fortran
         if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)

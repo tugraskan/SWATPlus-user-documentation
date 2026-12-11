@@ -3,7 +3,7 @@
 Precipitation adds water directly to ponded storage over the entire hydrologic response unit (HRU). The conversion uses the same footprint for a paddy and a non-paddy wetland, including on a day that starts dry. A millimetre of precipitation over a hectare contributes ten cubic metres.
 
 $$
-V_{\text{pcp}} = 10 R_{\text{day}} A_{\text{H}}
+V_{\text{pcp}} = 10 R_{\text{day}} A_{\text{H}} \qquad \text{8:1.2.10}
 $$
 
 where $V_{\text{pcp}}$ is the precipitation volume added during the day ($\text{m}^3$), $R_{\text{day}}$ is daily precipitation depth ($\text{mm}$), $A_{\text{H}}$ is full HRU area ($\text{ha}$), and $10$ converts millimetres over hectares to cubic metres.
@@ -11,7 +11,7 @@ where $V_{\text{pcp}}$ is the precipitation volume added during the day ($\text{
 The same addition raises the water depth averaged over the HRU by the precipitation depth expressed in metres.
 
 $$
-\Delta H_{\text{pcp}} = \frac{R_{\text{day}}}{1000}
+\Delta H_{\text{pcp}} = \frac{R_{\text{day}}}{1000} \qquad \text{8:1.2.11}
 $$
 
 where $\Delta H_{\text{pcp}}$ is the immediate precipitation increment in mean ponded depth ($\text{m}$), $R_{\text{day}}$ is daily precipitation depth ($\text{mm}$), and $1000$ is the number of millimetres per metre. Subsequent additions and losses change the depth again. Direct precipitation adds water without adding solute mass in this calculation. Irrigation is a separate addition and can also bring nitrate into storage.
@@ -22,8 +22,8 @@ A 12 mm event on a 5 ha wetland HRU therefore adds 600 cubic metres and 0.012 m 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Precipitation volume | $V_{\text{pcp}} = 10 R_{\text{day}} A_{\text{H}}$ | **Exact match** (`wet_wat_d(j)%precip = w%precip * wsa1` over full HRU area `wsa1`) |
-| Mean depth increment | $\Delta H_{\text{pcp}} = R_{\text{day}} / 1000$ | **Exact match** (`wet_ob(j)%depth = wet_ob(j)%depth + w%precip / 1000.`) |
+| 8:1.2.10 Precipitation volume | $V_{\text{pcp}} = 10 R_{\text{day}} A_{\text{H}}$ | **Exact match** (`wet_wat_d(j)%precip = w%precip * wsa1` over full HRU area `wsa1`) |
+| 8:1.2.11 Mean depth increment | $\Delta H_{\text{pcp}} = R_{\text{day}} / 1000$ | **Exact match** (`wet_ob(j)%depth = wet_ob(j)%depth + w%precip / 1000.`) |
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L116-L133) copies the assigned weather station's data; when `bsn_cc%lapse == 1`, it adds the HRU elevation-lapse adjustment and floors `w%precip` at zero. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L342) then invokes the wetland balance when an impoundment is active.
 

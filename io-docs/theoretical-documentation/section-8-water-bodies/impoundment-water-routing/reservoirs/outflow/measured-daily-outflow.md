@@ -5,7 +5,7 @@ Observed discharge can prescribe a reservoir release when reproducing a period o
 If observations are reported as mean discharge in cubic metres per second, convert them to a volume for one day.
 
 $$
-V_{\text{meas}} = 86400 q_{\text{obs}} \qquad \text{8:1.1.8}
+V_{\text{meas}} = 86400 q_{\text{obs}} \qquad \text{8:1.1.10}
 $$
 
 where $V_{\text{meas}}$ is prescribed release volume for one day ($\text{m}^3$), $q_{\text{obs}}$ is observed mean discharge ($\text{m}^3\,\text{s}^{-1}$), and 86400 is the number of seconds in a day.
@@ -13,7 +13,7 @@ where $V_{\text{meas}}$ is prescribed release volume for one day ($\text{m}^3$),
 With the prescribed release acting alone and no lag, actual release is bounded by available water.
 
 $$
-V_{\text{out}} = \min\!\bigl(V_{\text{avail}},\,\max(0,V_{\text{meas}})\bigr)
+V_{\text{out}} = \min\!\bigl(V_{\text{avail}},\,\max(0,V_{\text{meas}})\bigr) \qquad \text{8:1.1.11}
 $$
 
 where $V_{\text{out}}$ is actual outflow over the day ($\text{m}^3$), $V_{\text{avail}}$ is carried storage plus routed inflow and direct rain minus any prior withdrawals ($\text{m}^3$), and $V_{\text{meas}}$ is the prescribed daily release volume ($\text{m}^3$).
@@ -24,8 +24,8 @@ A reservoir can release less than prescribed on days when it runs short of water
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.8 Prescribed release volume $V_{\text{meas}}$ | Changed from unit conversion. `case ("meas")` reads `recall%hd%flo` directly as a daily volume in m³ (divided by `nstep` per action pass), without multiplying by `86400`. |
-| Availability cap $V_{\text{out}}$ | Direct in `res_control` after direct precipitation (and after any configured outflow lag smoothing). |
+| 8:1.1.10 Prescribed release volume $V_{\text{meas}}$ | Changed from unit conversion. `case ("meas")` reads `recall%hd%flo` directly as a daily volume in m³ (divided by `nstep` per action pass), without multiplying by `86400`. |
+| 8:1.1.11 Availability cap $V_{\text{out}}$ | Direct in `res_control` after direct precipitation (and after any configured outflow lag smoothing). |
 
 [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_res_read.f90#L90-L96) resolves `file_pointer` against `recall_db.rec` names and stores the matching row index as `act_typ`, which indexes the `recall.rec` array directly (so the `recall.rec` numeric ID must match that row position). [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/recall_read.f90#L163-L172) loads daily, monthly, and annual records into `recall%hd` without rate-to-volume conversion. [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L229-L240) selects the daily (`typ=1`), monthly (`typ=2`), or annual (`typ=3`) volume and floors the running release at zero:
 

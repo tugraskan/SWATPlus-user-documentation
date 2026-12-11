@@ -37,14 +37,14 @@ The estimated runoff retention supplies removal factors for dissolved constituen
 
 [scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L47) reads the structural practice record. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) matches its name and [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) copies and bounds the settings. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L598-L616) applies the strip after sediment and nutrient lagging and before the grassed waterway when both practices are assigned. [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L28) connects the resolved practice records to the HRU.
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) and [name](../../../../introduction-1/structural-practices/filterstrip.str/name_fsdb.md) | Select the named strip record for the land-use definition. |
-| [flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md) | Copied to `vfsi`. A positive flag enables the HRU call. |
-| [fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) | Overall ratio `vfsratio`. Nonpositive values are set to zero and values above 300 are capped at 300. |
-| [con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) | Concentrated drainage fraction `vfscon`. Nonpositive values become 0.5. Positive values are bounded to 0.1–0.95. |
-| [cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) | Channelized fraction `vfsch` of the concentrated flow, bounded to 0–0.95. |
-| [soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md) | Surface-soil saturated hydraulic conductivity (mm/h) enters the runoff-retention regressions. |
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Strip record selection | `vfs` matched to `filterstrip.str` record name | Input ([vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md), [name](../../../../introduction-1/structural-practices/filterstrip.str/name_fsdb.md)) |
+| Active flag | `vfsi` (positive enables HRU call) | Input ([flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) |
+| Overall ratio $R$ | `vfsratio` (0 if nonpositive; capped at `300`) | Input ([fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) and setup clamp |
+| Concentrated drainage fraction $f_{\mathrm{con}}$ | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) and setup clamp |
+| Channelized bypass fraction $f_{\mathrm{ch}}$ | `vfsch` (bounded `0–0.95`) | Input ([cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) and setup clamp |
+| Surface hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
 
 #### Drainage partition and pollutant removal
 
@@ -77,16 +77,16 @@ The sediment loading conversion takes metric tonnes of daily HRU sediment yield 
 
 #### Equation-to-code status
 
-| Equation or behavior | Status | Implementation at 43ce5456 |
+| Equation or behavior | Status | Implementation |
 | --- | --- | --- |
 | 6:5.1.7 and 6:5.1.8, channelized bypass, section loading | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L107) uses explicit drainage and strip areas. The bypass has zero removal, while the divisor for the weighted removal remains the full HRU area. |
 | HRU-weighted removal | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L135) weights and applies sediment removal and computes the runoff retention estimate without debiting runoff. The nutrient and pesticide branches use the same weighting principle. |
 | Organic nitrogen, nitrate, and particulate phosphorus | Direct | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L218) applies separate empirical reductions to organic nitrogen, surface nitrate and the two mineral and one organic sediment-associated phosphorus pools. |
-| Soluble phosphorus | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L207-L231) assigns the concentrated-section soluble-P regression to `remove21` but uses `remove2` in the weighted result. The concentrated section therefore uses the preceding particulate-P estimate. This is a suspected bug in 43ce5456. |
-| Total sediment and particle-size classes | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L132-L174) reduces the total first, then computes the trapped mass from the already reduced yield. If the fraction removed is positive, this understates the class deduction relative to the total deduction. At 100% bulk removal the calculated class deduction is zero. This is a suspected bug in 43ce5456. |
-| Pesticide partition and soil return | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L238-L246) returns the initially trapped dissolved and sorbed masses to surface soil, then applies both reductions again to the remaining export. The second deduction lacks a corresponding soil credit. This is a suspected mass-balance bug in 43ce5456. |
+| Soluble phosphorus | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L207-L231) assigns the concentrated-section soluble-P regression to `remove21` but uses `remove2` in the weighted result. The concentrated section therefore uses the preceding particulate-P estimate. This is a suspected bug in the current SWAT+ source. |
+| Total sediment and particle-size classes | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L132-L174) reduces the total first, then computes the trapped mass from the already reduced yield. If the fraction removed is positive, this understates the class deduction relative to the total deduction. At 100% bulk removal the calculated class deduction is zero. This is a suspected bug in the current SWAT+ source. |
+| Pesticide partition and soil return | Modified | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L238-L246) returns the initially trapped dissolved and sorbed masses to surface soil, then applies both reductions again to the remaining export. The second deduction lacks a corresponding soil credit. This is a suspected mass-balance bug in the current SWAT+ source. |
 | Bacteria trapping | Not implemented | The strip has no bacteria or pathogen removal branch. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L582-L587) calls pathogen routines separately. |
-| Runoff gate and bounds | Code-only safeguard | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) sets the runoff gate, and [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L130) shows the percentage bounds. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) permits a zero area ratio even with a positive enable flag. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L107) divides by that ratio without a guard, a suspected bug in 43ce5456. |
+| Runoff gate and bounds | Code-only safeguard | [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) sets the runoff gate, and [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L130) shows the percentage bounds. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) permits a zero area ratio even with a positive enable flag. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L107) divides by that ratio without a guard, a suspected bug in the current SWAT+ source. |
 
 ### Changes from SWAT 2009
 
@@ -94,6 +94,6 @@ The 90%/10% geometry and the use of estimated runoff retention solely for pollut
 
 ### Related literature
 
-- **Tier A (Primary checked).** Neitsch et al. (2011), SWAT 2009 theoretical documentation, printed pp. 419–421. Verified the manual's two segment-ratio equations and its routing assumptions. Listed in the [theory bibliography](../../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447)
-- **Tier C (Inherited).** White and Arnold (2009), *Hydrological Processes* 23, 1602–1616. The abstract supports the field-scale concentration assumption. The original article equations were unavailable for verification. Listed in the theory bibliography. [Article record](https://digitalcommons.unl.edu/usdaarsfacpub/1067/)
-- **Tier E (Code-only safeguard).** The runoff gate and input and removal limits are implementation settings in the cited source.
+- Neitsch et al. (2011), SWAT 2009 theoretical documentation, printed pp. 419–421. Verified the manual's two segment-ratio equations and its routing assumptions. Listed in the [theory bibliography](../../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447)
+- White and Arnold (2009), *Hydrological Processes* 23, 1602–1616. The abstract supports the field-scale concentration assumption. The original article equations were unavailable for verification. Listed in the theory bibliography. [Article record](https://digitalcommons.unl.edu/usdaarsfacpub/1067/)
+- Implementation safeguards: The runoff gate and input and removal limits are implementation settings in the cited source.

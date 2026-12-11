@@ -40,26 +40,69 @@ For a linked reach, the wetland's emergency storage defines the upper target for
 
 ### Source Code Implementation
 
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Daily wetland inflow sum | $V_{\text{in}} = V_{\text{runon}} + V_{\text{rain}} + V_{\text{irr}} + V_{\text{ob}} + V_{\text{gw}}$ | **Conceptual sum; unit/timing caveats** (rain/irr in `wetland_control`; run-on mixes mm with $\text{m}^3$; overbank in channel loop) |
+| Paddy irrigation demand | $V_{\text{demand}} = 10 A_{\text{H}} \max(0, D_{\text{target}} - D_{\text{stored}} - R)$ | **Exact match in `wet_irrp`** (application depends on daily `irrig%eff`, reset to `0` daily unless `irrp` runs) |
+
 #### Land run-on and overbank flow
 
-[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L263-L272) converts incoming surface and tile hydrographs to per-area units before HRU processing. With an active impoundment and `hin_sur%flo > 1.e-6` mm, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L300) forms `ht1 = hin_sur + tile_fr_surf * hin_til`, with `tile_fr_surf = 1.` at that point, and adds it directly to `wet(j)`. The hydrograph addition sums components directly, mixing depths and per-hectare loads with storage in cubic metres and total masses. [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydrograph_module.f90#L1337-L1355) Tile run-on alone does not trigger this addition. Incoming lateral and aquifer flows are routed through soil separately. Wetland output accumulates the same `ht1` after the print warm-up period. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L270-L274)
+[`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L263-L272) converts incoming surface and tile hydrographs to per-area units (`mm` and `kg/ha`) before HRU processing. With an active impoundment and `hin_sur%flo > 1.e-6`, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L272-L283) adds `ht1 = hin_sur + tile_fr_surf * hin_til` directly to `wet(j)`:
 
-[`overbank_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/overbank_read.f90#L57-L66) reads the channel links and [`sd_channel_surf_link.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_surf_link.f90#L27-L66) expands linked objects to the receiving HRU list. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L106-L138) estimates the overbank fraction from peak flow relative to adjusted bankfull flow. When the fraction exceeds 0.05, it assigns that fraction of the channel hydrograph's volume to the overbank budget. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L181-L205) computes `wet_fill = evol - wet%flo` for each linked HRU and limits a positive request by the remaining budget. When a receiving HRU has active storage and the transferred fraction of channel flow exceeds `1.e-6`, it adds the proportional hydrograph to `wet` and `wet_in_d` and removes it from the channel hydrograph. The routine adjusts the shared budget before checking for active storage or positive room. A linked HRU with positive capacity remaining but inactive storage can consume the budget without a transfer. For example, the `impound_off` action clears wetland storage but leaves emergency capacity in place. A wetland already above emergency capacity can increase the budget for later links. [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L909-L918)
+```fortran
+        ires =  hru(j)%dbs%surf_stor !update impoundment status Jaehak 2026
+        if (ob(icmd)%hin_sur%flo > 1.e-6) then
+          !!route incoming surface runoff
+          if (ires > 0) then
+            !! add surface runon to wetland
+            ht1 = ob(icmd)%hin_sur + tile_fr_surf * ob(icmd)%hin_til
+            wet(j) = wet(j) + ht1
+          else
+            !! route across hru - infiltrate and deposit sediment
+            call rls_routesurf (icmd, tile_fr_surf)
+          end if
+        end if
+```
+
+Because `wet(j)` stores volume in `m^3` and total constituent masses (`t` / `kg`), this direct hydrograph addition ([`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydrograph_module.f90#L1337-L1355)) mixes per-area incoming run-on (`mm` and per-hectare loads) with ponded storage units. Tile run-on alone (`hin_sur%flo <= 1.e-6`) does not trigger this branch, incoming lateral and aquifer flows are routed through soil separately, and `wetland_control` appends `ht1` to outgoing wetland flow after the warm-up period ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L270-L274)).
+
+[`overbank_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/overbank_read.f90#L57-L66) reads channel-floodplain links and [`sd_channel_surf_link.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_surf_link.f90#L27-L66) expands linked objects to receiving HRUs. [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L106-L138) computes the overbank fraction above `0.05` relative to bankfull flow, and [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L181-L205) computes `wet_fill = evol - wet%flo` sequentially across linked HRUs, adding the transferred hydrograph to `wet` and `wet_in_d` when the receiving impoundment is active and the transferred flow exceeds `1.e-6`. Because the shared budget is updated before checking active storage or positive room, an inactive linked HRU (such as one toggled by `impound_off` in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L909-L918)) can consume budget without transfer, while an HRU already above `evol` can enlarge the budget for downstream links.
 
 #### Irrigation and other additions
 
-Scheduled `irpm` computes `irrig(j)%applied` directly from the input depth, efficiency and runoff fraction. Decision-table irrigation can also set the applied depth. [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L577), [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L241-L282)
+Scheduled `irpm` operations ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L577)) and decision-table irrigation actions ([`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L241-L282)) set `irrig(j)%applied` directly. For continuous paddy irrigation, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) calls `wet_irrp` when ponding is below target threshold; [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L28) computes volumetric demand:
 
-For continuous paddy irrigation, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) calls `wet_irrp` when ponding is below its management threshold, before calling the wetland balance for active storage. [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L28) computes the demand shown above. [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L110) can withdraw from a channel, reservoir or aquifer before using `irrig(j)%eff` to calculate the applied depth. [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) resets efficiency to zero daily, and `wet_irrp` leaves its own efficiency assignment commented out. A scheduled `irrp` operation can reload efficiency on the day it runs. On later days without that assignment, the continuous routine can deduct water from its source but credit zero applied depth, even while continuous irrigation remains enabled. [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L559)
+```fortran
+      j = ihru
+      wsa1 = hru(j)%area_ha * 10.
 
-[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L74-L105) adds rain, applied irrigation and irrigation nitrate using the full HRU area to convert depths to volume. When groundwater exchange is enabled, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L136-L146) adds groundwater inflow to storage and the inflow record. Later, [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L92) can return excess soil water to ponded storage or route it to outflow when the weir is below 1 mm.
+      !! store initial values
+      irrig(j)%demand = max(0., hru(j)%irr_hmax - wet_ob(j)%depth*1000. - w%precip) * wsa1 !m3
+```
 
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [`init`](../../../../introduction-1/wetlands/wetland.wet/init.md) | Selects the initialization record used to find the organic-mineral water set. [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L47-L55), [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L151-L157) |
-| [`vol`](../../../../introduction-1/initialization/om_water.ini/vol.md) | Fraction of principal capacity used for initial storage. It sets the opening balance. [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydrograph_module.f90#L1285-L1293) |
-| [`chan_surf.lin`](../../../../introduction-1/connectivity/chan_surf.lin.md) | Defines channel links to floodplain objects from which the receiving HRU list is built. |
-| [`hru_frac`](../../../../introduction-1/wetlands/hydrology.wet/hru_frac.md) | Parsed as `frac`. It does not scale routed run-on, rain or irrigation additions. |
+[`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L110) withdraws from the configured source and multiplies by `irrig(j)%eff` to obtain applied depth, while [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) resets `irrig%eff` to zero every day and `wet_irrp` leaves its own efficiency assignment commented out. Unless a scheduled `irrp` operation ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L559)) reloads efficiency on that day, `wet_irrp` deducts water from the source while crediting zero applied depth. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L79-L81) then adds applied irrigation water and nitrate to storage:
+
+```fortran
+      !! add irrigation water to the paddy/wetland storage 
+      wet(j)%flo =  wet(j)%flo + irrig(j)%applied * wsa1 !m3
+      wet(j)%no3 = wet(j)%no3 + irrig(j)%no3 * irrig(j)%applied * wsa1 * 0.001 !kg
+```
+
+When groundwater exchange is active, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L136-L146) adds groundwater inflow to `wet(hru_id)%flo` and `wet_in_d(hru_id)%flo`; later in the HRU step, [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L92) returns excess soil water to ponded storage or routes it directly to outflow when weir crest height is below `0.001` m.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Total inflow $V_{\text{in}}$ | Sum of active inflow additions | Conceptual budget combining run-on, rain, irrigation, overbank, and groundwater |
+| Land run-on $V_{\text{runon}}$ | `ht1 = ob(icmd)%hin_sur + tile_fr_surf * ob(icmd)%hin_til` | Added to `wet(j)` in `hru_control` (unit mismatch: mm added to $\text{m}^3$) |
+| Direct precipitation $V_{\text{rain}}$ | `wet_wat_d(j)%precip` | Added in `wetland_control` from `w%precip * wsa1` ($\text{m}^3$) |
+| Applied irrigation $V_{\text{irr}}$ | `irrig(j)%applied * wsa1` | Scheduled `irpm`/decision-table or `wet_irrp` ($\text{m}^3$) |
+| Channel overbank flow $V_{\text{ob}}$ | Transferred fraction added to `wet` / `wet_in_d` | `sd_channel_sediment3` using [chan_surf.lin](../../../../introduction-1/connectivity/chan_surf.lin.md) ($\text{m}^3$) |
+| Groundwater inflow $V_{\text{gw}}$ | `wet_inflow` (`wet_in_d(hru_id)%flo`) | `gwflow_wetland` when `gwflow` groundwater-wetland exchange is active ($\text{m}^3$) |
+| Irrigation demand $V_{\text{demand}}$ | `irrig(j)%demand` | Computed in `wet_irrp` ($\text{m}^3$) |
+| HRU area $A_{\text{H}}$ | `hru(j)%area_ha` | [hru-data.hru](../../../../introduction-1/hydrologic-response-units/hru-data.hru/README.md) via `wsa1 = hru(j)%area_ha * 10.` (ha) |
+| Target / stored / rain depths $D_{\text{target}}, D_{\text{stored}}, R$ | `hru(j)%irr_hmax`, `wet_ob(j)%depth*1000.`, `w%precip` | Paddy target depth, carried ponding depth, and daily rainfall (mm) |
+| Initialization & starting volume | `init`, `vol` | [init](../../../../introduction-1/wetlands/wetland.wet/init.md) -> [vol](../../../../introduction-1/initialization/om_water.ini/vol.md) (`wet_initial`, `hydrograph_module`) |
+| HRU drainage fraction | `wet_hyd%frac` | [hru_frac](../../../../introduction-1/wetlands/hydrology.wet/hru_frac.md) parsed, does not scale run-on, rain, or irrigation |
 
 ### Changes from SWAT 2009
 

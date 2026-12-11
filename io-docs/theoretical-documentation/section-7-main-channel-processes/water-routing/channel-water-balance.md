@@ -77,7 +77,10 @@ With gridded groundwater active (`gwflow == 1`), [sd_channel_control3.f90](https
 | --- | --- | --- |
 | Start/end storage $V_{\text{start}}$, $V_{\text{end}}$ | `ch_stor%flo + fp_stor%flo` | Initialized via [vol](../../../introduction-1/initialization/om_water.ini/vol.md) / [cha_ini](../../../introduction-1/channels/channel-lte.cha/cha_ini.md); updated across substeps |
 | Incoming flow $V_{\text{in}}$ | `ht1%flo` | Upstream hydrograph before direct rain and transfers (m³) |
-| Direct rainfall $V_{\text{rain}}$ | `precip` | Daily weather-station `precip` (mm) over [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) × [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m), via `10.` m³/(mm·ha) |
+| Direct rainfall $V_{\text{rain}}$ | `precip` | Calculated from $P$, $L$, and $W_{\text{bf}}$ via `ch_wat_d(ich)%area_ha` (`len * wd / 10.`) and `10.` m³/(mm·ha) (m³) |
+| Precipitation depth $P$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm) |
+| Reach length $L$ | `sd_ch(ich)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| Bankfull top width $W_{\text{bf}}$ | `sd_ch(ich)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
 | Linked aquifer & groundwater $V_{\text{gw}}$ | `aqu_inflo`, `gwflow` terms | [Aquifer–Channel Linkage](aquifer-channel-linkage.md); gridded exchange gated by [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) |
 | Managed transfers $V_{\text{div}}$ | `ob(icmd)%trans%flo`, withdrawal | Pending transfers added at entry; allocation withdrawals deducted from outflow |
 | Wetland diversion $V_{\text{wet}}$ | `wet_fill` | [Floodplain Exchange](floodplain-exchange.md) |

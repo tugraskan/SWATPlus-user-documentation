@@ -17,12 +17,25 @@ Checks:
 - badLines: linked source files missing or line ranges out of bounds at --commit
 - unlisted: pages under io-docs/ missing from io-docs/SUMMARY.md
 - topCodeLeak: source/input/bug specifics above 'Source Code Implementation' (unless --allow-top-code)
+
+When --strict is passed, also check:
+- topBackticks: inline `...` code spans above 'Source Code Implementation'
+- bareF90: unlinked *.f90 mentions outside fenced blocks and markdown links
+- unmatchedBackticks: lines outside fenced blocks with an odd number of backticks
+- staleBib: stale "missing/absent from bibliography/references.md" notes in prose
+- tierJargon: internal Tier A-E labels leaked into user-facing prose
+- strayQ: encoding glitches matching [A-Za-z]?[A-Za-z] outside URLs and code
+- missingFortran: pages with 'Source Code Implementation' having zero fortran code blocks
+- missingClass: pages with display equations or non-README pages missing a classification table/header
+- missingSymTable: pages with display equations or non-README pages missing 'Term or result | Source-code value | Origin'
+- badSnippets: fortran blocks with '...' ellipses or lacking a preceding pinned #La-Lb link matching their exact lines at --commit
 """
 import argparse
 import json
 import re
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -42,8 +55,36 @@ CHECKS = (
     "unlisted",
     "topCodeLeak",
 )
+STRICT_CHECKS = (
+    "topBackticks",
+    "bareF90",
+    "unmatchedBackticks",
+    "staleBib",
+    "tierJargon",
+    "strayQ",
+    "missingFortran",
+    "missingClass",
+    "missingSymTable",
+    "badSnippets",
+)
 
 TOP_SRC_HDR = re.compile(r"^#{2,3}\s+Source Code Implementation\b", re.M | re.I)
+DISP_EQ_RE = re.compile(r"(?m)^\$\$(?:[^\n]*\$\$|\s*\n.*?\n\$\$)", flags=re.S)
+F90_FENCE_RE = re.compile(r"```fortran\r?\n(.*?)\r?\n```", flags=re.S | re.I)
+STALE_BIB_RE = re.compile(
+    r"\b(?:absent|missing|lacks?|not\s+listed|not\s+present|not\s+in)\b.{0,45}\b(?:bibliography|references\.md|reference\s+list)\b",
+    re.I,
+)
+TIER_JARGON_RE = re.compile(r"\bTier\s+[A-E]\b")
+STRAY_Q_RE = re.compile(r"[A-Za-z]\?[A-Za-z]")
+CLS_HEADER_RE = re.compile(
+    r"(^\*\*Classification:\s*|\|\s*Equation\b|\|\s*Process\b|\|\s*Relationship to current SWAT\+ code\s*\||\*\*[^*\n]+?\s+[—–-]\s+[^*\n]+?\.\*\*)",
+    re.I | re.M,
+)
+SYM_TBL_RE = re.compile(
+    r"\|\s*Term or result\s*\|\s*Source-code value\s*\|\s*Origin\s*\|",
+    re.I,
+)
 TOP_LEAK_PATTERNS = (
     ("f90", re.compile(r"\.f90(?:\.in)?\b")),
     ("githubUrl", re.compile(r"github\.com/swat-model/swatplus")),
@@ -75,16 +116,26 @@ def commit_exists(source, commit, commit_cache):
     return commit_cache[commit]
 
 
-def line_count(source, commit, path, cache):
-    """Return line count of path at commit, or None if missing."""
+def file_lines(source, commit, path, lines_cache):
+    """Return list of right-stripped lines for path at commit, or None if missing."""
     key = (commit, path)
-    if key not in cache:
+    if key not in lines_cache:
         shown = subprocess.run(
             ["git", "-C", source, "show", f"{commit}:{path}"],
             capture_output=True,
         )
-        cache[key] = None if shown.returncode else len(shown.stdout.splitlines())
-    return cache[key]
+        if shown.returncode:
+            lines_cache[key] = None
+        else:
+            raw = shown.stdout.decode("utf-8", errors="replace").splitlines()
+            lines_cache[key] = [line.rstrip() for line in raw]
+    return lines_cache[key]
+
+
+def line_count(source, commit, path, cache):
+    """Return line count of path at commit, or None if missing."""
+    lines = file_lines(source, commit, path, cache)
+    return None if lines is None else len(lines)
 
 
 def linked_pages(summary):
@@ -161,6 +212,79 @@ def check_page(page, args, listed, cache, commit_cache=None):
             if found:
                 yield "topCodeLeak", f"{label} ({found.group(0)})"
 
+    if args.strict and "theoretical-documentation" in page.parts and page.name != "references.md":
+        hdr = TOP_SRC_HDR.search(text)
+        top = text[: hdr.start()] if hdr else text
+        impl = text[hdr.end() :] if hdr else ""
+        is_readme = page.name.lower() == "readme.md"
+
+        top_no_code = re.sub(r"```.*?```", "", top, flags=re.S)
+        for bt in re.findall(r"`[^`\n]+`", top_no_code):
+            yield "topBackticks", bt
+
+        no_links = re.sub(r"\[[^\]]+\]\([^)]+\)", "", no_code)
+        for bare in re.findall(r"\b[a-zA-Z0-9_]+\.f90\b", no_links):
+            yield "bareF90", bare
+
+        in_fence = False
+        for idx, line in enumerate(text.splitlines(), start=1):
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence and line.count("`") % 2 == 1:
+                yield "unmatchedBackticks", f"line {idx}"
+
+        no_code_urls = re.sub(r"(\[[^\]]+\])\([^)]+\)", r"\1", no_code)
+        for m in STALE_BIB_RE.finditer(no_code_urls):
+            yield "staleBib", m.group(0)
+        for m in TIER_JARGON_RE.finditer(no_code_urls):
+            yield "tierJargon", m.group(0)
+        for m in STRAY_Q_RE.finditer(no_code_urls):
+            yield "strayQ", m.group(0)
+
+        disp_eqs = len(DISP_EQ_RE.findall(top))
+        h3s = len(re.findall(r"^###\s+", top, flags=re.M))
+        total_lines = len(text.splitlines())
+
+        if hdr:
+            blocks = list(F90_FENCE_RE.finditer(impl))
+            if not blocks:
+                yield "missingFortran", "0 fortran code blocks under Source Code Implementation"
+            needs_eq_tables = (disp_eqs > 0) or (not is_readme)
+            if needs_eq_tables and not CLS_HEADER_RE.search(impl):
+                yield "missingClass", "missing classification header or Process/Equation table"
+            if needs_eq_tables and not SYM_TBL_RE.search(impl):
+                yield "missingSymTable", "missing 'Term or result | Source-code value | Origin' table"
+
+            prev_end = 0
+            for bidx, m in enumerate(blocks, start=1):
+                blines = [line.rstrip() for line in m.group(1).splitlines()]
+                if any(line.strip() == "..." for line in blines):
+                    yield "badSnippets", f"block {bidx} contains '...' placeholder"
+                elif args.source:
+                    prose_before = impl[prev_end : m.start()]
+                    pinned = [
+                        (path, int(first), int(last or first))
+                        for sha, path, first, last in SOURCE_URL.findall(prose_before)
+                        if sha == args.commit and first
+                    ]
+                    matched = False
+                    dedent_blk = textwrap.dedent("\n".join(blines)).splitlines()
+                    for path, a, b in pinned:
+                        src_lines = file_lines(args.source, args.commit, path, cache)
+                        if src_lines is not None and len(src_lines) >= b and b >= a:
+                            dedent_src = textwrap.dedent("\n".join(src_lines[a - 1 : b])).splitlines()
+                            if dedent_src == dedent_blk:
+                                matched = True
+                                break
+                    if not matched:
+                        yield "badSnippets", f"block {bidx} lacks preceding pinned #La-Lb link matching exact source lines"
+                prev_end = m.end()
+
+        if (disp_eqs >= 7) or (disp_eqs >= 4 and h3s >= 2) or (total_lines >= 180):
+            shown = page.relative_to(REPO) if REPO in page.parents else page
+            print(f"SPLIT_CANDIDATE: {shown.as_posix()} (eqs={disp_eqs}, h3={h3s}, lines={total_lines})")
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -179,6 +303,11 @@ def main():
         "--allow-top-code",
         action="store_true",
         help="skip checking for source/input specifics above Source Code Implementation",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="enforce full theoretical-documentation pilot standard and exact #La-Lb snippet verification",
     )
     parser.add_argument("--json", action="store_true", help="print summary counts as JSON")
     args = parser.parse_args()
@@ -200,7 +329,8 @@ def main():
 
     summary = DOCS / "SUMMARY.md"
     listed = linked_pages(summary) if summary.exists() else None
-    counts = dict.fromkeys(CHECKS, 0)
+    active_checks = CHECKS + (STRICT_CHECKS if args.strict else ())
+    counts = dict.fromkeys(active_checks, 0)
     cache = {}
     for page in sorted(pages):
         for check, detail in check_page(page, args, listed, cache, commit_cache):
@@ -210,6 +340,7 @@ def main():
 
     if not args.source:
         del counts["badLines"]
+        counts.pop("badSnippets", None)
 
     if args.json:
         print(json.dumps({"pages": len(pages), "counts": counts}))

@@ -4,7 +4,7 @@ description: "Salt in HRU soil surface runoff"
 
 # sur_kg
 
-**Code reference:** `salt_basin(3)` ([calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_balance.f90#L72-L79)).
+**Code reference:** `salt_basin(3)` ([calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_balance.f90#L72-L79)).
 
 Salt in HRU soil surface runoff. Urban and wetland runoff have separate basin columns.
 

@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file supplies channel sediment, nutrient settling, and erosion parameters.
 
-SWAT+ looks for `sed_nut.cha` in the simulation working directory; it is not selected through `file.cio`. See the [`sd_hydsed_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_hydsed_read.f90#L75) reader. Records are matched by comparing `sd_chd1%name` against the channel's `cha_hyd` name in [`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_read.f90#L284-L289).
+SWAT+ looks for `sed_nut.cha` in the simulation working directory; it is not selected through `file.cio`. See the [`sd_hydsed_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_hydsed_read.f90#L75) reader. Records are matched by comparing `sd_chd1%name` against the channel's `cha_hyd` name in [`sd_channel_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_read.f90#L284-L289).
 
 # sed_nut.cha
 
@@ -26,7 +26,7 @@ The first two lines contain a title and column headings. Each following row cont
 | [p_sol_part](p_sol_part.md) | Instream transformation coefficient converting soluble phosphorus to particulate phosphorus | real | none | 0.01 | — |
 | [n_dep_enr](n_dep_enr.md) | Enrichment factor for nitrogen in deposition | real | none | 0.5 | — |
 | [p_dep_enr](p_dep_enr.md) | Enrichment factor for phosphorus in deposition | real | none | 0.5 | — |
-| [arc_len_fr](arc_len_fr.md) | Fraction of the channel arc length over which bank erosion is permitted to occur (unused in bank erosion in dev aa4179fe) | real | fraction | 1.2 | — |
+| [arc_len_fr](arc_len_fr.md) | Fraction of the channel arc length over which bank erosion is permitted to occur (unused in bank erosion in dev 9ad57fee) | real | fraction | 1.2 | — |
 | [bed_exp](bed_exp.md) | Exponential coefficient controlling bed erosion rate for the channel reach (used on SWAT+ dev; overwritten to 1.0 on main) | real | none | 1.5 | — |
 | [wash_bed_fr](wash_bed_fr.md) | Intended washload fraction; actually multiplies bank-erosion channel deposition and bed erosion | real | fraction | 0.1 | — |
 

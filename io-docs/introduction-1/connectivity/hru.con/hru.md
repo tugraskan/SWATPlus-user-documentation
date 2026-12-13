@@ -4,7 +4,7 @@ description: Pointer to the object data file
 
 # 'obj'
 
-**Code reference:** `ob(i)%props` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L346)).
+**Code reference:** `ob(i)%props` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L348)).
 
 The pointer to the object data file identifies the corresponding record used by the object. For most connect files it references the unique ID in the listed object data file. The header of this column differs between connect files. Export coefficients have the known limitation below.
 
@@ -22,5 +22,5 @@ The pointer to the object data file identifies the corresponding record used by 
 | outlet.con     | out           | No data file                                                      |
 
 {% hint style="warning" %}
-Export-coefficient records are selected by name during initialization, but by row position during routing. If the record order differs between `exco.exc` and `exco_om.exc`, these paths may select different values. This limitation applies to SWAT+ dev at `aa4179fe`.
+Export-coefficient records are selected by name during initialization, but by row position during routing. If the record order differs between `exco.exc` and `exco_om.exc`, these paths may select different values. This limitation applies to SWAT+ dev at `9ad57fee`.
 {% endhint %}

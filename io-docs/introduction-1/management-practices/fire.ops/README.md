@@ -4,7 +4,7 @@ description: This file contains pre-defined burning/fire operations.
 
 # fire.ops
 
-This file defines pre-defined burning/fire operations read by [`mgt_read_fireops.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/mgt_read_fireops.f90#L25-L54) and executed in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_burnop.f90#L1-L76).
+This file defines pre-defined burning/fire operations read by [`mgt_read_fireops.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/mgt_read_fireops.f90#L25-L54) and executed in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pl_burnop.f90#L1-L76).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

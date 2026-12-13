@@ -4,9 +4,9 @@ description: "First-order reaction rate, 1/day"
 
 # gwsol_rctn
 
-**Code reference:** `gwsol_rctn(s)` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_module.f90#L511), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_read.f90#L1657)).
+**Code reference:** `gwsol_rctn(s)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_module.f90#L502), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L1689)).
 
-First-order reaction rate of the solute, in 1/day. The reaction mass per day is ([`gwflow_chem.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_chem.f90#L45-L51)):
+First-order reaction rate of the solute, in 1/day. The reaction mass per day is ([`gwflow_chem.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_chem.f90#L45-L51)):
 
 $$m_{\text{rct}} = C \, V \, k$$
 

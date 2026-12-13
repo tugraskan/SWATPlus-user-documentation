@@ -4,11 +4,11 @@ description: "GIS ID of the HRU"
 
 # gis_id
 
-**Code reference:** `ob(iob)%gis_id` ([writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_cs_output.f90#L49)).
+**Code reference:** `ob(iob)%gis_id` ([writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_cs_output.f90#L49)).
 
-**Printed header value:** `gis_id` ([header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cs_module.f90#L186)).
+**Printed header value:** `gis_id` ([header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_module.f90#L186)).
 
-The header record stores the name in a 12-character field with surrounding blanks. The object index is `iob = sp_ob1%hru + j - 1`, so `ob(iob)` is the object of the HRU. [Object index](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_cs_output.f90#L21)
+The header record stores the name in a 12-character field with surrounding blanks. The object index is `iob = sp_ob1%hru + j - 1`, so `ob(iob)` is the object of the HRU. [Object index](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_cs_output.f90#L21)
 
 **Type:** integer (format `2i8`). **Unit:** n/a.
 

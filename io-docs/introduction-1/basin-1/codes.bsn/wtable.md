@@ -4,9 +4,9 @@ description: Water table depth algorithm code
 
 # wtable
 
-**Code reference:** `bsn_cc%wtdn` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_module.f90#L60), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_cc.f90#L24)).
+**Code reference:** `bsn_cc%wtdn` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L60), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_cc.f90#L24)).
 
-Selects the shallow water table depth algorithm in [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/swr_percmain.f90#L152-L177) (struct default `0`).
+Selects the shallow water table depth algorithm in [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/swr_percmain.f90#L152-L177) (struct default `0`).
 
 | Code | Option |
 | ---- | ------ |

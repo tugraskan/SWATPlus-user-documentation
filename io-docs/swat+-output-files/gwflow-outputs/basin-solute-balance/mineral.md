@@ -1,14 +1,14 @@
 ---
-description: "Net mineral precipitation/dissolution solute mass (always 0 in aa4179fe)"
+description: "Net mineral precipitation/dissolution solute mass (always 0 in 9ad57fee)"
 ---
 
 # mineral
 
-**Code reference:** `sol_grid_minl`, `sol_grid_minl_mo(s)`, `sol_grid_minl_yr(s)`, and `sol_grid_minl_tt(s)` ([daily](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L1121-L1150); [monthly](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L1495); [yearly](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L1912); [average annual](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L2126-L2146)).
+**Code reference:** `sol_grid_minl`, `sol_grid_minl_mo(s)`, `sol_grid_minl_yr(s)`, and `sol_grid_minl_tt(s)` ([daily](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L1080-L1117); [monthly](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L1663-L1682); [yearly](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L2198-L2217); [average annual](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L2484-L2526)).
 
-**Printed header value:** `mineral` ([daily header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L330); [AA header](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L466)).
+**Printed header value:** `mineral` ([daily header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L241); [AA header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L335)).
 
-In SWAT+ `dev` (`aa4179fe`), this column is always `0` across all reporting periods because [`gwflow_minl`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_chem.f90#L177-L199) is a stub that returns without modifying `mass_min`.
+In SWAT+ dev (`9ad57fee`), this column is always `0` across all reporting periods because [`gwflow_minl`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_chem.f90#L177-L199) is a stub that returns without modifying `mass_min`.
 
 **Type:** real (format `e13.4`). **Unit:** kg (`kg/yr` in `_aa`).
 

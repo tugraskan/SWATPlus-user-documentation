@@ -4,11 +4,11 @@ description: "Signed diffusive pesticide exchange between benthic sediment and t
 
 # diffuse_kg
 
-**Code reference:** `chpst_d(j)%pest(ipest)%difus` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_pesticide_module.f90#L19); [channel diffusion](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtpest.f90#L172-L190); [reservoir diffusion](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L123-L143)).
+**Code reference:** `chpst_d(j)%pest(ipest)%difus` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_pesticide_module.f90#L19); [channel diffusion](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L172-L190); [reservoir diffusion](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L123-L143)).
 
 Signed daily diffusive transfer between benthic sediment and the water column. Positive values move mass from bed sediment into water; negative values move mass from water into bed sediment. Each routine caps the transfer at the donor compartment's available mass.
 
-In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtpest.f90#L111-L173), channel diffusion uses pore-water fraction $f_{d2} = \text{por}/(\text{por} + K_d\,\rho_{b,\text{ch}})$ without dividing $M_b$ by `ben_act_dep`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_pest.f90#L68-L125), reservoir diffusion overwrites $f_{d2}$ with `1. / (0.8 + 0.026 * kd)` and divides benthic mass by `ben_act_dep`:
+In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L111-L173), channel diffusion uses pore-water fraction $f_{d2} = \text{por}/(\text{por} + K_d\,\rho_{b,\text{ch}})$ without dividing $M_b$ by `ben_act_dep`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L68-L125), reservoir diffusion overwrites $f_{d2}$ with `1. / (0.8 + 0.026 * kd)` and divides benthic mass by `ben_act_dep`:
 
 $$
 D_{\text{ch}} = v_{\text{mix}}\,\left(f_{d2}\,M_b - f_{\text{sol}}\,M_w\right)\,\frac{t_{\text{day}}}{d}, \qquad D_{\text{res}} = v_{\text{mix}}\,\left(\frac{f_{d2}\,M_b}{d_{\text{ben}}} - \frac{f_{d1}\,M_w}{d}\right)

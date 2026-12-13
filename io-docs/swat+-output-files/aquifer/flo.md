@@ -4,7 +4,7 @@ description: "Groundwater flow leaving the aquifer"
 
 # flo
 
-**Code reference:** `aqu_d(iaq)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_module.f90#L38); [1-D calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L110-L120)).
+**Code reference:** `aqu_d(iaq)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L38); [1-D calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L110-L120)).
 
 Water leaving the aquifer as groundwater baseflow, expressed as an equivalent depth over aquifer area (not a discharge rate in `m3/s`). When the water-table depth satisfies $d_{\text{wt}} \le d_{\text{flomin}}$, daily baseflow updates by exponential recession and is capped at available storage:
 
@@ -14,6 +14,6 @@ where $Q_{\text{gw},t}$ and $Q_{\text{gw},t-1}$ (`mm`) are current and previous-
 
 **Unit:** mm.
 
-Daily output reports the daily exchange; monthly and yearly outputs sum daily exchanges over the period; average-annual output divides accumulated yearly totals by `time%yrs_prt` ([accumulation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_output.f90#L17-L68)). Basin output weights each aquifer by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aquifer_output.f90#L19-L22)).
+Daily output reports the daily exchange; monthly and yearly outputs sum daily exchanges over the period; average-annual output divides accumulated yearly totals by `time%yrs_prt` ([accumulation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_output.f90#L17-L68)). Basin output weights each aquifer by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_aquifer_output.f90#L19-L22)).
 
 [Back to the output table](README.md).

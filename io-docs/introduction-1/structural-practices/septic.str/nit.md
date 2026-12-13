@@ -4,9 +4,9 @@ description: Nitrification rate coefficient
 
 # nit
 
-**Code reference:** `sep(isep)%nitr` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/septic_data_module.f90#L44)).
+**Code reference:** `sep(isep)%nitr` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L44)).
 
-The biozone nitrification rate coefficient, normalized by live biomass concentration in the biozone pore volume ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sep_biozone.f90#L254-L255)):
+The biozone nitrification rate coefficient, normalized by live biomass concentration in the biozone pore volume ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L254-L255)):
 
 $$k_{\text{nit}} = \max\!\left(0,\; K_{\text{nit}} \cdot \frac{B \, A_{\text{hru}}}{V_{\text{bz}} \, \phi}\right), \qquad R_{\text{nit}} = \text{NH}_4 \left(1 - e^{-k_{\text{nit}}}\right)$$
 

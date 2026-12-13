@@ -3,16 +3,16 @@ description: "This file defines outside water sources and their constituent inpu
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `aa4179fe`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_osrc_read.f90#L33-L101), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records. Only `org_min_typ` and `org_min_name` are evaluated during simulation in SWAT+ dev (`aa4179fe`).
+In [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_osrc_read.f90#L33-L101), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records. Only `org_min_typ` and `org_min_name` are evaluated during simulation in SWAT+ dev (`9ad57fee`).
 {% endhint %}
 
 This file defines outside water sources and their constituent inputs.
 
-SWAT+ looks for `outside_src.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_osrc_read.f90#L34) reader.
+SWAT+ looks for `outside_src.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_osrc_read.f90#L34) reader.
 
 # outside_src.wal
 

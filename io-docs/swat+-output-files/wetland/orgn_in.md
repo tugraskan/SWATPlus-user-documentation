@@ -4,7 +4,7 @@ description: "Incoming organic nitrogen"
 
 # orgn_in
 
-**Code reference:** `wet_in_d(j)%orgn` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L34)).
+**Code reference:** `wet_in_d(j)%orgn` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L36)).
 
 Routed organic nitrogen in the daily inflow record. This can include routed HRU surface/tile runon (added unscaled in kg/ha from per-area `hin_sur` and `hin_til`) and linked-channel floodplain overbank inflow. [Nutrient block details](README.md#what-the-nutrient-blocks-include).
 

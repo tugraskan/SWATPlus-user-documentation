@@ -4,7 +4,7 @@ description: "Fertilizer input"
 
 # fert_so4
 
-**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%fert` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/salt_module.f90#L25)).
+**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%fert` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_module.f90#L25)).
 
 In this output table, `fert_so4` is one of the fields described as: Fertilizer input.
 

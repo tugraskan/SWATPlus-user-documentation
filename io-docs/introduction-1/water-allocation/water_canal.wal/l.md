@@ -4,21 +4,21 @@ description: "Canal length"
 
 # l
 
-**Code reference:** `canal(ic)%l` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_module.f90#L200), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_canal_read.f90#L45,L54)).
+**Code reference:** `canal(ic)%l` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L200), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_canal_read.f90#L45,L54)).
 
-Canal length (`km`). Enters the canal maximum storage calculation in [`water_canal_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_canal_read.f90#L59):
+Canal length (`km`). Enters the canal maximum storage calculation in [`water_canal_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_canal_read.f90#L59):
 
 $$V_{\max} = \frac{(w + s_s \cdot d) \cdot d \cdot L}{1000}$$
 
 where:
 
-- $V_{\max}$ is `canal(ic)%stor_mx` (used by the `fill_can` decision-table action in [`actions.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/actions.f90#L236); with $L$ in `km`, dividing by `1000` yields `10^-6 * m^3` rather than `m^3`)
+- $V_{\max}$ is `canal(ic)%stor_mx` (used by the `fill_can` decision-table action in [`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L236); with $L$ in `km`, dividing by `1000` yields `10^-6 * m^3` rather than `m^3`)
 - $w$ is bottom width (`m`)
 - $s_s$ is side slope (`m/m`)
 - $d$ is depth (`m`)
 - $L$ is `l` (`km`)
 
-It also enters daily canal seepage in [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wallo_canal.f90#L35):
+It also enters daily canal seepage in [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_canal.f90#L35):
 
 $$V_{\text{seep}} = K_{\text{sat}} \cdot d \cdot L$$
 

@@ -4,9 +4,9 @@ description: "Nitrogen lost from nitrate pool by denitrification"
 
 # denit
 
-**Code reference:** `bnb_d%denit` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L89)).
+**Code reference:** `bnb_d%denit` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_module.f90#L89)).
 
-Nitrogen lost from soil layer nitrate pools by denitrification, populated in both carbon modes (`nut_nminrl` for `cswat = 0`, skipping active septic layers; `cbn_zhang2` for `cswat = 2`). When soil water factor `sut` meets or exceeds the threshold `bsn_prm%sdnco`, each layer's loss `wdn` is computed exponentially from nitrate mass, denitrification rate coefficient `cdn`, temperature factor `cdg`, and organic carbon `cbn`, and summed into `hnb_d(j)%denit`. [Static denitrification](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/nut_nminrl.f90#L195-L206), [SWAT-C denitrification](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_zhang2.f90#L438-L444).
+Nitrogen lost from soil layer nitrate pools by denitrification, populated in both carbon modes (`nut_nminrl` for `cswat = 0`, skipping active septic layers; `cbn_zhang2` for `cswat = 2`). When soil water factor `sut` meets or exceeds the threshold `bsn_prm%sdnco`, each layer's loss `wdn` is computed exponentially from nitrate mass, denitrification rate coefficient `cdn`, temperature factor `cdg`, and organic carbon `cbn`, and summed into `hnb_d(j)%denit`. [Static denitrification](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_nminrl.f90#L195-L206), [SWAT-C denitrification](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cbn_zhang2.f90#L438-L444).
 
 $$W_{\text{dn},k} = N_{\text{NO3},k} \left(1 - \exp\!\left(-k_{\text{cdn}} \, f_{\text{cdg},k} \, \frac{C_{\text{org},k}}{100}\right)\right)$$
 

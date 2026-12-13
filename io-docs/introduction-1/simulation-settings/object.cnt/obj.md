@@ -4,11 +4,11 @@ description: Total number of spatial objects in the simulation
 
 # obj
 
-**Code reference:** `sp_ob%objs` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L441)).
+**Code reference:** `sp_ob%objs` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L443)).
 
-Total number of spatial objects in the simulation (integer; Fortran struct default: `0`). After reading `object.cnt` in [`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_objs.f90#L91-L95), SWAT+ allocates the global object arrays `ob`, `obcs`, `obcs_alloc`, and `obom` to size `obj`.
+Total number of spatial objects in the simulation (integer; Fortran struct default: `0`). After reading `object.cnt` in [`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_objs.f90#L91-L95), SWAT+ allocates the global object arrays `ob`, `obcs`, `obcs_alloc`, and `obom` to size `obj`.
 
-When GWFlow is active (`gwflow = 1` in `codes.bsn`), `chancell.gw` exists, and the input `gwfl` count is `0`, [`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_objs.f90#L68) updates the total object count before allocating those arrays:
+When GWFlow is active (`gwflow = 1` in `codes.bsn`), `chancell.gw` exists, and the input `gwfl` count is `0`, [`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_objs.f90#L68) updates the total object count before allocating those arrays:
 
 $$N_{\text{objs}} = N_{\text{objs,in}} + N_{\text{riv}} - N_{\text{aqu}}$$
 

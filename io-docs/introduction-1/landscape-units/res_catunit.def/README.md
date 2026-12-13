@@ -3,11 +3,11 @@ description: "This file groups reservoirs into cataloging units."
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `aa4179fe`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`aa4179fe`), [`res_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_read_elements.f90#L32-L75) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/proc_cal.f90#L30)) parses `res_catunit.def` into `rcu_out` and `db_mx%res_out`, neither of which is read during simulation calculations.
+In SWAT+ dev (`9ad57fee`), [`res_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_read_elements.f90#L32-L75) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L30)) parses `res_catunit.def` into `rcu_out` and `db_mx%res_out`, neither of which is read during simulation calculations.
 {% endhint %}
 
 This file groups reservoirs into cataloging units.

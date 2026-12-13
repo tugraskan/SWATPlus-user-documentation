@@ -4,9 +4,9 @@ description: "Soluble phosphorus entering the reservoir"
 
 # solp_in
 
-**Code reference:** `res_in_d(j)%solp` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L37)).
+**Code reference:** `res_in_d(j)%solp` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L39)).
 
-Soluble phosphorus in the routed incoming hydrograph for an operating reservoir. GWFlow additions and allocation returns go directly to storage. [Reported inflow](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_control.f90#L253-L254), [Nutrient block details](README.md#what-the-nutrient-blocks-include).
+Soluble phosphorus in the routed incoming hydrograph for an operating reservoir. GWFlow additions and allocation returns go directly to storage. [Reported inflow](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_control.f90#L253-L254), [Nutrient block details](README.md#what-the-nutrient-blocks-include).
 
 **Unit:** kg P.
 

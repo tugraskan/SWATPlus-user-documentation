@@ -5,9 +5,9 @@ description: >-
 
 # harvest\_sink
 
-**Code reference:** `pestdb(ip)%harvest_sink` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pesticide_data_module.f90#L21)).
+**Code reference:** `pestdb(ip)%harvest_sink` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pesticide_data_module.f90#L21)).
 
-The model treats any value below 0.5 as 0 and any other value as 1 ([`pest_pl_up.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pest_pl_up.f90#L106-L112)).
+The model treats any value below 0.5 as 0 and any other value as 1 ([`pest_pl_up.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pest_pl_up.f90#L106-L112)).
 
 | Value       | Meaning |
 | ----------- | ------- |

@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file connects canals to groundwater cells.
 
-SWAT+ looks for `gwflow_canal.con` in the simulation working directory; it is not selected through `file.cio`. See the [gwflow_read.f90](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_read.f90#L1277) reader.
+SWAT+ looks for `gwflow_canal.con` in the simulation working directory; it is not selected through `file.cio`. See the [gwflow_read.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L1263) reader.
 
 # gwflow_canal.con
 

@@ -4,9 +4,9 @@ description: "Groundwater storage after the daily balance"
 
 # vaft
 
-**Code reference:** `vaft_grid` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_module.f90#L155)).
+**Code reference:** `vaft_grid` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_module.f90#L160)).
 
-Groundwater storage after the daily lateral-flow and source/sink solution ([end-of-day calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_simulate.f90#L434-L438)), summed across active groundwater cells (`gw_state%stat == 1`) and converted to an equivalent depth over `bsn%area_tot_ha * 10000` ([normalization](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_output.f90#L871)).
+Groundwater storage after the daily lateral-flow and source/sink solution ([end-of-day calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_simulate.f90#L421-L425)), summed across active groundwater cells (`gw_state%stat == 1`) and converted to an equivalent depth over `bsn%area_tot_ha * 10000` ([normalization](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L819)).
 
 **Unit:** mm.
 

@@ -1,0 +1,19 @@
+---
+description: "Storage, inflow and outflow hydrograph temperatures"
+---
+
+# temp_stor, temp_in, temp_out
+
+**Code reference:** `hyd_output%temp` ([hydrograph declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L51); [storage header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L588); [inflow header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L610); [outflow header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L632); [individual writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_output.f90#L33-L115); [basin writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_sdchannel_output.f90#L34-L95)).
+
+The `channel_sd_*` and `basin_sd_cha_*` headers end the storage, inflow and outflow blocks with `temp_stor`, `temp_in` and `temp_out`. SWAT+ dev before `14bb35b` (including `aa4179fe`) printed `null` for all three headings. Each prints a numeric `%temp` component:
+
+| Position | Individual component | Source and aggregation behavior |
+| --- | --- | --- |
+| After `grv_stor` | `ch_stor(ichan)%temp` | Updated with `ht1%temp` in [`ch_temp`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_temp.f90#L464-L466); all four intervals print instantaneous end-of-period storage because `ch_stor_m/y/a` accumulation is commented out ([commented accumulators](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_output.f90#L18)) |
+| After `grv_in` | `ch_in_d(ichan)%temp` | Inlet temperature `5.0 + 0.75 * tave`, or the previous day's stored channel temperature in GWFlow models with heat transport ([inlet temperature](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L110-L120)). In GWFlow models with heat transport, SWAT+ dev (`9ad57fee`) then lets channel exchange, canal seepage, tile drainage, and saturation excess change it before the inflow is recorded ([GWFlow calls and inflow record](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L154-L166); [channel heat exchange](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_channel_exch.f90#L111-L139)); before dev commit 14bb35b (including `aa4179fe`), those routines worked on channel storage instead. Linked 1-D aquifer inflow is flow-weighted via `hydout_add` ([addition operator](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1360-L1364)) and preserved on division by `hydout_div_const` ([division operator](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1490)) |
+| After `grv_out` | `ch_out_d(ichan)%temp` | Set from `ch_temp` ([outlet assignment](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_temp.f90#L464-L466)), flow-weighted in `hydout_add`, and preserved in `hydout_div_const` |
+
+**Unit:** deg C in the hydrograph type; the printed units row leaves all three slots blank ([units row 1](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L841); [units row 3](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L866)), so `.csv` retains three empty fields while list-directed `.txt` collapses them out. Distinct from column 66 (`water_temp`).
+
+[Back to the SD channel general schema](sd-channel-general.md).

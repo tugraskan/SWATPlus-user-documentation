@@ -4,7 +4,7 @@ description: This file contains control codes for the simulation of basin-level 
 
 # codes.bsn
 
-Control codes for basin-wide simulation options, read sequentially into `bsn_cc` by [`basin_read_cc.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_cc.f90#L16-L28).
+Control codes for basin-wide simulation options, read sequentially into `bsn_cc` by [`basin_read_cc.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_cc.f90#L16-L28).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
@@ -20,7 +20,7 @@ Control codes for basin-wide simulation options, read sequentially into `bsn_cc`
 | [wq\_cha](wq_cha.md) | Currently not used | integer |  |  |  |
 | [nostress](nostress.md) | Turning off of plant stress | integer |  |  |  |
 | [cn](cn.md) | Currently not used | integer |  |  |  |
-| [c\_fact](c_fact.md) | Legacy C-factor method selector (not used in SWAT+ dev aa4179fe) | integer |  |  |  |
+| [c\_fact](c_fact.md) | Legacy C-factor method selector (not used in SWAT+ dev 9ad57fee) | integer |  |  |  |
 | [carbon](carbon.md) | Carbon routine (0 = static, 1 = C-FARM reserved/not implemented, 2 = Century/SWAT-C) | integer |  |  |  |
 | [lapse](lapse.md) | Precipitation and temperature lapse rate control | integer |  |  |  |
 | [uhyd](uhyd.md) | Unit Hydrograph method | integer |  |  |  |

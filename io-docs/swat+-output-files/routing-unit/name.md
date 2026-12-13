@@ -4,7 +4,7 @@ description: "Routing unit object name (ob(iob)%name)"
 
 # name
 
-**Code reference:** `ob(iob)%name` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L335); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ru_output.f90#L16-L61)).
+**Code reference:** `ob(iob)%name` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L337); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ru_output.f90#L16-L61)).
 
 `name` reports the routing unit object name stored in `ob(iob)%name` for object index `iob = sp_ob1%ru + iru - 1` (populated from `rout_unit.con` / `rout_unit.def`).
 

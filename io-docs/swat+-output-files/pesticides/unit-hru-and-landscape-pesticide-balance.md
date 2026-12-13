@@ -4,7 +4,7 @@ description: "Sequential HRU index or basin placeholder in HRU and landscape pes
 
 # unit
 
-**Code reference:** `j` ([HRU writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_pesticide_output.f90#L16-L39)); `"       1"` ([basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_ls_pest_output.f90#L41-L45)).
+**Code reference:** `j` ([HRU writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_pesticide_output.f90#L16-L39)); `"       1"` ([basin writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_ls_pest_output.f90#L41-L45)).
 
 Sequential HRU index (`1..sp_ob%hru`) in `hru_pest_*`, or the hardcoded placeholder `1` (`"       1"`) in `basin_ls_pest_*`.
 

@@ -4,9 +4,9 @@ description: "Evaporation volume from the channel surface"
 
 # evap
 
-**Code reference:** `ch_wat_d(ichan)%evap` ([water-body declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_body_module.f90#L10); [individual writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_output.f90#L33-L115); [basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_sdchannel_output.f90#L49-L95)).
+**Code reference:** `ch_wat_d(ichan)%evap` ([water-body declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_body_module.f90#L10); [individual writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_output.f90#L33-L115); [basin writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_sdchannel_output.f90#L49-L95)).
 
-[`ch_rtmusk`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtmusk.f90#L210-L225) computes daily evaporation volume from potential evapotranspiration, the reach evaporation coefficient, and channel surface area, capped at available in-channel water storage:
+[`ch_rtmusk`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtmusk.f90#L210-L225) computes daily evaporation volume from potential evapotranspiration, the reach evaporation coefficient, and channel surface area, capped at available in-channel water storage:
 
 $$E_{\text{ch}} = \min\!\left(V_{\text{stor}},\, \frac{\text{evrch} \times E_0 \times (1000\,L_{\text{ch}}\,W_{\text{ch}})}{1000}\right)$$
 

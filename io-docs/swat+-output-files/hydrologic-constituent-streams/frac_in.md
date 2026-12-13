@@ -4,11 +4,11 @@ description: "Incoming connection fraction"
 
 # frac_in
 
-**Code reference:** `ob(iob)%frac_in(iin)` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L380)).
+**Code reference:** `ob(iob)%frac_in(iin)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L382)).
 
 Incoming connection fraction.
 
-Position 12 of the incoming data prefix carries this value. Each row in the dormant writer represents one incoming connection of the receiving object. The routing code uses this fraction when it scales the upstream constituent record for its incoming diagnostic on non-HRU/RU/HRU-LTE receivers. [Data write](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hcsin_output.f90#L22-L62) · [Incoming fraction applied](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/command.f90#L206-L214)
+Position 12 of the incoming data prefix carries this value. Each row in the dormant writer represents one incoming connection of the receiving object. The routing code uses this fraction when it scales the upstream constituent record for its incoming diagnostic on non-HRU/RU/HRU-LTE receivers. [Data write](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hcsin_output.f90#L22-L62) · [Incoming fraction applied](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L208-L216)
 
 **Unit:** fraction.
 

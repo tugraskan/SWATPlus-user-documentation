@@ -4,9 +4,9 @@ description: "Year"
 
 # yr
 
-**Code reference:** `time%yrc` ([individual writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_output.f90#L23); [basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_recall_output.f90#L23)).
+**Code reference:** `time%yrc` ([individual writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_output.f90#L23); [basin writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_recall_output.f90#L23)).
 
-Calendar year. In `recall_aa.csv`, [`recall_output.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/recall_output.f90#L60) omits `time%yrc` from the data row, writing `name` in column 4 under the `yr` heading; `recall_aa.txt` and all `basin_psc_*` files include `time%yrc`.
+Calendar year. In `recall_aa.csv`, [`recall_output.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_output.f90#L60) omits `time%yrc` from the data row, writing `name` in column 4 under the `yr` heading; `recall_aa.txt` and all `basin_psc_*` files include `time%yrc`.
 
 This identifier has no physical unit.
 

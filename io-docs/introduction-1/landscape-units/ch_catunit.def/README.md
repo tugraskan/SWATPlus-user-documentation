@@ -3,11 +3,11 @@ description: "This file groups channels into cataloging units for reporting."
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `aa4179fe`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`aa4179fe`), [`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_read_elements.f90#L33-L78) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/proc_cal.f90#L29)) reads `ch_catunit.def` into `ccu_out` (`reads=none`), stores `mreg` into `db_mx%cha_reg` (`#L77`, overwritten if `ch_reg.def` is present), and on the `nspu <= 0` fallback (`#L68-L70`) sets `num_tot = sp_ob%res` while looping `sp_ob%chan`.
+In SWAT+ dev (`9ad57fee`), [`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_elements.f90#L33-L78) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L29)) reads `ch_catunit.def` into `ccu_out` (`reads=none`), stores `mreg` into `db_mx%cha_reg` (`#L77`, overwritten if `ch_reg.def` is present), and on the `nspu <= 0` fallback (`#L68-L70`) sets `num_tot = sp_ob%res` while looping `sp_ob%chan`.
 {% endhint %}
 
 This file groups channels into cataloging units for reporting.

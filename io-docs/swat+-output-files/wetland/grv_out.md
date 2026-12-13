@@ -4,9 +4,9 @@ description: "Gravel outflow slot, left at zero by the wetland controller"
 
 # grv_out
 
-**Code reference:** `wet_out_d(j)%grv` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L48)).
+**Code reference:** `wet_out_d(j)%grv` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L50)).
 
-The wetland controller initializes the gravel outflow slot to zero and leaves it at zero through settling and flushing. Bulk sediment export is available separately in [sed_out](sed_out.md). [Outflow initialization](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/wetland_control.f90#L62), [Bulk sediment calculations](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/res_sediment.f90#L17-L61)
+The wetland controller initializes the gravel outflow slot to zero and leaves it at zero through settling and flushing. Bulk sediment export is available separately in [sed_out](sed_out.md). [Outflow initialization](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wetland_control.f90#L62), [Bulk sediment calculations](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_sediment.f90#L17-L61)
 
 **Unit:** tons.
 

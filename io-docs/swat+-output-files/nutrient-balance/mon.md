@@ -4,7 +4,7 @@ description: "Month"
 
 # mon
 
-**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/time_module.f90#L19)).
+**Code reference:** `time%mo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L19)).
 
 Calendar month (`1`–`12`) at the time the row is written (`12` at full year end, or the ending month for `_aa` in a partial-year run).
 

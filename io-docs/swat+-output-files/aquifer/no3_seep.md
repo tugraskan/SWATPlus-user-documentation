@@ -4,9 +4,9 @@ description: "Nitrate nitrogen leaving with seepage"
 
 # no3_seep
 
-**Code reference:** `aqu_d(iaq)%no3_seep` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_module.f90#L51); [1-D calculation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L167-L171)).
+**Code reference:** `aqu_d(iaq)%no3_seep` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L51); [1-D calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L167-L171)).
 
-Nitrate nitrogen leaving the bottom of the aquifer with deep seepage (`seep`), expressed per unit aquifer area. Using the same $C_{\text{no3}}$ computed prior to `no3_lat` and `no3_loss` ([concentration step](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aqu_1d_control.f90#L144-L149)), when $|C_{\text{no3}}| \ge 10^{-15}$:
+Nitrate nitrogen leaving the bottom of the aquifer with deep seepage (`seep`), expressed per unit aquifer area. Using the same $C_{\text{no3}}$ computed prior to `no3_lat` and `no3_loss` ([concentration step](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L144-L149)), when $|C_{\text{no3}}| \ge 10^{-15}$:
 
 $$N_{\text{seep}} = \min\!\left(N_{\text{st,rem}},\ C_{\text{no3}}\,Q_{\text{seep}}\right)$$
 
@@ -14,6 +14,6 @@ where $N_{\text{seep}}$ (`kg N/ha`) is seepage nitrate (`aqu_d%no3_seep`), $N_{\
 
 **Unit:** kg N/ha in the daily convention. The underlying `no3_st` field has initialization and allocation mass-basis caveats; see [no3_st](no3_st.md).
 
-Daily output gives the daily exchange; monthly and yearly outputs sum daily exchanges over the period; average-annual output divides accumulated yearly totals by `time%yrs_prt` ([accumulation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/aquifer_output.f90#L17-L68)). Basin output weights by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_aquifer_output.f90#L19-L22)).
+Daily output gives the daily exchange; monthly and yearly outputs sum daily exchanges over the period; average-annual output divides accumulated yearly totals by `time%yrs_prt` ([accumulation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_output.f90#L17-L68)). Basin output weights by `aqu_prm(iaq)%area_ha / bsn%area_tot_ha` ([basin aggregation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_aquifer_output.f90#L19-L22)).
 
 [Back to the output table](README.md).

@@ -6,7 +6,7 @@ The `hru_ncycle_*` files use the `hru_nb` row in [print.prt](../../introduction-
 The inspected source opens the `hru_ncycle_*` files and prints their headers, but no data-row write to those file units is present. The fields below therefore describe printed header positions, not verified populated columns.
 {% endhint %}
 
-The 15 printed columns are listed below. The source prints `kgha` for the eight process columns. [Header definition](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_module.f90#L474), [File creation](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/output_landscape_init.f90#L117)
+The 15 printed columns are listed below. The source prints `kgha` for the eight process columns. [Header definition](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_module.f90#L474), [File creation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_init.f90#L117)
 
 | Field | Description | Unit |
 | --- | --- | --- |

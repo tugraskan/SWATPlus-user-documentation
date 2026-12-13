@@ -4,11 +4,11 @@ description: Area of the Landscape Unit in hectares
 
 # area
 
-**Code reference:** `lsu_out(i)%area_ha` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/calibration_data_module.f90#L195), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/lsu_read_elements.f90#L70)).
+**Code reference:** `lsu_out(i)%area_ha` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calibration_data_module.f90#L195), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/lsu_read_elements.f90#L70)).
 
 Area of the Landscape Unit in hectares (`real`, `ha`, struct default `0.0`).
 
-In SWAT+ dev (`aa4179fe`), `lsu_out%area_ha` is only referenced in the uncalled routine [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/reg_read_elements.f90#L196) to compute HRU areas in a calibration region:
+In SWAT+ dev (`9ad57fee`), `lsu_out%area_ha` is only referenced in the uncalled routine [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reg_read_elements.f90#L196) to compute HRU areas in a calibration region:
 
 $$A_{\text{reg,hru}} = f_{\text{ru}} \cdot A_{\text{lsu}}$$
 

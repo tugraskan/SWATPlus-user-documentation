@@ -4,9 +4,9 @@ description: "Seepage volume out of the channel bottom"
 
 # seep
 
-**Code reference:** `ch_wat_d(ichan)%seep` ([water-body declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_body_module.f90#L11); [individual writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_output.f90#L33-L115); [basin writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_sdchannel_output.f90#L49-L95)).
+**Code reference:** `ch_wat_d(ichan)%seep` ([water-body declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_body_module.f90#L11); [individual writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_output.f90#L33-L115); [basin writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_sdchannel_output.f90#L49-L95)).
 
-[`ch_rtmusk`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/ch_rtmusk.f90#L192-L208) computes daily transmission loss from channel-bed hydraulic conductivity, length, and width, capped at available in-channel storage:
+[`ch_rtmusk`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtmusk.f90#L192-L208) computes daily transmission loss from channel-bed hydraulic conductivity, length, and width, capped at available in-channel storage:
 
 $$V_{\text{seep}} = \min\!\left(V_{\text{stor}},\, 24\,K_{\text{bed}}\,L_{\text{ch}}\,W_{\text{ch}}\right)$$
 

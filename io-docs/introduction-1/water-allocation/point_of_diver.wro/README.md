@@ -3,14 +3,14 @@ description: "This file defines points of diversion (PODs) and their associated 
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (dev `aa4179fe`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_read.f90#L194), the file-open guard is `if (.not. i_exist .or. in_wallo%pod /= "null")`, which enters the open block whenever `in_wallo%pod` is not `"null"` even if the file is missing.
+In [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L194), the file-open guard is `if (.not. i_exist .or. in_wallo%pod /= "null")`, which enters the open block whenever `in_wallo%pod` is not `"null"` even if the file is missing.
 {% endhint %}
 
-This file defines points of diversion (PODs) and their associated places of use (POUs). The default filename is `point_of_diver.wro`, selected through `in_wallo%pod` in `file.cio` ([`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/input_file_module.f90#L146)). See the [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_read.f90#L193-L268) reader.
+This file defines points of diversion (PODs) and their associated places of use (POUs). The default filename is `point_of_diver.wro`, selected through `in_wallo%pod` in `file.cio` ([`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/input_file_module.f90#L146)). See the [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L193-L268) reader.
 
 # point_of_diver.wro
 
@@ -43,7 +43,7 @@ After the title line, POD count, and header line, each POD record has five fixed
 | [right (POU)](pou_right.md) | Water-right identifier | string | n/a | — | — |
 
 {% hint style="warning" %}
-SWAT+ main read a third field, `pod_num`, in each POU group. Dev removed it and finds the POD's position in the POU from the POD [num](../place_of_use.wro/pod_num.md) column of `place_of_use.wro` instead ([`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/water_allocation_read.f90#L257-L268)). A main-format file has one extra value per group and is misread on dev.
+SWAT+ main read a third field, `pod_num`, in each POU group. Dev removed it and finds the POD's position in the POU from the POD [num](../place_of_use.wro/pod_num.md) column of `place_of_use.wro` instead ([`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L257-L268)). A main-format file has one extra value per group and is misread on dev.
 {% endhint %}
 
 See also [place_of_use.wro](../place_of_use.wro/README.md).

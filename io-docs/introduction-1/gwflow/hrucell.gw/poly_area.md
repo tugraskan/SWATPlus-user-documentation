@@ -4,9 +4,9 @@ description: "Area of the HRU–cell intersection, m²"
 
 # poly_area
 
-**Code reference:** `poly_area` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_read.f90#L155), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_read.f90#L2165)).
+**Code reference:** `poly_area` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L155), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2292)).
 
-Area of the intersection between the HRU and the cell, in m². It gives two fractions ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/gwflow_read.f90#L2175-L2176)):
+Area of the intersection between the HRU and the cell, in m². It gives two fractions ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2302-L2303)):
 
 $$f_{\text{HRU}} = \frac{A_{\text{poly}}}{A_{\text{HRU}}}, \qquad f_{\text{cell}} = \frac{A_{\text{poly}}}{A_{\text{cell}}}$$
 

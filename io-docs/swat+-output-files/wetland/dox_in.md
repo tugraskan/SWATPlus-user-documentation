@@ -4,9 +4,9 @@ description: "Incoming dissolved oxygen"
 
 # dox_in
 
-**Code reference:** `wet_in_d(j)%dox` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydrograph_module.f90#L42)).
+**Code reference:** `wet_in_d(j)%dox` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L44)).
 
-Dissolved oxygen in the incoming hydrograph. This can include routed surface runon, associated tile flow, and overbank inflow from a linked channel. [HRU runon](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L270-L278), [Overbank inflow](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_channel_sediment3.f90#L181-L199)
+Dissolved oxygen in the incoming hydrograph. This can include routed surface runon, associated tile flow, and overbank inflow from a linked channel. [HRU runon](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_control.f90#L270-L278), [Overbank inflow](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L181-L199)
 
 **Unit:** kg.
 

@@ -4,9 +4,9 @@ description: "Object index in output table"
 
 # unit
 
-**Code reference:** `ichan` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_chanmorph_output.f90#L9)) in individual reports; literal `1` ([basin writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_chanmorph_output.f90#L25-L70)) in basin reports.
+**Code reference:** `ichan` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_chanmorph_output.f90#L9)) in individual reports; literal `1` ([basin writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_chanmorph_output.f90#L25-L70)) in basin reports.
 
-1-based loop index of the channel object in `channel_sdmorph_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_chanmorph_output.f90#L20-L68)), or hardcoded `1` for the basin-wide aggregate row in `basin_sd_chamorph_{day,mon,yr,aa}.{txt,csv}`.
+1-based loop index of the channel object in `channel_sdmorph_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_chanmorph_output.f90#L20-L68)), or hardcoded `1` for the basin-wide aggregate row in `basin_sd_chamorph_{day,mon,yr,aa}.{txt,csv}`.
 
 **Unit:** Unitless identifier (the 7 blank identifier unit entries are preserved as empty fields in `.csv` but collapsed out of the list-directed `.txt` units row).
 

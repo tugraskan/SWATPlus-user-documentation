@@ -6,9 +6,9 @@ description: >-
 
 # msk\_co1
 
-**Code reference:** `bsn_prm%msk_co1` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_module.f90#L100), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_prm.f90#L24)).
+**Code reference:** `bsn_prm%msk_co1` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L100), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_prm.f90#L24)).
 
-Weighting coefficient ($c_1$, default `0.75`, range `0–10`; values `< 1.e-6` are reset to `0.75` in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_prm_default.f90#L25)) controlling the influence of bankfull-depth storage time constant ($K_{\text{bf}}$) on the Muskingum reach storage time constant ($K_m$, `hours`) in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/sd_hydsed_init.f90#L169-L171):
+Weighting coefficient ($c_1$, default `0.75`, range `0–10`; values `< 1.e-6` are reset to `0.75` in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_prm_default.f90#L25)) controlling the influence of bankfull-depth storage time constant ($K_{\text{bf}}$) on the Muskingum reach storage time constant ($K_m$, `hours`) in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_hydsed_init.f90#L169-L171):
 
 $$K_m = \frac{c_1}{c_1 + c_2}\,K_{\text{bf}} + \frac{c_2}{c_1 + c_2}\,K_{0.1\text{bf}}$$
 

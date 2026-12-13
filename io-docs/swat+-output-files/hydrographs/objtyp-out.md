@@ -4,7 +4,7 @@ description: "Type of the receiving object"
 
 # objtyp
 
-**Code reference:** `ob(icmd)%obtyp_out(iout)` ([daily writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hydout_output.f90#L22)).
+**Code reference:** `ob(icmd)%obtyp_out(iout)` ([daily writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydout_output.f90#L22)).
 
 Type of the receiving object.
 

@@ -4,9 +4,9 @@ description: Soil water used for the plant uptake concentration
 
 # resistance\_n
 
-**Code reference:** `pestdb(ip)%resistance_n` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pesticide_data_module.f90#L22)).
+**Code reference:** `pestdb(ip)%resistance_n` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pesticide_data_module.f90#L22)).
 
-The blended value is used in the uptake equation under [pl\_uptake](pl_uptake.md) ([`pest_pl_up.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pest_pl_up.f90#L71-L73)).
+The blended value is used in the uptake equation under [pl\_uptake](pl_uptake.md) ([`pest_pl_up.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pest_pl_up.f90#L71-L73)).
 
 Sets which soil water content is used to compute the pesticide concentration for plant uptake:
 

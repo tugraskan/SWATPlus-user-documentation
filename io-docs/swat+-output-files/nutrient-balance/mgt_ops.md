@@ -4,7 +4,7 @@ description: "HRU management-schedule identifier; header-only at other written l
 
 # mgt_ops
 
-**Code reference:** `lum(ilu)%mgt_ops` ([HRU writer](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_output.f90#L73)).
+**Code reference:** `lum(ilu)%mgt_ops` ([HRU writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_output.f90#L73)).
 
 HRU rows append this identifier after their numeric balance record. Basin and LSU records omit this value; standalone HRU-LTE nutrient output is disabled. The shared printed header still includes the label. The missing-value warning applies to those other spatial levels, not to HRU records.
 

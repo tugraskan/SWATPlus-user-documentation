@@ -10,7 +10,7 @@ where $Q_{\text{surf}}$ is the accumulated runoff or rainfall excess (mm H2O), $
 
 $$S=25.4\left(\frac{1000}{CN}-10\right) \qquad \text{2:1.1.2}$$
 
-where $CN$ is the curve number for the day. The initial abstraction, $I_a$, is commonly approximated as $0.2S$ and equation 2:1.1.1 becomes:
+where $S$ is the retention parameter (mm H2O) and $CN$ is the curve number for the day (dimensionless). The initial abstraction, $I_a$, is commonly approximated as $0.2S$ and equation 2:1.1.1 becomes:
 
 $$Q_{\text{surf}}=\frac{(R_{\text{day}}-0.2S)^2}{(R_{\text{day}}+0.8S)} \qquad \text{2:1.1.3}$$
 
@@ -28,12 +28,23 @@ where $Q_{\text{surf}}$ is the composite HRU surface runoff (mm H2O), $f_{\text{
 
 ## Source Code Implementation
 
-When [gampt](../../../../introduction-1/basin-1/codes.bsn/gampt.md) is `0`, [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L45-L62) calls `sq_dailycn` and, whenever `precip_eff > 0.1` mm, invokes [`sq_volq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_volq.f90#L23-L27) and [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55). When an HRU has an urban land-use link (`urb_lu > 0`), `sq_daycn.f90` blends pervious runoff with directly connected impervious runoff using [frac\_dc\_imp](../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb`. In SWAT+, $R_{\text{day}}$ in equations 2:1.1.1 and 2:1.1.3 is replaced by effective precipitation `precip_eff`, which includes snowmelt from [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L80) and landscape surface run-on from [`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rls_routesurf.f90#L33). After `sq_volq`, if `surfq(j) > 0` and [crack](../../../../introduction-1/basin-1/codes.bsn/crack.md) (`bsn_cc%crk`) is `1`, [`sq_crackflow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_crackflow.f90#L34-L38) subtracts crack volume, and `surface.f90` adds irrigation runoff `irrig(j)%runoff`. Note that `sq_daycn.f90` hardcodes `cnimp = 98.` rather than reading `urbcn2` from `urban.urb`.
+In SWAT+, [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L45-L57) updates the daily curve number in [`sq_dailycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_dailycn.f90#L41-L55) and, whenever `precip_eff > 0.1` mm, invokes [`sq_volq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_volq.f90#L23-L27). When [gampt](../../../../introduction-1/basin-1/codes.bsn/gampt.md) (`bsn_cc%gampt`) is `0`, `sq_volq` dispatches to [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55) (otherwise it calls the [Green & Ampt infiltration routine](../2-1.2-runoff-volume-green-and-ampt-infiltration-method.md)). When an HRU has an urban land-use link (`urb_lu > 0`), [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) blends pervious runoff with directly connected impervious runoff using [frac\_dc\_imp](../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) (`urbdb(ulu)%fcimp`) in `urban.urb`. Note that [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L45) hardcodes `cnimp = 98.` rather than using `urbdb(ulu)%urbcn2` ([urb\_cn](../../../../introduction-1/databases/urban.urb/urb_cn.md) in `urban.urb`). In SWAT+, $R_{\text{day}}$ in equations 2:1.1.1 and 2:1.1.3 is replaced by effective precipitation `precip_eff`, which starts from daily rainfall in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L133), accounts for snowfall and snowmelt in [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L56-L84), and adds landscape surface run-on in [`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rls_routesurf.f90#L33). After `sq_volq`, if `surfq(j) > 0.` and [crack](../../../../introduction-1/basin-1/codes.bsn/crack.md) (`bsn_cc%crk`) is `1`, [`sq_crackflow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_crackflow.f90#L34-L38) subtracts crack volume, and [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L57) adds irrigation runoff `irrig(j)%runoff`.
 
 | Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 2:1.1.1–2:1.1.3 | Direct, substituting `precip_eff` for $R_{\text{day}}$ and skipping the calculation when `precip_eff <= 0.1` mm (`25400./cnday(j) - 254.` equals $25.4(1000/CN - 10)$). |
-| 2:S1.2 | Direct urban impervious blending in `sq_daycn.f90` using hardcoded `cnimp = 98.` and `urbdb(ulu)%fcimp`. |
+| 2:1.1.1 | Conceptual form; SWAT+ evaluates equation 2:1.1.3 directly using $I_a = 0.2S$. |
+| 2:1.1.2–2:1.1.3 | Direct, substituting `precip_eff` for $R_{\text{day}}$ and skipping the calculation when `precip_eff <= 0.1` mm (`25400. / cnday(j) - 254.` equals $25.4(1000/CN - 10)$). |
+| 2:S1.2 | Direct urban impervious blending in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) using hardcoded `cnimp = 98.` and `urbdb(ulu)%fcimp`. |
+
+Method dispatch in [`sq_volq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_volq.f90#L23-L27) selects the SCS curve-number routine when `bsn_cc%gampt == 0`:
+
+```fortran
+      if (bsn_cc%gampt == 0) then
+        call sq_daycn
+      else
+        call sq_greenampt
+      end if
+```
 
 The runoff calculation in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55) is:
 
@@ -57,7 +68,7 @@ The runoff calculation in [`sq_daycn.f90`](https://github.com/swat-model/swatplu
           surfqimp = pb * pb / (precip_eff + .8 * r2)
         end if
         ulu = hru(j)%luse%urb_lu
-        surfq(j) = surfq(j) * (1. - urbdb(ulu)%fcimp) +                 &                 
+        surfq(j) = surfq(j) * (1. - urbdb(ulu)%fcimp) +                 &
                                           surfqimp * urbdb(ulu)%fcimp
       end if
 ```
@@ -65,14 +76,19 @@ The runoff calculation in [`sq_daycn.f90`](https://github.com/swat-model/swatplu
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Curve number method switch | `bsn_cc%gampt == 0` | [gampt](../../../../introduction-1/basin-1/codes.bsn/gampt.md) in `codes.bsn` |
-| Effective precipitation | `precip_eff` | [pcp.cli](../../../../introduction-1/climate/pcp.cli-and-precipitation-data-files.md), snowmelt (`sq_snom.f90`), and run-on (`rls_routesurf.f90`) |
-| Daily curve number ($CN$) | `cnday(j)` | Calculated in `sq_dailycn.f90` from [cntable.lum](../../../../introduction-1/landuse-and-management/cntable.lum/README.md) |
+| Effective precipitation ($R_{\text{day}}$ in eqs. 2:1.1.1, 2:1.1.3) | `precip_eff` | [pcp.cli](../../../../introduction-1/climate/pcp.cli-and-precipitation-data-files.md), snowmelt ([`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L56-L84)), and run-on ([`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rls_routesurf.f90#L33)) |
+| Daily curve number ($CN$) | `cnday(j)` | Calculated in [`sq_dailycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_dailycn.f90#L41-L55) from [cntable.lum](../../../../introduction-1/landuse-and-management/cntable.lum/README.md) ([2:1.1.1.3](2-1.1.1-scs-curve-number/2-1.1.1.3-retention-parameter.md)) |
+| Retention parameter ($S$) | `r2` (`25400. / cnday(j) - 254.` pervious; `25400. / cnimp - 254.` impervious) | Computed inline in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34,L46) |
+| Initial abstraction ($I_a$) | `bb` (`0.2 * r2`) | Built-in `0.2` abstraction ratio in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L35,L47) |
 | Urban land-use pointer | `hru(j)%luse%urb_lu` | [urban](../../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) in `landuse.lum` |
 | Directly connected impervious fraction ($f_{\text{imp,dc}}$) | `urbdb(ulu)%fcimp` | [frac\_dc\_imp](../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` |
+| Impervious curve number ($CN_{\text{imp}}$) | `cnimp` (`98.`) | Built-in constant in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L45) ([urb\_cn](../../../../introduction-1/databases/urban.urb/urb_cn.md) in `urban.urb` is unused) |
+| Pervious surface runoff ($Q_{\text{perv}}$) | `surfq(j)` prior to urban blending | Computed in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L38-L41) |
+| Impervious surface runoff ($Q_{\text{imp}}$) | `surfqimp` | Computed in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L44-L51) |
 | Crack flow reduction | `bsn_cc%crk == 1` | [crack](../../../../introduction-1/basin-1/codes.bsn/crack.md) in `codes.bsn` and [perc\_crk](../../../../introduction-1/soils/soils.sol/perc_crk.md) |
-| Daily surface runoff ($Q_{\text{surf}}$) | `surfq(j)` | Calculated in `sq_daycn.f90` plus `irrig(j)%runoff` in `surface.f90` |
+| Daily surface runoff ($Q_{\text{surf}}$) | `surfq(j)` | Calculated in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L34-L55), reduced in [`sq_crackflow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_crackflow.f90#L34-L38), plus `irrig(j)%runoff` in [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L57) |
 
 ## Related literature
 
-- **Inherited from SWAT 2009:** Soil Conservation Service (SCS, 1972), Rallison and Miller (1981), Soil Conservation Service (SCS) Engineering Division (1986), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) document equations `2:1.1.1`–`2:1.1.3`.
-- **Code-only safeguard:** The `precip_eff > 0.1` mm execution gate in `surface.f90` and hardcoded `cnimp = 98.` in `sq_daycn.f90` reflect the current SWAT+ code behavior.
+- **Inherited from SWAT 2009:** Soil Conservation Service (SCS, 1972), Rallison and Miller (1981), Soil Conservation Service (SCS) Engineering Division (1986), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) document equations `2:1.1.1`–`2:1.1.3` and urban impervious weighting (`2:S1.2`).
+- **Code-only safeguard:** The `precip_eff > 0.1` mm execution gate in [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L49) and hardcoded `cnimp = 98.` in [`sq_daycn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L45) reflect the current SWAT+ code behavior.

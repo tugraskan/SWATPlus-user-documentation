@@ -4,20 +4,7 @@ Groundwater can sustain streamflow between storms. A lumped aquifer represents t
 
 ### Baseflow from a lumped aquifer
 
-When the water table is shallow enough to supply the channel, the potential daily discharge blends yesterday's baseflow and today's aquifer recharge. A small recession constant gives yesterday's discharge more weight and slows the decline during dry weather.
-
-$$
-B_{\text{pot}} = B_{\text{prev}} \exp(-\alpha\Delta t) + R \left[1-\exp(-\alpha\Delta t)\right] \qquad \text{2:4.2.9}
-$$
-
-where:
-- $B_{\text{pot}}$ is potential baseflow depth for the day (mm)
-- $B_{\text{prev}}$ is the previous day's baseflow depth (mm)
-- $R$ is the recharge depth entering the aquifer during the day (mm)
-- $\alpha$ is the baseflow recession constant (per day)
-- $\Delta t$ is the daily time step (1 day)
-
-The inherited equation describes the recession calculation. Actual discharge is zero when the water table is deeper than the discharge threshold. Otherwise, the model bounds discharge between zero and available aquifer storage and deducts it from storage. A millimetre of baseflow over one hectare supplies 10 cubic metres of water.
+Daily baseflow depth $B$ (mm) from a lumped aquifer is governed by aquifer storage, daily recharge, the baseflow recession constant, and the water-table discharge threshold, as described in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md). A millimetre of baseflow over one hectare supplies 10 cubic metres of water, which is delivered to connected reaches either through direct object connections or through the geomorphic network allocation below.
 
 One linkage method allows more of the channel network to receive baseflow on wetter days. It estimates the length of network that can receive discharge from the ratio of daily baseflow to a reference baseflow.
 
@@ -50,27 +37,10 @@ The contact area is reach width times the length of stream in the cell. The dail
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 2:4.2.9 Lumped-aquifer baseflow recession | Direct in `aqu_1d_control`, gated by `dep_wt <= flo_min` and bounded to `[0, stor]`. |
 | 7:1.9.1 Contributing length $L_{\text{target}}$ and reach allocation | Direct geomorphic distribution across `aqu_cha.lin` reaches when `db_mx%aqu2d > 0`, added in `sd_channel_control3`. |
 | 7:1.9.2 Gridded streambed exchange $Q_{\text{bed}}$ | Direct three-branch Darcy exchange in `gwflow_channel_exch` when `bsn_cc%gwflow == 1`, supplemented by tile and saturation-excess transfers; the channel-linked canal loop is inactive. |
 
-**Lumped-aquifer baseflow recession — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches aquifers without spatial definition elements to the 1D controller, and [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_initial.f90#L165-L169) precomputes `alpha_e = Exp(-aqu_dat(iaq)%alpha)`. When the water table is at or above `flo_min`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120) applies equation 2:4.2.9, bounds baseflow by storage, and converts depth to cubic metres over the aquifer area:
-
-```fortran
-      if (aqu_d(iaq)%dep_wt <= aqu_dat(iaq)%flo_min) then
-        aqu_d(iaq)%flo = aqu_d(iaq)%flo * aqu_prm(iaq)%alpha_e + aqu_d(iaq)%rchrg * (1. - aqu_prm(iaq)%alpha_e)
-        aqu_d(iaq)%flo = Max (0., aqu_d(iaq)%flo)
-        aqu_d(iaq)%flo = Min (aqu_d(iaq)%stor, aqu_d(iaq)%flo)
-        aqu_d(iaq)%stor = aqu_d(iaq)%stor - aqu_d(iaq)%flo
-      else
-        aqu_d(iaq)%flo = 0.
-      endif
-
-      !! set hydrograph flow from aquifer- convert mm to m3
-      ob(icmd)%hd(1)%flo = 10. * aqu_d(iaq)%flo * ob(icmd)%area_ha
-```
-
-Ordinary object connections transfer the specified fraction of a donor hydrograph to the receiver in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L211).
+**Lumped-aquifer dispatch and object connections — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches 1D aquifers to [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120), which computes daily baseflow depth $B$ and converts it to cubic metres over the aquifer area (see [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md)). Ordinary object connections transfer the specified fraction of a donor hydrograph to the receiver in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L211).
 
 **Geomorphic reach allocation — direct.** [`aqu2d_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu2d_read.f90#L28-L70) reads `aqu_cha.lin`, and [`aqu2d_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu2d_init.f90#L23-L78) assigns reach pointers, sorts channel records by drainage area, and computes remaining lengths. The initialization sets each reach's `aqu_link_ch` before sorting `aq_ch(iaq)%ch` and leaves that pointer unchanged, so a reach can pick up another reach's fraction if file order differs from drainage-area order; it also indexes `sd_chd` directly with `ob(iob)%props` rather than resolving through `sd_dat(idat)%hyd` as in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L83). When `db_mx%aqu2d > 0`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L282-L304) computes `contrib_len` without a zero guard on `bf_max`, sets channel fractions, and saves the aquifer hydrograph:
 
@@ -154,11 +124,7 @@ Here `rto = aqu_inflo / ht1%flo` has no guard for dry channel inflow (`ht1%flo =
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Potential and actual baseflow $B_{\text{pot}}, B$ | `aqu_d(iaq)%flo` | Calculated daily depth from `aqu_1d_control` (mm) |
-| Previous baseflow $B_{\text{prev}}$ | `aqu_d(iaq)%flo` on entry | Prior day's retained baseflow depth (mm) |
-| Daily recharge $R$ | `aqu_d(iaq)%rchrg` | Daily aquifer recharge depth (mm) |
-| Recession factor $\exp(-\alpha\Delta t)$ | `aqu_prm(iaq)%alpha_e` | Precomputed from [alpha_bf](../../../introduction-1/aquifers/aquifer.aqu/alpha_bf.md) ($\Delta t = 1\text{ d}$) |
-| Discharge threshold & storage | `aqu_dat(iaq)%flo_min`, `aqu_d(iaq)%stor` | [flo_min](../../../introduction-1/aquifers/aquifer.aqu/flo_min.md) (m), [spec_yld](../../../introduction-1/aquifers/aquifer.aqu/spec_yld.md), [dep_bot](../../../introduction-1/aquifers/aquifer.aqu/dep_bot.md) |
+| Daily aquifer baseflow depth $B$ | `aqu_d(iaq)%flo` | Computed in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md) (mm) |
 | Target contributing length $L_{\text{target}}$ | `contrib_len` | `aq_ch(iaq)%len_tot * aqu_d(iaq)%flo / aqu_dat(iaq)%bf_max` (km) |
 | Linked channel network $L_{\text{net}}$ | `aq_ch(iaq)%len_tot` | Sum of reach lengths in [aqu_cha.lin](../../../introduction-1/connectivity/aqu_cha.lin.md) (km) |
 | Reference baseflow $B_{\text{ref}}$ | `aqu_dat(iaq)%bf_max` | [flo_max](../../../introduction-1/aquifers/aquifer.aqu/flo_max.md) (mm) |
@@ -171,10 +137,9 @@ Here `rto = aqu_inflo / ht1%flo` has no guard for dry channel inflow (`ht1%flo =
 
 ### Changes from SWAT 2009
 
-SWAT 2009 routed shallow-aquifer discharge to the main channel of its subbasin and used a storage threshold to start baseflow. SWAT+ retains the daily recession calculation in equation 2:4.2.9 with a water-table depth threshold and an explicit storage cap. Aquifer objects can supply reaches through configured connections, including a daily allocation across a linked network. The gridded option adds head-driven exchange at individual stream cells. [SWAT 2009 Theoretical Documentation, Chapter 2:4](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=197)
+SWAT 2009 routed shallow-aquifer discharge to the main channel of its subbasin and used a storage threshold to start baseflow. SWAT+ delegates the lumped recession calculation to [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md) and allows aquifer objects to supply reaches through configured connections, including a daily allocation across a linked network. The gridded option adds head-driven exchange at individual stream cells. [SWAT 2009 Theoretical Documentation, Chapter 2:4](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=197)
 
 ### Related literature
 
 - Bailey et al. (2020) describe the SWAT+ gridded groundwater model and the streambed conductance formulation for exchange. Their three head cases (above stream stage, between bed and stage, and below the bed) correspond to equation 7:1.9.2 and the cases in the current calculation. [A New Physically-Based Spatially-Distributed Groundwater Flow Module for SWAT+](https://doi.org/10.3390/hydrology7040075)
-- Smedema, L. K., and D. W. Rycroft (1983). *Land Drainage: Planning and Design of Agricultural Drainage Systems*. Cornell University Press. The non-steady water-table response behind the recession equation, derived in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md).
 - Arnold, J. G., P. M. Allen, and G. Bernhardt (1993). *A comprehensive surface-groundwater flow model*. Journal of Hydrology 142, 47–69. Presents a coupled surface-water and groundwater flow model.

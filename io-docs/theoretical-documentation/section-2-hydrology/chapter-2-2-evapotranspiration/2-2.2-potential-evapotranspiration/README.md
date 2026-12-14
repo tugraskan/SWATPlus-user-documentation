@@ -12,12 +12,12 @@ See **Source Code Implementation** below for the PET method selector, HRU scalin
 
 [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L115-L280) dispatches on [`pet` in `codes.bsn`](../../../../introduction-1/basin-1/codes.bsn/pet.md) (`bsn_cc%pet`):
 
-* `0` (default): Priestley–Taylor method (Section 2:2.2.2).
-* `1`: Penman–Monteith method (Section 2:2.2.1), which also computes maximum plant transpiration `ep_max`.
-* `2`: Hargreaves method (Section 2:2.2.3).
-* `3`: Station PET `wst(iwst)%weat%pet` (Section 2:2.2.4; note that [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210) unconditionally overwrites `wst(iwst)%weat%pet` with Hargreaves PET in `43ce5456`).
+* `0` (default): Priestley–Taylor method ([Section 2:2.2.2](2-2.2.2-priestley-taylor-method.md)).
+* `1`: Penman–Monteith method ([Section 2:2.2.1](2-2.2.1-penman-monteith-method/README.md)), which also computes maximum plant transpiration `ep_max`.
+* `2`: Hargreaves method ([Section 2:2.2.3](2-2.2.3-hargreaves-method.md)).
+* `3`: Station PET `wst(iwst)%weat%pet` ([Section 2:2.2.4](2-2.2.4-reading-measured-or-estimated-pet.md); note that [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210) unconditionally overwrites `wst(iwst)%weat%pet` with Hargreaves PET in the current implementation).
 
-After the `select case` block, [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L280) multiplies the HRU potential evapotranspiration by the HRU PET coefficient `pet_co`:
+After the `select case` block, [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280) multiplies the HRU potential evapotranspiration by the HRU PET coefficient `pet_co`:
 
 $$E_o = c_{\text{pet}} \cdot E_{o,\text{base}}$$                                                                                                                  2:2.2.S1
 
@@ -25,15 +25,24 @@ where $E_o$ (`pet_day`) is the adjusted HRU potential evapotranspiration (`mm d^
 
 During HRU initialization in [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81), `pet_co` values below `1.e-6` are set to `1.`, and values in `[1.e-6, 0.01)` are divided by `0.0023` for compatibility with legacy `harg_pet` coefficient inputs.
 
-From [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L280) and [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81):
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| PET method dispatch | [`et_pot.f90#L118-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L118-L278) selects Priestley–Taylor (`0`), Penman–Monteith (`1`), Hargreaves (`2`), or station PET (`3`) via `bsn_cc%pet`. |
+| 2:2.2.S1 | Direct ([`et_pot.f90#L278-L280`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280)), scaling `pet_day` after `select case` using `pet_co` initialized in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81). |
+
+Post-selection HRU PET scaling in [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280):
 
 ```fortran
+      end select
+
       pet_day = hru(j)%hyd%pet_co * pet_day
 ```
 
+Legacy `harg_pet` compatibility scaling during HRU initialization in [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81):
+
 ```fortran
         hru(ihru)%hyd%pet_co = hyd_db(ihyd_db)%pet_co
-        !! changing hrg_pet to pet_co - works for old harg_pet input and new pet_co 
+        !! changing hrg_pet to pet_co - works for old harg_pet input and new pet_co
         if (hru(ihru)%hyd%pet_co < 1.e-6) then
           hru(ihru)%hyd%pet_co = 1.
         else
@@ -46,8 +55,9 @@ From [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | PET method selector | `bsn_cc%pet` | [`pet` in `codes.bsn`](../../../../introduction-1/basin-1/codes.bsn/pet.md) |
-| $c_{\text{pet}}$ | `hru(j)%hyd%pet_co` | [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md) |
-| $E_o$ | `pet_day` | Calculated HRU potential evapotranspiration (`mm d^-1`) |
+| $c_{\text{pet}}$ | `hru(j)%hyd%pet_co` | [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md) (initialized in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81)) |
+| $E_{o,\text{base}}$ | `pet_day` (before `#L280`) | Unscaled method-specific PET (`mm d^-1`, computed in the selected [`et_pot.f90#L118-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L118-L278) branch) |
+| $E_o$ | `pet_day` (after `#L280`) | Calculated HRU potential evapotranspiration (`mm d^-1`) |
 
 ### Related literature
 

@@ -140,7 +140,7 @@ Du, X., N.K. Shrestha, D.L. Ficklin, and J. Wang. 2018. Incorporation of the equ
 
 Dunn, I.S.  1959.  Tractive resistance of cohesive channels.  Journal of the Soil Mechanics and Foundations Division, ASCE 85 (SM 3), 1-24.
 
-Easterling, W.E., N.J. Rosenburg, M.S. McKenney, C.A. Jones, P.T. Dyke, and J.R. Williams. 1992. Preparing the erosion productivity impact calculator (EPIC) model to simulate crop response to climate change and the direct effects of CO2. Agricultural and Forest Meteorology 59:17-34.
+Easterling, W.E., N.J. Rosenberg, M.S. McKenney, C.A. Jones, P.T. Dyke, and J.R. Williams. 1992. Preparing the erosion productivity impact calculator (EPIC) model to simulate crop response to climate change and the direct effects of CO2. Agricultural and Forest Meteorology 59:17-34.
 
 Eaton, B. C. and R. G. Millar.  2004.  Optimal alluvial channel width under a bank stability constraint.  Geomorphology, 62:35-45.
 

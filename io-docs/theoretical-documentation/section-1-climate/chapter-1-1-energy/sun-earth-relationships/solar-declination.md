@@ -8,13 +8,15 @@ The solar declination is the earth's latitude at which incoming solar rays are n
 
 $$\delta = \sin^{-1} \{0.4\sin [ (2 \pi /365) (d_n - 82) ]\} \qquad \text{1:1.1.2}$$
 
-where $\delta$ is the solar declination reported in radians and $d_n$ is the day number of the year.
+where $\delta$ is the solar declination ($\text{rad}$) and $d_n$ is the day of year ($\text{d}$).
 
 ### Source Code Implementation
 
 **Classification: Direct approximation with a rounded divisor.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L68-L70) evaluates
 
-$$\mathrm{sd}=\sin^{-1}\!\left[0.4\sin\left(\frac{d_n-82}{58.09}\right)\right].$$
+$$\mathrm{sd}=\sin^{-1}\!\left[0.4\sin\left(\frac{d_n-82}{58.09}\right)\right]$$
+
+where $\mathrm{sd}$ is the code value of $\delta$ ($\text{rad}$) and $d_n$ is the day of year ($\text{d}$).
 
 The divisor 58.09 approximates $365/(2\pi)$. The result `sd` is calculated from `time%day`; it is not a user-entered parameter. The starting day comes from [day_start](../../../../introduction-1/simulation-settings/time.sim/day_start.md) in `time.sim`. The coefficients 0.4, 82, and 58.09 are built into the code.
 

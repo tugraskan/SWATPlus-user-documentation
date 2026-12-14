@@ -544,7 +544,7 @@ Wischmeier, W.H. and D.D. Smith. 1965. Predicting rainfall-erosion losses from c
 
 Wischmeier, W.H., and D.D. Smith. 1978. Predicting rainfall losses: A guide to conservation planning. USDA Agricultural Handbook No. 537. U.S. Gov. Print. Office, Washington, D. C.
 
-Wright, J.L. and M.E. Jensen. 1972. Peak water requirements of crops in Southern Idaho. J. Irrig. and Drain. Div., ASCE, 96(IR1):193-201.
+Wright, J.L. and M.E. Jensen. 1972. Peak water requirements of crops in Southern Idaho. J. Irrig. and Drain. Div., ASCE, 98(IR2):193-201.
 
 Xu, Y.D., B.J. Fu, C.S. He, and G.Y. Gao. 2012. Watershed discretization based on multiple factors and its application in the Chinese Loess Plateau. _Hydrology and Earth System Sciences_ 16(1):59–68. doi:10.5194/hess-16-59-2012.
 

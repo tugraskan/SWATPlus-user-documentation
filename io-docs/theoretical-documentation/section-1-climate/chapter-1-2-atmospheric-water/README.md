@@ -11,6 +11,23 @@ SWAT+ prepares daily or sub-daily precipitation, relative humidity, daily dew po
 * [1:2.5 Snow Melt](1-2.5-snow-melt/README.md)
 * [1:2.6 Sub-daily and Missing Weather Data](1-2.6-sub-daily-precipitation-inputs.md)
 
-## Source Code Implementation
+### Source Code Implementation
 
-In SWAT+ (`43ce5456`), [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L58-L139) prepares daily or sub-daily precipitation (via [`cli_precip_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L54-L124)), relative humidity, daily dew point, and the daily maximum half-hour rainfall fraction ([`climate_control.f90#L237-L244`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L237-L244)), while snow accumulation and melt are evaluated per HRU in [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L51-L88).
+Station precipitation is prepared one day ahead. Before the daily loop begins, the first value is loaded:
+
+[`time_control.f90#L102`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L102)
+
+```fortran
+      call cli_precip_control (0)
+```
+
+Each simulation day, weather preparation starts by advancing that buffer:
+
+[`climate_control.f90#L58-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L58-L59)
+
+```fortran
+      !! Precipitation:
+      call cli_precip_control (1)
+```
+
+The same daily routine then prepares temperature, solar radiation, relative humidity, and dew point ([`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L61-L139)) and the maximum half-hour rainfall fraction ([`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L237-L244)). Snow accumulation and melt are evaluated separately for each HRU ([`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L51-L88)). Each subchapter documents its own calculations.

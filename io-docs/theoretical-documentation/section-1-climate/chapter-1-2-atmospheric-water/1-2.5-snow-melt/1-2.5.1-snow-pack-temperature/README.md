@@ -10,26 +10,31 @@ In theory, the snow pack does not melt until snow pack temperature exceeds the t
 
 ### Source Code Implementation
 
-**Classification: Modified / affected by suspected source defect in `43ce5456`.**
+**Classification: Modified — affected by a suspected source defect.**
 
-In [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L63):
+[`sq_snom.f90#L45-L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L52):
 
 ```fortran
       real :: snotmp = 0.   !deg C      |temperature of snow pack
-...
-snotmp = 0.
-...
-snotmp = snotmp * (1. - hru(j)%sno%timp) + w%tave * hru(j)%sno%timp
-...
-if (w%tmax > hru(j)%sno%melttmp .and. hru(j)%sno_mm > 0.) then
+
+      snotmp = 0.
+
+      j = ihru
+
+        !! estimate snow pack temperature
+        snotmp = snotmp * (1. - hru(j)%sno%timp) + w%tave * hru(j)%sno%timp
 ```
 
-1. **Suspected source bug (`tmp_lag` / `snotmp` reset, logged in `MODEL_ISSUES.md`):** `snotmp` is a non-saved local variable reset to `0.` at line 47 on every call before Equation 1:2.5.1 is evaluated at line 52. Consequently, `snotmp` reduces to `w%tave * hru(j)%sno%timp` and the previous day's snow pack temperature never carries over (a suspected source bug in `43ce5456`, logged in `MODEL_ISSUES.md`, rather than intended snowpack thermal memory).
-2. **Melt threshold check:** Line 63 gates snow melt on **daily maximum air temperature** exceeding the melt threshold (`w%tmax > hru(j)%sno%melttmp`), rather than testing snow pack temperature (`snotmp > melttmp`); Equation `1:2.5.2` then floors `snomlt` at `0.` when `(snotmp + w%tmax) / 2. <= melttmp`.
+1. **Snow pack temperature reset:** line 47 sets `snotmp` to `0.` on every call, before Equation 1:2.5.1 is evaluated on line 52. `snotmp` therefore reduces to `w%tave * hru(j)%sno%timp`, and the previous day's snow pack temperature never carries over. This is a suspected defect rather than intended snow pack thermal memory.
+2. **Melt threshold check:** [`sq_snom.f90#L63`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L63) gates snow melt on the daily maximum air temperature (`w%tmax > hru(j)%sno%melttmp`), not on the snow pack temperature. The melt calculation is described in [1:2.5.1.1 Snow Melt Equation](1-2.5.1.1-snow-melt-equation.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
+| $T_{snow(d_n)}$: Snow pack temperature on the current day ($\text{°C}$) | `snotmp` (line 52, left side) | Computed local value |
+| $T_{snow(d_n-1)}$: Snow pack temperature on the previous day ($\text{°C}$) | `snotmp` (line 52, right side) | Always `0.` because of the reset on line 47 |
 | $\ell_{sno}$: Snow temperature lag factor | `hru(j)%sno%timp` | `tmp_lag` in [tmp_lag in snow.sno](../../../../../introduction-1/hydrology/snow.sno/tmp_lag.md) |
+| $\overline{T}_{av}$: Mean daily air temperature ($\text{°C}$) | `w%tave` | Daily weather state |
+| $T_{mlt}$: Threshold temperature for snow melt ($\text{°C}$) | `hru(j)%sno%melttmp` | `melt_tmp` in [melt_tmp in snow.sno](../../../../../introduction-1/hydrology/snow.sno/melt_tmp.md) |
 
 ### Related literature
 

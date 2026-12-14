@@ -42,6 +42,8 @@ $$
 
 where $V_{\text{out},2}$ is the outflow volume assigned to the interval ($\text{m}^3$), $SC$ is the capped dimensionless release fraction, $V_{\text{in}}$ is the interval inflow volume ($\text{m}^3$), and $V_{\text{stored},1}$ is beginning reach storage ($\text{m}^3$).
 
+This rule is a simplification and does not follow exactly from equation 7:1.3.7. Keeping the storage term in the continuity balance, with beginning storage equal to travel time times beginning outflow, gives an ending rate of $SC\,(q_{\text{in,mean}} + V_{\text{stored},1}/\Delta t - q_{\text{out},1}/2)$. The volume rule omits the last term, so for the same beginning state it releases more water whenever there is beginning outflow.
+
 ### Source Code Implementation
 
 | Process / Equation | Relationship to current SWAT+ code |
@@ -123,5 +125,7 @@ SWAT+ retains the release-fraction rule in equation 7:1.3.11. The SWAT 2009 deri
 ### Related literature
 
 - Williams, J. R. (1969). *Flood routing with variable travel time or variable storage coefficients*. Introduces the variable-storage routing method. [Transactions of the ASAE](https://doi.org/10.13031/2013.38772)
-- Williams, J. R., and R. W. Hann (1973). *HYMO, a problem-oriented computer language for building hydrologic models*. Describes the HYMO model that used this routing approach.
+- Williams, J. R., and R. W. Hann (1972). *HYMO, a problem-oriented computer language for building hydrologic models*. Describes the HYMO model that used this routing approach. [Water Resources Research](https://doi.org/10.1029/WR008i001p00079)
 - Arnold, J. G., J. R. Williams, and D. R. Maidment (1995). *Continuous-time water and sediment-routing model for large basins*. Describes its use in the ROTO model.
+- Kim, N. W., and J. Lee (2009). *Enhancement of the channel routing module in SWAT*. Presents the SWAT storage-coefficient and Muskingum equations and proposes changes to channel routing. [Hydrological Processes](https://doi.org/10.1002/hyp.7474)
+- Nguyen, V. T., J. Dietrich, B. Uniyal, and D. A. Tran (2018). *Verification and correction of the hydrologic routing in the Soil and Water Assessment Tool*. Re-examines the derivation and code of SWAT routing in an earlier model version. [Water](https://doi.org/10.3390/w10101419)

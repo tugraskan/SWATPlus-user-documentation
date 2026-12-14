@@ -62,6 +62,8 @@ where:
 - $V_{\text{in}}$ is the daily volume entering the reach (m³).
 - $\Delta t$ is the length of the day (86,400 s).
 
+The bracketed term is the peak-to-mean flow relation of Fuller (1914). Its original coefficient of 2 applies to a drainage area in square miles and becomes 2.66 when the area is in square kilometres. The reach multiplier is an additional SWAT+ adjustment to that relation.
+
 ### Source Code Implementation
 
 | Process / Equation | Relationship to current SWAT+ code |
@@ -144,6 +146,8 @@ The [multiplication and interpolation](https://github.com/swat-model/swatplus/bl
       rttime = sd_ch(ich)%chl / (3.6 * vel)
 ```
 
+The source comment credits this ratio to "Fuller and Peck (1974)". The expression is the metric form of Fuller's (1914) relation, and dividing the area in hectares by 100 supplies the square kilometres that the coefficient 2.66 requires.
+
 The recalculated travel time can differ from the travel time interpolated from the curve. Direct rainfall on the channel is added to the inflow [after these calculations](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106), so it does not affect the peak estimate.
 
 | Term or result | Source-code value | Origin |
@@ -168,4 +172,4 @@ SWAT 2009 calculated flow depth by inverting the channel geometry from stored vo
 
 ### Related literature
 
-Chow (1959) presents uniform flow, the hydraulic radius and Manning's equation. The earlier formulation is in section 7:1.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=460) (Neitsch et al., 2011).
+Chow (1959) presents uniform flow, the hydraulic radius and Manning's equation. The earlier formulation is in section 7:1.2 of the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=460) (Neitsch et al., 2011). The drainage-area term of equation 7:1.2.5 comes from Fuller, W. E. (1914), "Flood flows", *Transactions of the American Society of Civil Engineers*, 77, 564–617.

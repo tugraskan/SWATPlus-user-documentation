@@ -12,7 +12,7 @@ $$
 
 where $f_{\text{ob}}$ is the dimensionless overbank fraction, $Q_{\text{peak}}$ is the [estimated daily peak inflow rate](flow-rate-and-velocity.md) ($\text{m}^3/\text{s}$), and $Q_{\text{bf}}$ is the rating-curve bankfull discharge scaled by a dimensionless multiplier ($\text{m}^3/\text{s}$).
 
-SWAT+ activates overbank exchange and wetland filling only when $f_{\text{ob}} > 0.05$. On those days, the overbank water volume is drawn from the daily inflow including direct channel rainfall:
+SWAT+ activates overbank exchange and wetland filling only when $f_{\text{ob}} > 0.05$, which corresponds to a peak above about $0.41$ times the adjusted bankfull discharge, so exchange can begin below that discharge. On those days, the overbank water volume is drawn from the daily inflow including direct channel rainfall:
 
 $$
 V_{\text{ob}} = f_{\text{ob}} V_{\text{in}} \qquad \text{7:1.8.2}
@@ -56,9 +56,11 @@ Above bankfull, the rating curve extends channel geometry using a floodplain sid
         flovol_ob = fr_ob * ht1%flo
 ```
 
-Because [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L97-L98) sets `bankfull_flo = 0.` when `<= 1.e-6`, `bf_flow` can be zero (a division-by-zero hazard in the overwritten `peakrate / bf_flow` line at [line 111](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L111)). Floodplain sediment and particulate-nutrient trapping (`trap_eff`, `fp_dep`) are evaluated immediately inside this branch before wetland filling ([Overbank Flow and Floodplain Deposition](../sediment-routing/overbank-flow-and-floodplain-deposition.md)).
+Because [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L97-L98) sets `bankfull_flo = 0.` when `<= 1.e-6`, `bf_flow` can be zero (a division-by-zero hazard in the overwritten `peakrate / bf_flow` line at [line 111](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L111)). With a zero `bf_flow` and a positive peak rate, the cubic expression gives its maximum of 0.8. Floodplain sediment and particulate-nutrient trapping (`trap_eff`, `fp_dep`) are evaluated immediately inside this branch before wetland filling ([Overbank Flow and Floodplain Deposition](../sediment-routing/overbank-flow-and-floodplain-deposition.md)).
 
-**Wetland filling — direct.** [proc_cha.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_cha.f90#L40-L45), [overbank_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/overbank_read.f90#L27-L74), and [sd_channel_surf_link.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_surf_link.f90#L17-L68) expand linked surface objects into HRU lists (noting that `ru` entries index `ru_elem` element IDs as HRU numbers per [ru_read_elements.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ru_read_elements.f90#L131-L147)). [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205) then fills linked wetlands sequentially up to emergency storage `wet_ob(iihru)%evol` ([wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L129-L145)):
+**Wetland filling — direct.** [proc_cha.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_cha.f90#L40-L45), [overbank_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/overbank_read.f90#L27-L74), and [sd_channel_surf_link.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_surf_link.f90#L17-L68) expand linked surface objects into HRU lists (noting that `ru` entries index `ru_elem` element IDs as HRU numbers per [ru_read_elements.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ru_read_elements.f90#L131-L147)). Each wetland's emergency storage `wet_ob(iihru)%evol` is set at initialization ([wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L129-L145)). The routine then fills linked wetlands sequentially up to that volume.
+
+[sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205)
 
 ```fortran
         do ihru = 1, sd_ch(ich)%fp%hru_tot
@@ -125,8 +127,9 @@ Transmission seepage and evaporation then act only on `ch_stor`, while the combi
 | Overbank fraction $f_{\text{ob}}$ | `fr_ob` | Built-in cubic curve (`0.8` ceiling, `[0, 1]` bounds); active above `0.05` |
 | Peak inflow $Q_{\text{peak}}$ | `peakrate` | Calculated from pre-rain inflow, [pk_rto](../../../introduction-1/channels/sed_nut.cha/pk_rto.md), and drainage area (m³/s) |
 | Effective bankfull discharge $Q_{\text{bf}}$ | `bf_flow` | Bankfull rating-curve flow × [bankfull_flo](../../../introduction-1/channels/hyd-sed-lte.cha/bankfull_flo.md) (`0.` if $\le 10^{-6}$) |
+| Reach inflow $V_{\text{in}}$ | `ht1%flo` | Daily inflow including direct channel rain (m³) |
 | Overbank volume $V_{\text{ob}}$ | `flovol_ob` | `fr_ob * ht1%flo` using rain-inclusive inflow (m³) |
-| Wetland recipients & emergency volume | `sd_ch(ich)%fp%hru`, `wet_ob(iihru)%evol` | [chan-surf.lin](../../../introduction-1/connectivity/chan_surf.lin.md); emergency depth [dp_es](../../../introduction-1/wetlands/hydrology.wet/dp_es.md) × HRU area (m³) |
+| Wetland recipients & emergency volume | `sd_ch(ich)%fp%hru`, `wet_ob(iihru)%evol` | [chan-surf.lin](../../../introduction-1/connectivity/chan_surf.lin.md); emergency depth [dp_es](../../../introduction-1/wetlands/hydrology.wet/dp_es.md) × HRU area (m³); with a weir row, raised to at least 1.2 × the weir storage |
 | Floodplain groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) |
 | Bankfull storage $V_{\text{bf}}$ and remainder $V_{\text{rem}}$ | `ch_rcurv(jrch)%elev(2)%vol_ch`, `tot_stor(jrch)%flo` | Rating-curve bankfull volume ([Channel Characteristics](channel-characteristics.md)) and post-outflow storage (m³) |
 | Floodplain storage $V_{\text{fp}}$ | `fp_stor(jrch)%flo` | Combined storage exceeding bankfull volume (m³) |
@@ -140,3 +143,4 @@ SWAT 2009 represented overbank flow using a fixed compound cross section and flo
 ### Related literature
 
 - Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute Technical Report 406, §7:1.1. The earlier compound channel geometry. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=459)
+- Barresi Armoa et al. (2024) applied SWAT+ to the Pantanal wetlands and described overbank volume from an assumed triangular daily hydrograph, with overbank flow starting when the peak rate exceeds bankfull discharge. The current calculation described above uses the cubic overbank fraction instead. [Large wetlands representation in SWAT+](https://doi.org/10.3389/frwa.2024.1451648)

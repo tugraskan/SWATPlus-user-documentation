@@ -42,6 +42,8 @@ Barfield BJ, Blevins RL, Fogle AW, Madison CE, Inamdar S, Carey DI, Evangelou VP
 
 Barnard, J.D. 1948. Heat units as a measure of canning crop maturity. The Canner 106:28.
 
+Barresi Armoa, O.L., J.G. Arnold, K. Bieger, S. Sauvage, and J.M. Sánchez-Pérez. 2024. Large wetlands representation in SWAT+: The case of the Pantanal in the Paraguay River Basin. _Frontiers in Water_ 1451648. [DOI](https://doi.org/10.3389/frwa.2024.1451648).
+
 Barrow, N.J. and T.C. Shaw. 1975. The slow reactions between soil and anions. 2. Effect of time and temperature on the decrease in phosphate concentration in soil solution. Soil Sci. 119:167-177.
 
 Bengston, L. 1981. Snowmelt-generated runoff in urban areas. p. 444-451. _In_ B.C. Yen (ed.) Urban stormwater hydraulics and hydrology: proceedings of the Second International Conference on Urban Storm Drainage, held at Urbana, Illinois, USA, 15-19 June 1981. Water Resources Publications, Littleton, CO.
@@ -108,7 +110,7 @@ Cope, J.T., C.E. Evans, and H.C. Williams. 1981. Soil test fertility recommendat
 
 Cross, H.Z. and M.S. Zuber. 1972. Prediction of flowering dates in maize based on different methods of estimating thermal units. Agronomy Journal 64:351-355.
 
-Cunge, J.A. 1969. On the subject of a flood propagation method (Muskingum method). J. Hydraulics Research 7(2):205-230.
+Cunge, J.A. 1969. On the subject of a flood propagation computation method (Muskingum method). J. Hydraulics Research 7(2):205-230. [DOI](https://doi.org/10.1080/00221686909500264).
 
 Danckwerts, P.V. 1951. Significance of liquid-film coefficients in gas absorption. Ind. Eng. Chem. 43:1460-1467.
 
@@ -134,6 +136,8 @@ Duffie, J.A. and W.A. Beckman. 1980. Solar engineering of thermal processes. Wil
 
 Duffie, J.A. and W.A. Beckman. 1991. Solar engineering of thermal processes, 2nd ed. Wiley, New York.
 
+Du, X., N.K. Shrestha, D.L. Ficklin, and J. Wang. 2018. Incorporation of the equilibrium temperature approach in a Soil and Water Assessment Tool hydroclimatological stream temperature model. _Hydrology and Earth System Sciences_ 22:2343. [DOI](https://doi.org/10.5194/hess-22-2343-2018).
+
 Dunn, I.S.  1959.  Tractive resistance of cohesive channels.  Journal of the Soil Mechanics and Foundations Division, ASCE 85 (SM 3), 1-24.
 
 Easterling, W.E., N.J. Rosenburg, M.S. McKenney, C.A. Jones, P.T. Dyke, and J.R. Williams. 1992. Preparing the erosion productivity impact calculator (EPIC) model to simulate crop response to climate change and the direct effects of CO2. Agricultural and Forest Meteorology 59:17-34.
@@ -157,6 +161,8 @@ Fiener, P., and K. Auerswald. 2006. Seasonal variation of grassed waterway effec
 Fontaine, T.A., T.S. Cruickshank, J.G. Arnold, and R.H. Hotchkiss. 2002. Development of a snowfall–snowmelt routine for mountainous terrain for the Soil Water Assessment Tool (SWAT). _Journal of Hydrology_ 262(1–4):209–223. [DOI](https://doi.org/10.1016/S0022-1694(02)00029-X).
 
 Foster, G.R., L.J. Lane, J.D. Nowlin, J.M. Laflen, and R.A. Young.  1980.  A model to estimate the sediment yield from file-sized areas:  Development of model.  CP-80-10.  Intl. Inst. For Applied Systems Analysis.  A-2361.  Lexenburg, Austria.
+
+Fuller, W.E. 1914. Flood flows. _Transactions of the American Society of Civil Engineers_ 77:564–617.
 
 Galarneau, E.; Bidleman, T. F.; Blanchard, P. Seasonality and interspecies differences in particle/gas partitioning of PAHs observed by the Integrated Atmospheric Deposition Network (IADN). Atmos. Environ. 2006, 40, 182-197.
 
@@ -237,6 +243,8 @@ Julian, J. P. and R. Torres.  2006.  Hydraulic Erosion of Cohesive river banks. 
 Jury, W.A., W.R. Gardner, and W.H. Gardner. 1991. Soil physics, 5th edition. John Wiley & Sons, Inc. New York, N.Y.
 
 Kemanian, A.R., and C.O. Stöckle. 2010. C-Farm: A simple model to estimate the carbon balance of soil profiles. Europ. J. Agron. 32:22-29.
+
+Kim, N.W. and J. Lee. 2009. Enhancement of the channel routing module in SWAT. _Hydrological Processes_ 24(1):96-107 (published online 2009). [DOI](https://doi.org/10.1002/hyp.7474).
 
 Knisel, W.G. 1980. CREAMS, a field scale model for chemicals, runoff and erosion from agricultural management systems. USDA Conservation Research Rept. No. 26.
 
@@ -335,6 +343,8 @@ Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2005. _Soil and Wate
 Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documenrtation. Grassland, Soil and Water Research Service, Temple, TX.
 
 Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2011. Soil and water assessment tool theoretical documentation, version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A\&M University, College Station, TX. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf).
+
+Nguyen, V.T., J. Dietrich, B. Uniyal, and D.A. Tran. 2018. Verification and correction of the hydrologic routing in the Soil and Water Assessment Tool. _Water_ 10(10):1419. [DOI](https://doi.org/10.3390/w10101419).
 
 Nicks, A.D. 1974. Stochastic generation of the occurrence, pattern and location of maximum amount of daily rainfall. p. 154-171. _In_ Proc. Symp. Statistical Hydrology, Tucson, AZ. Aug.-Sept. 1971. USDA Misc. Publ. 1275. U.S. Gov. Print. Office, Washington, DC.
 
@@ -516,7 +526,7 @@ Williams, J.R. 1995.  Chapter 25. The EPIC Model. p. 909-1000. _In_ Computer Mod
 
 Williams, J.R. and H.D. Berndt.  1977.  Sediment yield prediction based on watershed hydrology.  Trans. ASAE 20(6): 1100-1104.
 
-Williams, J.R. and R.W. Hann. 1973. HYMO, a problem-oriented computer language for building hydrologic models. Water Resour. Res. 8(1):79-85.
+Williams, J.R. and R.W. Hann. 1972. HYMO, a problem-oriented computer language for building hydrologic models. Water Resour. Res. 8(1):79-86. [DOI](https://doi.org/10.1029/WR008i001p00079).
 
 Williams, J.R. and H.D. Berndt.  1977.  Sediment yield prediction based on watershed hydrology.  Trans. ASAE 20(6): 1100-1104.
 

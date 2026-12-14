@@ -47,6 +47,8 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
         ob(icmd)%trans = hz
 ```
 
+This addition does not update the subdaily inflow array. When the channel has one routing step, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115) then copies the combined volume into that step, so the transfer is routed. With more than one step, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L123) adds only the volumes held in the array to storage, so the transferred volume does not reach reach storage (from source reading).
+
 When an aquifer is linked, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L125-L128) adds the allocated baseflow share (dividing by `ht1%flo` before adding `aqu_inflo`, a zero-division hazard on dry days):
 
 ```fortran
@@ -76,7 +78,7 @@ With gridded groundwater active (`gwflow == 1`), [sd_channel_control3.f90](https
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Start/end storage $V_{\text{start}}$, $V_{\text{end}}$ | `ch_stor%flo + fp_stor%flo` | Initialized via [vol](../../../introduction-1/initialization/om_water.ini/vol.md) / [cha_ini](../../../introduction-1/channels/channel-lte.cha/cha_ini.md); updated across substeps |
-| Incoming flow $V_{\text{in}}$ | `ht1%flo` | Upstream hydrograph before direct rain and transfers (m³) |
+| Incoming flow $V_{\text{in}}$ | `ht1%flo` | Upstream hydrograph on entry; the code then adds transfers, aquifer flow and direct rain to the same variable (m³) |
 | Direct rainfall $V_{\text{rain}}$ | `precip` | Calculated from $P$, $L$, and $W_{\text{bf}}$ via `ch_wat_d(ich)%area_ha` (`len * wd / 10.`) and `10.` m³/(mm·ha) (m³) |
 | Precipitation depth $P$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm) |
 | Reach length $L$ | `sd_ch(ich)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |

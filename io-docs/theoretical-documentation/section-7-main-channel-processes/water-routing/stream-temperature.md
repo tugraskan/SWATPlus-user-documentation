@@ -130,7 +130,9 @@ where $T_{\text{out}}$ is the calculated outlet temperature (°C), $T_{\text{mix
       end if
 ```
 
-Note that `q_ru_wyld` and `q_ru_*` are summed in depth units while `q_gw` and `ht1%flo/86400` are in cubic metres per second.
+Note that `q_ru_wyld` and `q_ru_*` are summed in depth units while `q_gw` and `ht1%flo/86400` are in cubic metres per second. The `5` °C test compares `tw_local` with `ch_out_d(ich)%temp`, the temperature held for channel output, rather than with a stored previous local estimate.
+
+The local mixing differs from Ficklin et al. (2012), who apply the air-temperature lag coefficient to surface runoff and lateral flow and treat snowmelt and groundwater temperatures separately. The code applies a coefficient to a lagged air temperature for all four pathways, as in Peters et al. (2025). It does not apply the lower limit of 0.01 °C that Peters et al. place on the local temperature before upstream mixing.
 
 **Surface heat exchange and outlet temperature — direct forward-Euler step with `0.001` °C floor.** [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L361-L366) computes the bulk heat-exchange coefficient `k_e`:
 
@@ -207,4 +209,5 @@ SWAT 2009 estimated a well-mixed stream's daily temperature with the air-tempera
 - Stefan and Preud'homme (1993) evaluated the relation between air and stream temperature and the lag in the stream's response. [SWAT 2009 Theoretical Documentation, Section 1:1.3.4](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=67)
 - Ficklin et al. (2012) describe a stream-temperature model that distinguishes hydrologic source waters. [Development and Application of a Hydroclimatological Stream Temperature Model](https://doi.org/10.1029/2011WR011256)
 - Edinger et al. (1974) describe equilibrium-temperature and bulk heat-exchange methods. Noa-Yarasca et al. (2023) apply an equilibrium approach with shade to SWAT. [An Improved Model of Shade-Affected Stream Temperature](https://hess.copernicus.org/articles/27/739/2023/)
+- Du et al. (2018) added an equilibrium-temperature heat balance to the Ficklin model, using the same single travel-time step as equation 7:1.10.5. [Incorporation of the equilibrium temperature approach in a Soil and Water Assessment Tool hydroclimatological stream temperature model](https://doi.org/10.5194/hess-22-2343-2018)
 - Peters et al. (2025) combine hydrologic mixing with surface heat exchange and evaluate the combined model. [The Integration of Hydrological and Heat Exchange Processes Improves Stream Temperature Simulations](https://onlinelibrary.wiley.com/doi/full/10.1002/hyp.70059)

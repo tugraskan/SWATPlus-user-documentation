@@ -40,7 +40,7 @@ Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/i
           topw = 1000. * sd_ch(jrch)%chl * sd_ch(jrch)%chw
 ```
 
-The next lines read daily potential evapotranspiration from the weather station assigned to the channel object, cap the loss at available water, and reduce only the water component of main-channel storage. Sediment and dissolved mass are untouched.
+The next lines read daily potential evapotranspiration from the weather station assigned to the channel object, cap the loss at available water, and reduce only the water component of main-channel storage. Sediment and dissolved mass are untouched. The station value read here is a Hargreaves estimate: [climate_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210) recalculates it for every weather station each day, replacing any measured value. The estimate is at least 0.01 mm. The potential evapotranspiration method selected for HRUs therefore does not change this channel calculation.
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L218-L223)
 
@@ -53,7 +53,7 @@ The next lines read daily potential evapotranspiration from the weather station 
         ch_stor(jrch)%flo = (1. - rto) * ch_stor(jrch)%flo
 ```
 
-The daily value is then stored for output and included in the end-of-day balance. The assignment sits outside the storage test, so on a day when the channel is effectively empty it records the current value of the local variable without a fresh calculation.
+The daily value is then stored for output and included in the end-of-day balance. The assignment sits outside the storage test. The local variable is [set to zero at the start of each call](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L71), so a day when the channel is effectively empty records zero evaporation.
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L225)
 
@@ -78,7 +78,7 @@ The coefficient has a default of 0.60 in its declaration and is reset to 0.60 du
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Evaporation coefficient $\eta_{\text{ch}}$ | `bsn_prm%evrch` | [evap_adj](../../../introduction-1/basin-1/parameters.bsn/evap_adj.md); 0.60 when entered below 1.e-6 |
-| Potential evapotranspiration $E_0$ | `wst(iwst)%weat%pet` | Daily weather-station value (mm) |
+| Potential evapotranspiration $E_0$ | `wst(iwst)%weat%pet` | Daily Hargreaves estimate for the weather station (mm) |
 | Reach length $L$ | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
 | Bankfull top width $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
 | Surface area | `topw` | Calculated as `1000. * chl * chw` (m²) |

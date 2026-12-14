@@ -248,3 +248,4 @@ SWAT+ retains the prism-and-wedge model, the three-term recurrence, and the weig
 - Chow, V. T., D. R. Maidment, and L. W. Mays (1988). *Applied Hydrology*. Presents Muskingum routing and the prism-and-wedge interpretation illustrated in Figure 7:1-3.
 - Overton, D. E. (1966). *Muskingum flood routing of upland streamflow*. Discusses Muskingum routing for upland streams.
 - Cunge, J. A. (1969). *On the subject of a flood propagation computation method (Muskingum method)*. Connects the routing coefficients to flood-wave propagation. [Journal of Hydraulic Research](https://doi.org/10.1080/00221686909500264)
+- Kim, N. W., and J. Lee (2009). *Enhancement of the channel routing module in SWAT*. Gives the SWAT Muskingum coefficients and interval condition and discusses intervals outside that range. [Hydrological Processes](https://doi.org/10.1002/hyp.7474)

@@ -36,7 +36,7 @@ Azevedo, J., and P.R. Stout. 1974. Farm animal manures: An overview of their rol
 
 Bailey, R.T., K. Bieger, J.G. Arnold, and D.D. Bosch. 2020. A new physically-based spatially-distributed groundwater flow module for SWAT+. _Hydrology_ 7(4):75. [DOI](https://doi.org/10.3390/hydrology7040075).
 
-Bagnold, R.A. 1977. Bedload transport in natural rivers. Water Resources Res. 13(2):303-312.
+Bagnold, R.A. 1977. Bed load transport by natural rivers. Water Resources Res. 13(2):303-312. [DOI](https://doi.org/10.1029/WR013i002p00303).
 
 Barfield BJ, Blevins RL, Fogle AW, Madison CE, Inamdar S, Carey DI, Evangelou VP. 1998. Water quality impacts of natural filter strips in karst areas. _Transactions of the ASAE_ 41(2): 371-381.
 

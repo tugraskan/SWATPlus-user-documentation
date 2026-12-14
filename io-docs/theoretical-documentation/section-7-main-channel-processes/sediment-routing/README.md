@@ -4,7 +4,7 @@ Sediment entering a reach can leave in downstream flow, remain suspended in stor
 
 The daily calculation estimates the flood peak from incoming water and uses a rating curve to relate discharge to flow velocity. It evaluates deposition and erosion before routing the remaining suspended load with the water. Potential bed incision is tracked separately from the suspended sediment budget.
 
-- [Overbank Flow and Floodplain Deposition](overbank-flow-and-floodplain-deposition.md) describes peak discharge estimation, the overbank spill fraction, and exponential floodplain sediment and nutrient trapping.
+- [Overbank Flow and Floodplain Deposition](overbank-flow-and-floodplain-deposition.md) describes exponential floodplain trapping of sediment and particulate nutrients. The [peak discharge](../water-routing/flow-rate-and-velocity.md) and [overbank water partitioning](../water-routing/floodplain-exchange.md) that drive it are described with water routing.
 - [Bank Erosion and Channel Deposition](bank-erosion-and-channel-deposition.md) describes cohesive bank retreat and local fresh-bank sediment redeposition.
 - [Potential Bed Incision](potential-bed-incision.md) describes the slope and velocity thresholds used for bed-incision diagnostics.
 - [Sediment Routing in Stream Channels](sediment-routing-in-stream-channels/README.md) describes the suspended sediment budget, wetland diversion, and the mass carried by outflow and seepage.
@@ -34,15 +34,11 @@ The controller [records the incoming load](https://github.com/swat-model/swatplu
       call ch_rtmusk
 ```
 
-[sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L86) calculates the exchanges only when incoming water volume exceeds `1.e-6` m³ before direct channel rainfall. On that branch, floodplain deposition and any wetland diversion precede bank erosion and redeposition. Potential bed incision is tracked in the morphology and sediment budgets.
+[sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L82) calculates the exchanges only when incoming water volume exceeds `1.e-6` m³ before direct channel rainfall. On that branch, floodplain deposition and any wetland diversion precede bank erosion and redeposition. Potential bed incision is tracked in the morphology and sediment budgets.
 
 ```fortran
       !! calculate channel sed and nutrient processes if inflow > 0
       if (ht1%flo > 1.e-6) then
-
-      !! peak daily flow rate - m3/s using the Fuller and Peck (1974) equation for peak to mean flow ratio
-      pk_rto = sd_ch(ich)%pk_rto * (1. + 2.66 * (ob(icmd)%area_ha / 100.) ** (-.3))
-      peakrate = pk_rto * ht1%flo / 86400.     !m3/s
 ```
 
 | Input record | How SWAT+ uses it |

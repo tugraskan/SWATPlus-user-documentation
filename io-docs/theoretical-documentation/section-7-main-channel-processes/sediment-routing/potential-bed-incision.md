@@ -54,7 +54,7 @@ where:
 
 Channels whose longitudinal slope is floored to `1.e-6` in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L78-L79) do not pass the strict `chs > 0.000001` check. The local `shear_btm_cr` and `shear_btm` terms are computed but unused, and `d50 = 0.` makes `vel_cr = 0.`, causing division by zero if `vel > 0.`. Associated bed nutrient diagnostics ([lines 291–294](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L291-L294)) omit the `/ 1000.` unit conversion applied in bank erosion.
 
-Full potential depth and mass (`ebtm_m`, `ebtm_t`) are stored in `ch_morph` and summed into `bsn_sedbud` after the skip-year period in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L311-L322):
+Full potential depth and mass (`ebtm_m`, `ebtm_t`) are stored in `ch_morph` and added to the stream-order sum; only the mass is also added to `bsn_sedbud`, after the skip-year period, in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L311-L322):
 
 ```fortran
       ch_morph(ich)%ebtm_m = ebtm_m

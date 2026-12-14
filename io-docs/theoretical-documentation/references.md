@@ -528,8 +528,6 @@ Williams, J.R. and H.D. Berndt.  1977.  Sediment yield prediction based on water
 
 Williams, J.R. and R.W. Hann. 1972. HYMO, a problem-oriented computer language for building hydrologic models. Water Resour. Res. 8(1):79-86. [DOI](https://doi.org/10.1029/WR008i001p00079).
 
-Williams, J.R. and H.D. Berndt.  1977.  Sediment yield prediction based on watershed hydrology.  Trans. ASAE 20(6): 1100-1104.
-
 Williams, J.R. and R.W. Hann. 1978. Optimal operation of large agricultural watersheds with water quality constraints. Texas Water Resources Institute, Texas A\&M Univ., Tech. Rept. No. 96.
 
 Williams, J.R., C.A. Jones and P.T. Dyke. 1984. A modeling approach to determining the relationship between erosion and soil productivity. Trans. ASAE 27(1):129-144.

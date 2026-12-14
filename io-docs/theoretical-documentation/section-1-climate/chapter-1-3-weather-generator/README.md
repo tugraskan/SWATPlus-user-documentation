@@ -13,11 +13,21 @@ SWAT+ includes the WXGEN weather generator model (Sharpley and Williams, 1990), 
 
 See **Source Code Implementation** below for input files, subroutine call order, and random-number initialization details.
 
-## Source Code Implementation
+### Source Code Implementation
 
 Monthly weather-generator statistics are supplied in [`weather-wgn.cli`](../../../introduction-1/climate/weather-wgn.cli/README.md), read in [`cli_wgnread.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_wgnread.f90#L24-L109), and initialized in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L120-L310). Random-number seed initialization and optional seed shuffling via [igen](../../../introduction-1/basin-1/parameters.bsn/igen.md) are handled in [`gcycl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gcycl.f90#L65-L122).
 
-When daily weather is simulated in SWAT+ (`43ce5456`), [`cli_precip_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L55-L124) first generates **next-day** precipitation (`precip_next`) from prior-day wet/dry status (`precip >= 0.1` mm in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L62-L66)). Inside [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L59-L244), daily residuals (`cli_weatgn`), maximum and minimum temperature (`cli_tgen`), clear-sky/daily solar radiation (`cli_clgen`, `cli_slrgen`), relative humidity (`cli_rhgen`), wind speed (`cli_wndgen`), and the daily maximum half-hour rainfall fraction (`precip_half_hr`) are then evaluated sequentially.
+The weather-generator file is read once at startup:
+
+[`proc_date_time.f90#L46`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_date_time.f90#L46)
+
+```fortran
+      call cli_wgnread
+```
+
+On each simulated day, [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L59-L244) first calls [`cli_precip_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L55-L124), which moves the previously prepared precipitation into the current day and prepares the value for the next day. Temperature, solar radiation, relative humidity, wind speed, and the daily maximum half-hour rainfall fraction follow.
+
+Because the next day's precipitation is prepared before the current day's wet or dry status is updated, a generated value for day $i+1$ is conditioned on the status of day $i-1$, not day $i$. This comes from source reading, not a model run; see [1:3.1.1 Occurrence of Wet or Dry Day](1-3.1-precipitation/1-3.1.1-occurrence-of-wet-or-dry-day.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

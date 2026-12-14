@@ -4,7 +4,7 @@ For sub-daily simulations, daily rainfall must be partitioned into shorter time 
 
 A double exponential function represents the storm intensity profile, with rainfall intensity increasing exponentially to a peak and then decreasing exponentially until the end of the storm:
 
-$$i(T) = \begin{cases} i_{mx}\exp\!\left(\dfrac{T - T_{peak}}{\delta_1}\right), & 0 \le T \le T_{peak} \\[8pt] i_{mx}\exp\!\left(\dfrac{T_{peak} - T}{\delta_2}\right), & T_{peak} < T < T_{dur} \end{cases}$$                                              1:3.3.1
+$$i(T) = \begin{cases} i_{mx}\exp\!\left(\dfrac{T - T_{peak}}{\delta_1}\right), & 0 \le T \le T_{peak} \\[8pt] i_{mx}\exp\!\left(\dfrac{T_{peak} - T}{\delta_2}\right), & T_{peak} < T < T_{dur} \end{cases} \qquad \text{1:3.3.1}$$
 
 where:
 
@@ -15,13 +15,41 @@ where:
 * $T_{dur}$ is the total storm duration ($\text{hr}$)
 * $\delta_1, \delta_2$ are exponential rising and recession time-scale coefficients ($\text{hr}$)
 
-In SWAT+, the peak rainfall intensity $i_{mx}$ is calculated from daily rainfall and the daily maximum half-hour rainfall fraction $\alpha_{0.5}$ as $2\,R_{day}\,\alpha_{0.5}$; see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md). See **Source Code Implementation** below for sub-daily dispatch conditions and known implementation defects.
+In SWAT+, the peak rainfall intensity is $i_{mx} = 2\,R_{day}\,\alpha_{0.5}$, where $R_{day}$ is the daily rainfall (mm H2O) and $\alpha_{0.5}$ is the [daily maximum half-hour rainfall fraction](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md).
+
+The storm profile is built in three steps:
+
+* [1:3.3.1 Normalized Intensity Distribution](1-3.3.1-normalized-intensity-distribution.md)
+* [1:3.3.2 Generated Time to Peak Intensity](1-3.3.2-generated-time-to-peak-intensity.md)
+* [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md)
 
 ### Source Code Implementation
 
-In [`cli_precip_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L67-L96), [`cli_pgenhr.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgenhr.f90#L69-L138) is called whenever `time%step > 1` for simulated precipitation (`pgage == "sim"`) or missing sub-daily `.pcp` steps (`<= -97.`), regardless of whether SCS Curve Number or Green & Ampt infiltration is selected. Inside [`cli_pgenhr.f90#L76`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgenhr.f90#L76), peak rainfall intensity `pkrr` is initialized directly as `2. * wst(iwst)%weat%precip * wst(iwst)%weat%precip_half_hr`.
+**Classification: Equation 1:3.3.1 is the theoretical storm profile and is not evaluated directly; SWAT+ sets its peak intensity and evaluates its integral.**
 
-**Suspected source defects in `43ce5456` (logged in `MODEL_ISSUES.md`):** Because `cli_pgenhr` zeroes today's `ts(:)` and reads today's `precip` and `precip_half_hr` while writing `ts_next(:)`, and `cli_precip_control#L69` then overwrites `precip_next = sum(ts(:))`, simulated sub-daily precipitation is zeroed on `pgage == "sim"` days; similarly, missing sub-daily `.pcp` steps are overwritten by `sum(pcp%tss)` at line 101, and missing daily `.pcp` days when `time%step > 1` omit `cli_pgenhr` ([1:2.6 Sub-daily and Missing Weather Data](../../chapter-1-2-atmospheric-water/1-2.6-sub-daily-precipitation-inputs.md)).
+SWAT+ calls the disaggregation routine for [simulated precipitation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L64-L70) when there is more than one time step per day, and for a [missing value in a measured sub-daily record](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L91-L98). Neither call depends on the infiltration method. The peak intensity is set in [`cli_pgenhr.f90#L74-L76`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgenhr.f90#L74-L76):
+
+```fortran
+      !! need peak rainfall rate
+      !! calculate peak rate using same method used for peak runoff
+      pkrr = 2. * wst(iwst)%weat%precip * wst(iwst)%weat%precip_half_hr
+```
+
+The peak is recalculated if the storm duration reaches its cap (see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md)).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $i(T)$: Rainfall intensity at time $T$ | Not computed; only its integral is evaluated | [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) |
+| $i_{mx}$: Peak rainfall intensity | `pkrr` | Calculated here |
+| $T$: Elapsed time | `pt` (minutes) | [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) |
+| $T_{peak}$: Time to peak intensity | `rtp` (minutes) | [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) |
+| $T_{dur}$: Storm duration | `dur` | [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) |
+| $\delta_1$: Rising time-scale coefficient | `xkp1` | [1:3.3.1 Normalized Intensity Distribution](1-3.3.1-normalized-intensity-distribution.md) |
+| $\delta_2$: Recession time-scale coefficient | `xkp2` | [1:3.3.1 Normalized Intensity Distribution](1-3.3.1-normalized-intensity-distribution.md) |
+| $R_{day}$: Daily precipitation | `wst(iwst)%weat%precip` | [1:2.1 Precipitation](../../chapter-1-2-atmospheric-water/1-2.1-precipitation.md) |
+| $\alpha_{0.5}$: Maximum half-hour rainfall fraction | `wst(iwst)%weat%precip_half_hr` | [1:3.2.2 Daily Maximum Half-Hour Rain Value](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md) |
+
+From source reading (not confirmed with a model run), the current code has defects in how sub-daily rainfall reaches the simulation, including zero sub-daily precipitation on simulated-precipitation stations; see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) and [1:2.6 Sub-daily and Missing Weather Data](../../chapter-1-2-atmospheric-water/1-2.6-sub-daily-precipitation-inputs.md).
 
 ### Related literature
 

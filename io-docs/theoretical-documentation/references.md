@@ -46,6 +46,8 @@ Barresi Armoa, O.L., J.G. Arnold, K. Bieger, S. Sauvage, and J.M. Sánchez-Pére
 
 Barrow, N.J. and T.C. Shaw. 1975. The slow reactions between soil and anions. 2. Effect of time and temperature on the decrease in phosphate concentration in soil solution. Soil Sci. 119:167-177.
 
+Baudart, J., J. Grabulos, J.-P. Barusseau, and P. Lebaron. 2000. Salmonella spp. and fecal coliform loads in coastal waters from a point vs. nonpoint source of pollution. _Journal of Environmental Quality_ 29(1):241–250.
+
 Bengtsson, L. 1981. Snowmelt-generated runoff in urban areas. p. 444-451. _In_ B.C. Yen (ed.) Urban stormwater hydraulics and hydrology: proceedings of the Second International Conference on Urban Storm Drainage, held at Urbana, Illinois, USA, 15-19 June 1981. Water Resources Publications, Littleton, CO.
 
 Bieger, K., J.G. Arnold, H. Rathjens, M.J. White, D.D. Bosch, P.M. Allen, M. Volk, and R. Srinivasan. 2017. Introduction to SWAT+, a completely restructured version of the Soil and Water Assessment Tool. _Journal of the American Water Resources Association_ 53(1):115–130. doi:10.1111/1752-1688.12482.
@@ -108,6 +110,8 @@ Collins, H.P., E.T. Elliott, K. Paustian, L.G. Bundy, W.A. Dick, D.R. Huggins, D
 
 Cope, J.T., C.E. Evans, and H.C. Williams. 1981. Soil test fertility recommendations for Alabama crops. Alabama Agric. Station Circular No. 251.
 
+Crane, S.R., and J.A. Moore. 1986. Modeling enteric bacterial die-off: A review. _Water, Air, and Soil Pollution_ 27(3–4):411–439.
+
 Cross, H.Z. and M.S. Zuber. 1972. Prediction of flowering dates in maize based on different methods of estimating thermal units. Agronomy Journal 64:351-355.
 
 Cunge, J.A. 1969. On the subject of a flood propagation computation method (Muskingum method). J. Hydraulics Research 7(2):205-230. [DOI](https://doi.org/10.1080/00221686909500264).
@@ -153,6 +157,8 @@ Ellis, R.J. 2018. _Dynamic SedNet Component Model Reference Guide: Update 2017_.
 Engman, E.T. 1983. Roughness coefficients for routing surface runoff. Proc. Spec. Conf. Frontiers of Hydraulic Engineering.
 
 Ficklin, D.L., Y. Luo, I.T. Stewart, and E.P. Maurer. 2012. Development and application of a hydroclimatological stream temperature model within the Soil and Water Assessment Tool. _Water Resources Research_ 48(1):W01511. doi:10.1029/2011WR011256.
+
+Field, R., M. Borst, M. Stinson, C. Fan, J. Perdek, D. Sullivan, and T. O’Connor. 1996. _Risk Management Research Plan for Wet Weather Flows_. EPA/600/R-96/140, U.S. Environmental Protection Agency, National Risk Management Research Laboratory, Cincinnati, OH.
 
 Fiering, M.B. 1967. Streamflow synthesis. Harvard University Press, Cambridge.
 
@@ -215,6 +221,8 @@ Hooghoudt, S.B. 1940. Bijdrage tot de kennis van enige natuurkundige grootheden 
 Hubbert, M.K. 1940. The theory of groundwater motion. Journal of Geology     48: 785-944.
 
 Huber, W.C. and R.E. Dickinson. 1988. Storm water management model, version 4: user’s manual. U.S. Environmental Protection Agency, Athens, GA.
+
+Hunter, C., J. Perkins, J. Tranter, and P. Hardwick. 2000. Fecal bacteria in the waters of an upland area in Derbyshire, England: The influence of agricultural land use. _Journal of Environmental Quality_ 29(4):1253–1261.
 
 Iqbal, M. 1983. An introduction to solar radiation. Academic Press, N.Y.
 
@@ -286,6 +294,8 @@ Magette WL, Brinsfield RB, Palmer RE, Wood JD. 1989. Nutrient and sediment remov
 
 Magoon, C.A. and C.W. Culpepper. 1932. Response of sweet corn to varying temperatures from time of planting to canning maturity. U.S.D.A. tech. Bull. 312.
 
+Mancini, J.L. 1978. Numerical estimates of coliform mortality rates under various conditions. _Journal of the Water Pollution Control Federation_ 50(11):2477–2484.
+
 Matalas, N.C. 1967. Mathematical assessment of synthetic hydrology. Water Resources Res. 3(4):937-945.
 
 Mayer PM, Steven K. Reynolds J, Canfield TJ, McCutchen MD. 2005. _Riparian buffer width, vegetative cover, and nitrogen removal effectiveness: A review of current science and regulations_. Environmental Protection Agency _Document number EPA/600/R-05/118,_ US Government Printing Office: Washington, DC 20402–9328.
@@ -309,6 +319,10 @@ Minitab-Inc. 2006. Minitab statistical software, release 15 for windows. State C
 Mitchell, A.R. 1992. Shrinkage terminology: escape from ‘normalcy’. Soil. Sci. Soc. Am. J. 56:993-994.
 
 Molinas, A. and B. Wu.  2001.  Transport of Sediment in large sand-bed rivers.  Journal of Hydraulic research, 39: 135-146.
+
+Moore, J.A., J.D. Smyth, E.S. Baker, and J.R. Miner. 1988. _Evaluating coliform concentrations in runoff from various animal waste management systems_. Special Report 817, Department of Agricultural Engineering, Oregon State University, Corvallis, OR.
+
+Moore, J.A., J.D. Smyth, E.S. Baker, J.R. Miner, and D.C. Moffitt. 1989. Modeling bacteria movement in livestock manure systems. _Transactions of the ASAE_ 32(3):1049–1053.
 
 Monsi, M. and T. Saeki. 1953. Uber den Lictfaktor in den Pflanzengesellschaften und sein Bedeutung fur die Stoffproduktion. Japan J. Bot. 14:22-52.
 
@@ -374,6 +388,8 @@ Parkyn S. 2004. _Review of riparian buffer zone effectiveness._ Technical Paper 
 
 Parton, W.J., J.W.B. Stewart, and C.V. Cole. 1988. Dynamics of C, N, P and S in grassland soils. a model. Biogeochem. 5:109-131.
 
+Pasquarell, G.C., and D.G. Boyer. 1995. Agricultural impacts on bacterial water quality in karst groundwater. _Journal of Environmental Quality_ 24(5):959–969.
+
 Paul E.A., S.J. Morris, R.T. Conant, and A.F. Plante, 2006. Does the acid hydrolysis-incubation method measure meaningful soil organic carbon pools? Soil Sci. Soc. Am. J. 70:1023–1035.
 
 Pemberton, E. L. and J. M. Lara.  1971.  A procedure to determine sediment deposition in a settling basin.  Section E: Intake Works and Desilting Basins.  Sedimentation Section, Division of Planning Coordination, Bureau of Reclamation, U. S. Department of the Interior.
@@ -409,6 +425,8 @@ Rast, W. and Lee, G.F. 1978. Summary analysis of the North American project (US 
 Rawls, W.J. and D.L. Brakensiek. 1985. Prediction of soil water properties for hydrologic modeling. p. 293-299. _In_ E.B. Jones and T.J. Ward (eds). Watershed management in the 80’s. ASCE, New York, N.Y.
 
 Reddy, K.R., R. Khaleel, M.R. Overcash, and P.W. Westerman. 1979. A nonpoint source model for land areas receiving animal wastes: II. Ammonia volatilization. Trans. ASAE 22:1398-1404.
+
+Reddy, K.R., R. Khaleel, and M.R. Overcash. 1981. Behavior and transport of microbial pathogens and indicator organisms in soils treated with organic wastes. _Journal of Environmental Quality_ 10(3):255–266.
 
 Richardson, C.W. 1981. Stochastic simulation of daily precipitation, temperature, and solar radiation. Water Resources Res. 17(1):182-190. [DOI](https://doi.org/10.1029/WR017i001p00182).
 
@@ -464,6 +482,8 @@ Stockle, C.O. and J.R. Kiniry. 1990. Variability in crop radiation-use efficienc
 
 Stockle, C.O., J.R. Williams, N.J. Rosenberg, and C.A. Jones. 1992. A method for estimating the direct and climatic effects of rising atmospheric carbon dioxide on growth and yield of crops: Part 1—Modification of the EPIC model for climate change analysis. Agricultural Systems 38:225-238.
 
+Stoddard, C.S., M.S. Coyne, and J.H. Grove. 1998. Fecal bacteria survival and infiltration through a shallow agricultural soil: Timing and tillage effects. _Journal of Environmental Quality_ 27(6):1516–1523.
+
 Stricker, H. and W. Brutsaert. 1978. Actual evapotranspiration over summer period in the 'Hupsel Catchment.' J. Hydrol. 39:139-157.
 
 Szeicz, G. 1974. Solar radiation for plant growth. J. Appl. Ecol. 11:617-636.
@@ -501,6 +521,8 @@ Venetis, C. 1969. A study of the recession of unconfined aquifers. Bull. Int. As
 Vanoni, V.A. (Ed.). 1977.  Sedimentation Engineering. ASCE, New York. 745pp.
 
 Verberne, E.L.J., J. Hassink, P. de Willigen, J.J.R. Groot., and J.A. Van Veen, 1990. Modelling organic matter dynamics in different soils. Netherlands J. Agric. Sci. 38:221-238.
+
+Walker, S.E., S. Mostaghimi, T.A. Dillaha, and F.E. Woeste. 1990. Modeling animal waste management practices: Impacts on bacteria levels in runoff from agricultural lands. _Transactions of the ASAE_ 33(3):807–817.
 
 Walker, W.W. and J. Kiihner. 1978. An empirical analysis of factors controlling eutrophication in midwestern impoundments. Paper presented at the International Symposium on the Environmental Effects of Hydraulic Engineering Works, Univ. of Tenn., Knoxville.
 

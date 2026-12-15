@@ -280,6 +280,8 @@ Lewis, W.K. and W.G. Whitman. 1924. Principles of gas absorption. Ind. Eng. Chem
 
 Loehr, R.C. 1970. Drainage and pollution from beef cattle feedlots (Proceedings paper No. 7726). Journal of the Sanitary Engineers Division, American Society of Civil Engineers, 96 (SA6): 1295-1309.
 
+Love, B.J., M.D. Einheuser, and A.P. Nejadhashemi. 2011. Effects on aquatic and human health due to large scale bioenergy crop expansion. _Science of the Total Environment_ 409(17):3215–3229. [DOI](https://doi.org/10.1016/j.scitotenv.2011.05.007).
+
 Magette WL, Brinsfield RB, Palmer RE, Wood JD. 1989. Nutrient and sediment removal by vegetative filter strips. _Transactions of the ASAE_ 32(2): 663-667.
 
 Magoon, C.A. and C.W. Culpepper. 1932. Response of sweet corn to varying temperatures from time of planting to canning maturity. U.S.D.A. tech. Bull. 312.

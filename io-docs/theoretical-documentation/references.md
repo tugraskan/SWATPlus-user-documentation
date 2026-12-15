@@ -230,7 +230,7 @@ Jeong, J., N. Kannan, J.G. Arnold, R. Glick, L. Gosselink, and R. Srinivasan. 20
 
 Jeong, J., C. Santhi, J.G. Arnold, R. Srinivasan, S. Pradhan, and K. Flynn. 2011. Development of algorithms for modeling onsite wastewater systems within SWAT. _Transactions of the ASABE_ 54(5):1693–1704. [PDF](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf).
 
-Johnson, K.H. 1977. A predictive method for ground water levels. Master’s Thesis, Cornell University, Ithica, N.Y.
+Johnson, K.H. 1977. A predictive method for ground water levels. Master’s Thesis, Cornell University, Ithaca, N.Y.
 
 Jones, C.A. 1983. A survey of the variability in tissue nitrogen and phosphorus concentrations in maize and grain sorghum. Field Crops Res. 6:133-147.
 
@@ -442,7 +442,7 @@ Sloan, P.G. and I.D. Moore. 1984. Modeling subsurface stormflow on steeply slopi
 
 Sloan, P.G., I.D. Moore, G.B. Coltharp, and J.D. Eigel. 1983. Modeling surface and subsurface stormflow on steeply-sloping forested watersheds. Water Resources Inst. Report 142. Univ. Kentucky, Lexington.
 
-Smedema, L.K. and D.W. Rycroft. 1983. Land drainage—planning and design of agricultural drainage systems, Cornell University Press, Ithica, N.Y.
+Smedema, L.K. and D.W. Rycroft. 1983. Land drainage—planning and design of agricultural drainage systems, Cornell University Press, Ithaca, N.Y.
 
 Soil Conservation Service. 1964. Chapter 17: Flood routing, Section 4, Hydrology, National engineering handbook. U.S. Department of Agriculture. U.S. Gov’t Printing Office, Washington, D.C.
 

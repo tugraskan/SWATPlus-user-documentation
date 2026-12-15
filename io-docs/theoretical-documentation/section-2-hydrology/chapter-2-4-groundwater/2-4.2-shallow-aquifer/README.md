@@ -28,50 +28,31 @@ where:
 
 #### Daily sequence in `aqu_1d_control`
 
-In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L77-L95), incoming volume `ob(icmd)%hin%flo` is converted to depth `rchrg` in mm without applying the commented-out vadose delay (`#L93`). [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L97-L136) then updates aquifer storage sequentially across recharge, pumping withdrawal, water-table depth, baseflow, seepage, and revap:
+In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L63-L74), each daily step begins by setting object, database, and weather-station pointers, recording initial storage `stor_init`, and clearing the outgoing baseflow (`hd(1)`) and deep-seepage (`hd(2)`) hydrographs:
 
 ```fortran
-      !! add recharge to aquifer storage
-      aqu_d(iaq)%stor = aqu_d(iaq)%stor + aqu_d(iaq)%rchrg
+      !! set pointers to aquifer database and weather station
+      iaq = ob(icmd)%num
+      iaqdb = ob(icmd)%props
+      iwst = ob(icmd)%wst
+      stor_init = aqu_d(iaq)%stor
       
-      !! if channel is a POD, allocate water for users and adjust flow in channel accordingly
-      if (aqu_prm(iaq)%wallo_pod > 0) then
-        call wallo_control (aqu_prm(iaq)%wallo_pod)
-      end if
-
-      !! compute groundwater depth from surface
-      aqu_d(iaq)%dep_wt = aqu_dat(iaq)%dep_bot - (aqu_d(iaq)%stor / (1000. * aqu_dat(iaq)%spyld))
-      aqu_d(iaq)%dep_wt = max (0., aqu_d(iaq)%dep_wt)
-
-      !! compute flow and substract from storage
-      if (aqu_d(iaq)%dep_wt <= aqu_dat(iaq)%flo_min) then
-        aqu_d(iaq)%flo = aqu_d(iaq)%flo * aqu_prm(iaq)%alpha_e + aqu_d(iaq)%rchrg * (1. - aqu_prm(iaq)%alpha_e)
-        aqu_d(iaq)%flo = Max (0., aqu_d(iaq)%flo)
-        aqu_d(iaq)%flo = Min (aqu_d(iaq)%stor, aqu_d(iaq)%flo)
-        aqu_d(iaq)%stor = aqu_d(iaq)%stor - aqu_d(iaq)%flo
-      else
-        aqu_d(iaq)%flo = 0.
-      endif
-
-      !! set hydrograph flow from aquifer- convert mm to m3
-      ob(icmd)%hd(1)%flo = 10. * aqu_d(iaq)%flo * ob(icmd)%area_ha
-      
-      !! compute seepage through aquifer and subtract from storage
-      aqu_d(iaq)%seep = aqu_d(iaq)%rchrg * aqu_dat(iaq)%seep
-      aqu_d(iaq)%seep = amin1 (aqu_d(iaq)%seep, aqu_d(iaq)%stor)
-      ob(icmd)%hd(2)%flo = 10. * aqu_d(iaq)%seep * ob(icmd)%area_ha
-      
-      aqu_d(iaq)%stor = aqu_d(iaq)%stor - aqu_d(iaq)%seep
-      
-      !! compute revap (deep root uptake from aquifer) and subtract from storage
-      if (aqu_d(iaq)%dep_wt < aqu_dat(iaq)%revap_min) then
-        aqu_d(iaq)%revap = wst(iwst)%weat%pet * aqu_dat(iaq)%revap_co
-        aqu_d(iaq)%revap = amin1 (aqu_d(iaq)%revap, aqu_d(iaq)%stor)
-        aqu_d(iaq)%stor = aqu_d(iaq)%stor - aqu_d(iaq)%revap
-      else
-        aqu_d(iaq)%revap = 0.
+      ob(icmd)%hd(1) = hz
+      ob(icmd)%hd(2) = hz
+      if (cs_db%num_tot > 0) then
+        obcs(icmd)%hd(1) = hin_csz
+        obcs(icmd)%hd(2) = hin_csz
       end if
 ```
+
+From there, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L77-L136) updates `aqu_d(iaq)%stor` sequentially across each flux component (see the linked pages for each routine's code):
+1. Converts incoming volume `ob(icmd)%hin%flo` to depth `rchrg` in mm without applying the commented-out vadose delay (`#L93`) and adds `rchrg` to `stor` ([Recharge](2-4.2.1-recharge.md)).
+2. Calls `wallo_control(aqu_prm(iaq)%wallo_pod)` when `wallo_pod > 0` to apply pumping withdrawals ([Pumping](2-4.2.5-pumping.md)).
+3. Recomputes water-table depth `dep_wt` from updated storage ([Water-table depth](2-4.2.6-groundwater-height.md)).
+4. Evaluates baseflow `flo` when `dep_wt <= flo_min`, deducts it from `stor`, and sets `ob(icmd)%hd(1)%flo` ([Baseflow](2-4.2.3-groundwater-base-flow.md)).
+5. Computes deep seepage `seep` from `rchrg` capped by remaining `stor`, exports it to `ob(icmd)%hd(2)%flo`, and deducts it from `stor` ([Seepage and deeper recharge](2-4.2.2-partitioning-of-recharge-between-shallow-and-deep-aquifer.md)).
+6. Evaluates `revap` when `dep_wt < revap_min` capped by remaining `stor` and deducts it from `stor` ([Revap](2-4.2.4-revap.md)).
+7. Accumulates daily total inflows and outflows (`hin_tot` and `hout_tot = hd(1) + hd(2)`) at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L403-L404).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -81,3 +62,7 @@ In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce545661
 | Baseflow discharge $Q_t$ | `aqu_d(iaq)%flo` (`ob%hd(1)%flo`) | Uses [`gw_flo`](../../../../introduction-1/aquifers/aquifer.aqu/gw_flo.md), [`alpha_bf`](../../../../introduction-1/aquifers/aquifer.aqu/alpha_bf.md), [`flo_min`](../../../../introduction-1/aquifers/aquifer.aqu/flo_min.md), [`bf_max`](../../../../introduction-1/aquifers/aquifer.aqu/flo_max.md); see [Baseflow](2-4.2.3-groundwater-base-flow.md) (mm) |
 | Deep seepage loss $L_t$ | `aqu_d(iaq)%seep` (`ob%hd(2)%flo`) | Fraction [`rchg_dp`](../../../../introduction-1/aquifers/aquifer.aqu/rchg_dp.md) of `rchrg`; see [Seepage and deeper recharge](2-4.2.2-partitioning-of-recharge-between-shallow-and-deep-aquifer.md) (mm) |
 | Revap loss $E_t$ | `aqu_d(iaq)%revap` | Uses [`revap`](../../../../introduction-1/aquifers/aquifer.aqu/revap.md) and [`revap_min`](../../../../introduction-1/aquifers/aquifer.aqu/revap_min.md); see [Revap](2-4.2.4-revap.md) (mm) |
+
+### Changes from SWAT 2009
+
+SWAT 2009 formulated `2:4.2.1` specifically for a fixed subbasin shallow aquifer after subtracting deep-aquifer percolation from recharge upfront (`w_rchrg,sh = w_rchrg - w_deep`). SWAT+ applies `2:4.2.1` uniformly to every modular `aqu` object, adding total recharge `rchrg` to storage first and deducting deeper seepage `seep` sequentially after pumping and baseflow.

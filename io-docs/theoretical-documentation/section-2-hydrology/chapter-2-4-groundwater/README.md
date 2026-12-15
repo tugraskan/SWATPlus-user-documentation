@@ -14,9 +14,9 @@ SWAT+ provides two groundwater representations: an object-based aquifer pathway 
 
 | Input | How SWAT+ uses it |
 | --- | --- |
-| [gwflow in codes.bsn](../../../introduction-1/basin-1/codes.bsn/gwflow.md) | Selects whether the gridded groundwater module (`gwflow = 1`) runs in addition to or instead of standard aquifer routing (`0`). |
+| [gwflow in codes.bsn](../../../introduction-1/basin-1/codes.bsn/gwflow.md) | Selects whether the gridded groundwater module (`gwflow = 1`, when `chancell.gw` is present) runs instead of standard 1-D aquifer routing (`0`, or when `chancell.gw` is missing or empty, per [`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_read_objs.f90#L46-L83)). |
 | [aquifer.aqu](../../../introduction-1/aquifers/aquifer.aqu/README.md) | Supplies physical, hydraulic, threshold, and initial water-quality properties for each aquifer record. |
-| [initial.aqu](../../../introduction-1/aquifers/initial.aqu/README.md) | Links aquifer objects to initial pesticide, pathogen, heavy-metal, salt, and constituent concentrations. |
+| [initial.aqu](../../../introduction-1/aquifers/initial.aqu/README.md) / [initial.aqu\_cs](../../../introduction-1/initialization/initial.aqu_cs/README.md) | `initial.aqu` is read as a legacy stub ([`aqu_read_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_read_init.f90#L32-L58)) with unused fields; active initial pesticide, pathogen, salt, and constituent pointers are read from `initial.aqu_cs` ([`aqu_read_init_cs.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_read_init_cs.f90#L42-L148)). |
 | [aquifer.con](../../../introduction-1/connectivity/README.md) | Defines downstream routing connections for total baseflow (`tot`) and deep seepage (`rhg`). |
 | [aqu\_cha.lin](../../../introduction-1/connectivity/aqu_cha.lin.md) | Optionally distributes an aquifer's daily baseflow across multiple linked channels according to `bf_max`. |
 | [point\_of\_diver.wro](../../../introduction-1/water-allocation/point_of_diver.wro/README.md) | Registers an aquifer object (`typ = "aqu"`) as a groundwater pumping point of diversion. |

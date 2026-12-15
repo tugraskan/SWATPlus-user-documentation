@@ -2,8 +2,58 @@
 
 The modified universal soil loss equation (Williams, 1995) is:
 
-&#x20;      $$sed=11.8*(Q_{surf}*q_{peak}*area_{hru})^{0.56}*K_{USLE}*C_{USLE}*P_{USLE}*LS_{USLE}*CFRG$$
+$$sed = 11.8\,\left(Q_{surf}\,q_{peak}\,area_{hru}\right)^{0.56}\,K_{USLE}\,C_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG \qquad \text{4:1.1.1}$$
 
-&#x20;                                                                                                                      4:1.1.1
+where:
+* $sed$ is the sediment yield on a given day (metric tons),
+* $Q_{surf}$ is the surface runoff volume ($\text{mm H}_{2}\text{O}$),
+* $q_{peak}$ is the peak runoff rate ($\text{m}^{3}\text{/s}$),
+* $area_{hru}$ is the area of the HRU (ha),
+* $K_{USLE}$ is the USLE soil erodibility factor ($0.013\text{ metric ton m}^{2}\text{ hr/(m}^{3}\text{ metric ton cm)}$),
+* $C_{USLE}$ is the USLE cover and management factor (dimensionless),
+* $P_{USLE}$ is the USLE support practice factor (dimensionless),
+* $LS_{USLE}$ is the USLE topographic factor (dimensionless),
+* $CFRG$ is the coarse fragment factor (dimensionless).
 
-where $$sed$$ is the sediment yield on a given day (metric tons), $$Q_{surf}$$ is the surface runoff volume (mm H$$_2$$O/ha), $$q_{peak}$$ is the peak runoff rate (m$$^3$$/s), $$area_{hru}$$ is the area of the HRU (ha), $$K_{USLE}$$ is the USLE soil erodibility factor (0.013 metric ton m$$^2$$ hr/(m$$^3$$-metric ton cm)), $$C_{USLE}$$ is the USLE cover and management factor, $$P_{USLE}$$ is the USLE support practice factor, $$L_{USLE}$$ is the USLE topographic factor and $$CFRG$$ is the coarse fragment factor. Surface runoff and peak rate calculations are reviewed in Chapter 2:1. The USLE factors are discussed in the following sections.
+Surface runoff volume and peak runoff rate calculations are owned by [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) ([Peak Runoff Rate](../../../section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/README.md) and [Surface Runoff Lag](../../../section-2-hydrology/chapter-2-1-surface-runoff/2-1.4-surface-runoff-lag.md)). The individual USLE erosion factors are documented in the pages that follow.
+
+### Source Code Implementation
+
+**Classification: Direct implementation.** SWAT+ pre-multiplies $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ into a composite HRU multiplier `hru(j)%lumv%usle_mult` during initialization and conservation-practice actions, then evaluates Equation 4:1.1.1 daily whenever `surfq(j) > 1.e-6` and `qp_cms > 1.e-6`. Snow-cover adjustment (`L64-L71`) and diagnostic USLE comparison (`L80-L81`) inside the same subroutine are owned by [Snow Cover Effects](../snow-cover-effects.md) and [USLE](../usle/README.md).
+
+Daily MUSLE sediment yield is calculated in [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L62):
+
+```fortran
+      !! initialize variables
+      cklsp(j) = usle_cfac(j) * hru(j)%lumv%usle_mult
+      rock = Exp(-.053 * soil(j)%phys(1)%rock)
+
+      !! compute sediment yield with musle - t
+      sedyld(j) = (10. * surfq(j) * qp_cms * hru(j)%area_ha) ** .56 * cklsp(j)
+      !qp_cms = qp_cms * 3.6 / hru(j)%km !cms--> mm/h
+      !! this is the form of MUSLE in APEX documentation - same results as swat equation above ! t/ha
+      !sedyld(j) = 1.586 * rock * (surfq(j) * qp_cms) ** .56 * (hru(j)%area_ha) ** 0.12 * &
+      !           usle_cfac(j) * soil(j)%ly(1)%usle_k * hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls
+      !sedyld(j) = sedyld(j) * hru(j)%area_ha
+
+      if (sedyld(j) < 0.) sedyld(j) = 0.
+```
+
+In `ero_ysed`, the factor `10.` converts runoff-area units ($\text{mm}\cdot\text{ha}$) into runoff volume ($\text{m}^{3}$) in the MUSLE product (`10. * surfq(j) * qp_cms * hru(j)%area_ha`), while the `11.8` coefficient is already folded into `hru(j)%lumv%usle_mult` in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80). Local `rock` computed on line 52 is unused because the commented APEX expression on lines 58–60 is inactive (`CFRG` already enters through `usle_mult`), and `surfq(j)` equals unlagged daily runoff because `surface` comments out `sq_surfst` before computing `qp_cms`. Also note `ero_ysed` line 89 executes a self-assignment no-op (`ero_output(j)%n_events = ero_output(j)%n_events`).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $sed$ (metric tons) | `sedyld(j)` | Calculated daily in `ero_ysed` |
+| $Q_{surf}$ (mm $\text{H}_{2}\text{O}$) | `surfq(j)` | Daily HRU surface runoff; see [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
+| $q_{peak}$ ($\text{m}^{3}\text{/s}$) | `qp_cms` | Peak runoff rate; see [Peak Runoff Rate](../../../section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/README.md) |
+| $area_{hru}$ (ha) | `hru(j)%area_ha` | HRU drainage area from spatial setup |
+| $C_{USLE}$ | `usle_cfac(j)` | Owned by [Cover and Management Factor](cover-and-management-factor.md) |
+| $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ | `hru(j)%lumv%usle_mult` | Assembled from [soil erodibility](soil-erodibility-factor.md), [support practice](support-practice-factor.md), [topographic](topographic-factor.md), and [coarse fragment](coarse-fragment-factor.md) factors |
+
+### Related literature
+
+Williams (1995) describes the MUSLE runoff-energy formulation implemented in EPIC/SWAT models, building on Williams (1975b).
+
+### Changes from SWAT 2009
+
+SWAT+ keeps the Equation 4:1.1.1 structure via `10. * surfq(j) * qp_cms * hru(j)%area_ha ** 0.56 * cklsp(j)`, precomputing the constant $11.8$ inside `hru(j)%lumv%usle_mult` during initialization and land-management updates instead of applying $11.8$ inside the daily MUSLE statement.

@@ -1,19 +1,140 @@
 # Support Practice Factor
 
-The support practice factor, $$P_{USLE}$$, is defined as the ratio of soil loss with a specific support practice to the corresponding loss with up-and-down slope culture. Support practices include contour tillage, stripcropping on the contour, and terrace systems. Stabilized waterways for the disposal of excess rainfall are a necessary part of each of these practices.
+The support practice factor, $P_{USLE}$, is defined as the ratio of soil loss with a specific support practice to the corresponding loss with up-and-down slope culture (Wischmeier and Smith, 1978). Support practices include contour tillage, stripcropping on the contour, and terrace systems, each requiring stabilized waterways for disposal of excess runoff.
 
-&#x20;            Contour tillage and planting provides almost complete protection against erosion from storms of low to moderate intensity, but little or no protection against occasional severe storms that cause extensive breakovers of contoured rows. Contouring is most effective on slopes of 3 to 8 percent. Values for $$P_{USLE}$$ and slope-length limits for contour support practices are given in Table 4:1-2.
+Contour tillage and planting provide nearly complete protection against erosion from storms of low to moderate intensity, but little protection against occasional severe storms that overtop contoured rows. Contouring is most effective on slopes of 3 to 8 percent. Recommended values for $P_{USLE}$ and slope-length limits are summarized below.
 
-![](../../../../.gitbook/assets/sed2.jpg)
+Table 4:1-2: $P$ factor values and slope-length limits for contouring (Wischmeier and Smith, 1978).
 
-&#x20;        Stripcropping is a practice in which contoured strips of sod are alternated with equal-width strips of row crop or small grain. Recommended values for contour stripcropping are given in Table 4:1-3.
+| Land slope (%) | $P_{USLE}$ | Maximum length (m) |
+| --- | --- | --- |
+| 1 to 2 | 0.60 | 122 |
+| 3 to 5 | 0.50 | 91 |
+| 6 to 8 | 0.50 | 61 |
+| 9 to 12 | 0.60 | 37 |
+| 13 to 16 | 0.70 | 24 |
+| 17 to 20 | 0.80 | 18 |
+| 21 to 25 | 0.90 | 15 |
 
-![](../../../../.gitbook/assets/sed3.jpg)
+Stripcropping alternates contoured strips of sod with equal-width strips of row crop or small grain.
 
-&#x20;           Terraces are a series of horizontal ridges made in a hillside. There are several types of terraces. Broadbase terraces are constructed on gently sloping land and the channel and ridge are cropped the same as the interterrace area. The steep backslope terrace, where the backslope is in sod, is most common on steeper land. Impoundment terraces are terraces with underground outlets.
+Table 4:1-3: $P$ factor values, maximum strip width, and slope-length limits for contour stripcropping (Wischmeier and Smith, 1978).
 
-&#x20;       Terraces divide the slope of the hill into segments equal to the horizontal terrace interval. With terracing, the slope length is the terrace interval. For broadbase terraces, the horizontal terrace interval is the distance from the center of the ridge to the center of the channel for the terrace below. The horizontal terrace interval for steep backslope terraces is the distance from the point where cultivation begins at the base of the ridge to the base of the frontslope of the terrace below.
+| Land slope (%) | Rotation A | Rotation B | Rotation C | Strip width (m) | Maximum length (m) |
+| --- | --- | --- | --- | --- | --- |
+| 1 to 2 | 0.30 | 0.45 | 0.60 | 40 | 244 |
+| 3 to 5 | 0.25 | 0.38 | 0.50 | 30 | 183 |
+| 6 to 8 | 0.25 | 0.38 | 0.50 | 30 | 122 |
+| 9 to 12 | 0.30 | 0.45 | 0.60 | 24 | 73 |
+| 13 to 16 | 0.35 | 0.52 | 0.70 | 24 | 49 |
+| 17 to 20 | 0.40 | 0.60 | 0.80 | 18 | 37 |
+| 21 to 25 | 0.45 | 0.68 | 0.90 | 15 | 30 |
 
-&#x20;        Values for $$P_{USLE}$$ for contour farming terraced fields are listed in Table 4:1-4. These values apply to broadbase, steep backslope and level terraces. Keep in mind that the values given in Table 4:1-4 do not account for all erosion control benefits of terraces. The shorter slope-length used in the calculation of the length-slope factor will produce additional reduction.
+Rotation notes: A = 4-year rotation of row crop, small grain with meadow seeding, and 2 years of meadow (a second row crop may replace small grain if meadow is established); B = 4-year rotation of 2 years row crop, winter grain with meadow seeding, and 1 year meadow; C = alternate strips of row crop and winter grain.
 
-![](../../../../.gitbook/assets/sed4.jpg)
+Terraces divide hillside slope length into horizontal terrace intervals. When terracing is simulated, the slope length in the topographic factor should equal the terrace interval rather than the full hillslope length.
+
+Table 4:1-4: $P$ factor values for contour-farmed terraced fields (from Wischmeier and Smith, 1978).
+
+| Land slope (%) | Contour $P$ factor (farm planning) | Stripcrop $P$ factor (farm planning) | Graded channels, sod outlets (sediment yield) | Steep backslope, underground outlets (sediment yield) |
+| --- | --- | --- | --- | --- |
+| 1 to 2 | 0.60 | 0.30 | 0.12 | 0.05 |
+| 3 to 8 | 0.50 | 0.25 | 0.10 | 0.05 |
+| 9 to 12 | 0.60 | 0.30 | 0.12 | 0.05 |
+| 13 to 16 | 0.70 | 0.35 | 0.14 | 0.05 |
+| 17 to 20 | 0.80 | 0.40 | 0.16 | 0.06 |
+| 21 to 25 | 0.90 | 0.45 | 0.18 | 0.06 |
+
+In SWAT+, $P_{USLE}$ is assigned from conservation practice inputs and may also be dynamically updated by management or land-use decision-table actions as linear functions of HRU slope ($slp$, m/m):
+
+$$P_{USLE} = \begin{cases} 2.7\,slp + 0.26 & \text{(contouring)} \\ 2.32\,slp + 0.36 & \text{(stripcropping; halved for pasture)} \\ 1.4\,slp + 0.13 & \text{(terracing; doubled for sod outlet)} \end{cases}$$
+
+where $P_{USLE}$ is the USLE support practice factor (dimensionless) and $slp$ is HRU land slope ($\text{m/m}$).
+
+### Source Code Implementation
+
+**Classification: Direct input with optional dynamic updates.** SWAT+ initializes `hru(iihru)%lumv%usle_p` from `cons_practice.lum` (`pfac`, defaulting to `1.0`) and updates it dynamically when decision-table land-use actions (`p_factor`, `contour`, `stripcrop`, `terrace`) execute, immediately recomputing `hru(j)%lumv%usle_mult`.
+
+Initial support practice assignment occurs in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379):
+
+```fortran
+        hru(iihru)%lumv%usle_p = cons_prac(icp)%pfac
+```
+
+Dynamic practice updates during simulation execute in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132):
+
+```fortran
+            p_factor = hru(j)%lumv%usle_p
+            !! set new p factor
+            hru(j)%lumv%usle_p = d_tbl%act(iac)%const
+            !! reset composite usle value - in hydro_init
+            rock = Exp(-.053 * soil(j)%phys(1)%rock)
+            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
+                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
+            !! write to new landuse change file
+            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "     P_FACTOR",        &
+                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+
+          !land use change - contouring
+          case ("contour")
+            j = d_tbl%act(iac)%ob_num
+            if (j == 0) j = ob_cur
+
+            p_factor = hru(j)%lumv%usle_p
+            !! set new p factor as function of slope - from cons_practice.lum relationship
+            hru(j)%lumv%usle_p = 2.7 * hru(j)%topo%slope + .26
+            !! reset composite usle value - in hydro_init
+            rock = Exp(-.053 * soil(j)%phys(1)%rock)
+            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
+                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
+            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "      CONTOUR ",        &
+                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+
+          !land use change - strip cropping
+          case ("stripcrop")
+            j = d_tbl%act(iac)%ob_num
+            if (j == 0) j = ob_cur
+
+            p_factor = hru(j)%lumv%usle_p
+            !! set new p factor as function of slope - from cons_practice.lum relationship
+            hru(j)%lumv%usle_p = 2.32 * hru(j)%topo%slope + .36
+            !! adjust for pasture - above equation is for row crops
+            if (d_tbl%act(iac)%file_pointer == "pasture") hru(j)%lumv%usle_p = .5 * hru(j)%lumv%usle_p
+            !! reset composite usle value - in hydro_init
+            rock = Exp(-.053 * soil(j)%phys(1)%rock)
+            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
+                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
+            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "    STRIPCROP ",        &
+                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+
+          !land use change
+          case ("terrace")
+            j = d_tbl%act(iac)%ob_num
+            if (j == 0) j = ob_cur
+
+            p_factor = hru(j)%lumv%usle_p
+            !! set new p factor as function of slope - from cons_practice.lum relationship
+            hru(j)%lumv%usle_p = 1.4 * hru(j)%topo%slope + .13
+            !! adjust for sod outlet - above equation is for underflow outlet
+            if (d_tbl%act(iac)%file_pointer == "sod_outlet") hru(j)%lumv%usle_p = 2. * hru(j)%lumv%usle_p
+            !! reset composite usle value - in hydro_init
+            rock = Exp(-.053 * soil(j)%phys(1)%rock)
+            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
+                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
+            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "      TERRACE ",        &
+                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $P_{USLE}$ | `hru(j)%lumv%usle_p` | Initialized from [usle\_p](../../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) in `cons_practice.lum` |
+| $slp$ (m/m) | `hru(j)%topo%slope` | [slp](../../../../introduction-1/hydrology/topography.hyd/slp.md) in `topography.hyd` |
+| Composite multiplier | `hru(j)%lumv%usle_mult` | Recomputed upon `p_factor`, `contour`, `stripcrop`, or `terrace` actions |
+
+### Related literature
+
+Wischmeier and Smith (1978) established the contouring, stripcropping, and terracing $P_{USLE}$ values and maximum slope-length limits summarized in Tables 4:1-2 to 4:1-4.
+
+### Changes from SWAT 2009
+
+SWAT+ moves support practice specification from `.mgt` into `cons_practice.lum` (`pfac`) and adds runtime decision-table actions (`contour`, `stripcrop`, `terrace`, `p_factor`) that compute $P_{USLE}$ from HRU slope and update `usle_mult` dynamically. Tables 4:1-2 to 4:1-4 are converted from legacy images to native Markdown tables.

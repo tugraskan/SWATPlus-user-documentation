@@ -1,16 +1,30 @@
 # Leaching
 
-The primary mechanism of phosphorus movement in the soil is by diffusion. Diffusion is the migration of ions over small distances (1-2 mm) in the soil solution in response to a concentration gradient. The concentration gradient is created when plant roots remove soluble phosphorus from soil solution, depleting solution P in the root zone.
+Phosphorus moves in soil mainly by diffusion over distances of 1–2 mm in the soil solution, driven by concentration gradients that plant roots create when they deplete solution P. Because soluble P is strongly retained by soil particles, it is far less mobile than nitrate, and very little reaches depth by percolation. SWAT+ therefore treats P loss from a layer in water as a small fraction of that layer's labile P, controlled by the phosphorus percolation coefficient and the layer bulk density.
 
-&#x20;          Due to the low mobility of phosphorus, SWAT+ allows soluble P to leach only from the top 10 mm of soil into the first soil layer. The amount of solution P moving from the top 10 mm into the first soil layer is:
+The equation that SWAT 2009 gave here (3:2.4.1, a top-10-mm layer percolating into the first layer) is not used in SWAT+. Soluble P losses in runoff, percolation and tile flow are all computed in one routine, and the governing equations belong to the soluble phosphorus transport chapter: see [Soluble Phosphorus Movement](../../section-4-erosion/nutrient-transport/soluble-phosphorus-movement.md).
 
-&#x20;         $$P_{perc}=\frac{P_{solution,surf}*w_{perc,surf}}{10*\rho_b*depth_{surf}*k_{d,perc}}$$                                 3:2.4.1
+### Source Code Implementation
 
-where $$P_{perc}$$ is the amount of phosphorus moving from the top 10 mm into the first soil layer (kg P/ha), $$P_{solution,surf}$$ is the amount of phosphorus in solution in the top 10 mm (kg P/ha), $$w_{perc,surf}$$ is the amount of water percolating to the first soil layer from the top 10 mm on a given day        (mm H$$_2$$O), $$\rho_{b}$$ is the bulk density of the top 10 mm (Mg/m$$^3$$) (assumed to be equivalent to bulk density of first soil layer), $$depth_{surf}$$ is the depth of the “surface” layer (10 mm), and $$k_{d,perc}$$ is the phosphorus percolation coefficient (m$$^3$$/Mg). The phosphorus percolation coefficient is the ratio of the phosphorus concentration in the surface 10 mm of soil to the concentration of phosphorus in percolate.
+**Classification: Relocated.** This page owns only the daily call that dispatches the soluble P routine; the equations and code of that routine are owned by [Soluble Phosphorus Movement](../../section-4-erosion/nutrient-transport/soluble-phosphorus-movement.md). The routine is called once per day for each HRU in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L562-L563), after nitrate leaching:
 
-Table 3:2-4: SWAT+ input variables that pertain to phosphorus leaching.
+[hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L562-L563)
 
-| Variable Name | Definition                                                      | Input File |
-| ------------- | --------------------------------------------------------------- | ---------- |
-| SOL\_BD       | $$\rho_b$$: Bulk density of the layer (Mg/m$$^3$$)              | .sol       |
-| PPERCO        | $$k_{d,perc}$$: Phosphorus percolation coefficient (m$$^3$$/Mg) | .bsn       |
+```fortran
+        !! compute phosphorus movement
+        call nut_solp
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Soluble P lost in surface runoff | `surqsolp(j)` (`hls_d(j)%surqsolp`) | Section 4 page; [`p_soil`](../../../introduction-1/basin-1/parameters.bsn/p_soil.md) |
+| Soluble P leached below a layer, and out of the profile | `plch`, `hls_d(j)%lchlabp` (bottom layer) | Section 4 page; [`p_perc`](../../../introduction-1/basin-1/parameters.bsn/p_perc.md), [`bd`](../../../introduction-1/soils/soils.sol/bd.md) |
+| Soluble P in tile flow | `hls_d(j)%tilelabp` | Section 4 page; `qtile` and `p_perc` |
+
+### Changes from SWAT 2009
+
+* The top-10-mm percolation equation (3:2.4.1) is replaced by a layer-by-layer exponential retention calculation that also covers tile drainage.
+
+### Related literature
+
+* Neitsch et al. (2011), Section 3:2.4, give the SWAT 2009 phosphorus leaching equation.

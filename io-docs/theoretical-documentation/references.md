@@ -434,6 +434,8 @@ Sharpley, A.N., C. Gray, C.A. Jones, and C.V. Cole. 1984. A simplified soil and 
 
 Sharpley, A.N. and J.K. Syers. 1979. Phosphorus inputs into a stream draining an agricultural watershed: II. Amounts and relative significance of runoff types. Water, Air and Soil Pollution 11:417-428.
 
+Sharpley, A.N., R.W. McDowell, and P.J.A. Kleinman. 2004. Amounts, forms, and solubility of phosphorus in soils receiving manure. _Soil Science Society of America Journal_ 68(6):2048-2057.
+
 Sharpley, A.N. and J.R. Williams, eds. 1990. EPIC-Erosion Productivity Impact Calculator, 1. model documentation. U.S. Department of Agriculture, Agricultural Research Service, Tech. Bull. 1768.
 
 Siegrist, R.L. et al., 2005. Quantifying Site-Scale Processes and Watershed-Scale Cumulative Effects of Decentralized Wastewater Systems. Project No. WU-HT-00-27. Prepared for the National Decentralized Water Resources Capacity Development Project, Washington University, St. Louis, MO, by the Colorado School of Mines.
@@ -489,6 +491,8 @@ U.S. Environmental Protection Agency. 1983. Results of the nationwide urban runo
 U.S. Bureau of Reclamation. _Water Measurement Manual_, 3rd ed., Chapter 2, Section 13: Discharge Equation for Broad-Crested Rectangular Weirs. U.S. Department of the Interior. [Section 13](https://www.usbr.gov/tsc/techreferences/mands/wmm/chap02_13.html).
 
 USGS, 1994: 1:250,000-scale Hydrologic Units of the United States. USGS Open-File Rep. 94-0236 \[Available on line at [http://water.usgs.gov/GIS/metadata/usgswrd/XML/huc250k.xml](http://water.usgs.gov/GIS/metadata/usgswrd/XML/huc250k.xml)]
+
+Vadas, P.A. and M.J. White. 2010. Validating soil phosphorus routines in the SWAT model. _Transactions of the ASABE_ 53(5):1469-1476.
 
 Venetis, C. 1969. A study of the recession of unconfined aquifers. Bull. Int. Assoc. Sci. Hydrol. 14(4): 119-125.
 

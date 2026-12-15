@@ -80,17 +80,10 @@ where $m_s$ is the percent sand content (0.05–2.00 mm particles), $m_{silt}$ i
 
 **Classification: Input-supplied parameter.** SWAT+ does not compute Equations 4:1.1.2 to 4:1.1.9 internally during simulation; instead, users supply $K_{USLE}$ directly per soil layer in the soils input file (equations above are background guidance for estimating input values).
 
-Soil layer $K_{USLE}$ values (`soildb(isol)%ly(j)%usle_k`, defaulting to `0.2` in the soil data type) are read directly in [`soil_db_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_db_read.f90#L70-L77), initialized into the HRU soil profile in `soils_init`, and multiplied into `hru(j)%lumv%usle_mult` via layer 1 (`soil(j)%ly(1)%usle_k`):
+Soil layer $K_{USLE}$ values (`soildb(isol)%ly(j)%usle_k`) default to `0.2` in the soil layer data type ([`soil_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_data_module.f90#L57)), are read from `soils.sol` in `soil_db_read` (documented in [Soil Profile Initialization](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.0-soil-profile-initialization.md)), initialized into the HRU soil profile in `soils_init`, and multiplied into `hru(j)%lumv%usle_mult` via layer 1 (`soil(j)%ly(1)%usle_k`):
 
 ```fortran
-          do j = 1, mlyr
-            read (107,*,iostat=eof) soildb(isol)%ly(j)%z, soildb(isol)%ly(j)%bd,             &
-                soildb(isol)%ly(j)%awc, soildb(isol)%ly(j)%k, soildb(isol)%ly(j)%cbn,        &
-                soildb(isol)%ly(j)%clay, soildb(isol)%ly(j)%silt, soildb(isol)%ly(j)%sand,   &
-                soildb(isol)%ly(j)%rock, soildb(isol)%ly(j)%alb, soildb(isol)%ly(j)%usle_k,  &
-                soildb(isol)%ly(j)%ec, soildb(isol)%ly(j)%cal, soildb(isol)%ly(j)%ph
-            if (eof < 0) exit
-          end do
+        real :: usle_k = 0.2        !!                |USLE equation soil erodibility (K) factor
 ```
 
 | Term or result | Source-code value | Origin |

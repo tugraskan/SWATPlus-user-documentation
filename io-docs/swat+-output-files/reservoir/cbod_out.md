@@ -4,9 +4,9 @@ description: "Carbonaceous Biochemical Oxygen Demand slot, left at zero by the r
 
 # cbod_out
 
-**Code reference:** `res_out_d(j)%cbod` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L43)).
+**Code reference:** `res_out_d(j)%cbod` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L43)).
 
-The reservoir controller leaves this outflow slot at its zero default. [Outflow initialization](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_control.f90#L40), [Nutrient export assignments](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_nutrient.f90#L119-L137)
+The reservoir controller leaves this outflow slot at its zero default. [Outflow initialization](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_control.f90#L40), [Nutrient export assignments](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_nutrient.f90#L119-L137)
 
 **Unit:** kg.
 

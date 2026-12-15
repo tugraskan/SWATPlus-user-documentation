@@ -4,9 +4,9 @@ description: "Number of days the flood plain remains inundated after a flood eve
 
 # fp_inun_days
 
-**Code reference:** `sd_chd1(idb)%fp_inun_days` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L49)).
+**Code reference:** `sd_chd1(idb)%fp_inun_days` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L49)).
 
-Number of days the flood plain remains inundated after a flood event (`days`, struct default `5.0`). On SWAT+ dev it enters a trap efficiency that is then replaced in the same block, so it has no effect on floodplain deposition ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L137-L153)).
+Number of days the flood plain remains inundated after a flood event (`days`, struct default `5.0`). On SWAT+ dev it enters a trap efficiency that is then replaced in the same block, so it has no effect on floodplain deposition ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L137-L153)).
 
 {% hint style="warning" %}
 (In SWAT+ main (`6f515368`), `sd_channel_sediment3` line 79 reset it to `1.0` on every call.)

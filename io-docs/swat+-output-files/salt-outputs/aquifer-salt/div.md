@@ -4,9 +4,9 @@ description: "Salt mass removed (-) or added (+) via diversion"
 
 # div_so4 to div_hco3
 
-**Code reference:** `asaltb_d(iaq)%salt(isalt)%div` ([writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_salt_output.f90#L41)).
+**Code reference:** `asaltb_d(iaq)%salt(isalt)%div` ([writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_salt_output.f90#L41)).
 
-**Printed header value:** `div_so4`, `div_ca`, `div_mg`, `div_na`, `div_k`, `div_cl`, `div_co3`, `div_hco3` ([header names](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_aquifer.f90#L75-L82)). The legend line reads `div:          kg      salt mass removed (-) or added (+) via diversion` ([legend](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/header_salt.f90#L359)).
+**Printed header value:** `div_so4`, `div_ca`, `div_mg`, `div_na`, `div_k`, `div_cl`, `div_co3`, `div_hco3` ([header names](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_aquifer.f90#L75-L82)). The legend line reads `div:          kg      salt mass removed (-) or added (+) via diversion` ([legend](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/header_salt.f90#L359)).
 
 This is the fifth group of the row. It holds one value for each of the `cs_db%num_salts` salts. On this revision, `div_*` remains zero because no routine writes to `asaltb_d%salt%div`.
 

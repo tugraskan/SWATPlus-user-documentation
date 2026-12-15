@@ -4,9 +4,9 @@ description: Weir discharge linear coefficient
 
 # linear\_c
 
-**Code reference:** `res_weir(ires)%c` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reservoir_data_module.f90#L139)).
+**Code reference:** `res_weir(ires)%c` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reservoir_data_module.f90#L139)).
 
-Dimensionless linear coefficient in the weir-release equation (Fortran struct default: `1.84`). SWAT+ calculates weir discharge in [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_hydro.f90#L199-L208) and [`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_weir_release.f90#L84-L104) as:
+Dimensionless linear coefficient in the weir-release equation (Fortran struct default: `1.84`). SWAT+ calculates weir discharge in [`res_hydro.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_hydro.f90#L199-L208) and [`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_weir_release.f90#L84-L104) as:
 
 $$Q = 0.45 \, A \cdot c \cdot w \cdot h_{\text{above}}^{k}$$
 

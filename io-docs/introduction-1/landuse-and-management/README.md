@@ -2,7 +2,7 @@
 
 Several SWAT+ input files control the simulation of land use, plant communities, and management operations:
 
-Selected from the `lum` line of `file.cio` (`in_lum`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/input_file_module.f90#L202-L209)) and loaded during database initialization in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L32), [`#L46-L49`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L46-L49):
+Selected from the `lum` line of `file.cio` (`in_lum`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/input_file_module.f90#L202-L209)) and loaded during database initialization in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L32), [`#L46-L49`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L46-L49):
 
 * [**landuse.lum**](landuse.lum/README.md) summarizes land use and management pointers for each HRU land-use type;
 * [**management.sch**](management.sch/README.md) schedules management operations by date or heat units and/or lists decision tables for conditional management;
@@ -10,14 +10,14 @@ Selected from the `lum` line of `file.cio` (`in_lum`, [`input_file_module.f90`](
 * [**cons\_practice.lum**](cons_practice.lum/README.md) lists USLE P factors and maximum slope lengths for conservation practices;
 * [**ovn\_table.lum**](ovn_table.lum/README.md) lists overland Manning's n values for different tillage and land cover types.
 
-Selected from the `init` line of `file.cio` (`in_init%plant`, loaded in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L44) via [`readpcom.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/readpcom.f90#L29-L36)):
+Selected from the `init` line of `file.cio` (`in_init%plant`, loaded in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L44) via [`readpcom.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/readpcom.f90#L29-L36)):
 
 * [**plant.ini**](plant.ini/README.md) stores initial states for plants growing in a rotation or plant community.
 
 Read directly from the simulation working directory (not selected through `file.cio`):
 
-* [**transplant.ops**](transplant.ops/README.md) defines plant states applied during transplanting ([`proc_db.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L15));
-* [**puddle.ops**](puddle.ops/README.md) defines puddling parameters for rice-paddy operations ([`proc_db.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L33));
-* [**manure\_allo.mnu**](manure_allo.mnu/README.md) defines manure sources, receiving objects, and allocation decision tables ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/main.f90.in#L89)).
+* [**transplant.ops**](transplant.ops/README.md) defines plant states applied during transplanting ([`proc_db.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L15));
+* [**puddle.ops**](puddle.ops/README.md) defines puddling parameters for rice-paddy operations ([`proc_db.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L33));
+* [**manure\_allo.mnu**](manure_allo.mnu/README.md) defines manure sources, receiving objects, and allocation decision tables ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/main.f90.in#L89)).
 
 Conditional management decision tables referenced by `management.sch` and `manure_allo.mnu` are defined in [**lum.dtl**](../decision-tables/lum.dtl/README.md).

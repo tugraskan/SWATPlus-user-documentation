@@ -3,14 +3,14 @@ description: "This file defines places of use (POUs), their points of diversion 
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L40), the file-open guard is `if (.not. i_exist .or. in_wallo%pou /= "null")`, which enters the open block whenever `in_wallo%pou` is not `"null"` even if the file is missing. In addition, the reader writes positions 2 and 5 of each POR record into the same `num` field, so position 5 is the receiving object number actually used ([`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L104-L105)). On dev, POD records read position 5 into `typ_num` instead.
+In [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_read.f90#L40), the file-open guard is `if (.not. i_exist .or. in_wallo%pou /= "null")`, which enters the open block whenever `in_wallo%pou` is not `"null"` even if the file is missing. In addition, the reader writes positions 2 and 5 of each POR record into the same `num` field, so position 5 is the receiving object number actually used ([`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_read.f90#L104-L105)). On dev, POD records read position 5 into `typ_num` instead.
 {% endhint %}
 
-This file defines places of use (POUs), their points of diversion (PODs), and their points of return (PORs). The default filename is `place_of_use.wro`, selected through `in_wallo%pou` in `file.cio` ([`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/input_file_module.f90#L145)). See the [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L39-L186) reader.
+This file defines places of use (POUs), their points of diversion (PODs), and their points of return (PORs). The default filename is `place_of_use.wro`, selected through `in_wallo%pou` in `file.cio` ([`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/input_file_module.f90#L145)). See the [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_read.f90#L39-L186) reader.
 
 # place_of_use.wro
 

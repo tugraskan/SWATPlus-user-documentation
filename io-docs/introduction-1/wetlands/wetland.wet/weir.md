@@ -1,7 +1,7 @@
 ---
-description: Extra example-file token; not read by SWAT+ dev (9ad57fee)
+description: Extra example-file token; not read by SWAT+ dev (5d5a7a53)
 ---
 
 # WEIR
 
-The shipped `wetland.wet` example includes an eighth token labeled `WEIR`. SWAT+ dev (9ad57fee) reads only the ID followed by `name`, `init`, `hyd`, `rel`, `sed`, and `nut`; this trailing token is ignored and does not select a record in `weir.res`.
+The shipped `wetland.wet` example includes an eighth token labeled `WEIR`. SWAT+ dev (5d5a7a53) reads only the ID followed by `name`, `init`, `hyd`, `rel`, `sed`, and `nut`; this trailing token is ignored and does not select a record in `weir.res`.

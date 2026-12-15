@@ -4,7 +4,7 @@ description: "Large-aggregate mass change/removal"
 
 # lag
 
-**Code references:** `wal_use_omd(iuse)%lag` and `wal_tr_omd(itrt)%lag`, the daily use and treatment record components ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L49); [use writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_use_output.f90#L19); [treatment writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_treat_output.f90#L19)).
+**Code references:** `wal_use_omd(iuse)%lag` and `wal_tr_omd(itrt)%lag`, the daily use and treatment record components ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L49); [use writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_use_output.f90#L19); [treatment writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_treat_output.f90#L19)).
 
 **Unit:** tons.
 
@@ -14,6 +14,6 @@ Large-aggregate mass change/removal. For water use, the diagnostic is outflow mi
 
 The use producer assigns its daily record; the treatment producer resets its daily record on entry. Repeated calls for the same object do not guarantee a sum across all calls. The output writers then accumulate and clear the resulting daily record.
 
-See the [water-use](water-use.md) and [water-treatment](water-treatment.md) row variants, CSV routing defects, and diagnostic limits. **Producer references:** [use difference](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_use.f90#L68); [treatment removal](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_treatment.f90#L79); [subtraction](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1368), [addition](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1339), [division](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1469).
+See the [water-use](water-use.md) and [water-treatment](water-treatment.md) row variants, CSV routing defects, and diagnostic limits. **Producer references:** [use difference](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_use.f90#L68); [treatment removal](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_treatment.f90#L79); [subtraction](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L1368), [addition](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L1339), [division](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L1469).
 
 [Back to the water-use schema](water-use.md) · [Back to the water-treatment schema](water-treatment.md).

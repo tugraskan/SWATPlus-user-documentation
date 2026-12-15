@@ -4,6 +4,6 @@ description: "Median (D50) particle size diameter of the channel bed sediment"
 
 # bed_d50
 
-**Code reference:** `ch_sed(ich)%bed_d50` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/channel_data_module.f90#L101)).
+**Code reference:** `ch_sed(ich)%bed_d50` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/channel_data_module.f90#L101)).
 
-Median (`D50`) particle size diameter of the channel bed sediment (`um`). [`ch_read_sed.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_sed.f90#L82-L83) replaces values `<= 1.0e-6` with `500.` and caps values above `10000.` at `10000.`. [`ch_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_initial.f90#L52-L82) converts `bed_d50` from micrometers to millimeters (`bed_d50 / 1000.`) to assign bed clay, silt, sand, and gravel fractions.
+Median (`D50`) particle size diameter of the channel bed sediment (`um`). [`ch_read_sed.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_sed.f90#L82-L83) replaces values `<= 1.0e-6` with `500.` and caps values above `10000.` at `10000.`. [`ch_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_initial.f90#L52-L82) converts `bed_d50` from micrometers to millimeters (`bed_d50 / 1000.`) to assign bed clay, silt, sand, and gravel fractions.

@@ -4,6 +4,6 @@ description: "Source object number of the POD (read but not used)"
 
 # typ\_num (POD)
 
-**Code reference:** `pou(ipou)%pod(ipod)%typ_num` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L18), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L95-L98)).
+**Code reference:** `pou(ipou)%pod(ipod)%typ_num` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L18), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_read.f90#L95-L98)).
 
-Position 5 of the POD record. The reader stores it, but no routine on dev uses this copy: withdrawals take the source object number from [typ_num](../point_of_diver.wro/typ_num.md) in `point_of_diver.wro` ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_withdraw.f90#L27)). Enter the same source object number for consistency.
+Position 5 of the POD record. The reader stores it, but no routine on dev uses this copy: withdrawals take the source object number from [typ_num](../point_of_diver.wro/typ_num.md) in `point_of_diver.wro` ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_withdraw.f90#L27)). Enter the same source object number for consistency.

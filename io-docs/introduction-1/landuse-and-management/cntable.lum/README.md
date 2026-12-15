@@ -4,7 +4,7 @@ description: This file lists typical Curve Number values for different land use 
 
 # cntable.lum
 
-This file defines Curve Number lookup classes read by [`cntbl_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cntbl_read.f90#L25-L47) and selected per HRU hydrologic soil group in [`cn2_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cn2_init.f90#L21-L32).
+This file defines Curve Number lookup classes read by [`cntbl_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cntbl_read.f90#L25-L47) and selected per HRU hydrologic soil group in [`cn2_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cn2_init.f90#L21-L32).
 
 The SCS curve number is a function of soil permeability, land use, and antecedent soil water conditions. Typical curve numbers for moisture condition II are listed for various land covers and soil types (SCS Engineering Division, 1986) and correspond to a 5% slope.
 

@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This optional file defines groups of cells; the daily groundwater–channel exchange of each group is written to `gwflow_gwsw_group_day.txt`. It does not change the simulation.
 
-SWAT+ looks for `sw_group.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2429-L2471) reader.
+SWAT+ looks for `sw_group.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2429-L2471) reader.
 
 # sw_group.gw
 
-The first two lines are a title and column headings. Then give one group per line: a label, the number of cells and the cell numbers, separated by spaces. A line holds at most 40 values, so a group can have at most 38 cells. Groups are numbered by line order. Do not leave blank lines between groups: the count skips them, but the groups are read line by line ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2440-L2465)).
+The first two lines are a title and column headings. Then give one group per line: a label, the number of cells and the cell numbers, separated by spaces. A line holds at most 40 values, so a group can have at most 38 cells. Groups are numbered by line order. Do not leave blank lines between groups: the count skips them, but the groups are read line by line ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2440-L2465)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

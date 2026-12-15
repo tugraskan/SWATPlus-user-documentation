@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This file supplies named sets of initial salt-ion concentrations in channel water.
 
-SWAT+ looks for `salt_channel.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`salt_cha_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_cha_read.f90#L27-L57) reader.
+SWAT+ looks for `salt_channel.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`salt_cha_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_cha_read.f90#L27-L57) reader.
 
 # salt\_channel.ini
 
-The first two lines contain a title and column headings ([`salt_cha_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_cha_read.f90#L28-L30)). Each following row contains the fields below, in this order.
+The first two lines contain a title and column headings ([`salt_cha_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_cha_read.f90#L28-L30)). Each following row contains the fields below, in this order.
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

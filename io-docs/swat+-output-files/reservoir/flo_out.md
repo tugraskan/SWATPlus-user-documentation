@@ -4,12 +4,12 @@ description: "Flow out of the reservoir"
 
 # flo_out
 
-**Code reference:** `res_out_d(j)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L34)).
+**Code reference:** `res_out_d(j)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L34)).
 
 Flow out of the reservoir.
 
 **Unit:** m3.
 
-Routed release water volume (capped at available storage plus precipitation; excluding evaporation, seepage, allocation withdrawals, and direct irrigation withdrawals). Monthly and yearly rows sum completed months, and average annual divides yearly outflow volumes by `time%yrs_prt`. Basin rows sum reservoir outflows. [Release cap and record](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_control.f90#L181-L255), [Individual periods](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reservoir_output.f90#L30-L85), [Basin aggregation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_reservoir_output.f90#L25-L98)
+Routed release water volume (capped at available storage plus precipitation; excluding evaporation, seepage, allocation withdrawals, and direct irrigation withdrawals). Monthly and yearly rows sum completed months, and average annual divides yearly outflow volumes by `time%yrs_prt`. Basin rows sum reservoir outflows. [Release cap and record](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_control.f90#L181-L255), [Individual periods](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reservoir_output.f90#L30-L85), [Basin aggregation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_reservoir_output.f90#L25-L98)
 
 [Back to the output table](README.md).

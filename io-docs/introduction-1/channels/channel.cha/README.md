@@ -2,7 +2,7 @@
 description: "This file links each channel to its initial-condition, hydrology, sediment, and nutrient parameter sets.
 
 {% hint style="info" %}
-[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cha.f90#L19-L41) reads and initializes `channel.cha` records when present, but the daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L307-L312) is commented out (`ch_rtday` has no callers). Active channel routing in SWAT+ dev (`9ad57fee`) uses `chandeg` via [`channel-lte.cha`](../channel-lte.cha/).
+[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cha.f90#L19-L41) reads and initializes `channel.cha` records when present, but the daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L307-L312) is commented out (`ch_rtday` has no callers). Active channel routing in SWAT+ dev (`5d5a7a53`) uses `chandeg` via [`channel-lte.cha`](../channel-lte.cha/).
 {% endhint %}"
 ---
 
@@ -13,7 +13,7 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 This file links each channel to its initial-condition, hydrology, sediment, and nutrient parameter sets.
 
 {% hint style="info" %}
-[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cha.f90#L19-L41) reads and initializes `channel.cha` records when present, but the daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L307-L312) is commented out (`ch_rtday` has no callers). Active channel routing in SWAT+ dev (`9ad57fee`) uses `chandeg` via [`channel-lte.cha`](../channel-lte.cha/).
+[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cha.f90#L19-L41) reads and initializes `channel.cha` records when present, but the daily `case ("chan")` dispatch in [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L307-L312) is commented out (`ch_rtday` has no callers). Active channel routing in SWAT+ dev (`5d5a7a53`) uses `chandeg` via [`channel-lte.cha`](../channel-lte.cha/).
 {% endhint %}
 
 # channel.cha

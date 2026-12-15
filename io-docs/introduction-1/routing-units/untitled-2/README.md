@@ -4,7 +4,7 @@ description: This file lists all elements that are part of a Routing Unit.
 
 # rout\_unit.ele
 
-This file defines individual Routing Unit elements, their object references, area fractions, and delivery-ratio settings, read by [`ru_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ru_read_elements.f90#L39-L89) (and optionally updated during HRU fraction changes in [`hru_fr_change.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_fr_change.f90#L35-L64)).
+This file defines individual Routing Unit elements, their object references, area fractions, and delivery-ratio settings, read by [`ru_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ru_read_elements.f90#L39-L89) (and optionally updated during HRU fraction changes in [`hru_fr_change.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_fr_change.f90#L35-L64)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

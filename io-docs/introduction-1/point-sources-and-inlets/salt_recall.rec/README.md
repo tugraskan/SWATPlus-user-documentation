@@ -3,14 +3,14 @@ description: "This file identifies the time-series files used for salt recall in
 ---
 
 {% hint style="warning" %}
-Although [`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read_salt.f90#L43-L242) implements this reader (looking for `salt_recall.rec` in the simulation working directory, not via `file.cio`) and [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L357) invokes [`recall_salt.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_salt.f90#L3-L118) when `cs_db%num_salts > 0`, **`recall_read_salt` is not called in SWAT+ dev (`9ad57fee`)**.
+Although [`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read_salt.f90#L43-L242) implements this reader (looking for `salt_recall.rec` in the simulation working directory, not via `file.cio`) and [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L357) invokes [`recall_salt.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_salt.f90#L3-L118) when `cs_db%num_salts > 0`, **`recall_read_salt` is not called in SWAT+ dev (`5d5a7a53`)**.
 {% endhint %}
 
 This file identifies the time-series files used for salt recall inputs.
 
 # salt\_recall.rec
 
-The first two lines contain a title and column headings. Each following row contains the fields below, in this order ([`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read_salt.f90#L109)).
+The first two lines contain a title and column headings. Each following row contains the fields below, in this order ([`recall_read_salt.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read_salt.f90#L109)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

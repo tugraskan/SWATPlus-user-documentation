@@ -4,11 +4,11 @@ description: "Phosphorus moving from the fresh organic pool (residue) to the lab
 
 # rsd_laborg_p
 
-**Code reference:** `hnb_d(j)%rsd_laborg_p` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_module.f90#L95-L96), [writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_output.f90#L73)).
+**Code reference:** `hnb_d(j)%rsd_laborg_p` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/output_landscape_module.f90#L95-L96), [writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_output.f90#L73)).
 
-**Printed header value:** `rsd_laborg_p` ([header](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_module.f90#L380)).
+**Printed header value:** `rsd_laborg_p` ([header](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/output_landscape_module.f90#L380)).
 
-This is the 13th of the 19 values of the nutrient-balance record. In `cswat = 0`, `rsd_decomp` adds `0.8 * decomp%p` to `hnb_d(j)%rsd_laborg_p`, and `nut_nminrl` immediately zeroes it before output; in `cswat = 2`, `cbn_rsd_transfer` zeroes this legacy diagnostic as well. The printed value is therefore always `0.000` in `9ad57fee`. [Surface-residue decomposition](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rsd_decomp.f90#L118-L127), [Legacy clear](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_nminrl.f90#L82-L88), [SWAT-C clear](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cbn_rsd_transfer.f90#L60-L66).
+This is the 13th of the 19 values of the nutrient-balance record. In `cswat = 0`, `rsd_decomp` adds `0.8 * decomp%p` to `hnb_d(j)%rsd_laborg_p`, and `nut_nminrl` immediately zeroes it before output; in `cswat = 2`, `cbn_rsd_transfer` zeroes this legacy diagnostic as well. The printed value is therefore always `0.000` in `5d5a7a53`. [Surface-residue decomposition](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rsd_decomp.f90#L118-L127), [Legacy clear](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_nminrl.f90#L82-L88), [SWAT-C clear](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cbn_rsd_transfer.f90#L60-L66).
 
 **Type:** real (declared `real`, format `f17.3`). **Unit:** kg P/ha (`_day`, `_mon`, `_yr`); kg P/ha/year (`_aa`, units line prints `kgha`).
 

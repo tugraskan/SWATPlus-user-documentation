@@ -4,9 +4,9 @@ description: Unit Hydrograph method
 
 # uhyd
 
-**Code reference:** `bsn_cc%uhyd` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L53), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_cc.f90#L24)).
+**Code reference:** `bsn_cc%uhyd` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_module.f90#L53), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_cc.f90#L24)).
 
-Selects the sub-daily unit hydrograph ordinate shape in [`unit_hyd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/unit_hyd.f90#L94-L107) (struct default `1`).
+Selects the sub-daily unit hydrograph ordinate shape in [`unit_hyd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/unit_hyd.f90#L94-L107) (struct default `1`).
 
 | Code | Option |
 | ---- | ------ |

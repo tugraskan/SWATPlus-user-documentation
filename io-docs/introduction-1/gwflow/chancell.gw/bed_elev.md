@@ -4,9 +4,9 @@ description: "Channel bed elevation in the cell, m"
 
 # bed_elev
 
-**Code reference:** `bed_elev` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_chan_read.f90#L27), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_chan_read.f90#L59)).
+**Code reference:** `bed_elev` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_chan_read.f90#L27), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_chan_read.f90#L59)).
 
-Elevation of the channel bed in this cell, in m. SWAT+ lowers it by `river_thresh` from [codes.gw](../codes.gw/river_thresh.md) and adds the channel depth to get the stage ([`gwflow_channel_exch.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_channel_exch.f90#L63-L89)):
+Elevation of the channel bed in this cell, in m. SWAT+ lowers it by `river_thresh` from [codes.gw](../codes.gw/river_thresh.md) and adds the channel depth to get the stage ([`gwflow_channel_exch.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_channel_exch.f90#L63-L89)):
 
 $$z_{b} = z_{\text{bed}} - d_{r}, \qquad H = z_{b} + D$$
 
@@ -35,4 +35,4 @@ The head difference $\Delta h$ is taken as:
 * $H - h$ when the head is between the bed and the stage: seepage;
 * $H - h$, which is negative, when the head is above the stage: discharge to the channel.
 
-The head exactly at $z_{b}$ or $H$ gives no exchange. Seepage is limited to the channel's inflow for the day (`ht1%flo`, before routing) and discharge to the water stored in the cell. The exchange is added to or taken from that inflow ([`gwflow_channel_exch.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_channel_exch.f90#L91-L109)). Before dev commit 14bb35b (including `aa4179fe`), it used the water stored in the channel (`ch_stor`) instead.
+The head exactly at $z_{b}$ or $H$ gives no exchange. Seepage is limited to the channel's inflow for the day (`ht1%flo`, before routing) and discharge to the water stored in the cell. The exchange is added to or taken from that inflow ([`gwflow_channel_exch.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_channel_exch.f90#L91-L109)). Before dev commit 14bb35b (including `aa4179fe`), it used the water stored in the channel (`ch_stor`) instead.

@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This file supplies named sets of initial salt concentrations and mineral percentages for aquifers.
 
-SWAT+ looks for `salt_aqu.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`salt_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_aqu_read.f90#L23-L66) reader.
+SWAT+ looks for `salt_aqu.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`salt_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_aqu_read.f90#L23-L66) reader.
 
 # salt\_aqu.ini
 
-The first **4 lines** contain a title and three header lines ([`salt_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_aqu_read.f90#L24-L30)). Each following row contains the fields below, in this order: `name`, `cs_db%num_salts` dissolved ion concentrations (`conc`), and `5` salt mineral percentages (`frac`).
+The first **4 lines** contain a title and three header lines ([`salt_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_aqu_read.f90#L24-L30)). Each following row contains the fields below, in this order: `name`, `cs_db%num_salts` dissolved ion concentrations (`conc`), and `5` salt mineral percentages (`frac`).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

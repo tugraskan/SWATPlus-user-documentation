@@ -4,7 +4,7 @@ description: This file defines the hydrological characteristics of the HRUs
 
 # hydrology.hyd
 
-Each record supplies hydrologic parameters for an HRU. After the title and header, [`hydrol_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrol_read.f90#L27-L48) reads the fields positionally. Older files may label the `pet_co` column `harg_pet`.
+Each record supplies hydrologic parameters for an HRU. After the title and header, [`hydrol_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrol_read.f90#L27-L48) reads the fields positionally. Older files may label the `pet_co` column `harg_pet`.
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

@@ -4,12 +4,12 @@ description: Sediment settling rate input (read but not used by the model)
 
 # sed\_stl
 
-**Code reference:** `res_sed(ires)%sed_stlr` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reservoir_data_module.f90#L104)).
+**Code reference:** `res_sed(ires)%sed_stlr` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reservoir_data_module.f90#L104)).
 
-Sediment settling rate input (`none`; historical table default: `1.0`; Fortran struct default: `0.`), read from `sediment.res` by [`res_read_sed.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_read_sed.f90#L55). Although [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L845) can adjust the stored field, active reservoir and wetland settling in [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_sediment.f90#L41) instead uses the settling factor computed in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_read.f90#L143):
+Sediment settling rate input (`none`; historical table default: `1.0`; Fortran struct default: `0.`), read from `sediment.res` by [`res_read_sed.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_read_sed.f90#L55). Although [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L845) can adjust the stored field, active reservoir and wetland settling in [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_sediment.f90#L41) instead uses the settling factor computed in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_read.f90#L143):
 
 $$c_{\text{stl}} = \exp(-0.184 \, d_{50})$$
 
 where $c_{\text{stl}}$ is the daily sediment settling factor (`sed_stlr_co`, dimensionless) and $d_{50}$ is [d50](d50.md) (µm).
 
-*(Note: In SWAT+ main (6f515368) and dev (9ad57fee), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).*

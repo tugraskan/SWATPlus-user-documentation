@@ -4,9 +4,9 @@ description: "Total LSU area, m²"
 
 # lsu_area
 
-**Code reference:** `lsu_area` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L157), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2235)).
+**Code reference:** `lsu_area` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L157), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2235)).
 
-Total area of the LSU, in m². The intersection area is divided by it to get the fraction of the LSU's recharge and ET given to the cell ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2242)):
+Total area of the LSU, in m². The intersection area is divided by it to get the fraction of the LSU's recharge and ET given to the cell ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2242)):
 
 $$f = \frac{A_{\text{poly}}}{A_{\text{LSU}}}$$
 

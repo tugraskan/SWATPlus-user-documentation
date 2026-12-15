@@ -3,16 +3,16 @@ description: "This file groups irrigation HRUs and assigns their irrigation-dema
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_hru_irr_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_hru_irr_read.f90#L28-L50), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records.
+In [`water_hru_irr_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_hru_irr_read.f90#L28-L50), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records.
 {% endhint %}
 
 This file groups irrigation HRUs and assigns their irrigation-demand decision tables.
 
-SWAT+ looks for `water_hru_irr.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_hru_irr_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_hru_irr_read.f90#L29) reader.
+SWAT+ looks for `water_hru_irr.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_hru_irr_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_hru_irr_read.f90#L29) reader.
 
 # water_hru_irr.wal
 

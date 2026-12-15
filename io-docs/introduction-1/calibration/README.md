@@ -4,7 +4,7 @@ description: Input files for hard calibration, soft calibration, and conditional
 
 # Calibration
 
-SWAT+ supports **hard calibration** (direct parameter adjustments applied before simulation), **soft calibration** (heuristic annual water-balance, sediment, and plant-growth matching), and **conditional scenario updates** (daily decision-table triggers). Hard and soft calibration files are referenced in the `chg` group of `file.cio` ([`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/readcio_read.f90#L78)) and read by [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L14-L35).
+SWAT+ supports **hard calibration** (direct parameter adjustments applied before simulation), **soft calibration** (heuristic annual water-balance, sediment, and plant-growth matching), and **conditional scenario updates** (daily decision-table triggers). Hard and soft calibration files are referenced in the `chg` group of `file.cio` ([`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/readcio_read.f90#L78)) and read by [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cal.f90#L14-L35).
 
 ## Hard Calibration
 
@@ -48,7 +48,7 @@ SWAT+ supports **hard calibration** (direct parameter adjustments applied before
 
 ## Conditional Scenario Updates
 
-`scen_dtl.upd` is read directly from the simulation working directory by [`cal_cond_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_cond_read.f90#L43-L62) rather than through `file.cio`.
+`scen_dtl.upd` is read directly from the simulation working directory by [`cal_cond_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_cond_read.f90#L43-L62) rather than through `file.cio`.
 
 {% content-ref url="scen_dtl.upd/README.md" %}
 [scen_dtl.upd](scen_dtl.upd/README.md)

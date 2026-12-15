@@ -4,11 +4,11 @@ description: Oxygen production rate per unit of algal photosynthesis
 
 # alg\_o2\_prod
 
-**Code reference:** `ch_nut(ich)%ai3` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/channel_data_module.f90#L141)).
+**Code reference:** `ch_nut(ich)%ai3` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/channel_data_module.f90#L141)).
 
-Mass of oxygen produced per unit mass of algal photosynthesis (`mg O2/mg alg`, default `1.60`, range `1.40–1.80`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_nut.f90#L67), values `<= 0.` are replaced with `1.60`.
+Mass of oxygen produced per unit mass of algal photosynthesis (`mg O2/mg alg`, default `1.60`, range `1.40–1.80`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_nut.f90#L67), values `<= 0.` are replaced with `1.60`.
 
-In [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L281), `ai3` enters the algal oxygen mass-rate term:
+In [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L281), `ai3` enters the algal oxygen mass-rate term:
 
 $$M_{\text{alg,O2}} = \alpha_4\,M_{\text{alg,2}} + \alpha_3\,M_{\text{alg,1}}$$
 
@@ -19,4 +19,4 @@ where:
 - $\alpha_3$ is `alg_o2_prod` (`mg O2/mg alg`), and
 - $M_{\text{alg,1}}$ is the algal growth biomass term (`alg_m1`).
 
-However, from source reading at `9ad57fee`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L287-L289) omits `alg_m_o2` from the dissolved oxygen source/sink term `factm`, so `alg_o2_prod` does not affect simulated dissolved oxygen.
+However, from source reading at `5d5a7a53`, [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L287-L289) omits `alg_m_o2` from the dissolved oxygen source/sink term `factm`, so `alg_o2_prod` does not affect simulated dissolved oxygen.

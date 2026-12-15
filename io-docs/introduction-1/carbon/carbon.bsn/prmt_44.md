@@ -4,9 +4,9 @@ description: "Ratio of soluble carbon concentration in runoff and lateral flow t
 
 # prmt\_44
 
-**Code reference:** `cb_wtr_coef%prmt_44` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_module.f90#L147), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L73), [calibration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L483-L484)).
+**Code reference:** `cb_wtr_coef%prmt_44` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_module.f90#L147), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L73), [calibration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L483-L484)).
 
-Splits the microbial carbon lost from soil layer 1 (see [prmt\_21](prmt_21.md)) between percolation and the horizontal flows ([`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_orgnc2.f90#L130-L136)):
+Splits the microbial carbon lost from soil layer 1 (see [prmt\_21](prmt_21.md)) between percolation and the horizontal flows ([`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_orgnc2.f90#L130-L136)):
 
 $$
 c_{perc} = \frac{C_{loss}}{Q_{perc} + r \, (Q_{surf} + Q_{lat})}, \qquad c_{surf} = r \, c_{perc}

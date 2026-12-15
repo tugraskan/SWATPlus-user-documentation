@@ -4,9 +4,9 @@ description: "Receiving soil-layer index"
 
 # lyr
 
-**Code reference:** `satbuff_db(ibuff)%lyr` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_module.f90#L104)).
+**Code reference:** `satbuff_db(ibuff)%lyr` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_module.f90#L104)).
 
-Used directly as the receiving HRU's soil-layer index for tile water and nitrate ([`rls_routetile.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rls_routetile.f90#L31-L33)). Select a layer that exists in the receiving HRU; the inspected routing routine does not implement a separate surface branch for zero. The subsurface portion of the incoming flow is added to layer $l$ as:
+Used directly as the receiving HRU's soil-layer index for tile water and nitrate ([`rls_routetile.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rls_routetile.f90#L31-L33)). Select a layer that exists in the receiving HRU; the inspected routing routine does not implement a separate surface branch for zero. The subsurface portion of the incoming flow is added to layer $l$ as:
 
 $$SW_l \leftarrow SW_l + Q_{\text{buf}}(1 - f_{\text{surf}}), \qquad \text{NO}_{3,l} \leftarrow \text{NO}_{3,l} + N_{\text{buf}}(1 - f_{\text{surf}})$$
 

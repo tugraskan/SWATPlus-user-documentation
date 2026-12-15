@@ -4,7 +4,7 @@ description: "Configured cell GIS identifier"
 
 # gis_id
 
-**Code reference:** `cell_gis_id(i)` ([cell writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L1192)).
+**Code reference:** `cell_gis_id(i)` ([cell writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L1192)).
 
 The writer sets local `gis_id = cell_gis_id(i)`, then prints it. This identifier can differ from the cell index in `unit`.
 

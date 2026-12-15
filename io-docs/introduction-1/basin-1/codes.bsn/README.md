@@ -4,14 +4,14 @@ description: This file contains control codes for the simulation of basin-level 
 
 # codes.bsn
 
-Control codes for basin-wide simulation options, read sequentially into `bsn_cc` by [`basin_read_cc.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_cc.f90#L16-L28).
+Control codes for basin-wide simulation options, read sequentially into `bsn_cc` by [`basin_read_cc.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_cc.f90#L16-L28).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [pet\_file](pet_file.md) | Currently not used | string |  |  |  |
 | [wq\_file](wq_file.md) | Currently not used | string |  |  |  |
 | [pet](pet.md) | Potential Evapotranspiration (PET) method (0 = Priestley-Taylor, 1 = Penman-Monteith, 2 = Hargreaves, 3 = read `pet.cli`) | integer |  |  |  |
-| [event](event.md) | Extra input columns: 0 = off; any other value = the last column of plants.plt is read as the plant class, and soil\_plant.ini is read with a cs column | integer |  |  |  |
+| [event](event.md) | NAM input variants: 0 = off; any other value = plants.plt also accepts the older 55-column NAM layout, and soil\_plant.ini is read with a cs column | integer |  |  |  |
 | [crack](crack.md) | Crack flow | integer |  |  |  |
 | [swift\_out](swift_out.md) | Writing of input file for SWIFT | integer |  |  |  |
 | [sed\_det](sed_det.md) | Peak runoff rate method | integer |  |  |  |
@@ -20,7 +20,7 @@ Control codes for basin-wide simulation options, read sequentially into `bsn_cc`
 | [wq\_cha](wq_cha.md) | Currently not used | integer |  |  |  |
 | [nostress](nostress.md) | Turning off of plant stress | integer |  |  |  |
 | [cn](cn.md) | Currently not used | integer |  |  |  |
-| [c\_fact](c_fact.md) | Legacy C-factor method selector (not used in SWAT+ dev 9ad57fee) | integer |  |  |  |
+| [c\_fact](c_fact.md) | Legacy C-factor method selector (not used in SWAT+ dev 5d5a7a53) | integer |  |  |  |
 | [carbon](carbon.md) | Carbon routine (0 = static, 1 = C-FARM reserved/not implemented, 2 = Century/SWAT-C) | integer |  |  |  |
 | [lapse](lapse.md) | Precipitation and temperature lapse rate control | integer |  |  |  |
 | [uhyd](uhyd.md) | Unit Hydrograph method | integer |  |  |  |

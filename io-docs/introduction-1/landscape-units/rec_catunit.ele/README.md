@@ -3,11 +3,11 @@ description: "This file identifies the objects included in point-source catalogi
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`9ad57fee`), [`rec_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rec_read_elements.f90#L133-L180) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L31)) reads `rec_catunit.ele` into `pcu_elem`. Only `obtypno` and `ru_frac` are copied into `pcu_cal` (`#L175-L176`), which is never read in simulation calculations; all other attributes have `reads=none`.
+In SWAT+ dev (`5d5a7a53`), [`rec_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rec_read_elements.f90#L133-L180) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cal.f90#L31)) reads `rec_catunit.ele` into `pcu_elem`. Only `obtypno` and `ru_frac` are copied into `pcu_cal` (`#L175-L176`), which is never read in simulation calculations; all other attributes have `reads=none`.
 {% endhint %}
 
 This file identifies the objects included in point-source cataloging units and their area fractions.

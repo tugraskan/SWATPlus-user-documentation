@@ -2,4 +2,4 @@
 
 Calendar year of the observation. Supply dates in chronological order. SWAT+ uses the year to align the record and advance the storage index.
 
-See [cli_smeas.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_smeas.f90#L111-L123).
+See [cli_smeas.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_smeas.f90#L111-L123).

@@ -4,7 +4,7 @@ description: "Sediment mass eroded from SWAT-DEG channel banks."
 
 # bank_ero
 
-**Code reference:** `ch_sed_bud(ich)%bank_ero` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L68); [calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L212-L248); [assignment](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L388)).
+**Code reference:** `ch_sed_bud(ich)%bank_ero` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L68); [calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L212-L248); [assignment](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_control3.f90#L388)).
 
 Sediment mass eroded from channel banks (`bank_ero%sed`) and added to `ht1` when channel inflow exceeds `1.e-6` m³. The daily routine fixes `cov = 1.0` and `w_yr = 0.02`:
 
@@ -16,6 +16,6 @@ where $E_{\text{bank,t}}$ (`tons`) is bank erosion mass (`bank_ero`), $E_{\text{
 
 **Unit:** tons (`tons/yr` in `_aa`).
 
-Monthly and yearly rows sum daily values (omitting any final partial month); average-annual rows divide the accumulated yearly total by `time%yrs_prt` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L746-L816)).
+Monthly and yearly rows sum daily values (omitting any final partial month); average-annual rows divide the accumulated yearly total by `time%yrs_prt` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L748-L818)).
 
 [Back to the channel nutrient and sediment budget schema](channel-nutrient-sediment-budget.md).

@@ -4,6 +4,6 @@ description: "Number of decision tables"
 
 # mdtbl
 
-**Code reference:** `mdtbl` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/dtbl_res_read.f90#L20)).
+**Code reference:** `mdtbl` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/dtbl_res_read.f90#L20)).
 
-Number of table blocks in this file, entered as the first token of line 2. Exactly this many blocks are expected. Use 0 for a file containing no tables. [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/dtbl_res_read.f90#L39-L45)
+Number of table blocks in this file, entered as the first token of line 2. Exactly this many blocks are expected. Use 0 for a file containing no tables. [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/dtbl_res_read.f90#L39-L45)

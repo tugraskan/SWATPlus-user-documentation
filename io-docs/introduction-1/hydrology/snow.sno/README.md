@@ -4,7 +4,7 @@ description: This file controls the simulation of snowfall and snowmelt processe
 
 # snow.sno
 
-Each record supplies snow accumulation and melt parameters for an HRU. After the title and header, [`snowdb_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/snowdb_read.f90#L28-L49) reads each record in the order below.
+Each record supplies snow accumulation and melt parameters for an HRU. After the title and header, [`snowdb_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/snowdb_read.f90#L28-L49) reads each record in the order below.
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

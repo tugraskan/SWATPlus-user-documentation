@@ -4,7 +4,7 @@ description: "Road-salt application"
 
 # road_cl
 
-**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%road` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_module.f90#L24)).
+**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%road` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_module.f90#L24)).
 
 In this output table, `road_cl` is one of the fields described as: Road-salt application.
 

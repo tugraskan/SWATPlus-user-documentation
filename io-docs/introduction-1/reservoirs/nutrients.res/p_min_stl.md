@@ -4,9 +4,9 @@ description: Minimum phosphorus concentration for settling
 
 # p\_min\_stl
 
-**Code reference:** `res_nut(ires)%conc_pmin` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reservoir_data_module.f90#L122)).
+**Code reference:** `res_nut(ires)%conc_pmin` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reservoir_data_module.f90#L122)).
 
-Minimum phosphorus concentration (`ppm`, i.e., `mg/L`; default: `0.01`) below which particulate phosphorus and soluble phosphorus settling ceases. In [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_nutrient.f90#L71-L89), SWAT+ first computes water-body concentrations:
+Minimum phosphorus concentration (`ppm`, i.e., `mg/L`; default: `0.01`) below which particulate phosphorus and soluble phosphorus settling ceases. In [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_nutrient.f90#L71-L89), SWAT+ first computes water-body concentrations:
 
 $$C = \frac{1000 \, M}{V}$$
 

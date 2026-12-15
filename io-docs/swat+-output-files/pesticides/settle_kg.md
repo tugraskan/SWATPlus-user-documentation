@@ -4,9 +4,9 @@ description: "Sorbed pesticide mass settling from the water column to benthic se
 
 # settle_kg
 
-**Code reference:** `chpst_d(j)%pest(ipest)%settle` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_pesticide_module.f90#L17); [channel settling](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L153-L160); [reservoir settling](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L100-L109)).
+**Code reference:** `chpst_d(j)%pest(ipest)%settle` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_pesticide_module.f90#L17); [channel settling](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpest.f90#L153-L160); [reservoir settling](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L100-L109)).
 
-Sorbed pesticide mass transferred from water to the benthic sediment layer by particle settling. In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L153-L160), channel settling scales by `tday` and caps at sorbed water mass `frsrb * chpstmass`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L100-L109), reservoir settling uses a full day and caps at total remaining water mass `tpest1`:
+Sorbed pesticide mass transferred from water to the benthic sediment layer by particle settling. In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpest.f90#L153-L160), channel settling scales by `tday` and caps at sorbed water mass `frsrb * chpstmass`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L100-L109), reservoir settling uses a full day and caps at total remaining water mass `tpest1`:
 
 $$
 M_{\text{settle,ch}} = \min\!\left(f_{\text{srb}}\,M_w,\;v_{\text{set}}\,f_{\text{srb}}\,M_w\,\frac{t_{\text{day}}}{d}\right), \qquad M_{\text{settle,res}} = \min\!\left(M_w,\;v_{\text{set}}\,f_{p1}\,M_w\,\frac{1}{d}\right)

@@ -4,9 +4,9 @@ description: Channel Manning's n value
 
 # mann
 
-**Code reference:** `sd_chd(idb)%chn` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L25)).
+**Code reference:** `sd_chd(idb)%chn` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L25)).
 
-During initialization ([`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_hydsed_init.f90#L81-L82)), SWAT+ enforces a floor of `0.01` (`if (chn < 0.01) chn = 0.01`) before building the channel rating curve in [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_rating_curve.f90#L53-L54). The table below lists values of Manning’s roughness coefficient for channel flow (Chow, 1959).
+During initialization ([`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_hydsed_init.f90#L81-L82)), SWAT+ enforces a floor of `0.01` (`if (chn < 0.01) chn = 0.01`) before building the channel rating curve in [`sd_rating_curve.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_rating_curve.f90#L53-L54). The table below lists values of Manning’s roughness coefficient for channel flow (Chow, 1959).
 
 | Characteristics of Channel | Minimum | Normal | Maximum |
 | --- | --- | --- | --- |

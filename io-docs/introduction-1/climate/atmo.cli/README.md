@@ -23,7 +23,7 @@ Below, there will be 5 lines for each station included in the atmospheric deposi
 3. Dry deposition of ammonium nitrogen
 4. Dry deposition of nitrate nitrogen
 
-Each record contains one value in average annual mode and [num_aa](num_aa.md) values in monthly or yearly mode. The four rows are read in the order shown, including any zero values. See [cli_read_atmodep.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_read_atmodep.f90#L69-L119).
+Each record contains one value in average annual mode and [num_aa](num_aa.md) values in monthly or yearly mode. The four rows are read in the order shown, including any zero values. See [cli_read_atmodep.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_read_atmodep.f90#L69-L119).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --- | --- | --- | --- | --- | --- |

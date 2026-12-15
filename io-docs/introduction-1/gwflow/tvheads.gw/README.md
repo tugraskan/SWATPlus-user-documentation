@@ -8,13 +8,13 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This optional file gives one head per simulation year for selected cells, intended as time-varying boundary heads.
 
-SWAT+ looks for `tvheads.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L1445-L1472) reader.
+SWAT+ looks for `tvheads.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L1445-L1472) reader.
 
-The values are read but never used: boundary cells keep their initial head for the whole run ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_lateral.f90#L161-L163)). This is listed in `MODEL_ISSUES.md`.
+The values are read but never used: boundary cells keep their initial head for the whole run ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_lateral.f90#L161-L163)). This is listed in `MODEL_ISSUES.md`.
 
 # tvheads.gw
 
-The first two lines are a title and column headings. Then give one line per cell: the cell number and one head per simulation year ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L1464-L1471)).
+The first two lines are a title and column headings. Then give one line per cell: the cell number and one head per simulation year ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L1464-L1471)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

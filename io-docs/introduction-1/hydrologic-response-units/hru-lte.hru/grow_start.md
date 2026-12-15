@@ -6,8 +6,8 @@ description: >-
 
 # grow\_start
 
-**Code reference:** `hlt_db(i)%igrow1` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_module.f90#L37)).
+**Code reference:** `hlt_db(i)%igrow1` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_module.f90#L37)).
 
-Name of a decision table in [**lum.dtl**](../../decision-tables/lum.dtl/) that SWAT+ evaluates each day while no crop is growing ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L186-L192)). For non-tropical HRUs it is the start of the growing season (for example `pl_grow_sum`); for tropical HRUs, the start of the monsoon initialization period. SWAT+ writes a warning if the name is not found ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L167-L175)).
+Name of a decision table in [**lum.dtl**](../../decision-tables/lum.dtl/) that SWAT+ evaluates each day while no crop is growing ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L186-L192)). For non-tropical HRUs it is the start of the growing season (for example `pl_grow_sum`); for tropical HRUs, the start of the monsoon initialization period. SWAT+ writes a warning if the name is not found ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L167-L175)).
 
-SWAT+ dev (`9ad57fee`) also sums the HRU-lte potential heat units between the two entries' positions in `lum.dtl`, treating those positions as days of the year ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L188-L233)). Reordering the decision tables can therefore change the heat units.
+SWAT+ dev (`5d5a7a53`) also sums the HRU-lte potential heat units between the two entries' positions in `lum.dtl`, treating those positions as days of the year ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L188-L233)). Reordering the decision tables can therefore change the heat units.

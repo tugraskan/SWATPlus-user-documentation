@@ -4,9 +4,9 @@ description: Above-ground biomass threshold used in year-end mortality
 
 # bm\_tree\_max
 
-**Code reference:** `pldb(ic)%bmx_peren` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L78)).
+**Code reference:** `pldb(ic)%bmx_peren` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L78)).
 
-Above-ground biomass threshold for year-end mortality. It is entered in metric tons/ha and applies to every plant, not only trees ([`pl_grow.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_grow.f90#L57)). The mass moved to residue is ([`pl_mortality.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_mortality.f90#L24-L31)):
+Above-ground biomass threshold for year-end mortality. It is entered in metric tons/ha and applies to every plant, not only trees ([`pl_grow.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_grow.f90#L57)). The mass moved to residue is ([`pl_mortality.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_mortality.f90#L24-L31)):
 
 $$D = (1 + d)\,(B - 1000\,M)$$
 

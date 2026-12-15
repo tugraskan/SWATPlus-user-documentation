@@ -4,9 +4,9 @@ description: "Selects the soil water factor equation for decomposition"
 
 # watf
 
-**Code reference:** `org_con%watf` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_module.f90#L118), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L76)).
+**Code reference:** `org_con%watf` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_module.f90#L118), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L76)).
 
-Selects the soil water factor $f_W$ used for decomposition in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cbn_zhang2.f90#L341-L368):
+Selects the soil water factor $f_W$ used for decomposition in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cbn_zhang2.f90#L341-L368):
 
 | Value | Factor |
 | ----- | ------ |

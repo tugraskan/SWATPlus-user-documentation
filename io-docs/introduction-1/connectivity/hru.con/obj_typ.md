@@ -4,9 +4,9 @@ description: Type of the receiving object
 
 # obj\_typ
 
-**Code reference:** `ob(i)%obtyp_out(isp)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L371)).
+**Code reference:** `ob(i)%obtyp_out(isp)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L371)).
 
-The table below lists the spatial objects that can be receiving objects and their respective character codes for specifying the type of receiving object. Recall objects cannot be receiving objects. The codes are matched in [`hyd_connect.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hyd_connect.f90#L218-L279).
+The table below lists the spatial objects that can be receiving objects and their respective character codes for specifying the type of receiving object. Recall objects cannot be receiving objects. The codes are matched in [`hyd_connect.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hyd_connect.f90#L218-L279).
 
 | Spatial object                 | Code |
 | ------------------------------ | ---- |

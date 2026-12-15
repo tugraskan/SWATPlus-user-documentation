@@ -6,9 +6,9 @@ description: >-
 
 # bf\_max
 
-**Code reference:** `aqudb(i)%bf_max` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L15)).
+**Code reference:** `aqudb(i)%bf_max` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aquifer_module.f90#L15)).
 
-Daily groundwater flow (mm) needed for every channel linked to an aquifer to receive groundwater flow. [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L282-L288) calculates the contributing channel length as follows:
+Daily groundwater flow (mm) needed for every channel linked to an aquifer to receive groundwater flow. [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L282-L288) calculates the contributing channel length as follows:
 
 $$
 L_{\text{contrib}} = L_{\text{tot}} \times \frac{Q_{gw}}{\text{bf}_{\max}}

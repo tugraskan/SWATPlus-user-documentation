@@ -4,12 +4,12 @@ description: "Porosity value for the soil, scaled by the soil layer thickness wh
 
 # por
 
-**Code reference:** `soil_lte(k)%por` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_data_module.f90#L8)).
+**Code reference:** `soil_lte(k)%por` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_data_module.f90#L8)).
 
-Total porosity of the soil (`mm/mm`, fraction; Fortran struct default: `0.`). During HRU-LTE initialization in [`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L259), SWAT+ scales it by the HRU-LTE soil profile depth $D_{\text{soil}}$ (mm):
+Total porosity of the soil (`mm/mm`, fraction; Fortran struct default: `0.`). During HRU-LTE initialization in [`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L259), SWAT+ scales it by the HRU-LTE soil profile depth $D_{\text{soil}}$ (mm):
 
 $$\text{UL}_{\text{mm}} = \text{por} \cdot D_{\text{soil}}$$
 
 where $\text{UL}_{\text{mm}}$ is total pore-water capacity (mm), $\text{por}$ is `por` (`mm/mm`, fraction), and $D_{\text{soil}}$ is the HRU-LTE soil profile depth (mm).
 
-The resulting total pore-water capacity $\text{UL}_{\text{mm}}$ (mm) sets saturation storage ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L265)), percolation travel time ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L263)), and the saturation fraction in [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L231) and [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L299).
+The resulting total pore-water capacity $\text{UL}_{\text{mm}}$ (mm) sets saturation storage ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L265)), percolation travel time ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L263)), and the saturation fraction in [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L231) and [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L299).

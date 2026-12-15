@@ -4,10 +4,10 @@ description: "Soluble-phosphorus concentration"
 
 # solp
 
-**Code reference:** `osrc_om(iom_osrc)%solp` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L39), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/om_osrc_read.f90#L43)).
+**Code reference:** `osrc_om(iom_osrc)%solp` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L39), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/om_osrc_read.f90#L43)).
 
-Soluble-phosphorus concentration (`ppm`, equivalent to `mg/L` or `g/m^3`; Fortran struct default: `0.`). Converted to `kg P` in [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L1248):
+Soluble-phosphorus concentration (`ppm`, equivalent to `mg/L` or `g/m^3`; Fortran struct default: `0.`). Converted to `kg P` in [`hydrograph_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L1248):
 
 $$M = \frac{C \cdot Q_{\text{out}}}{1000}$$
 
-where $C$ is `solp` (`ppm`), $Q_{\text{out}}$ is `outflo_om%flo` (`m^3`), and $M$ is the converted mass (`kg P`). On SWAT+ dev the withdrawal copies the record `osrc_om(j)`, sets its volume, and then converts this concentration to mass ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_withdraw.f90#L53-L57)). Here `j` is the outside-source object number from [point_of_diver.wro](../point_of_diver.wro/README.md), so the record used is the one at that position in this file, not necessarily the one named for the source in [outside_src.wal](../outside_src.wal/README.md). (SWAT+ main reset the record before converting, so this value was not used.)
+where $C$ is `solp` (`ppm`), $Q_{\text{out}}$ is `outflo_om%flo` (`m^3`), and $M$ is the converted mass (`kg P`). On SWAT+ dev the withdrawal copies the record `osrc_om(j)`, sets its volume, and then converts this concentration to mass ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_withdraw.f90#L53-L57)). Here `j` is the outside-source object number from [point_of_diver.wro](../point_of_diver.wro/README.md), so the record used is the one at that position in this file, not necessarily the one named for the source in [outside_src.wal](../outside_src.wal/README.md). (SWAT+ main reset the record before converting, so this value was not used.)

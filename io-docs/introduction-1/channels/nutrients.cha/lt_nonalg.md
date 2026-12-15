@@ -4,11 +4,11 @@ description: Non-algal portion of the light extinction coefficient
 
 # lt\_nonalg
 
-**Code reference:** `ch_nut(ich)%lambda0` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/channel_data_module.f90#L152)).
+**Code reference:** `ch_nut(ich)%lambda0` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/channel_data_module.f90#L152)).
 
-Non-algal portion of the light extinction coefficient (`1/m`, default `1.0`, range `0.0–10.0`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_nut.f90#L77), any value `<= 0.` is replaced with `1.0`.
+Non-algal portion of the light extinction coefficient (`1/m`, default `1.0`, range `0.0–10.0`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_nut.f90#L77), any value `<= 0.` is replaced with `1.0`.
 
-In [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L171-L178), the light extinction coefficient $\lambda$ is computed as:
+In [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L171-L178), the light extinction coefficient $\lambda$ is computed as:
 
 $$\lambda = \lambda_0 + \lambda_1\,\alpha_0\,\text{algae} + \lambda_2\,(\alpha_0\,\text{algae})^{2/3}$$
 
@@ -20,7 +20,7 @@ where:
 - $\alpha_0$ is `chla_alg` (`ug chla/mg alg`), and
 - $\text{algae}$ is the algal biomass concentration (`mg alg/L`).
 
-Because [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L178) enforces `if (lambda > lambda0) lambda = lambda0` and [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_nut.f90#L78-L79) keeps `lambda1` and `lambda2` positive, $\lambda$ collapses to $\lambda_0$ before evaluating light attenuation ([`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L195)).
+Because [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L178) enforces `if (lambda > lambda0) lambda = lambda0` and [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_nut.f90#L78-L79) keeps `lambda1` and `lambda2` positive, $\lambda$ collapses to $\lambda_0$ before evaluating light attenuation ([`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L195)).
 
 #### Relevant chapter in the Theoretical Documentation:
 

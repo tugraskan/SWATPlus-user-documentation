@@ -6,7 +6,7 @@ description: "Magnesium rainfall salt diagnostic"
 
 **Printed heading:** `irwo_mg`, position 97 in the fixed 159-entry header. The mappings below apply to the eight-ion case in the order sulfate, calcium, magnesium, sodium, potassium, chloride, carbonate, bicarbonate. The writer uses `cs_db%num_salts` values per group; for another count, reconstruct the row from the WRITE list.
 
-**Actual value:** `hsaltb_d(j)%salt(3)%rain` ([daily writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_salt_output.f90#L48); [record declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_module.f90#L7)). Magnesium rainfall salt diagnostic.
+**Actual value:** `hsaltb_d(j)%salt(3)%rain` ([daily writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_salt_output.f90#L48); [record declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_module.f90#L7)). Magnesium rainfall salt diagnostic.
 
 **Unit:** kg/ha.
 
@@ -14,11 +14,11 @@ description: "Magnesium rainfall salt diagnostic"
 
 **Calculation**
 
-The wet deposition mass added to the top soil layer is `0.01 × concentration × precipitation`. The conversion uses concentration in mg/L and precipitation in mm to give kg/ha. The HRU uses its weather station’s deposition series and the current monthly, yearly, or average-annual concentration. Monthly and yearly inputs require a valid series index. The producer runs when salt deposition is enabled and replaces the daily diagnostic. [Deposition calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_rain.f90#L30) · [Salt deposition reader](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_read_atmodep_salt.f90#L28) · [Caller](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_control.f90#L565)
+The wet deposition mass added to the top soil layer is `0.01 × concentration × precipitation`. The conversion uses concentration in mg/L and precipitation in mm to give kg/ha. The HRU uses its weather station’s deposition series and the current monthly, yearly, or average-annual concentration. Monthly and yearly inputs require a valid series index. The producer runs when salt deposition is enabled and replaces the daily diagnostic. [Deposition calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_rain.f90#L30) · [Salt deposition reader](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_read_atmodep_salt.f90#L28) · [Caller](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_control.f90#L565)
 
 Monthly and yearly values sum the daily diagnostic. Average annual divides the accumulated yearly diagnostic by configured `time%nbyr`, giving the annual amount convention kg/ha/yr. The denominator is the configured simulation-year count, not a count of years contributing output; skipped or partial periods require care.
 
-The corresponding period members are `hsaltb_m(j)%salt(3)%rain`, `hsaltb_y(j)%salt(3)%rain`, and `hsaltb_a(j)%salt(3)%rain` ([monthly/yearly transfer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_salt_output.f90#L95); [yearly/AA transfer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_salt_output.f90#L191); [AA division](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_salt_output.f90#L288)).
+The corresponding period members are `hsaltb_m(j)%salt(3)%rain`, `hsaltb_y(j)%salt(3)%rain`, and `hsaltb_a(j)%salt(3)%rain` ([monthly/yearly transfer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_salt_output.f90#L95); [yearly/AA transfer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_salt_output.f90#L191); [AA division](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_salt_output.f90#L288)).
 
 See the [complete schema and period limitations](README.md#actual-data-layout). This page identifies the stored diagnostic and writer aggregation; it does not independently validate every upstream transport or application calculation.
 

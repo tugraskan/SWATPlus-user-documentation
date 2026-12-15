@@ -4,9 +4,9 @@ description: Light extinction coefficient
 
 # ext\_co
 
-**Code reference:** `pldb(ic)%ext_coef` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L79)).
+**Code reference:** `pldb(ic)%ext_coef` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L79)).
 
-**Current use:** values below `1e-6` are replaced by 0.65 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L21)). Intercepted photosynthetically active radiation is calculated in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_community.f90#L134) as:
+**Current use:** values below `1e-6` are replaced by 0.65 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plantparm_init.f90#L21)). Intercepted photosynthetically active radiation is calculated in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_community.f90#L134) as:
 
 $$\text{PAR}_{\text{int}} = 0.5\,H_{\text{day}}\left(1 - \exp\!\big(-k_{l}\,(\text{LAI} + 0.05)\big)\right)$$
 

@@ -4,11 +4,11 @@ description: Groundwater revap coefficient
 
 # revap
 
-**Code reference:** `aqudb(i)%revap_co` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L17)).
+**Code reference:** `aqudb(i)%revap_co` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aquifer_module.f90#L17)).
 
 Water can move from the aquifer into the overlying unsaturated zone. This happens when capillary-fringe water evaporates and is replaced from below, or when deep-rooted plants take up water directly from the aquifer. The process matters most where the saturated zone is shallow or deep-rooted plants are present.
 
-When the water table is shallower than [revap\_min](revap_min.md), [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L130-L135) calculates revap as:
+When the water table is shallower than [revap\_min](revap_min.md), [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L130-L135) calculates revap as:
 
 $$
 E_{\text{revap}} = \min\left(\text{PET} \times \beta_{\text{rev}},\; S\right)

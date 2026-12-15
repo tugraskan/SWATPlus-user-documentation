@@ -4,9 +4,9 @@ description: Curve Number class name
 
 # name (cntable.lum)
 
-**Code reference:** `cn(icno)%name` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/landuse_data_module.f90#L39), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cntbl_read.f90#L45)).
+**Code reference:** `cn(icno)%name` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/landuse_data_module.f90#L39), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cntbl_read.f90#L45)).
 
-Character string (`len=40`, default `""`) identifying the Curve Number class. This primary key is referenced by [cn2](../landuse.lum/cn2.md) in [**landuse.lum**](../landuse.lum/README.md) ([`landuse_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/landuse_read.f90#L81)). All names in `cntable.lum` must be unique.
+Character string (`len=40`, default `""`) identifying the Curve Number class. This primary key is referenced by [cn2](../landuse.lum/cn2.md) in [**landuse.lum**](../landuse.lum/README.md) ([`landuse_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/landuse_read.f90#L81)). All names in `cntable.lum` must be unique.
 
 The name describes the land use type, treatment, and cover condition the Curve Number values are valid for.
 

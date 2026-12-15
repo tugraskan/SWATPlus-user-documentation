@@ -4,7 +4,7 @@ description: "Cell index"
 
 # unit
 
-**Code reference:** `i` ([cell writer](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L1192)).
+**Code reference:** `i` ([cell writer](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L1192)).
 
 The cell water-balance writer prints the GWFlow cell index. Only cells with `gw_state(i)%stat == 1` receive these rows; this is not the basin placeholder 1.
 

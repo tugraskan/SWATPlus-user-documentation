@@ -4,9 +4,9 @@ description: "Aquifer hydraulic conductivity, m/day"
 
 # aquifer_K
 
-**Code reference:** `zones_aquK(i)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L94), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L398)).
+**Code reference:** `zones_aquK(i)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L94), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L398)).
 
-Horizontal hydraulic conductivity of the aquifer, in m/day. Each cell takes the value of its `K_zone` ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L462)). Flow between neighboring cells follows Darcy's law ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_lateral.f90#L66-L99)):
+Horizontal hydraulic conductivity of the aquifer, in m/day. Each cell takes the value of its `K_zone` ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L462)). Flow between neighboring cells follows Darcy's law ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_lateral.f90#L66-L99)):
 
 $$Q = K_{f} \, \frac{h_{n} - h_{i}}{d} \, \bar b \, L, \qquad K_{f} = \frac{2 K_{i} K_{n}}{K_{i} + K_{n}}$$
 
@@ -19,6 +19,6 @@ where:
 - $\bar b$ is the mean saturated thickness of the two cells (m), and
 - $L$ is the connection width ($\sqrt{\min(A_{i}, A_{n})}$, m).
 
-SWAT+ dev (`9ad57fee`) also computes an area-scaled conductivity for each cell of the pair (`K` times cell area divided by the largest cell area), but the interface conductivity still uses the unscaled values, so the scaled values have no effect ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_lateral.f90#L72-L76)).
+SWAT+ dev (`5d5a7a53`) also computes an area-scaled conductivity for each cell of the pair (`K` times cell area divided by the largest cell area), but the interface conductivity still uses the unscaled values, so the scaled values have no effect ([`gwflow_lateral.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_lateral.f90#L72-L76)).
 
-The calibration parameter `aquifer_K` changes the value cell by cell ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L1061-L1064)).
+The calibration parameter `aquifer_K` changes the value cell by cell ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L1061-L1064)).

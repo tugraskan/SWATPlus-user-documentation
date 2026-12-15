@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file links an aquifer initial-condition set to its constituent initialization records.
 
-SWAT+ looks for `initial.aqu_cs` in the simulation working directory; it is not selected through `file.cio`. See the [`aqu_read_init_cs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_init_cs.f90#L42-L148) reader. In SWAT+ dev (`9ad57fee`), `pest` and `path` match by `name` against the aquifer's own `aqudb(iaqdb)%aqu_ini` ([init](../../aquifers/aquifer.aqu/aqu_ini.md) in [**aquifer.aqu**](../../aquifers/aquifer.aqu/)), whereas `salt` and `cs` index `aqu_init_dat_c_cs(iaq)` positionally by aquifer index `iaq` ([`aqu_read_init_cs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_init_cs.f90#L81-L145)), and `hmet` is unused.
+SWAT+ looks for `initial.aqu_cs` in the simulation working directory; it is not selected through `file.cio`. See the [`aqu_read_init_cs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_init_cs.f90#L42-L148) reader. In SWAT+ dev (`5d5a7a53`), `pest` and `path` match by `name` against the aquifer's own `aqudb(iaqdb)%aqu_ini` ([init](../../aquifers/aquifer.aqu/aqu_ini.md) in [**aquifer.aqu**](../../aquifers/aquifer.aqu/)), whereas `salt` and `cs` index `aqu_init_dat_c_cs(iaq)` positionally by aquifer index `iaq` ([`aqu_read_init_cs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_init_cs.f90#L81-L145)), and `hmet` is unused.
 
 # initial.aqu\_cs
 

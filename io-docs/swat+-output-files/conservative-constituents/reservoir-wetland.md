@@ -1,6 +1,6 @@
 # Reservoir and wetland
 
-Both report families use the `res_cs` row in [print.prt](../../introduction-1/simulation-settings/print.prt/README.md), require `sp_ob%res > 0` for file opening, and print the same `rescs_hdr` headings (CSV files place `rescs_hdr` directly on line 2 with no units note row). The wetland writer skips the diversion group (`div`), which shifts the stored mass, concentration, and volume values left by three columns. The individual pages show the values each writer produces. [File creation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/header_const.f90#L597-L1006)
+Both report families use the `res_cs` row in [print.prt](../../introduction-1/simulation-settings/print.prt/README.md), require `sp_ob%res > 0` for file opening, and print the same `rescs_hdr` headings (CSV files place `rescs_hdr` directly on line 2 with no units note row). The wetland writer skips the diversion group (`div`), which shifts the stored mass, concentration, and volume values left by three columns. The individual pages show the values each writer produces. [File creation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/header_const.f90#L597-L1006)
 
 | File family | Schema |
 | --- | --- |

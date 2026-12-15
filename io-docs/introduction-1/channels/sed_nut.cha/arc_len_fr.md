@@ -4,9 +4,9 @@ description: "Fraction of the channel arc length over which bank erosion is perm
 
 # arc_len_fr
 
-**Code reference:** `sd_chd1(idb)%arc_len_fr` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L56)).
+**Code reference:** `sd_chd1(idb)%arc_len_fr` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L56)).
 
-Intended fraction of the channel arc length over which bank erosion occurs (struct default `1.2`). On SWAT+ dev it is read but not used: eroded bank mass uses the whole channel length ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L209-L238)). On SWAT+ main (`6f515368`), `sd_channel_sediment3` (lines 211–214) computed the arc length and protected length:
+Intended fraction of the channel arc length over which bank erosion occurs (struct default `1.2`). On SWAT+ dev it is read but not used: eroded bank mass uses the whole channel length ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L209-L238)). On SWAT+ main (`6f515368`), `sd_channel_sediment3` (lines 211–214) computed the arc length and protected length:
 
 $$L_{\text{arc}} = 0.25\,L_{\text{ch}}, \qquad L_{\text{prot}} = L_{\text{arc}} \cdot f_{\text{arc}}$$
 

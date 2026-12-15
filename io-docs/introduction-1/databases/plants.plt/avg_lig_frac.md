@@ -4,8 +4,8 @@ description: Average lignin fraction of residue (read but not used)
 
 # avg\_lig\_frac
 
-**Code reference:** `lig_in%lig_frac_avg` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L10), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L208-L218)).
+**Code reference:** `pldb(ic)%lig%lig_frac_avg` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L10), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L73)).
 
-Column 54, present only when [carbon](../../basin-1/codes.bsn/carbon.md) in codes.bsn is `2`. SWAT+ dev reads this value but does not use it.
+Column 54. Average fraction of plant residue that is lignin (source default 0.12). *(Note: In SWAT+ dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).* The carbon model uses [ab\_lig\_frac](ab_lig_frac.md) and [bg\_lig\_frac](bg_lig_frac.md) instead.
 
-With `carbon = 2` the three lignin columns are required: a line without them stops the run with an error naming the plant. Without carbon they must be left out: a number in column 54 stops the run ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L244-L306)).
+All three lignin columns are on every line, whatever `carbon` is. With carbon off they are read but not used. With [event](../../basin-1/codes.bsn/event.md) not 0, a 55-column NAM line without lignin columns gets 0.12 ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L77-L94)).

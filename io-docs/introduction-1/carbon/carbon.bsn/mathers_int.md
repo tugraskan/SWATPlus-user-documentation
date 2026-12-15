@@ -4,9 +4,9 @@ description: "Flag selecting the Mathers method for the initial passive humus po
 
 # mathers\_int
 
-**Code reference:** `org_frac%mathers_method` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_module.f90#L132), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L82), [conversion](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L91-L92)).
+**Code reference:** `org_frac%mathers_method` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_module.f90#L132), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L82), [conversion](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L91-L92)).
 
-`1` sets the initial passive humus carbon from clay and silt content and makes the slow pool take the remainder ([`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L182-L222)). Any other value uses [frac\_hum\_passive](frac_hum_passive.md) and [frac\_hum\_slow](frac_hum_slow.md).
+`1` sets the initial passive humus carbon from clay and silt content and makes the slow pool take the remainder ([`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L182-L222)). Any other value uses [frac\_hum\_passive](frac_hum_passive.md) and [frac\_hum\_slow](frac_hum_slow.md).
 
 $$
 P = \begin{cases} 0.41 + 0.0053 \, S & S \ge 35 \\ 0.069 + 0.015 \, S & S < 35 \end{cases}, \qquad f_{pass} = \min\left(\frac{P}{OC}, \; 0.96\right)

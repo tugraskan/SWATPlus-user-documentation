@@ -4,9 +4,9 @@ description: "Ammonium nitrogen added to the soil by wet and dry atmospheric dep
 
 # nh4atmo
 
-**Code reference:** `bnb_d%nh4atmo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_module.f90#L98)).
+**Code reference:** `bnb_d%nh4atmo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/output_landscape_module.f90#L98)).
 
-The daily value combines ammonium nitrogen deposited in rainfall with the day's share of dry deposition and adds the total to the ammonium pool in the top soil layer (`soil1(j)%mn(1)%nh4`). In `nut_nrain`, monthly mode (`atmodep_cont%timestep == "mo"`) divides dry deposition by the number of days in the current calendar month, whereas yearly (`"yr"`) and average-annual (`"aa"`) modes divide by `365.`. The `"aa"` branch sits outside the `ist` array-bounds guard (`ist > 0 .and. ist <= atmodep_cont%num`). [Deposition calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_nrain.f90#L46-L66).
+The daily value combines ammonium nitrogen deposited in rainfall with the day's share of dry deposition and adds the total to the ammonium pool in the top soil layer (`soil1(j)%mn(1)%nh4`). In `nut_nrain`, monthly mode (`atmodep_cont%timestep == "mo"`) divides dry deposition by the number of days in the current calendar month, whereas yearly (`"yr"`) and average-annual (`"aa"`) modes divide by `365.`. The `"aa"` branch sits outside the `ist` array-bounds guard (`ist > 0 .and. ist <= atmodep_cont%num`). [Deposition calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_nrain.f90#L46-L66).
 
 $$\text{nh4atmo} = 0.01 \, C_{\text{NH4}} \, P + \frac{D_{\text{NH4}}}{N_{\text{days}}}$$
 

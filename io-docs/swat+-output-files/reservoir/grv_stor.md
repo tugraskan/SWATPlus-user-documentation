@@ -4,9 +4,9 @@ description: "Gravel storage in the reservoir"
 
 # grv_stor
 
-**Code reference:** `res(j)%grv` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L50)).
+**Code reference:** `res(j)%grv` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L50)).
 
-Gravel in the storage hydrograph. The sediment routine clears all six stored size classes when bulk sediment concentration exceeds `nsed`, and a low-volume reset also clears them. When concentration is at or below `nsed` (or on the `ctbl_` branch), size classes are not cleared or deducted on outflow and accumulate across inflows. [Sediment calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_sediment.f90#L17-L53), [Commented-out deductions](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_control.f90#L209-L211), [Low-volume reset](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_nutrient.f90#L35-L38)
+Gravel in the storage hydrograph. The sediment routine clears all six stored size classes when bulk sediment concentration exceeds `nsed`, and a low-volume reset also clears them. When concentration is at or below `nsed` (or on the `ctbl_` branch), size classes are not cleared or deducted on outflow and accumulate across inflows. [Sediment calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_sediment.f90#L17-L53), [Commented-out deductions](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_control.f90#L209-L211), [Low-volume reset](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_nutrient.f90#L35-L38)
 
 **Unit:** tons.
 

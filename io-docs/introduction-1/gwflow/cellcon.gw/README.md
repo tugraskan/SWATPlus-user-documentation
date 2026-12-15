@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This file lists, for each groundwater cell, the neighboring cells it exchanges water with.
 
-SWAT+ looks for `cellcon.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L506-L527) reader.
+SWAT+ looks for `cellcon.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L506-L527) reader.
 
 # cellcon.gw
 
-The first two lines are a title and column headings. Then give one line per cell, `ncell` lines in cell order: the cell number, the number of neighbors, and that many neighbor numbers, separated by spaces. A line has room for 40 values, so a cell can have at most 38 neighbors. A line with fewer than two values, or with a cell number that does not match its position, stops the run with a message in the GWFlow record file ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L509-L526)).
+The first two lines are a title and column headings. Then give one line per cell, `ncell` lines in cell order: the cell number, the number of neighbors, and that many neighbor numbers, separated by spaces. A line has room for 40 values, so a cell can have at most 38 neighbors. A line with fewer than two values, or with a cell number that does not match its position, stops the run with a message in the GWFlow record file ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L509-L526)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

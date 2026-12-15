@@ -4,6 +4,6 @@ description: Target actual evapotranspiration ratio for soft calibration.
 
 # etr
 
-**Code reference:** `lscal(ireg)%lum(ilum)%meas%etr` ([read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/lcu_read_softcal.f90#L89), [calibration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_hyd.f90#L53-L201)).
+**Code reference:** `lscal(ireg)%lum(ilum)%meas%etr` ([read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/lcu_read_softcal.f90#L89), [calibration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_hyd.f90#L53-L201)).
 
-Dimensionless target ratio of actual evapotranspiration to precipitation ($\text{ET} / P$, struct default `0.`), used to calibrate `esco` and `pet_co` in [`calsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_hyd.f90#L53-L201) and `etco` for HRU-LTE in [`caltsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/caltsoft_hyd.f90#L208-L278).
+Dimensionless target ratio of actual evapotranspiration to precipitation ($\text{ET} / P$, struct default `0.`), used to calibrate `esco` and `pet_co` in [`calsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_hyd.f90#L53-L201) and `etco` for HRU-LTE in [`caltsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/caltsoft_hyd.f90#L208-L278).

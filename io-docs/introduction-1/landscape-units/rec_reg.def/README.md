@@ -3,11 +3,11 @@ description: "This file defines point-source regions and their element lists."
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`9ad57fee`), [`rec_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rec_read_elements.f90#L80-L120) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L31)) reads `rec_reg.def` into `pcu_reg` and `db_mx%rec_reg` (`#L119`). `pcu_reg` only populates `pcu_cal` (`#L172-L176`), which is never read in simulation calculations.
+In SWAT+ dev (`5d5a7a53`), [`rec_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rec_read_elements.f90#L80-L120) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cal.f90#L31)) reads `rec_reg.def` into `pcu_reg` and `db_mx%rec_reg` (`#L119`). `pcu_reg` only populates `pcu_cal` (`#L172-L176`), which is never read in simulation calculations.
 {% endhint %}
 
 This file defines point-source regions and their element lists.

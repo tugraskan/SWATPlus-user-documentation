@@ -4,9 +4,9 @@ description: Time to drain soil to field capacity
 
 # t\_fc
 
-**Code reference:** `sdr(isdr)%time` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_module.f90#L88)).
+**Code reference:** `sdr(isdr)%time` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_module.f90#L88)).
 
-Time required to drain the soil profile from saturation to field capacity in hours (default `48.00`, range `0.0–100.0`). Used with the original drawdown tile drainage routine (`tiledrain = 0` in `codes.bsn`) in [`swr_origtile.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/swr_origtile.f90#L23-L28):
+Time required to drain the soil profile from saturation to field capacity in hours (default `48.00`, range `0.0–100.0`). Used with the original drawdown tile drainage routine (`tiledrain = 0` in `codes.bsn`) in [`swr_origtile.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/swr_origtile.f90#L23-L28):
 
 $$q_{\text{tile}} = \min\!\left(SW_{\text{ex}}\left(1 - e^{-24 / t}\right),\; D_c\right)$$
 

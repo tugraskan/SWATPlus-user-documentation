@@ -4,9 +4,9 @@ description: Labile P in soil surface
 
 # lab\_p
 
-**Code reference:** `solt_db(isolt)%lab_p` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_data_module.f90#L16)).
+**Code reference:** `solt_db(isolt)%lab_p` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_data_module.f90#L16)).
 
-Initial labile phosphorus concentration at the soil surface (`ppm`; Fortran struct default: `5.0`). During initialization in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L54) and [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L68-L73), values $\le 10^{-9}$ are replaced with `5.0` ppm ([fallback](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L67-L71)), and SWAT+ initializes each layer's labile phosphorus mass (kg/ha) as:
+Initial labile phosphorus concentration at the soil surface (`ppm`; Fortran struct default: `5.0`). During initialization in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L54) and [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L68-L73), values $\le 10^{-9}$ are replaced with `5.0` ppm ([fallback](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L67-L71)), and SWAT+ initializes each layer's labile phosphorus mass (kg/ha) as:
 
 $$P_{\text{lab},l} = C_{P,0} \cdot f_{\text{dep},l} \cdot \frac{\rho_{b,l} \cdot \Delta z_l}{100}$$
 

@@ -3,11 +3,11 @@ description: "This file identifies cataloging-unit elements and their basin, rou
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-SWAT+ looks for the hardcoded filename `element.ccu` in the working directory ([`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_elements.f90#L145)), ignoring the `ch_catunit.ele` (`in_regs%ele_cha`) slot in `file.cio`. In SWAT+ dev (`9ad57fee`), its attributes are either unused or copied only into unread `ccu_cal` arrays ([`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_elements.f90#L182-L183), [`ch_read_orders_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_orders_cal.f90#L130-L131)).
+SWAT+ looks for the hardcoded filename `element.ccu` in the working directory ([`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_elements.f90#L145)), ignoring the `ch_catunit.ele` (`in_regs%ele_cha`) slot in `file.cio`. In SWAT+ dev (`5d5a7a53`), its attributes are either unused or copied only into unread `ccu_cal` arrays ([`ch_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_elements.f90#L182-L183), [`ch_read_orders_cal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_orders_cal.f90#L130-L131)).
 {% endhint %}
 
 This file identifies cataloging-unit elements and their basin, routing-unit, and regional area fractions.

@@ -4,9 +4,9 @@ description: Name of the pesticide record
 
 # name (pesticide.pes)
 
-**Code reference:** `pestdb(ip)%name` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pesticide_data_module.f90#L6)).
+**Code reference:** `pestdb(ip)%name` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pesticide_data_module.f90#L6)).
 
-The name holds up to 16 characters and is matched by [constituents.cs](../../constituents/constituents.cs/) ([`constit_db_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/constit_db_read.f90#L72)), management operations ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/read_mgtops.f90#L146)) and [pest\_metabolite.pes](../pest_metabolite.pes/).
+The name holds up to 16 characters and is matched by [constituents.cs](../../constituents/constituents.cs/) ([`constit_db_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/constit_db_read.f90#L72)), management operations ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/read_mgtops.f90#L146)) and [pest\_metabolite.pes](../pest_metabolite.pes/).
 
 The pesticide record name is a primary key referenced when pesticide applications are scheduled in [**management.sch**](../../landuse-and-management/management.sch/) or [**lum.dtl**](../../decision-tables/lum.dtl/). All names in the **pesticide.pes** database must be unique.
 

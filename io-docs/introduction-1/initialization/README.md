@@ -4,7 +4,7 @@ The initialization input files define starting conditions for soil, plant, aquif
 
 ## Files listed in `file.cio` (`init` row)
 
-In [`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/readcio_read.f90#L80), the `init` row of [**file.cio**](../master-file-file.cio.md) populates `in_init` (`type (input_init)`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/input_file_module.f90)):
+In [`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/readcio_read.f90#L80), the `init` row of [**file.cio**](../master-file-file.cio.md) populates `in_init` (`type (input_init)`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/input_file_module.f90)):
 
 * [**soil\_plant.ini**](soil_plant.ini/) — links HRUs to soil nutrient, pesticide, pathogen, salt, heavy-metal, and general-constituent initialization records.
 * [**om\_water.ini**](om_water.ini/) — initial water volume fraction, sediment, organic/mineral nutrients, and water temperature for channels, reservoirs, and wetlands.
@@ -14,7 +14,7 @@ In [`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9
 * [**path\_water.ini**](path_water.ini/) — initial pathogen levels in channel and reservoir water and benthic sediment.
 * [**hmet\_hru.ini**](hmet_hru.ini/) — initial heavy-metal values for HRU soil and plants (parsed into memory, but not used in simulation calculations).
 
-Note that [**plant.ini**](../landuse-and-management/plant.ini/) (also listed on the `init` row of `file.cio`) is documented under [Landuse and Management](../landuse-and-management/), and that the `hmet_water` (`hmet_water.ini`) and `salt_water` (`salt_water.ini`) slots in `input_init` have no reader routines in SWAT+ dev (`9ad57fee`).
+Note that [**plant.ini**](../landuse-and-management/plant.ini/) (also listed on the `init` row of `file.cio`) is documented under [Landuse and Management](../landuse-and-management/), and that the `hmet_water` (`hmet_water.ini`) and `salt_water` (`salt_water.ini`) slots in `input_init` have no reader routines in SWAT+ dev (`5d5a7a53`).
 
 ## Constituent and salt files in the working directory
 

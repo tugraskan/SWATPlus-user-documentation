@@ -6,11 +6,11 @@ description: "This file supplies named salt-ion export-coefficient values."
 The inspected SWAT+ Editor has an exporter for this format. Field names and values in the table are based on the SWAT+ Fortran source. A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
-This file supplies named salt-ion export-coefficient values, selected via `file.cio` (`in_exco%salt`, default `"exco_salt.exc"`) and read by [`exco_read_salt.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/exco_read_salt.f90#L29-L94) only when `cs_db%num_salts > 0` in [`constituents.cs`](../../constituents/constituents.cs.md) ([`exco_db_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/exco_db_read.f90#L60)). Each row contains the record name followed by one constant salt-ion loading value per simulated salt ion in `constituents.cs` order.
+This file supplies named salt-ion export-coefficient values, selected via `file.cio` (`in_exco%salt`, default `"exco_salt.exc"`) and read by [`exco_read_salt.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/exco_read_salt.f90#L29-L94) only when `cs_db%num_salts > 0` in [`constituents.cs`](../../constituents/constituents.cs.md) ([`exco_db_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/exco_db_read.f90#L60)). Each row contains the record name followed by one constant salt-ion loading value per simulated salt ion in `constituents.cs` order.
 
 # exco\_salt.exc
 
-The first two lines contain a title and column headings. Each following row contains the fields below, in this order ([`exco_read_salt.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/exco_read_salt.f90#L63)).
+The first two lines contain a title and column headings. Each following row contains the fields below, in this order ([`exco_read_salt.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/exco_read_salt.f90#L63)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

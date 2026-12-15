@@ -4,9 +4,9 @@ description: Overland flow Manning's n class name
 
 # name (ovn\_table.lum)
 
-**Code reference:** `overland_n(il)%name` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/landuse_data_module.f90#L58), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/overland_n_read.f90#L44)).
+**Code reference:** `overland_n(il)%name` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/landuse_data_module.f90#L58), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/overland_n_read.f90#L44)).
 
-Character string (`len=40`, default `""`) identifying the overland Manning's n class. This primary key is referenced by [ov\_mann](../landuse.lum/ov_mann.md) in [**landuse.lum**](../landuse.lum/README.md) and matched in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/plant_init.f90#L391-L396). All names in `ovn_table.lum` must be unique.
+Character string (`len=40`, default `""`) identifying the overland Manning's n class. This primary key is referenced by [ov\_mann](../landuse.lum/ov_mann.md) in [**landuse.lum**](../landuse.lum/README.md) and matched in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_init.f90#L391-L396). All names in `ovn_table.lum` must be unique.
 
 | Name             | Land use/tillage type       | Treatment          |
 | ---------------- | --------------------------- | ------------------ |

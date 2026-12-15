@@ -4,6 +4,6 @@ description: Soil profile depth
 
 # soil\_dp
 
-**Code reference:** `hlt_db(i)%soildep` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_module.f90#L16)).
+**Code reference:** `hlt_db(i)%soildep` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_module.f90#L16)).
 
-Soil profile depth in mm. It is multiplied by the texture properties in [soils\_lte.sol](../../soils/soils_lte.sol/) to get the profile available water capacity and porosity in mm ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L258-L259)).
+Soil profile depth in mm. It is multiplied by the texture properties in [soils\_lte.sol](../../soils/soils_lte.sol/) to get the profile available water capacity and porosity in mm ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L258-L259)).

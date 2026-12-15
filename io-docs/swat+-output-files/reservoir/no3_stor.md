@@ -4,9 +4,9 @@ description: "Nitrate nitrogen storage in the reservoir"
 
 # no3_stor
 
-**Code reference:** `res(j)%no3` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L38)).
+**Code reference:** `res(j)%no3` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L38)).
 
-Nitrate nitrogen remaining in the reservoir on the reporting date. GWFlow exchange, allocation transfers, irrigation withdrawals, soluble N settling (`nsolr`, `soln_stl_fr`), release export, and low-volume resets (`wbody%flo < 1.e-6`) can all change this mass. [Nutrient settling and export](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_nutrient.f90#L35-L140), [GWFlow solutes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_reservoir.f90#L116-L169), [Nutrient block details](README.md#what-the-nutrient-blocks-include).
+Nitrate nitrogen remaining in the reservoir on the reporting date. GWFlow exchange, allocation transfers, irrigation withdrawals, soluble N settling (`nsolr`, `soln_stl_fr`), release export, and low-volume resets (`wbody%flo < 1.e-6`) can all change this mass. [Nutrient settling and export](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_nutrient.f90#L35-L140), [GWFlow solutes](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_reservoir.f90#L116-L169), [Nutrient block details](README.md#what-the-nutrient-blocks-include).
 
 **Unit:** kg N.
 

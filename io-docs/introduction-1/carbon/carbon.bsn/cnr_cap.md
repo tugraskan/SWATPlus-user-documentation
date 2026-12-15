@@ -4,11 +4,11 @@ description: "Upper limit on residue C:N ratio in the decomposition factor"
 
 # cnr\_cap
 
-**Code reference:** `cnr_cap` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_module.f90#L14), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L81), [calibration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L495-L496)).
+**Code reference:** `cnr_cap` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_module.f90#L14), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L81), [calibration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L495-L496)).
 
 Upper limit applied to the residue C:N ratio before the nitrogen factor is computed.
 
-[`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cbn_surfrsd_decomp.f90#L98-L114) reduces surface residue decomposition when the residue is poor in nitrogen or phosphorus:
+[`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cbn_surfrsd_decomp.f90#L98-L114) reduces surface residue decomposition when the residue is poor in nitrogen or phosphorus:
 
 $$
 f_{CN} = \exp\left(-0.693 \, \frac{\min(CN, CN_{cap}) - CN_{ref}}{CN_{ref}}\right), \qquad f = \min(f_{CN}, f_{CP}, 1)

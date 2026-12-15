@@ -4,10 +4,10 @@ description: "Identifier matching this manure type against the organic/mineral c
 
 # org_min
 
-**Code reference:** `manure_db(it)%org_min` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/fertilizer_data_module.f90#L18)).
+**Code reference:** `manure_db(it)%org_min` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/fertilizer_data_module.f90#L18)).
 
-Name of a [manure\_om.frt](../manure_om.frt/) record ([`manure_db_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/manure_db_read.f90#L52-L57)).
+Name of a [manure\_om.frt](../manure_om.frt/) record ([`manure_db_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/manure_db_read.f90#L52-L57)).
 
 {% hint style="warning" %}
-Suspected defect: the matched position is not used to choose the composition. The manure application reads the `manure_om.frt` row with the same number as this `manure_db.frt` row ([`pl_manure.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pl_manure.f90#L84-L85)). The match only gates salt and constituent additions, which require it to be row 2 or later ([`salt_fert.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_fert.f90#L29), [`cs_fert.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_fert.f90#L28)). This comes from source reading, not a model run.
+Suspected defect: the matched position is not used to choose the composition. The manure application reads the `manure_om.frt` row with the same number as this `manure_db.frt` row ([`pl_manure.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_manure.f90#L84-L85)). The match only gates salt and constituent additions, which require it to be row 2 or later ([`salt_fert.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_fert.f90#L29), [`cs_fert.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cs_fert.f90#L28)). This comes from source reading, not a model run.
 {% endhint %}

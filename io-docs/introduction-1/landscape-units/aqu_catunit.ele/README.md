@@ -3,11 +3,11 @@ description: "This file identifies the objects included in aquifer cataloging un
 ---
 
 {% hint style="info" %}
-The inspected SWAT+ Editor has an exporter for this format. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+The inspected SWAT+ Editor has an exporter for this format. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`9ad57fee`), [`aqu_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_elements.f90#L146-L192) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cal.f90#L28)) reads `aqu_catunit.ele` and saves the row count in `db_mx%aqu_elem` (`#L169`), which actively gates `basin_aquifer_output` in [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L637). However, the element attributes themselves are either unused or copied only into unread `acu_cal` arrays.
+In SWAT+ dev (`5d5a7a53`), [`aqu_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_elements.f90#L146-L192) (called from [`proc_cal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cal.f90#L28)) reads `aqu_catunit.ele` and saves the row count in `db_mx%aqu_elem` (`#L169`), which actively gates `basin_aquifer_output` in [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L638). However, the element attributes themselves are either unused or copied only into unread `acu_cal` arrays.
 {% endhint %}
 
 This file identifies the objects included in aquifer cataloging units and their area fractions.

@@ -4,8 +4,8 @@ description: "Count of aquifers associated with the pipe"
 
 # num_aqu
 
-**Code reference:** `num_aqu / pipe(ipipe)%num_aqu` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L184), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_pipe_read.f90#L46,L53)).
+**Code reference:** `num_aqu / pipe(ipipe)%num_aqu` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L184), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_pipe_read.f90#L46,L53)).
 
-Number of aquifer loss fractions listed at the end of the pipe row. The first read stores the value in local `num_aqu` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_pipe_read.f90#L46)) to allocate `aqu_loss_fr` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_pipe_read.f90#L50)), and the second read stores it in `pipe(ipipe)%num_aqu` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_pipe_read.f90#L53)), which is not read during simulation.
+Number of aquifer loss fractions listed at the end of the pipe row. The first read stores the value in local `num_aqu` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_pipe_read.f90#L46)) to allocate `aqu_loss_fr` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_pipe_read.f90#L50)), and the second read stores it in `pipe(ipipe)%num_aqu` ([`water_pipe_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_pipe_read.f90#L53)), which is not read during simulation.
 
-*(Note: In SWAT+ main (6f515368) and dev (9ad57fee), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).*

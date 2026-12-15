@@ -4,11 +4,11 @@ description: Time-series filename or EXCO database record name
 
 # fname
 
-**Code reference:** `recall(i)%filename` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L433), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L80)).
+**Code reference:** `recall(i)%filename` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L433), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L80)).
 
 Character string (`character(len=25)`) identifying the data source for this recall entry:
 
-* For `type` `0`–`3`, `fname` is the filename of the organic/mineral time-series input file opened on unit `108` in [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L89); see [`'om_filename'.rec`](../filename.rec/README.md).
-* For `type = 4`, `fname` is matched against `exco_db(iexco_om)%name` from [`exco.exc`](../exco.exc/README.md) in [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L187).
+* For `type` `0`–`3`, `fname` is the filename of the organic/mineral time-series input file opened on unit `108` in [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L89); see [`'om_filename'.rec`](../filename.rec/README.md).
+* For `type = 4`, `fname` is matched against `exco_db(iexco_om)%name` from [`exco.exc`](../exco.exc/README.md) in [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L187).
 
-During SWIFT export, [`swift_output.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/swift_output.f90#L264-L269) also writes `recall(irec)%filename` into `SWIFT/recall.swf` and creates average-annual files under `SWIFT/`.
+During SWIFT export, [`swift_output.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/swift_output.f90#L264-L269) also writes `recall(irec)%filename` into `SWIFT/recall.swf` and creates average-annual files under `SWIFT/`.

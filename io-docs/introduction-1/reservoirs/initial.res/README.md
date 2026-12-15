@@ -13,8 +13,8 @@ description: >-
 | [pest](res_pest.md) | Pointer to the pesticide initialization file | string |  |  |  |
 | [path](path.md) | Pointer to the pathogen initialization file for reservoirs | string |  |  |  |
 | [hmet](hmet.md) | Pointer to the heavy metals initialization file (not used) | string |  |  |  |
-| [salt](res_salt.md) | Intended salt-initialization pointer (read but not used here in main 6f515368 or dev 9ad57fee; active initialization uses reservoir.res\_cs) | string |  |  |  |
+| [salt](res_salt.md) | Intended salt-initialization pointer (read but not used here in main 6f515368 or dev 5d5a7a53; active initialization uses reservoir.res\_cs) | string |  |  |  |
 
 {% hint style="warning" %}
-In SWAT+ main (6f515368) and dev (9ad57fee), the `path` field initializes pathogens for reservoirs. In [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wet_initial.f90#L68-L69), the code resolves a `path` value for wetlands but does not apply the resulting wetland initialization index. The `hmet` field is not used.
+In SWAT+ main (6f515368) and dev (5d5a7a53), the `path` field initializes pathogens for reservoirs. In [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wet_initial.f90#L68-L69), the code resolves a `path` value for wetlands but does not apply the resulting wetland initialization index. The `hmet` field is not used.
 {% endhint %}

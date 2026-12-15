@@ -4,7 +4,7 @@ description: Channel cover factor
 
 # cov\_fact
 
-**Code reference:** `sd_chd(idb)%cov` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L28)).
+**Code reference:** `sd_chd(idb)%cov` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L28)).
 
 The channel cover factor is defined as the ratio of degradation from a channel with a specified vegetative cover to the corresponding degradation from a channel with no vegetative cover. The vegetation affects degradation by reducing the stream velocity, and consequently its erosive power, near the bed surface.
 
@@ -13,5 +13,5 @@ A value of **cov\_fact** = 1 indicates that there is no vegetative cover on the 
 {% endhint %}
 
 {% hint style="info" %}
-On SWAT+ dev the bank-erosion routine sets the cover factor to `1.0` on every call before computing the critical velocity, so the entered value has no effect there ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L209-L238)). It still enters the gully headcut coefficient at initialization ([`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_hydsed_init.f90#L121))).
+On SWAT+ dev the bank-erosion routine sets the cover factor to `1.0` on every call before computing the critical velocity, so the entered value has no effect there ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L209-L238)). It still enters the gully headcut coefficient at initialization ([`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_hydsed_init.f90#L121))).
 {% endhint %}

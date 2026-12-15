@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file supplies general-constituent inputs from rainfall and dry atmospheric deposition.
 
-SWAT+ looks for `cs_atmo.cli` in the simulation working directory; it is not selected through `file.cio`. See the [cli_read_atmodep_cs.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_read_atmodep_cs.f90#L32) reader.
+SWAT+ looks for `cs_atmo.cli` in the simulation working directory; it is not selected through `file.cio`. See the [cli_read_atmodep_cs.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_read_atmodep_cs.f90#L32) reader.
 
 # cs_atmo.cli
 
@@ -58,4 +58,4 @@ Use the average annual, monthly, or yearly values appropriate to each climate st
 
 **Type note:** `string` means Fortran `character`; `integer` and `real` use the same names in Fortran.
 
-The reader skips 3 leading records and gets station count, timestep and period count from [atmo.cli](../atmo.cli/README.md). Supply stations in the same order as in that file. Each station block contains the station token, all wet records and then all dry records, in configured species order. Monthly and yearly rows each supply one value per period. See [cli_read_atmodep_cs.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_read_atmodep_cs.f90#L24-L93).
+The reader skips 3 leading records and gets station count, timestep and period count from [atmo.cli](../atmo.cli/README.md). Supply stations in the same order as in that file. Each station block contains the station token, all wet records and then all dry records, in configured species order. Monthly and yearly rows each supply one value per period. See [cli_read_atmodep_cs.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_read_atmodep_cs.f90#L24-L93).

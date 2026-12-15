@@ -13,7 +13,7 @@ This file supplies soil properties for the twelve texture classes used by HRU-LT
 The first two lines contain a title and column headings. Each following row contains the fields below, in this order.
 
 {% hint style="warning" %}
-The current file-loading routine has a repeated-loading issue: an unbounded outer `do` loop in [`soil_lte_db_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_lte_db_read.f90#L25-L38) re-opens unit 107 after reading the 12 texture rows. A complete file layout does not establish that the model will initialize successfully with it.
+The current file-loading routine has a repeated-loading issue: an unbounded outer `do` loop in [`soil_lte_db_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_lte_db_read.f90#L25-L38) re-opens unit 107 after reading the 12 texture rows. A complete file layout does not establish that the model will initialize successfully with it.
 {% endhint %}
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |

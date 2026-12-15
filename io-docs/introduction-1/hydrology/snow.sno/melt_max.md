@@ -4,11 +4,11 @@ description: Snowmelt factor near June 21
 
 # melt\_max
 
-**Code reference:** `snodb(isno)%meltmx` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_module.f90#L76)).
+**Code reference:** `snodb(isno)%meltmx` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_module.f90#L76)).
 
 Seasonal melt coefficient $b_J$ near June 21. The built-in snow record uses 4.5 mm water equivalent per day per °C. Use with [melt_min](melt_min.md).
 
-The seasonal factor in [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sq_snom.f90#L63-L67) is:
+The seasonal factor in [`sq_snom.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sq_snom.f90#L63-L67) is:
 
 $$b(d) = \frac{b_J + b_D}{2} + \sin\left(\frac{d - 81}{58.09}\right) \frac{b_J - b_D}{2}$$
 

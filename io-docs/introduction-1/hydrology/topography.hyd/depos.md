@@ -4,9 +4,9 @@ description: Sediment transport capacity multiplier
 
 # depos
 
-**Code reference:** `topo_db(ith)%dep_co` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/topography_data_module.f90#L11)).
+**Code reference:** `topo_db(ith)%dep_co` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/topography_data_module.f90#L11)).
 
-Dimensionless multiplier $D$ for sediment transport capacity during surface runon across an HRU. The built-in topography record uses 1. In [`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rls_routesurf.f90#L56-L66), the capacity is
+Dimensionless multiplier $D$ for sediment transport capacity during surface runon across an HRU. The built-in topography record uses 1. In [`rls_routesurf.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rls_routesurf.f90#L56-L66), the capacity is
 
 $$T = D\,C\,Q\,S^{1.4}W^{1.4}$$
 

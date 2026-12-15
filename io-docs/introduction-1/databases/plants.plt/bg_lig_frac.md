@@ -4,8 +4,14 @@ description: Lignin fraction of below-ground residue
 
 # bg\_lig\_frac
 
-**Code reference:** `res_part_fracs(ic)%lig_frac_blg` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L12), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L208-L218)).
+**Code reference:** `pldb(ic)%lig%lig_frac_blg` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L12), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L73)).
 
-Column 56, present only when [carbon](../../basin-1/codes.bsn/carbon.md) in codes.bsn is `2`. It sets the structural fraction of below-ground residue to this value / 0.8 and the metabolic fraction to the rest ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L262-L278)). Residue transfers then split root residue with it ([`cbn_rsd_transfer.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cbn_rsd_transfer.f90#L81)).
+Column 56. Fraction of root (below-ground) residue that is lignin (source default 0.12). With [carbon](../../basin-1/codes.bsn/carbon.md) `= 2` in codes.bsn it is copied into the residue partition fractions ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L114-L121)). Each day, when the soil layer is above 0 °C, [`cbn_rsd_transfer.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cbn_rsd_transfer.f90#L73-L124) moves the plant's below-ground (root) residue in that layer into the CENTURY pools ([`hru_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_control.f90#L396-L404)):
 
-With `carbon = 2` the three lignin columns are required: a line without them stops the run with an error naming the plant. Without carbon they must be left out: a number in column 54 stops the run ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L244-L306)).
+$$
+R_{LN} = \frac{L\,M}{N + 10^{-5}}, \qquad f_{\text{met}} = \min\left(0.7,\; \max\left(0.01,\; 0.85 - 0.018\,R_{LN}\right)\right), \qquad f_{\text{lig}} = \min\left(0.8,\; L,\; 1 - f_{\text{met}}\right)
+$$
+
+where $L$ is this column (fraction), $M$ and $N$ are the residue mass and its nitrogen (kg/ha), $R_{LN}$ is the lignin-to-nitrogen ratio, $f_{\text{met}}$ is the fraction sent to the metabolic pool, and $f_{\text{lig}}$ is the fraction sent to the lignin pool. The structural pool receives $1 - f_{\text{met}}$, of which $f_{\text{lig}}$ is lignin. The reader also computes structural (`bg_lig_frac / 0.8`) and metabolic fractions, but nothing reads them.
+
+All three lignin columns are on every line, whatever `carbon` is. With carbon off they are read but not used. With [event](../../basin-1/codes.bsn/event.md) not 0, a 55-column NAM line without lignin columns gets 0.12 ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L77-L94)).

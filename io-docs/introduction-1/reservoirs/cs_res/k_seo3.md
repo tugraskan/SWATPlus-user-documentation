@@ -4,9 +4,9 @@ description: "First-order degradation constant for selenite at 20 deg C"
 
 # k\_seo3
 
-**Code reference:** `res_cs_data(ires)%k_seo3` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_cs_module.f90#L45)).
+**Code reference:** `res_cs_data(ires)%k_seo3` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_cs_module.f90#L45)).
 
-First-order chemical reaction/degradation rate constant for selenite at 20 °C (`1/day`; Fortran struct default: `0.03`). Temperature-adjusted via [`theta.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/theta.f90#L17) and applied in [`res_cs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_cs.f90#L105-L109) for reservoirs and [`wet_cs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wet_cs.f90#L108-L112) for wetlands (capped at available mass):
+First-order chemical reaction/degradation rate constant for selenite at 20 °C (`1/day`; Fortran struct default: `0.03`). Temperature-adjusted via [`theta.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/theta.f90#L17) and applied in [`res_cs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_cs.f90#L105-L109) for reservoirs and [`wet_cs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wet_cs.f90#L108-L112) for wetlands (capped at available mass):
 
 $$k_{\text{react}} = k_{20} \, \theta^{(T - 20)}, \qquad M_{\text{rctn}} = \frac{C_{\text{beg}}}{1000} \cdot k_{\text{react}} \cdot V$$
 

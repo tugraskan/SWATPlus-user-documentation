@@ -4,9 +4,9 @@ description: "Year"
 
 # yr
 
-**Code reference:** `time%yrc` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L21)).
+**Code reference:** `time%yrc` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_module.f90#L21)).
 
-Four-digit calendar year on the reporting date. In `channel_sdmorph_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_chanmorph_output.f90#L20-L68)) and `basin_sd_chamorph_{day,mon,yr,aa}.{txt,csv}` ([basin writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_chanmorph_output.f90#L25-L70)), daily rows record the simulation day, monthly rows record the last day of each calendar month (`time%end_mo == 1`), yearly rows record the last day of each simulation year (`time%end_yr == 1`), and average-annual rows record the final simulation day (`time%end_sim == 1`).
+Four-digit calendar year on the reporting date. In `channel_sdmorph_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_chanmorph_output.f90#L20-L68)) and `basin_sd_chamorph_{day,mon,yr,aa}.{txt,csv}` ([basin writes](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_chanmorph_output.f90#L25-L70)), daily rows record the simulation day, monthly rows record the last day of each calendar month (`time%end_mo == 1`), yearly rows record the last day of each simulation year (`time%end_yr == 1`), and average-annual rows record the final simulation day (`time%end_sim == 1`).
 
 **Unit:** Unitless calendar field (the 7 blank identifier unit entries are preserved as empty fields in `.csv` but collapsed out of the list-directed `.txt` units row).
 

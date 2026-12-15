@@ -3,16 +3,16 @@ description: "This file lists the water treatment plants and water-use objects i
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_wtps_wuses.f90#L25), the condition `if (i_exist .or. 'wtps_wuses.wal' /= "null")` always evaluates true, so the reader attempts to open `wtps_wuses.wal` even when missing. Furthermore, [`main.f90.in`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/main.f90.in#L104-L109) calls `wallo_wtps_wuses` before `water_treatment_read` and `water_use_read`, so `db_mx%treat` and `db_mx%uses` are still `0` during the name crosswalk in [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_wtps_wuses.f90#L64-L81).
+In [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_wtps_wuses.f90#L25), the condition `if (i_exist .or. 'wtps_wuses.wal' /= "null")` always evaluates true, so the reader attempts to open `wtps_wuses.wal` even when missing. Furthermore, [`main.f90.in`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/main.f90.in#L104-L109) calls `wallo_wtps_wuses` before `water_treatment_read` and `water_use_read`, so `db_mx%treat` and `db_mx%uses` are still `0` during the name crosswalk in [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_wtps_wuses.f90#L64-L81).
 {% endhint %}
 
 This file lists the water treatment plants and water-use objects included in the simulation.
 
-SWAT+ looks for `wtps_wuses.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_wtps_wuses.f90#L27) reader.
+SWAT+ looks for `wtps_wuses.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`wallo_wtps_wuses.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_wtps_wuses.f90#L27) reader.
 
 # wtps_wuses.wal
 

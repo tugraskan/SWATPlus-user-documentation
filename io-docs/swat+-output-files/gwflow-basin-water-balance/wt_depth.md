@@ -4,13 +4,13 @@ description: "Average depth from ground surface to the water table"
 
 # wt_depth
 
-**Code reference:** `depth_wt_avg` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L525); [calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L614-L622)).
+**Code reference:** `depth_wt_avg` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L525); [calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L614-L622)).
 
 The arithmetic mean of ground-surface elevation minus groundwater head across active cells (`gw_state%stat == 1`), not weighted by cell area:
 
 $$\overline{d}_{\text{wt}} = \frac{1}{N_{\text{act}}} \sum_{i:\,\text{stat}(i)=1} \left(z_{\text{elev},i} - h_i\right)$$
 
-where $\overline{d}_{\text{wt}}$ is `wt_depth` (`m`), $N_{\text{act}}$ is the number of active cells (`stat = 1`), $z_{\text{elev},i}$ is cell ground-surface elevation (`m`), and $h_i$ is cell groundwater head (`m`). Note that [`gwflow_output.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L622) does not guard against $N_{\text{act}} = 0$.
+where $\overline{d}_{\text{wt}}$ is `wt_depth` (`m`), $N_{\text{act}}$ is the number of active cells (`stat = 1`), $z_{\text{elev},i}$ is cell ground-surface elevation (`m`), and $h_i$ is cell groundwater head (`m`). Note that [`gwflow_output.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L622) does not guard against $N_{\text{act}} = 0$.
 
 **Unit:** m.
 

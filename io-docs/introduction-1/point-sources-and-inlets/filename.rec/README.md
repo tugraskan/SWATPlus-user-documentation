@@ -4,9 +4,9 @@ description: Organic and mineral time-series data for a point source or inlet
 
 # 'om\_filename'.rec
 
-This file supplies organic and mineral time-series data for a point source or inlet referenced by [`recall.rec`](../recall.rec/README.md) when `type` is `0` (subdaily), `1` (daily), `2` (monthly), or `3` (yearly). It is opened on unit `108` by [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L89-L178).
+This file supplies organic and mineral time-series data for a point source or inlet referenced by [`recall.rec`](../recall.rec/README.md) when `type` is `0` (subdaily), `1` (daily), `2` (monthly), or `3` (yearly). It is opened on unit `108` by [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L89-L178).
 
-Line 1 contains a file title ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L90)), line 2 contains `nbyr` ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L92)), and line 3 contains column headings ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L94)). Each following data row is read list-directed into the date/identifier fields and the 18 `hyd_output` components ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/recall_read.f90#L164-L171)).
+Line 1 contains a file title ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L90)), line 2 contains `nbyr` ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L92)), and line 3 contains column headings ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L94)). Each following data row is read list-directed into the date/identifier fields and the 18 `hyd_output` components ([`recall_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/recall_read.f90#L164-L171)).
 
 ## Header line (line 2)
 
@@ -20,10 +20,10 @@ Line 1 contains a file title ([`recall_read.f90`](https://github.com/swat-model/
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
 | [jday](jday.md) | Julian day (subdaily step index for `type = 0`; day of year for `type = 1`) | integer | n/a | — | 1–366 |
 | [mo](mo.md) | Calendar month | integer | n/a | — | 1–12 |
-| [day\_mo](day_mo.md) | Day of month; read but not used in SWAT+ dev (`9ad57fee`) | integer | n/a | — | 1–31 |
+| [day\_mo](day_mo.md) | Day of month; read but not used in SWAT+ dev (`5d5a7a53`) | integer | n/a | — | 1–31 |
 | [yr](yr.md) | Calendar year | integer | yr | — | — |
-| [ob\_typ](ob_typ.md) | Object type label; read but not used in SWAT+ dev (`9ad57fee`) | string | n/a | — | — |
-| [ob\_name](ob_name.md) | Object name label; read but not used in SWAT+ dev (`9ad57fee`) | string | n/a | — | — |
+| [ob\_typ](ob_typ.md) | Object type label; read but not used in SWAT+ dev (`5d5a7a53`) | string | n/a | — | — |
+| [ob\_name](ob_name.md) | Object name label; read but not used in SWAT+ dev (`5d5a7a53`) | string | n/a | — | — |
 | [flo](flo.md) | Water flow (`m^3` per step for `type` `1`–`3`; `m^3/s` for subdaily `type = 0`; negative values divert from channel) | real | `m^3` or `m^3/s` | 0 | — |
 | [sed](sed.md) | Sediment load | real | metric tons | 0 | — |
 | [orgn](orgn.md) | Organic nitrogen load | real | kg N | 0 | — |

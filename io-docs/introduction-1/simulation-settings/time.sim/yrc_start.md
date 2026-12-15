@@ -4,9 +4,9 @@ description: Beginning year of the simulation
 
 # yrc\_start
 
-**Code reference:** `time%yrc_start` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L22)).
+**Code reference:** `time%yrc_start` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_module.f90#L22)).
 
-Beginning calendar year of the simulation (`year`; Fortran struct default: `0`). Read in [`time_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_read.f90#L28-L43), it initializes the current simulation calendar year `time%yrc` and determines the total number of simulated years in [`time_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_read.f90#L32):
+Beginning calendar year of the simulation (`year`; Fortran struct default: `0`). Read in [`time_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_read.f90#L28-L43), it initializes the current simulation calendar year `time%yrc` and determines the total number of simulated years in [`time_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_read.f90#L32):
 
 $$N_{\text{yr}} = y_{\text{end}} - y_{\text{start}} + 1$$
 

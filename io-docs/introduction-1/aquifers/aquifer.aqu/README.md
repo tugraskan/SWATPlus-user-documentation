@@ -4,7 +4,7 @@ description: This file contains the general physical and chemical aquifer proper
 
 # aquifer.aqu
 
-[`aqu_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read.f90#L30-L59) reads this file in free format, one record per aquifer. Each aquifer object in **aquifer.con** points to a record by ID. Daily aquifer water balance and nutrient calculations are in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L106-L175).
+[`aqu_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read.f90#L30-L59) reads this file in free format, one record per aquifer. Each aquifer object in **aquifer.con** points to a record by ID. Daily aquifer water balance and nutrient calculations are in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L106-L175).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

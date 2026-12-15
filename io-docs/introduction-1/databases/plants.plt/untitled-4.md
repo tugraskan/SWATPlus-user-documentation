@@ -4,9 +4,9 @@ description: Aeration stress factor
 
 # aeration
 
-**Code reference:** `pldb(ic)%aeration` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_data_module.f90#L94)).
+**Code reference:** `pldb(ic)%aeration` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L94)).
 
-Aeration-stress threshold $a$, a fraction of the pore space between field capacity and saturation. Values of zero or less are replaced by 0.2 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plantparm_init.f90#L29)). Stress starts when the filled fraction $s$ of that space exceeds $a$ ([`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/pl_waterup.f90#L82-L89)):
+Aeration-stress threshold $a$, a fraction of the pore space between field capacity and saturation. Values of zero or less are replaced by 0.2 ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plantparm_init.f90#L29)). Stress starts when the filled fraction $s$ of that space exceeds $a$ ([`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_waterup.f90#L84-L91)):
 
 $$x = 100\,\frac{s - a}{1.0001 - a}, \qquad f = 1 - \frac{x}{x + \exp(2.9014 - 0.03867x)}$$
 

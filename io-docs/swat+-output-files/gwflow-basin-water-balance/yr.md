@@ -4,11 +4,11 @@ description: "Calendar year"
 
 # yr
 
-**Code reference:** `time%yrc` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L21)).
+**Code reference:** `time%yrc` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_module.f90#L21)).
 
 The calendar year associated with the output row.
 
-For average-annual output, the printed date is the final reporting date; the basin average-annual values divide the simulation accumulators (which do not skip `nyskip` warm-up years) by `time%nbyr`, the configured simulation-year count ([average-annual divisor](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_output.f90#L2286)). This differs from the `time%yrs_prt` convention used by some other output families.
+For average-annual output, the printed date is the final reporting date; the basin average-annual values divide the simulation accumulators (which do not skip `nyskip` warm-up years) by `time%nbyr`, the configured simulation-year count ([average-annual divisor](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_output.f90#L2286)). This differs from the `time%yrs_prt` convention used by some other output families.
 
 This is an identifier, label, or date component; it has no physical unit.
 

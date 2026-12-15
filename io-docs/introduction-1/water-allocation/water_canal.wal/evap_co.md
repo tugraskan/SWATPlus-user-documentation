@@ -4,9 +4,9 @@ description: "Storage retention multiplier after evaporation"
 
 # evap_co
 
-**Code reference:** `canal(ic)%evap_co` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L204), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_canal_read.f90#L46,L55)).
+**Code reference:** `canal(ic)%evap_co` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L204), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_canal_read.f90#L46,L55)).
 
-Evaporation retention multiplier applied directly to canal water storage (`fraction`). In [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_canal.f90#L31), SWAT+ updates stored volume as:
+Evaporation retention multiplier applied directly to canal water storage (`fraction`). In [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_canal.f90#L31), SWAT+ updates stored volume as:
 
 $$V_{\text{stor}} \leftarrow e_{\text{co}} \cdot V_{\text{stor}}$$
 

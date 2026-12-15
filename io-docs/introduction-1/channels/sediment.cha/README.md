@@ -9,7 +9,7 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 This file contains channel sediment transport and erosion parameters.
 
 {% hint style="info" %}
-[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cha.f90#L20-L41) reads `sediment.cha` via [`ch_read_sed.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_sed.f90#L1) and initializes bed/bank fractions in [`ch_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_initial.f90#L1), but daily `case ("chan")` routing in [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L307-L312) is commented out. Active channel sediment routing uses [`hyd-sed-lte.cha`](../hyd-sed-lte.cha/) and [`sed_nut.cha`](../sed_nut.cha/).
+[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cha.f90#L20-L41) reads `sediment.cha` via [`ch_read_sed.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_sed.f90#L1) and initializes bed/bank fractions in [`ch_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_initial.f90#L1), but daily `case ("chan")` routing in [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L307-L312) is commented out. Active channel sediment routing uses [`hyd-sed-lte.cha`](../hyd-sed-lte.cha/) and [`sed_nut.cha`](../sed_nut.cha/).
 {% endhint %}
 
 # sediment.cha

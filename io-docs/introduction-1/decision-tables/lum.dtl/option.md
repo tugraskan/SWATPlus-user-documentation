@@ -1,6 +1,6 @@
 # option
 
-**Code reference:** `dtbl_lum(i)%act(iac)%option` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/conditional_module.f90#L21)).
+**Code reference:** `dtbl_lum(i)%act(iac)%option` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/conditional_module.f90#L21)).
 
 Text selector whose meaning follows the [action type](act_typ.md). An unmatched name gives no warning.
 
@@ -17,6 +17,6 @@ Text selector whose meaning follows the [action type](act_typ.md). An unmatched 
 | `hru_fr_update` | Replacement landscape-unit element file |
 | `cn_update` | Type of change applied to the curve number |
 
-For `plant`, `harvest`, and `harvest_kill`, the entry is replaced by a crop named on the management schedule when the schedule's auto-operation name is `pl_hv_summer1` or `pl_hv_winter1` (first crop) or `pl_hv_summer2` (crop of the current rotation year). [`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L460-L468) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L525-L533)
+For `plant`, `harvest`, and `harvest_kill`, the entry is replaced by a crop named on the management schedule when the schedule's auto-operation name is `pl_hv_summer1` or `pl_hv_winter1` (first crop) or `pl_hv_summer2` (crop of the current rotation year). [`actions.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/actions.f90#L460-L468) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/actions.f90#L525-L533)
 
-Sources: [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/dtbl_lum_read.f90#L114-L279) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L537-L537) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L966-L969)
+Sources: [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/dtbl_lum_read.f90#L114-L279) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/actions.f90#L537-L537) · [`actions.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/actions.f90#L966-L969)

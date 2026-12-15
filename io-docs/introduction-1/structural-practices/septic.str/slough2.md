@@ -4,9 +4,9 @@ description: Exponential coefficient for calculating the rate of biomass sloughi
 
 # slough2
 
-**Code reference:** `sep(isep)%slg2` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L43)).
+**Code reference:** `sep(isep)%slg2` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/septic_data_module.f90#L43)).
 
-Exponential coefficient used with [`slough1`](slough1.md) to calculate percolation-driven biomass sloughing from the biozone ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L214)):
+Exponential coefficient used with [`slough1`](slough1.md) to calculate percolation-driven biomass sloughing from the biozone ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sep_biozone.f90#L214)):
 
 $$R_{\text{slg}} = s_1 \cdot q_{\text{perc}}^{s_2} \cdot B$$
 

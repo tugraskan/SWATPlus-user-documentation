@@ -4,9 +4,9 @@ description: "Saturated hydraulic conductivity of the soil"
 
 # scon
 
-**Code reference:** `soil_lte(k)%scon` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_data_module.f90#L9)).
+**Code reference:** `soil_lte(k)%scon` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_data_module.f90#L9)).
 
-Saturated hydraulic conductivity of the soil (`mm/hr`; Fortran struct default: `0.`), copied to `hlt%sc` in [`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L260). It is used to compute percolation travel time ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_read.f90#L263)) and lateral subsurface flow ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L300)):
+Saturated hydraulic conductivity of the soil (`mm/hr`; Fortran struct default: `0.`), copied to `hlt%sc` in [`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L260). It is used to compute percolation travel time ([`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_read.f90#L263)) and lateral subsurface flow ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L300)):
 
 $$t_{\text{perc}} = \frac{\text{UL}_{\text{mm}} - \text{AWC}_{\text{mm}}}{K_{\text{sat}}}, \qquad Q_{\text{lat}} = 0.024 \cdot f_{\text{sw}} \cdot K_{\text{sat}} \cdot \frac{S}{L_{\text{slp}}}$$
 

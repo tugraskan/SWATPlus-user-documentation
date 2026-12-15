@@ -4,9 +4,9 @@ description: Linear coefficient for calculation of field capacity in the biozone
 
 # fc\_lin
 
-**Code reference:** `sep(isep)%fc1` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L36)).
+**Code reference:** `sep(isep)%fc1` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/septic_data_module.f90#L36)).
 
-Linear coefficient used with [`fc_exp`](fc_exp.md) to update biozone field capacity ($FC$, mm) in response to daily bacterial biomass growth $\Delta B$ ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L192)):
+Linear coefficient used with [`fc_exp`](fc_exp.md) to update biozone field capacity ($FC$, mm) in response to daily bacterial biomass growth $\Delta B$ ([`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sep_biozone.f90#L192)):
 
 $$FC_{\text{new}} = FC + c_1 \, (UL - FC)^{c_2} \, \frac{\Delta B}{10 \, \rho_b}$$
 

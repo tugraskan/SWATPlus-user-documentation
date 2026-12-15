@@ -4,10 +4,10 @@ description: Critical velocity multiplier
 
 # eq\_slp
 
-**Code reference:** `sd_chd(idb)%vcr_coef` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L30)).
+**Code reference:** `sd_chd(idb)%vcr_coef` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L30)).
 
 {% hint style="info" %}
-On SWAT+ dev this coefficient is read but not used: the line that applied it is gone and the new critical velocity has no coefficient ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L209-L238)). The text below describes SWAT+ main.
+On SWAT+ dev this coefficient is read but not used: the line that applied it is gone and the new critical velocity has no coefficient ([`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L209-L238)). The text below describes SWAT+ main.
 {% endhint %}
 
 On SWAT+ main this dimensionless coefficient (`sd_ch%vcr_coef`, default `0`) multiplied the critical velocity calculated in `sd_channel_sediment3` (commit `6f515368`, lines 175–177):

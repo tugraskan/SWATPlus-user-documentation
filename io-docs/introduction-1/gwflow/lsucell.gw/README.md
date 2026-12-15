@@ -8,11 +8,11 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file lists the intersections between landscape units (LSUs) and groundwater cells. It is used when `conn_type` is 2, or as the fallback when `conn_type` is 1 and `hrucell.gw` is missing. With LSU links, groundwater-to-soil transfer and wetland exchange are turned off, and every HRU uses the mean recharge delay of all cells.
 
-SWAT+ looks for `lsucell.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2182-L2249) reader.
+SWAT+ looks for `lsucell.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2182-L2249) reader.
 
 # lsucell.gw
 
-The file has, in order: a title line; the number of LSUs; the number of connected LSUs; the numbers of the connected LSUs, one per line; two heading lines; then one line per LSU–cell intersection. Intersection lines for the same LSU must be together, and LSUs must be in increasing order ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L2183-L2249)).
+The file has, in order: a title line; the number of LSUs; the number of connected LSUs; the numbers of the connected LSUs, one per line; two heading lines; then one line per LSU–cell intersection. Intersection lines for the same LSU must be together, and LSUs must be in increasing order ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L2183-L2249)).
 
 ## LSU count
 

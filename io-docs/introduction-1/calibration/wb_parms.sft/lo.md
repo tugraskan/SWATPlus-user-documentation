@@ -4,15 +4,15 @@ description: Absolute lower limit enforced on landscape soft-calibration paramet
 
 # lo
 
-**Code reference:** `ls_prms(i)%lo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calibration_data_module.f90#L76), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ls_read_parms_cal.f90#L37)).
+**Code reference:** `ls_prms(i)%lo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calibration_data_module.f90#L76), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ls_read_parms_cal.f90#L37)).
 
-Absolute minimum parameter value (struct default `0.`) enforced after each update in [`calsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_hyd.f90#L85-L815) and [`caltsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/caltsoft_hyd.f90#L86-L726):
+Absolute minimum parameter value (struct default `0.`) enforced after each update in [`calsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_hyd.f90#L85-L815) and [`caltsoft_hyd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/caltsoft_hyd.f90#L86-L726):
 
 $$p = \max(p, l)$$
 
 where $p$ is the calibrated parameter value and $l$ is `lo`.
 
-For row 4 (`pet_co`), [`calsoft_hyd_bfr.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_hyd_bfr.f90#L35) temporarily narrows the lower limit toward $1$ during pass 1 and restores it at [`calsoft_hyd_bfr.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_hyd_bfr.f90#L44):
+For row 4 (`pet_co`), [`calsoft_hyd_bfr.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_hyd_bfr.f90#L35) temporarily narrows the lower limit toward $1$ during pass 1 and restores it at [`calsoft_hyd_bfr.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_hyd_bfr.f90#L44):
 
 $$l_1 = l + \frac{1 - l}{2}, \qquad l = l_1 - (1 - l_1)$$
 

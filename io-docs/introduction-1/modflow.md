@@ -4,7 +4,7 @@ description: Groundwater flow module input documentation
 
 # GWFlow
 
-GWFlow replaces the SWAT+ aquifer objects with a grid of groundwater cells. It runs when `gwflow` is 1 in [codes.bsn](basin-1/codes.bsn/gwflow.md) and [chancell.gw](gwflow/chancell.gw/README.md) is present; the aquifer objects are then turned off ([`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_objs.f90#L45-L68)). None of these files is named in `file.cio`: SWAT+ looks for them by fixed name in the simulation folder ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L221-L527)).
+GWFlow replaces the SWAT+ aquifer objects with a grid of groundwater cells. It runs when `gwflow` is 1 in [codes.bsn](basin-1/codes.bsn/gwflow.md) and [chancell.gw](gwflow/chancell.gw/README.md) is present; the aquifer objects are then turned off ([`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_objs.f90#L45-L68)). None of these files is named in `file.cio`: SWAT+ looks for them by fixed name in the simulation folder ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L221-L527)).
 
 Required files:
 
@@ -39,4 +39,4 @@ Output-only files, which do not change the simulation:
 - [gwflow.wbgroups](gwflow/gwflow.wbgroups/README.md): water balance by cell group
 - [transit.gw](gwflow/transit.gw/README.md): groundwater travel paths (structured grids only)
 
-Messages about missing or inconsistent files go to the [GWFlow record file](../swat+-output-files/gwflow-outputs/gwflow-record.md), `gwflow_record` ([`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_objs.f90#L85)).
+Messages about missing or inconsistent files go to the [GWFlow record file](../swat+-output-files/gwflow-outputs/gwflow-record.md), `gwflow_record` ([`basin_read_objs.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_objs.f90#L85)).

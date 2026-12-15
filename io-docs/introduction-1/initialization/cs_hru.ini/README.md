@@ -8,11 +8,11 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file supplies named sets of initial general-constituent values in HRU soil and plants.
 
-SWAT+ looks for `cs_hru.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`cs_hru_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_hru_read.f90#L23-L75) reader.
+SWAT+ looks for `cs_hru.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`cs_hru_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cs_hru_read.f90#L23-L75) reader.
 
 # cs\_hru.ini
 
-The first **5 lines** contain a title and four header lines ([`cs_hru_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_hru_read.f90#L24-L32)). For each initial-condition set, enter its `name` row followed by separate `soil` and `plt` rows, each containing `2 * cs_db%num_cs` values (first `cs_db%num_cs` dissolved concentrations, then `cs_db%num_cs` sorbed concentrations, e.g., for `SeO4`, `SeO3`, and `Boron`).
+The first **5 lines** contain a title and four header lines ([`cs_hru_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cs_hru_read.f90#L24-L32)). For each initial-condition set, enter its `name` row followed by separate `soil` and `plt` rows, each containing `2 * cs_db%num_cs` values (first `cs_db%num_cs` dissolved concentrations, then `cs_db%num_cs` sorbed concentrations, e.g., for `SeO4`, `SeO3`, and `Boron`).
 
 ## Parameter-set name
 

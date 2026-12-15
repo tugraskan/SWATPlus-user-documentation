@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This file supplies aquifer, streambed and thermal properties by zone. Cells point to zones through `K_zone` and `Sy_zone` in [cells.gw](../cells.gw/README.md); channel connections point to zones through `chan_zone` in [chancell.gw](../chancell.gw/README.md).
 
-SWAT+ looks for `zones.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L373-L406) reader.
+SWAT+ looks for `zones.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L373-L406) reader.
 
 # zones.gw
 
-The first two lines are a title and column headings. Each following line is one zone; fields are separated by spaces. The zone number is the line's position: the first data line is zone 1. Do not leave blank lines between zones: the count skips them, but the values are read line by line ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L377-L405)).
+The first two lines are a title and column headings. Each following line is one zone; fields are separated by spaces. The zone number is the line's position: the first data line is zone 1. Do not leave blank lines between zones: the count skips them, but the values are read line by line ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L377-L405)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

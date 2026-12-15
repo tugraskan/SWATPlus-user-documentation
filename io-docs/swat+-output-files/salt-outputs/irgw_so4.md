@@ -4,9 +4,9 @@ description: "Groundwater irrigation"
 
 # irgw_so4
 
-**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%irgw` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_module.f90#L20)).
+**Code reference:** `ru_hru_saltb_d(iru)%salt(isalt)%irgw` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_module.f90#L20)).
 
-Sulfate in the HRU groundwater irrigation diagnostic, converted to kg with the full HRU area. This field stays zero on the inspected revision because the irrigation salt diagnostic has no active producer. [Routing-unit calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ru_control.f90#L167-L168), [HRU salt inputs](../hru-salt/README.md#irrigation-deposition-applications-and-uptake)
+Sulfate in the HRU groundwater irrigation diagnostic, converted to kg with the full HRU area. This field stays zero on the inspected revision because the irrigation salt diagnostic has no active producer. [Routing-unit calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ru_control.f90#L167-L168), [HRU salt inputs](../hru-salt/README.md#irrigation-deposition-applications-and-uptake)
 
 **Unit:** kg.
 

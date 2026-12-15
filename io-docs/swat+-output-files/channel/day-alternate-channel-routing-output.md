@@ -4,9 +4,9 @@ description: "Day of the month"
 
 # day
 
-**Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L25)).
+**Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_module.f90#L25)).
 
-Calendar day of the month (`1`–`31`) on the reporting date. In `channel_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/channel_output.f90#L29-L66)) and `basin_cha_{day,mon,yr,aa}.{txt,csv}` ([basin writes](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_channel_output.f90#L25-L62)), daily rows record the simulation day, monthly rows record the last day of each calendar month (`time%end_mo == 1`), yearly rows record the last day of each simulation year (`time%end_yr == 1`), and average-annual rows record the final simulation day (`time%end_sim == 1`).
+Calendar day of the month (`1`–`31`) on the reporting date. In `channel_{day,mon,yr,aa}.{txt,csv}` ([individual writes](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/channel_output.f90#L29-L66)) and `basin_cha_{day,mon,yr,aa}.{txt,csv}` ([basin writes](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_channel_output.f90#L25-L62)), daily rows record the simulation day, monthly rows record the last day of each calendar month (`time%end_mo == 1`), yearly rows record the last day of each simulation year (`time%end_yr == 1`), and average-annual rows record the final simulation day (`time%end_sim == 1`).
 
 **Unit:** Unitless calendar field (the 7 blank identifier unit entries are preserved as empty fields in `.csv` but collapsed out of the list-directed `.txt` units row).
 

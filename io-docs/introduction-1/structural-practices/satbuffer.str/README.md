@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file defines saturated-buffer connections between HRUs.
 
-SWAT+ looks for `satbuffer.str` in the simulation working directory; it is not selected through `file.cio`. See the [sat_buff_read.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sat_buff_read.f90#L34) reader.
+SWAT+ looks for `satbuffer.str` in the simulation working directory; it is not selected through `file.cio`. See the [sat_buff_read.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sat_buff_read.f90#L34) reader.
 
 # satbuffer.str
 

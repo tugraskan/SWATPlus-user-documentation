@@ -4,9 +4,9 @@ description: "Equal-weight mean of annual values calculated with an extra day in
 
 # mean
 
-**Code reference:** `ob(icmd)%fdc%p_md%mean` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L303)).
+**Code reference:** `ob(icmd)%fdc%p_md%mean` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L303)).
 
-The annual calculation sums `time%day` daily outflow volumes and divides by the post-loop Fortran counter `iday = time%day + 1`, giving an `N + 1` divisor. At simulation end, the writer averages all `time%nbyr` annual means with equal weight (including warm-up years and any partial final year) and divides by `86400.` to convert from $\text{m}^3/\text{d}$ to $\text{m}^3/\text{s}$ ([`flow_dur_curve.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/flow_dur_curve.f90#L58-L61), [across-year average](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/flow_dur_curve.f90#L105-L111), [conversion](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/flow_dur_curve.f90#L135)):
+The annual calculation sums `time%day` daily outflow volumes and divides by the post-loop Fortran counter `iday = time%day + 1`, giving an `N + 1` divisor. At simulation end, the writer averages all `time%nbyr` annual means with equal weight (including warm-up years and any partial final year) and divides by `86400.` to convert from $\text{m}^3/\text{d}$ to $\text{m}^3/\text{s}$ ([`flow_dur_curve.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/flow_dur_curve.f90#L58-L61), [across-year average](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/flow_dur_curve.f90#L105-L111), [conversion](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/flow_dur_curve.f90#L135)):
 
 $$
 Q_{\text{mean}} = \frac{1}{86400 \, N_{\text{byr}}} \sum_{y=1}^{N_{\text{byr}}} \left( \frac{1}{D_{y} + 1} \sum_{d=1}^{D_{y}} V_{y,d} \right)

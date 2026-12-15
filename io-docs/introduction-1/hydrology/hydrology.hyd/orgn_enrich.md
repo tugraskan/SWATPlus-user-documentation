@@ -4,9 +4,9 @@ description: Organic nitrogen enrichment ratio for loading with sediment
 
 # orgn\_enrich
 
-**Code reference:** `hyd_db(ithyd)%erorgn` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrology_data_module.f90#L13)).
+**Code reference:** `hyd_db(ithyd)%erorgn` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrology_data_module.f90#L13)).
 
-Dimensionless enrichment ratio for organic nitrogen in eroded surface sediment. SWAT+ uses the input when it exceeds 0.001 and uses the calculated sediment enrichment ratio otherwise. In [`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_orgn.f90#L33-L48), the standard organic-N routine uses:
+Dimensionless enrichment ratio for organic nitrogen in eroded surface sediment. SWAT+ uses the input when it exceeds 0.001 and uses the calculated sediment enrichment ratio otherwise. In [`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_orgn.f90#L33-L48), the standard organic-N routine uses:
 
 $$N_{\mathrm{sed}} = \frac{1000 \, N_1 R Y}{M_1 A}$$
 

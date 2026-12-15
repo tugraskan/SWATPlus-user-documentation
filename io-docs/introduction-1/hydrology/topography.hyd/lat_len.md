@@ -4,11 +4,11 @@ description: Slope length for lateral subsurface flow
 
 # lat\_len
 
-**Code reference:** `topo_db(ith)%lat_len` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/topography_data_module.f90#L9)).
+**Code reference:** `topo_db(ith)%lat_len` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/topography_data_module.f90#L9)).
 
-Slope length $L$ for lateral subsurface flow in meters. [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/topohyd_init.f90#L37-L38) substitutes 50 m for values below $10^{-6}$ m during HRU initialization.
+Slope length $L$ for lateral subsurface flow in meters. [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/topohyd_init.f90#L37-L38) substitutes 50 m for values below $10^{-6}$ m during HRU initialization.
 
-In [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/swr_percmicro.f90#L60-L73), layer lateral flow is calculated as:
+In [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/swr_percmicro.f90#L60-L73), layer lateral flow is calculated as:
 
 $$q_{\ell} = \frac{0.024 \, c_{\ell} H K S}{L}$$
 

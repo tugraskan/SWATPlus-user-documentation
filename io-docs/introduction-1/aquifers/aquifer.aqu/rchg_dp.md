@@ -4,9 +4,9 @@ description: Fraction of aquifer recharge that seeps to a deeper aquifer
 
 # rchg\_dp
 
-**Code reference:** `aqudb(i)%seep` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L18)).
+**Code reference:** `aqudb(i)%seep` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aquifer_module.f90#L18)).
 
-Fraction of the day's aquifer recharge that seeps to a deeper aquifer. In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L123-L127), seepage is calculated as follows:
+Fraction of the day's aquifer recharge that seeps to a deeper aquifer. In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L123-L127), seepage is calculated as follows:
 
 $$
 W_{\text{seep}} = \min\left(R \times f_{\text{seep}},\; S\right)

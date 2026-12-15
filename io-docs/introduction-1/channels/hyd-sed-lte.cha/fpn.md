@@ -4,7 +4,7 @@ description: Floodplain Manning's n
 
 # fpn
 
-**Code reference:** `sd_chd(idb)%fpn` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L38)).
+**Code reference:** `sd_chd(idb)%fpn` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L38)).
 
 The table below lists values of Manning’s roughness coefficient for floodplains (Chow, 1959).
 

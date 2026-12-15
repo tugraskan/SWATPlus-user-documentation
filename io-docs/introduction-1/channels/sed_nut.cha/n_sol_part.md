@@ -4,9 +4,9 @@ description: "Instream transformation coefficient converting soluble nitrogen to
 
 # n_sol_part
 
-**Code reference:** `sd_chd1(idb)%n_sol_part` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L52)).
+**Code reference:** `sd_chd1(idb)%n_sol_part` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L52)).
 
-Instream transformation coefficient converting nitrate (`no3`) to organic nitrogen (`orgn`) when `bsn_cc%qual2e == 1` (struct default `0.01`). In [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L214-L221), the transformed fraction over reach travel time $t_{\text{travel}}$ (`h`) is:
+Instream transformation coefficient converting nitrate (`no3`) to organic nitrogen (`orgn`) when `bsn_cc%qual2e == 1` (struct default `0.01`). In [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_control3.f90#L214-L221), the transformed fraction over reach travel time $t_{\text{travel}}$ (`h`) is:
 
 $$f_{\text{N}} = 1 - \exp\!\left(-k_{\text{N}}\,t_{\text{travel}}\right)$$
 

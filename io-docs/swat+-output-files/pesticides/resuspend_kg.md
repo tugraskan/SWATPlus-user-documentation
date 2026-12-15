@@ -4,9 +4,9 @@ description: "Pesticide mass resuspended from benthic sediment into the water co
 
 # resuspend_kg
 
-**Code reference:** `chpst_d(j)%pest(ipest)%resus` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_pesticide_module.f90#L18); [channel resuspension](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L163-L170); [reservoir resuspension](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L112-L121)).
+**Code reference:** `chpst_d(j)%pest(ipest)%resus` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_pesticide_module.f90#L18); [channel resuspension](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpest.f90#L163-L170); [reservoir resuspension](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L112-L121)).
 
-Pesticide mass transferred from the benthic sediment layer back into the water column by resuspension, capped at available benthic mass $M_b$. In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L163-L170), channel resuspension scales by `tday / depth`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L112-L121), reservoir resuspension divides by active benthic layer thickness `ben_act_dep`:
+Pesticide mass transferred from the benthic sediment layer back into the water column by resuspension, capped at available benthic mass $M_b$. In [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpest.f90#L163-L170), channel resuspension scales by `tday / depth`; in [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L112-L121), reservoir resuspension divides by active benthic layer thickness `ben_act_dep`:
 
 $$
 M_{\text{resus,ch}} = \min\!\left(M_b,\;v_{\text{resus}}\,M_b\,\frac{t_{\text{day}}}{d}\right), \qquad M_{\text{resus,res}} = \min\!\left(M_b,\;\frac{v_{\text{resus}}\,M_b}{d_{\text{ben}}}\right)

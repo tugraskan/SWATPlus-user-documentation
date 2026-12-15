@@ -4,9 +4,9 @@ description: Linear algal self-shading coefficient
 
 # alg\_shd\_l
 
-**Code reference:** `ch_nut(ich)%lambda1` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/channel_data_module.f90#L153)).
+**Code reference:** `ch_nut(ich)%lambda1` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/channel_data_module.f90#L153)).
 
-Linear algal self-shading coefficient (`1/(m*ug chla/L)`, default `0.03`, range `0.006–0.065`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_read_nut.f90#L78), any value `<= 0.` is replaced with `0.03`, so `0` cannot be retained to disable linear self-shading.
+Linear algal self-shading coefficient (`1/(m*ug chla/L)`, default `0.03`, range `0.006–0.065`). In [`ch_read_nut.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_read_nut.f90#L78), any value `<= 0.` is replaced with `0.03`, so `0` cannot be retained to disable linear self-shading.
 
 The intended light extinction coefficient $\lambda$ is:
 
@@ -20,7 +20,7 @@ where:
 - $\alpha_0$ is `chla_alg` (`ug chla/mg alg`), and
 - $\text{algae}$ is algal biomass (`mg alg/L`).
 
-However, in SWAT+ dev (`9ad57fee`), [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_watqual4.f90#L171-L178) immediately caps $\lambda$ at $\lambda_0$ (`if (lambda > lambda0) lambda = lambda0`). Because `lambda1` and `lambda2` are forced positive on read, the self-shading addition always exceeds $\lambda_0$ when algae are present and is cancelled before `fl_1` is calculated.
+However, in SWAT+ dev (`5d5a7a53`), [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_watqual4.f90#L171-L178) immediately caps $\lambda$ at $\lambda_0$ (`if (lambda > lambda0) lambda = lambda0`). Because `lambda1` and `lambda2` are forced positive on read, the self-shading addition always exceeds $\lambda_0$ when algae are present and is cancelled before `fl_1` is calculated.
 
 The Riley equation (Bowie et al., 1985) defines $\lambda_1 = 0.0088$ `1/(m*ug chla/L)` and $\lambda_2 = 0.054$ `(1/m)(ug chla/L)^(-2/3)`.
 

@@ -4,9 +4,9 @@ description: Plant stress
 
 # nostress
 
-**Code reference:** `bsn_cc%nostress` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L38), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_cc.f90#L24)).
+**Code reference:** `bsn_cc%nostress` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_module.f90#L38), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_cc.f90#L24)).
 
-Controls whether plant growth stress factors are applied or overridden to `1.0` in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pl_biomass_gro.f90#L107-L120) (struct default `0`).
+Controls whether plant growth stress factors are applied or overridden to `1.0` in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pl_biomass_gro.f90#L107-L120) (struct default `0`).
 
 | Code | Option |
 | ---- | ------ |

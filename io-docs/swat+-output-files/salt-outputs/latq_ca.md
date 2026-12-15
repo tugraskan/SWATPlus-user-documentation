@@ -4,7 +4,7 @@ description: "Lateral flow"
 
 # latq_ca
 
-**Code reference:** `rusaltb_d(iru)%hd(4)%salt(isalt)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/constituent_mass_module.f90#L83)).
+**Code reference:** `rusaltb_d(iru)%hd(4)%salt(isalt)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/constituent_mass_module.f90#L83)).
 
 In this output table, `latq_ca` is one of the fields described as: Lateral flow.
 

@@ -4,9 +4,9 @@ description: Alpha factor for groundwater recession curve
 
 # alpha\_bf
 
-**Code reference:** `aqudb(i)%alpha` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L16)).
+**Code reference:** `aqudb(i)%alpha` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aquifer_module.f90#L16)).
 
-The baseflow recession constant (1/days) directly indexes how quickly groundwater flow responds to changes in recharge (Smedema and Rycroft, 1983). Values range from 0.1–0.3 for land that responds slowly to recharge to 0.9–1.0 for land that responds rapidly. [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_initial.f90#L169) precomputes $e^{-\alpha}$, and [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L110-L116) updates groundwater flow daily:
+The baseflow recession constant (1/days) directly indexes how quickly groundwater flow responds to changes in recharge (Smedema and Rycroft, 1983). Values range from 0.1–0.3 for land that responds slowly to recharge to 0.9–1.0 for land that responds rapidly. [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_initial.f90#L169) precomputes $e^{-\alpha}$, and [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L110-L116) updates groundwater flow daily:
 
 $$
 Q_{gw,t} = Q_{gw,t-1} \, e^{-\alpha} + R_{t} \left(1 - e^{-\alpha}\right)

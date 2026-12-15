@@ -4,7 +4,7 @@ description: "Salt assigned to outside-source irrigation in the HRU diagnostics"
 
 # irwo_kg
 
-**Code reference:** `salt_basin(12)` ([calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/salt_balance.f90#L162-L169)).
+**Code reference:** `salt_basin(12)` ([calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/salt_balance.f90#L162-L169)).
 
 Salt assigned to outside-source irrigation in the HRU diagnostics. The field is zero on the inspected revision because it has no active producer. [HRU salt diagnostics](../hru-salt/README.md)
 

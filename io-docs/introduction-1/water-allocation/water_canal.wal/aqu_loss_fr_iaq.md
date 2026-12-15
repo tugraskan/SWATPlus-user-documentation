@@ -4,9 +4,9 @@ description: "Seepage fraction assigned to each aquifer"
 
 # aqu_loss_fr(iaq)
 
-**Code reference:** `canal(ic)%aqu_loss_fr(iaq)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L212), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_canal_read.f90#L56)).
+**Code reference:** `canal(ic)%aqu_loss_fr(iaq)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L212), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_canal_read.f90#L56)).
 
-Array of `num_aqu` seepage fractions (`fraction`) distributing total canal seepage across aquifers `1..num_aqu`. In [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_canal.f90#L40-L52), the fraction of current canal storage lost to aquifer `iaq` is:
+Array of `num_aqu` seepage fractions (`fraction`) distributing total canal seepage across aquifers `1..num_aqu`. In [`wallo_canal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_canal.f90#L40-L52), the fraction of current canal storage lost to aquifer `iaq` is:
 
 $$f_{\text{aqu},k} = \frac{V_{\text{seep}} \cdot f_{\text{loss},k}}{V_{\text{stor}}}$$
 

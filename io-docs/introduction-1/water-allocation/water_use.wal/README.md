@@ -3,16 +3,16 @@ description: "This file defines water-use objects and their storage, water-loss,
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="info" %}
-On SWAT+ main the reader left its inner record loop after the first record, so only one water-use record was read. SWAT+ dev removed that `exit` ([`water_use_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_use_read.f90#L34-L102)): all `imax` records are read, and the outer loop ends at the end of the file.
+On SWAT+ main the reader left its inner record loop after the first record, so only one water-use record was read. SWAT+ dev removed that `exit` ([`water_use_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_use_read.f90#L34-L102)): all `imax` records are read, and the outer loop ends at the end of the file.
 {% endhint %}
 
 This file defines water-use objects and their storage, water-loss, and constituent settings.
 
-SWAT+ looks for `water_use.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_use_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_use_read.f90#L35) reader.
+SWAT+ looks for `water_use.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_use_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_use_read.f90#L35) reader.
 
 # water_use.wal
 

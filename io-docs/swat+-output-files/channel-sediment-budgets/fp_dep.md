@@ -4,7 +4,7 @@ description: "Sediment mass deposited on the floodplain during overbank flow."
 
 # fp_dep
 
-**Code reference:** `ch_sed_bud(ich)%fp_dep` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L66); [calculation](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L131-L162); [assignment](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L386)).
+**Code reference:** `ch_sed_bud(ich)%fp_dep` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L66); [calculation](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L131-L162); [assignment](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_control3.f90#L386)).
 
 Sediment deposited on the floodplain (`fp_dep%sed`) and subtracted from `ht1` when channel inflow exceeds `1.e-6` m³ and the overbank flow fraction $f_{\text{ob}}$ exceeds `0.05`:
 
@@ -16,6 +16,6 @@ where $M_{\text{fp,dep}}$ (`tons`) is floodplain sediment deposition (`fp_dep`),
 
 **Unit:** tons (`tons/yr` in `_aa`).
 
-Monthly and yearly rows sum daily values (omitting any final partial month); average-annual rows divide the accumulated yearly total by `time%yrs_prt` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_module.f90#L746-L816)).
+Monthly and yearly rows sum daily values (omitting any final partial month); average-annual rows divide the accumulated yearly total by `time%yrs_prt` ([`sd_channel_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_module.f90#L748-L818)).
 
 [Back to the channel nutrient and sediment budget schema](channel-nutrient-sediment-budget.md).

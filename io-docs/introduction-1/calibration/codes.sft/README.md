@@ -4,7 +4,7 @@ description: Control switches that enable or disable soft-calibration procedures
 
 # codes.sft
 
-Control flags for soft calibration, read sequentially into `cal_codes` ([`calibration_data_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calibration_data_module.f90#L66)) by [`calsoft_read_codes.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_read_codes.f90#L29-L45).
+Control flags for soft calibration, read sequentially into `cal_codes` ([`calibration_data_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calibration_data_module.f90#L66)) by [`calsoft_read_codes.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_read_codes.f90#L29-L45).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |
@@ -17,4 +17,4 @@ Control flags for soft calibration, read sequentially into `cal_codes` ([`calibr
 | [chnut](chnut.md) | Channel nutrient soft-calibration flag (calibration routine not implemented) | string | — | `n` | `y`, `n` |
 | [res](res.md) | Reservoir soft-calibration flag (calibration routine not implemented) | string | — | `n` | `y`, `n` |
 
-In SWAT+ dev (`9ad57fee`), setting `hyd_hru /= "n"` or setting any of the remaining seven flags (`hyd_hrulte`, `plt`, `sed`, `nut`, `chsed`, `chnut`, `res`) to `"y"` sets the global gate `cal_soft = "y"` in [`calsoft_read_codes.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/calsoft_read_codes.f90#L39), even when a specific flag's calibration routine is unimplemented.
+In SWAT+ dev (`5d5a7a53`), setting `hyd_hru /= "n"` or setting any of the remaining seven flags (`hyd_hrulte`, `plt`, `sed`, `nut`, `chsed`, `chnut`, `res`) to `"y"` sets the global gate `cal_soft = "y"` in [`calsoft_read_codes.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/calsoft_read_codes.f90#L39), even when a specific flag's calibration routine is unimplemented.

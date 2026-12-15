@@ -4,7 +4,7 @@ description: Area of the object
 
 # area
 
-**Code reference:** `ob(i)%area_ha` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L345)).
+**Code reference:** `ob(i)%area_ha` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L345)).
 
 The table below gives an overview of what the area represents and what it is used for in the model.
 
@@ -28,6 +28,6 @@ A water depth over an HRU, routing unit, or aquifer area is converted to a volum
 
 $$V = 10 \times d \times A$$
 
-where $V$ is volume ($\text{m}^3$), $d$ is water depth (mm), and $A$ is `area` (ha). For SWAT-DEG channels, the area is used in the [inflow depth](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_control3.f90#L164), the [peak-rate ratio](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sd_channel_sediment3.f90#L85) and the [channel ordering](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu2d_init.f90#L36) for [aqu\_cha.lin](../aqu_cha.lin.md).
+where $V$ is volume ($\text{m}^3$), $d$ is water depth (mm), and $A$ is `area` (ha). For SWAT-DEG channels, the area is used in the [inflow depth](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_control3.f90#L164), the [peak-rate ratio](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sd_channel_sediment3.f90#L85) and the [channel ordering](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu2d_init.f90#L36) for [aqu\_cha.lin](../aqu_cha.lin.md).
 
-The `hru_fr_update` decision-table action [replaces HRU areas](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_fr_change.f90#L97-L100) during the simulation.
+The `hru_fr_update` decision-table action [replaces HRU areas](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_fr_change.f90#L97-L100) during the simulation.

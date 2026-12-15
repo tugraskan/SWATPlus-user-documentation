@@ -4,7 +4,7 @@ description: "Soil pH"
 
 # ph
 
-**Code reference:** `soil(j)%ly(ly)%ph` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_module.f90#L11), [default](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_phys_init.f90#L84)).
+**Code reference:** `soil(j)%ly(ly)%ph` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_module.f90#L11), [default](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_phys_init.f90#L84)).
 
 Soil-layer pH. Initialization assigns `6.5` when the initialized property is at or below `1.e-6`. [Model layer initialization](README.md#how-the-model-builds-the-printed-layers)
 

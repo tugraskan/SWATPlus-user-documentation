@@ -7,13 +7,13 @@ description: >-
 # plants.plt
 
 {% hint style="warning" %}
-**Layout on SWAT+ dev** ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/plant_parm_read.f90#L1-L120)):
+**Layout on SWAT+ dev** ([`plant_parm_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_parm_read.f90#L62-L103)):
 
-- `carbon` in codes.bsn not 2: **55 columns**, ending `rt_depco`, `aeration`, `ero_rsdfac`, `ero_biofac`, `vclass`, `description`. Leave the lignin columns out; a number in column 54 stops the run.
-- `carbon = 2`: **58 columns**; the three lignin columns go in 54–56, between `ero_biofac` and `vclass`. A line without them stops the run.
-- An older 54-column file without `vclass` is still accepted with carbon off: `vclass` becomes `none`, and columns 28, 50, 52 and 53 are replaced by defaults, with one warning in `diagnostics.out`.
+- Every plant line has **58 columns**, whatever [carbon](../../basin-1/codes.bsn/carbon.md) is set to in codes.bsn: columns 1–53, the three lignin columns (54–56), `vclass` (57) and `description` (58). This layout has been read since swatplus #387 (`6cdf52a`).
+- A line that cannot be read stops the run. This covers too few columns, text where a number goes, and a decimal point in the integer columns `days_mat` and `yrs_mat`. `diagnostics.out` names the plant (`ERROR: plants.plt plant <name> could not be read ...`), and the run ends with `plants.plt could not be read - 58 columns expected, see diagnostics.out`.
+- Only when [event](../../basin-1/codes.bsn/event.md) in codes.bsn is not 0, a line with exactly 55 columns is also accepted: the older NAM layout, with columns 1–53, class and description, but no lignin columns. The lignin columns get 0.12 and columns 28, 50, 52 and 53 get their defaults (0.03, 0.2, 0.75, 0.2), with no message.
 
-Columns 28, 50, 52 and 53 changed meaning from SWAT+ main (`usle_c_min`, `frac_sw_gro`, `rsd_pctcov`, `rsd_covfac`). A 55-column file in the old order is **not** detected and is read with the old values in the new columns. A main-format file with lignin columns (57 columns) stops the run.
+Columns are read by position, not by header name. Columns 28, 50, 52 and 53 changed meaning from SWAT+ main (`usle_c_min`, `frac_sw_gro`, `rsd_pctcov`, `rsd_covfac`), so a file must be converted, not only extended.
 {% endhint %}
 
 {% hint style="info" %}
@@ -75,10 +75,10 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [aeration](untitled-4.md) | Aeration stress factor | real | none | 0.2 |  |
 | [ero_rsdfac](ero_rsdfac.md) | Residue cover factor in the USLE C factor equation | real | none | 0.75 |  |
 | [ero_biofac](ero_biofac.md) | Biomass cover factor in the USLE C factor equation | real | none | 0.2 |  |
-| [avg_lig_frac](avg_lig_frac.md) | Average lignin fraction of residue; `carbon = 2` only (read but not used) | real | fraction | — |  |
-| [ab_lig_frac](ab_lig_frac.md) | Lignin fraction of above-ground residue; `carbon = 2` only | real | fraction | 0.12 |  |
-| [bg_lig_frac](bg_lig_frac.md) | Lignin fraction of below-ground residue; `carbon = 2` only | real | fraction | 0.12 |  |
-| [vclass](vclass.md) | Vegetation class (read but not used) | string | n/a | n/a |  |
-| [description](description.md) | Description of the plant; when `event` in codes.bsn is not 0, one more column follows with the plant class | string | n/a | n/a |  |
+| [avg_lig_frac](avg_lig_frac.md) | Average lignin fraction of residue (read but not used) | real | fraction | — |  |
+| [ab_lig_frac](ab_lig_frac.md) | Lignin fraction of above-ground residue; used only with `carbon = 2` | real | fraction | 0.12 |  |
+| [bg_lig_frac](bg_lig_frac.md) | Lignin fraction of below-ground residue; used only with `carbon = 2` | real | fraction | 0.12 |  |
+| [vclass](vclass.md) | Vegetation class; also the plant class matched by `pl_class` calibration conditions | string | n/a | n/a |  |
+| [description](description.md) | Description of the plant | string | n/a | n/a |  |
 
 The file has a title line and a column-header line, then one record per plant. Values are read in the order above, not by header name. Several columns replace a value of 0 at initialization; see the attribute pages.

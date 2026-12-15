@@ -4,9 +4,9 @@ description: Septic system type
 
 # typ
 
-**Code reference:** `sep(isep)%typ` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L22)).
+**Code reference:** `sep(isep)%typ` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/septic_data_module.f90#L22)).
 
-Enter the 1-based row number of the septic water-quality record in `septic.sep`. For example, `1` selects the first data record. SWAT+ dev (9ad57fee) uses this integer directly as an array index; it does not match the value to the record's `name` field. The names below describe the standard database records, whose row order determines their integer numbers.
+Enter the 1-based row number of the septic water-quality record in `septic.sep`. For example, `1` selects the first data record. SWAT+ dev (5d5a7a53) uses this integer directly as an array index; it does not match the value to the record's `name` field. The names below describe the standard database records, whose row order determines their integer numbers.
 
 | Name | Description                                                               |
 | ---- | ------------------------------------------------------------------------- |

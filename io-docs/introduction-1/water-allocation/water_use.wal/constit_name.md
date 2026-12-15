@@ -4,8 +4,8 @@ description: "Name of the general constituent source record"
 
 # constit_name
 
-**Code reference:** `wuse(iwuse)%conc(lev)%constit_name` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L141), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_use_read.f90#L50-L53)).
+**Code reference:** `wuse(iwuse)%conc(lev)%constit_name` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L141), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_use_read.f90#L50-L53)).
 
-25-character name of the general constituent source record for the water-use object (default: `""`). Only `org_min_typ` and `org_min_name` are crosswalked and evaluated in `9ad57fee`.
+25-character name of the general constituent source record for the water-use object (default: `""`). Only `org_min_typ` and `org_min_name` are crosswalked and evaluated in `5d5a7a53`.
 
-*(Note: In SWAT+ main (6f515368) and dev (9ad57fee), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).*

@@ -4,9 +4,9 @@ description: Fraction of soil humus that is active
 
 # fr\_hum\_act
 
-**Code reference:** `solt_db(isolt)%fr_hum_act` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_data_module.f90#L18)).
+**Code reference:** `solt_db(isolt)%fr_hum_act` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_data_module.f90#L18)).
 
-Fraction of soil humus assigned to the active pool (`fraction`, `0–1`; Fortran struct default: `0.02`). If `fr_hum_act < 1e-9`, [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L129) replaces it with `0.02`. SWAT+ partitions each layer's total organic carbon $C_{\text{tot},l}$ (kg/ha) between active and stable humus in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L135) and [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_nutcarb_init.f90#L141):
+Fraction of soil humus assigned to the active pool (`fraction`, `0–1`; Fortran struct default: `0.02`). If `fr_hum_act < 1e-9`, [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L129) replaces it with `0.02`. SWAT+ partitions each layer's total organic carbon $C_{\text{tot},l}$ (kg/ha) between active and stable humus in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L135) and [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_nutcarb_init.f90#L141):
 
 $$C_{\text{act},l} = f_{\text{act}} \cdot C_{\text{tot},l}, \qquad C_{\text{sta},l} = (1 - f_{\text{act}}) \cdot C_{\text{tot},l}$$
 

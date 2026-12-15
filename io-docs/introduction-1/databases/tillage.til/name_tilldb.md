@@ -4,11 +4,11 @@ description: Name of tillage record
 
 # name (tillage.til)
 
-**Code reference:** `tilldb(itl)%tillnm` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/tillage_data_module.f90#L20)).
+**Code reference:** `tilldb(itl)%tillnm` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/tillage_data_module.f90#L20)).
 
-The name holds up to 16 characters. Management operations and decision tables find the record by exact name ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/read_mgtops.f90#L88), [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/dtbl_lum_read.f90#L132)).
+The name holds up to 16 characters. Management operations and decision tables find the record by exact name ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/read_mgtops.f90#L88), [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/dtbl_lum_read.f90#L132)).
 
-The name `biomix` is special: its `mix_eff` and `mix_dp` set biological mixing, which falls back to 0.2 and 50 mm when no such record exists ([`till_parm_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/till_parm_read.f90#L48-L60)). This biological mixing runs when carbon = 2 in codes.bsn ([`hru_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_control.f90#L396-L397)).
+The name `biomix` is special: its `mix_eff` and `mix_dp` set biological mixing, which falls back to 0.2 and 50 mm when no such record exists ([`till_parm_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/till_parm_read.f90#L48-L60)). This biological mixing runs when carbon = 2 in codes.bsn ([`hru_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_control.f90#L396-L397)).
 
 The name of the tillage record is a primary key referenced when tillage operations are scheduled  in [**management.sch**](../../landuse-and-management/management.sch/) or [**lum.dtl**](../../decision-tables/lum.dtl/). All names in the **tillage.til** database must be unique.
 

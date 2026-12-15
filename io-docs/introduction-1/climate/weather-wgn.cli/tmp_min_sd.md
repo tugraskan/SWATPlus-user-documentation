@@ -4,7 +4,7 @@ description: Standard deviation for daily minimum air temperature in month
 
 # tmp\_min\_sd
 
-**Code reference:** `wgn(iwgn)%tmpstdmn(mo)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/climate_module.f90#L32)).
+**Code reference:** `wgn(iwgn)%tmpstdmn(mo)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/climate_module.f90#L32)).
 
 This parameter quantifies the variability in minimum temperature for each month. The standard deviation is calculated as
 
@@ -14,4 +14,4 @@ $$
 
 where $σmn_{mon}$ is the standard deviation for daily minimum temperature in month $mon$ (ºC), $T_{mn,mon}$ is the daily minimum temperature on day $d$ in month $mon$ (ºC), $μmn_{mon}$ is the average daily minimum temperature for the month $mon$ (ºC), and $N$ is the total number of daily minimum temperature records for month $mon$.
 
-The standard deviation multiplies the generated minimum-temperature residual $Z_2$ in the term $\sigma_{\min} Z_2$. See [cli_tgen.f90](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cli_tgen.f90#L47-L49).
+The standard deviation multiplies the generated minimum-temperature residual $Z_2$ in the term $\sigma_{\min} Z_2$. See [cli_tgen.f90](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cli_tgen.f90#L47-L49).

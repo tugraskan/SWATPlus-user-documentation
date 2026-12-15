@@ -4,7 +4,7 @@ description: "Daughter metabolite mass formed in channel benthic sediment (zero 
 
 # metab_benth_kg
 
-**Code reference:** `chpst_d(j)%pest(ipest)%metab_bot` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_pesticide_module.f90#L21); [channel benthic production](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpest.f90#L227-L235); [reservoir sediment-branch assignment](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L152-L159)).
+**Code reference:** `chpst_d(j)%pest(ipest)%metab_bot` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_pesticide_module.f90#L21); [channel benthic production](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpest.f90#L227-L235); [reservoir sediment-branch assignment](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L152-L159)).
 
 In SD channels, daughter pesticide mass formed in benthic sediment from parent benthic decay, reported on the daughter pesticide's row and added to `ch_benthic`:
 
@@ -14,7 +14,7 @@ $$
 
 where $R_{\text{benth},p}$ is parent benthic reaction loss (`kg`), $f_{\text{ben}}$ is the benthic formation fraction (`ben_fr`), and $\text{MW}_{d} / \text{MW}_{p}$ is the daughter-to-parent molecular-weight ratio.
 
-In reservoirs, `res_pest` never assigns `metab_bot`—it writes both water- and sediment-branch metabolite production into [metab_h2o_kg](metab_h2o_kg.md), leaving `metab_benth_kg` at `0.` in all reservoir output files ([reservoir branch](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_pest.f90#L152-L159)).
+In reservoirs, `res_pest` never assigns `metab_bot`—it writes both water- and sediment-branch metabolite production into [metab_h2o_kg](metab_h2o_kg.md), leaving `metab_benth_kg` at `0.` in all reservoir output files ([reservoir branch](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_pest.f90#L152-L159)).
 
 **Unit:** `kg`.
 

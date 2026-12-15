@@ -4,9 +4,9 @@ description: Phosphorus enrichment ratio for loading with sediment
 
 # orgp\_enrich
 
-**Code reference:** `hyd_db(ithyd)%erorgp` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrology_data_module.f90#L15)).
+**Code reference:** `hyd_db(ithyd)%erorgp` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrology_data_module.f90#L15)).
 
-Dimensionless enrichment ratio for sediment-attached phosphorus, including organic and mineral forms. SWAT+ uses the input when it exceeds 0.001 and uses the calculated enrichment ratio otherwise. [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_psed.f90#L63-L79) calculates:
+Dimensionless enrichment ratio for sediment-attached phosphorus, including organic and mineral forms. SWAT+ uses the input when it exceeds 0.001 and uses the calculated enrichment ratio otherwise. [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_psed.f90#L63-L79) calculates:
 
 $$P_{\mathrm{sed}} = \frac{1000 \, P_1 R Y}{M_1 A}$$
 

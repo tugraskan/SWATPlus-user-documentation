@@ -4,9 +4,9 @@ description: "Groundwater ET extinction depth, m"
 
 # exdp
 
-**Code reference:** `gw_state(i)%exdp` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_module.f90#L65), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L455)).
+**Code reference:** `gw_state(i)%exdp` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_module.f90#L65), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L455)).
 
-Depth below the ground surface, in m, at which groundwater ET stops. The ET demand the soil could not meet is taken from the cell, scaled linearly with head ([`gwflow_gwet.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_gwet.f90#L49-L63)):
+Depth below the ground surface, in m, at which groundwater ET stops. The ET demand the soil could not meet is taken from the cell, scaled linearly with head ([`gwflow_gwet.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_gwet.f90#L49-L63)):
 
 $$E = E_{\max} \, \frac{h - (z - d)}{d} \quad \text{for} \; z - d \le h \le z$$
 
@@ -17,4 +17,4 @@ where:
 - $z$ is the ground elevation (m), and
 - $d$ is `exdp` (m).
 
-Above the surface $E$ equals $E_{\max}$; below $z - d$, $E$ is `0`. With $d$ equal to `0`, ET is taken only when the head is above the surface. The calibration parameter `aquifer_exdp` changes it cell by cell ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L1078-L1081)).
+Above the surface $E$ equals $E_{\max}$; below $z - d$, $E$ is `0`. With $d$ equal to `0`, ET is taken only when the head is above the surface. The calibration parameter `aquifer_exdp` changes it cell by cell ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L1078-L1081)).

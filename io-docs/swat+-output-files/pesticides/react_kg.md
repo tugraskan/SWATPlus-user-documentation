@@ -4,9 +4,9 @@ description: "First-order pesticide reaction decay loss in the 1-D aquifer (kg).
 
 # react_kg
 
-**Code reference:** `aqupst_d(j)%pest(ipest)%react` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_pesticide_module.f90#L10); [local temperature](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L55-L59); [decay and diagnostic](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L317-L326)).
+**Code reference:** `aqupst_d(j)%pest(ipest)%react` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_pesticide_module.f90#L10); [local temperature](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L55-L59); [decay and diagnostic](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L317-L326)).
 
-Daily degradation loss from the combined aquifer pool (starting storage plus incoming recharge, when `> 1.e-12` kg). When `bsn_prm%temp_decay == 1`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L320-L326) calls `decay_temp_adjust(aq_hlife, temp_aqu)` ([Q10 decay](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pest_tempdecay_module.f90#L32-L36)), where local `temp_aqu` is initialized to `0.` and never updated; otherwise it uses constant `pestcp%decay_a`:
+Daily degradation loss from the combined aquifer pool (starting storage plus incoming recharge, when `> 1.e-12` kg). When `bsn_prm%temp_decay == 1`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L320-L326) calls `decay_temp_adjust(aq_hlife, temp_aqu)` ([Q10 decay](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pest_tempdecay_module.f90#L32-L36)), where local `temp_aqu` is initialized to `0.` and never updated; otherwise it uses constant `pestcp%decay_a`:
 
 $$
 R_{\text{aqu}} = M_{\text{aqu},0}\,(1 - k_{a,T})
@@ -16,6 +16,6 @@ where $R_{\text{aqu}}$ is daily reaction loss (`react_kg`, `kg`), $M_{\text{aqu}
 
 **Unit:** `kg`.
 
-Monthly and yearly rows report period totals, and average-annual rows divide the accumulated yearly totals by `time%yrs_prt` (omitting any trailing partial month from `_yr` and `_aa`; [operators](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_pesticide_module.f90#L102-L125)). Basin files sum across aquifers.
+Monthly and yearly rows report period totals, and average-annual rows divide the accumulated yearly totals by `time%yrs_prt` (omitting any trailing partial month from `_yr` and `_aa`; [operators](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_pesticide_module.f90#L102-L125)). Basin files sum across aquifers.
 
 [Back to schema](aquifer-pesticide-balance.md).

@@ -4,9 +4,9 @@ description: "Clay outflow slot, left at zero by the reservoir controller"
 
 # cla_out
 
-**Code reference:** `res_out_d(j)%cla` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L47)).
+**Code reference:** `res_out_d(j)%cla` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L47)).
 
-The reservoir controller leaves this outflow slot at its zero default. The settling routine calculates only bulk sediment export, reported separately in [sed_out](sed_out.md). [Outflow initialization](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_control.f90#L40), [Settling and export](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_sediment.f90#L39-L59)
+The reservoir controller leaves this outflow slot at its zero default. The settling routine calculates only bulk sediment export, reported separately in [sed_out](sed_out.md). [Outflow initialization](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_control.f90#L40), [Settling and export](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_sediment.f90#L39-L59)
 
 **Unit:** tons.
 

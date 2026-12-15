@@ -4,7 +4,7 @@ description: This file stores information about the plants growing in a plant co
 
 # plant.ini
 
-This file stores initial conditions for plants growing in a plant community, read by [`readpcom.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/readpcom.f90#L36-L71). A plant community can consist of plants growing simultaneously or in rotation.
+This file stores initial conditions for plants growing in a plant community, read by [`readpcom.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/readpcom.f90#L36-L71). A plant community can consist of plants growing simultaneously or in rotation.
 
 The structure of **plant.ini** differs from most other SWAT+ input files: each community begins with a header row specifying the community name, number of plants (`plnt_cnt`), and initial rotation year (`rot_yr_ini`), followed by one row per plant in the community.
 
@@ -18,6 +18,6 @@ The structure of **plant.ini** differs from most other SWAT+ input files: each c
 | [lai\_init](lai_init.md) | Initial Leaf Area Index | real | m^2/m^2 | 0.0 | 0.0-8.0 |
 | [bm\_init](bm_init.md) | Initial plant biomass | real | kg/ha | 0.0 | 0.0-1000.0 |
 | [phu\_init](phu_init.md) | Initial fraction of plant heat units accumulated | real | fraction | 0.0 | 0.0-100.0 |
-| [plnt\_pop](plnt_pop.md) | Plant population (read but not used in dev 9ad57fee) | real | n/a | 0.0 |  |
+| [plnt\_pop](plnt_pop.md) | Plant population (read but not used in dev 5d5a7a53) | real | n/a | 0.0 |  |
 | [yrs\_init](yrs_init.md) | Fraction of years to maturity completed (despite legacy `yrs_init` label) | real | fraction | 0.0 |  |
 | [rsd\_init](rsd_init.md) | Initial residue cover | real | kg/ha | 10000.00 | 0.0-10000.0 |

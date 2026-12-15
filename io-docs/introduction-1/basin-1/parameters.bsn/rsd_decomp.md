@@ -4,11 +4,11 @@ description: Residue decomposition coefficient
 
 # rsd\_decomp
 
-**Code reference:** `bsn_prm%rsdco` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L98), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_prm.f90#L24)).
+**Code reference:** `bsn_prm%rsdco` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_module.f90#L98), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_prm.f90#L24)).
 
-Default daily fraction of residue that decomposes under optimal moisture, temperature, C:N ratio, and C:P ratio (default `0.05`, range `0.02–0.1`; values `< 1.e-6` are reset to `0.05` in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_prm_default.f90#L23)).
+Default daily fraction of residue that decomposes under optimal moisture, temperature, C:N ratio, and C:P ratio (default `0.05`, range `0.02–0.1`; values `< 1.e-6` are reset to `0.05` in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_prm_default.f90#L23)).
 
-During plant-parameter initialization ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/plantparm_init.f90#L22)), any crop in [**plants.plt**](../../databases/plants.plt/) whose `rsdco_pl` is `< 1.e-6` inherits `rsd_decomp`. The resulting rate coefficient $c_{\text{rsd}}$ drives daily decay in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/nut_nminrl.f90#L171), [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/rsd_decomp.f90#L112), and [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cbn_surfrsd_decomp.f90#L117):
+During plant-parameter initialization ([`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plantparm_init.f90#L22)), any crop in [**plants.plt**](../../databases/plants.plt/) whose `rsdco_pl` is `< 1.e-6` inherits `rsd_decomp`. The resulting rate coefficient $c_{\text{rsd}}$ drives daily decay in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/nut_nminrl.f90#L171), [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/rsd_decomp.f90#L112), and [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cbn_surfrsd_decomp.f90#L117):
 
 $$\delta_r = c_{\text{rsd}}\,c_a\,f_{\text{cs}}$$
 

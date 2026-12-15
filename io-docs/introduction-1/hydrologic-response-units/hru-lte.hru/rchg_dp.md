@@ -4,9 +4,9 @@ description: Percolation coefficient from shallow to deep aquifer
 
 # rchg\_dp
 
-**Code reference:** `hlt_db(i)%percc` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_module.f90#L24)).
+**Code reference:** `hlt_db(i)%percc` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_module.f90#L24)).
 
-Fraction of the day's soil percolation that moves from the shallow aquifer to the deep aquifer, limited to the shallow storage remaining ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L335), [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_lte_control.f90#L343-L346)):
+Fraction of the day's soil percolation that moves from the shallow aquifer to the deep aquifer, limited to the shallow storage remaining ([`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L335), [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_lte_control.f90#L343-L346)):
 
 $$w_{deep} = w_{perc} \times f$$
 

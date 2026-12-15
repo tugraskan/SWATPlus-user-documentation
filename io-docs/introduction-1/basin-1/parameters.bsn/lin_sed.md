@@ -4,9 +4,9 @@ description: Pesticide groundwater mixing-volume factor
 
 # lin\_sed
 
-**Code reference:** `bsn_prm%pestgwfact` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_module.f90#L85), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/basin_read_prm.f90#L24)).
+**Code reference:** `bsn_prm%pestgwfact` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_module.f90#L85), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/basin_read_prm.f90#L24)).
 
-Despite the legacy `lin_sed` column label, SWAT+ dev (`9ad57fee`) reads this field into `pestgwfact` (default `0`, range `0–1`, dimensionless) and uses it as the aquifer storage mixing-volume factor for pesticide concentration calculations in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_1d_control.f90#L340-L342):
+Despite the legacy `lin_sed` column label, SWAT+ dev (`5d5a7a53`) reads this field into `pestgwfact` (default `0`, range `0–1`, dimensionless) and uses it as the aquifer storage mixing-volume factor for pesticide concentration calculations in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_1d_control.f90#L340-L342):
 
 $$V_{\text{mix}} = S_{\text{aqu}}\,f_{\text{gw}} + Q_{\text{flo}} + Q_{\text{revap}} + Q_{\text{seep}}, \qquad C_{\text{pest}} = \frac{M_{\text{pest}}}{V_{\text{mix}}}$$
 

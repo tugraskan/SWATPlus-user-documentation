@@ -8,11 +8,11 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file supplies named sets of initial general-constituent values for aquifers.
 
-SWAT+ looks for `cs_aqu.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`cs_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_aqu_read.f90#L23-L57) reader.
+SWAT+ looks for `cs_aqu.ini` in the simulation working directory; it is not selected through `file.cio`. See the [`cs_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cs_aqu_read.f90#L23-L57) reader.
 
 # cs\_aqu.ini
 
-The first **3 lines** contain a title and two header lines ([`cs_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cs_aqu_read.f90#L24-L28)). Each following row contains `name` followed by `2 * cs_db%num_cs` values in `aqu` (first `cs_db%num_cs` dissolved concentrations, then `cs_db%num_cs` sorbed concentrations).
+The first **3 lines** contain a title and two header lines ([`cs_aqu_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cs_aqu_read.f90#L24-L28)). Each following row contains `name` followed by `2 * cs_db%num_cs` values in `aqu` (first `cs_db%num_cs` dissolved concentrations, then `cs_db%num_cs` sorbed concentrations).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

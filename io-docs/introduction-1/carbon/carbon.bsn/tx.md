@@ -4,7 +4,7 @@ description: "Maximum soil temperature (°C) of the decomposition temperature fu
 
 # tx
 
-**Code reference:** `org_con%tx` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_module.f90#L116), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_bsn_read.f90#L77), [calibration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/cal_parm_select.f90#L507-L508)).
+**Code reference:** `org_con%tx` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_module.f90#L116), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_bsn_read.f90#L77), [calibration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/cal_parm_select.f90#L507-L508)).
 
 Upper temperature limit $T_x$ (°C) of the temperature factor below:
 
@@ -21,6 +21,6 @@ where:
 - $T_x$ is `tx` (°C), and
 - $q$ is the curve shape exponent (dimensionless).
 
-[`fcgd.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/fcgd.f90#L14-L27) returns 0 when $T \le T_n$ or $T \ge T_x$. The function is used for decomposition when [tmpf](tmpf.md) `= 2` and for biological mixing unless `tmpf = 3`. Keep $T_n < T_{op} < T_x$.
+[`fcgd.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/fcgd.f90#L14-L27) returns 0 when $T \le T_n$ or $T \ge T_x$. The function is used for decomposition when [tmpf](tmpf.md) `= 2` and for biological mixing unless `tmpf = 3`. Keep $T_n < T_{op} < T_x$.
 
 The SWAT+ example file (`refdata/Ames_sub1`) heads this column `t_cbn_max` and uses 50.0. The calibration parameter is `t_cbn_max`.

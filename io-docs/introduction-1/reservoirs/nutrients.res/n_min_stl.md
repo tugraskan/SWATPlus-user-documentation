@@ -4,9 +4,9 @@ description: Minimum nitrogen concentration for settling
 
 # n\_min\_stl
 
-**Code reference:** `res_nut(ires)%conc_nmin` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reservoir_data_module.f90#L121)).
+**Code reference:** `res_nut(ires)%conc_nmin` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reservoir_data_module.f90#L121)).
 
-Minimum nitrogen concentration (`ppm`, i.e., `mg/L`; default: `0.10`) below which particulate organic nitrogen and soluble inorganic nitrogen settling ceases. In [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/res_nutrient.f90#L70-L86), SWAT+ first computes water-body concentrations:
+Minimum nitrogen concentration (`ppm`, i.e., `mg/L`; default: `0.10`) below which particulate organic nitrogen and soluble inorganic nitrogen settling ceases. In [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/res_nutrient.f90#L70-L86), SWAT+ first computes water-body concentrations:
 
 $$C = \frac{1000 \, M}{V}$$
 

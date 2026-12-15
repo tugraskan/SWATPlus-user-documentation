@@ -4,11 +4,11 @@ description: Initial groundwater flow
 
 # gw\_flo
 
-**Code reference:** `aqudb(i)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aquifer_module.f90#L8)).
+**Code reference:** `aqudb(i)%flo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aquifer_module.f90#L8)).
 
-Groundwater flow (mm) from the aquifer at the start of the simulation. [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_initial.f90#L172) copies it into the daily state `aqu_d%flo`, which is the starting value of the baseflow recession (see [alpha\_bf](alpha_bf.md)).
+Groundwater flow (mm) from the aquifer at the start of the simulation. [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_initial.f90#L172) copies it into the daily state `aqu_d%flo`, which is the starting value of the baseflow recession (see [alpha\_bf](alpha_bf.md)).
 
-SWAT+ also uses this value to set the initial aquifer nutrient masses, [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_initial.f90#L176-L177):
+SWAT+ also uses this value to set the initial aquifer nutrient masses, [`aqu_initial.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_initial.f90#L176-L177):
 
 $$
 M_{0} = \frac{10 \times Q_{0} \times A \times c}{1000}

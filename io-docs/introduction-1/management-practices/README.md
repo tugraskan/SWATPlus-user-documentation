@@ -1,6 +1,6 @@
 # Management Practices
 
-There are six SWAT+ input files that define pre-defined management operation parameters, selected from the `ops` line of `file.cio` (`in_ops`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/input_file_module.f90#L199)) and loaded during database initialization in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_db.f90#L26-L31):
+There are six SWAT+ input files that define pre-defined management operation parameters, selected from the `ops` line of `file.cio` (`in_ops`, [`input_file_module.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/input_file_module.f90#L199)) and loaded during database initialization in [`proc_db.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_db.f90#L26-L31):
 
 * Harvest: [**harv.ops**](harv.ops/README.md)
 * Grazing: [**graze.ops**](graze.ops/README.md)

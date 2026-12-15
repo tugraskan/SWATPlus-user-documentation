@@ -4,7 +4,7 @@ description: "Stored chlorophyll a"
 
 # chla_stor
 
-**Code reference:** `wet(j)%chla` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hydrograph_module.f90#L40)).
+**Code reference:** `wet(j)%chla` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hydrograph_module.f90#L40)).
 
 Chlorophyll a left in standing water after production (set to total volume times `1.e-6` kg/m³ when total phosphorus exceeds `1.e-4`) and outflow export (or cleared when remaining volume is below `1.e-6` m³). Each reporting period writes the current stored mass snapshot. [Nutrient block details](README.md#what-the-nutrient-blocks-include).
 

@@ -1,11 +1,11 @@
 ---
-description: Intended initial soil-water fraction (read but not applied in dev 9ad57fee)
+description: Intended initial soil-water fraction (read but not applied in dev 5d5a7a53)
 ---
 
 # sw\_frac
 
-**Code reference:** `sol_plt_ini(ii)%sw_frac` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/hru_module.f90#L130)).
+**Code reference:** `sol_plt_ini(ii)%sw_frac` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/hru_module.f90#L130)).
 
-Intended initial soil-water fraction, read in [`soil_plant_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/soil_plant_init.f90#L47-L50). Actual initial soil water is controlled by [sw\_init](../../basin-1/parameters.bsn/sw_init.md) in [**parameters.bsn**](../../basin-1/parameters.bsn/), or by an annual-precipitation estimate when `sw_init` is nonpositive.
+Intended initial soil-water fraction, read in [`soil_plant_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/soil_plant_init.f90#L47-L50). Actual initial soil water is controlled by [sw\_init](../../basin-1/parameters.bsn/sw_init.md) in [**parameters.bsn**](../../basin-1/parameters.bsn/), or by an annual-precipitation estimate when `sw_init` is nonpositive.
 
-*(Note: In SWAT+ main (6f515368) and dev (9ad57fee), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).*

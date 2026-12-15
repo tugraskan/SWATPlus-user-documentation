@@ -4,9 +4,9 @@ description: "Heat-unit accumulation fraction"
 
 # phuacc
 
-**Code reference:** `transpl(ic)%phuacc` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/plant_data_module.f90#L149), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/plant_transplant_read.f90#L43)).
+**Code reference:** `transpl(ic)%phuacc` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_data_module.f90#L150), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/plant_transplant_read.f90#L43)).
 
-Dimensionless fraction of annual potential heat units already accumulated at transplanting (struct default `0.0`). In [`mgt_transplant.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/mgt_transplant.f90#L24-L44), it initializes `pcom(j)%plcur(ipl)%phuacc`, enters the perennial lifetime heat-unit fraction `phuacc_p`, and drives initial leaf-area fraction (`laimxfr`, `laimxfr_p`) and plant N and P fractions:
+Dimensionless fraction of annual potential heat units already accumulated at transplanting (struct default `0.0`). In [`mgt_transplant.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/mgt_transplant.f90#L24-L44), it initializes `pcom(j)%plcur(ipl)%phuacc`, enters the perennial lifetime heat-unit fraction `phuacc_p`, and drives initial leaf-area fraction (`laimxfr`, `laimxfr_p`) and plant N and P fractions:
 
 $$f_{\text{phu},p} = f_{\text{mat}} + \frac{\text{PHU}_{\text{mat}} \cdot f_{\text{phu}}}{\text{PHU}_{\text{mat},p}}$$
 

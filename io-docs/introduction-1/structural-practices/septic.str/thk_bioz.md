@@ -4,9 +4,9 @@ description: Thickness of biozone layer
 
 # thk\_bioz
 
-**Code reference:** `sep(isep)%thk` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L29)).
+**Code reference:** `sep(isep)%thk` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/septic_data_module.f90#L29)).
 
-The biozone layer is a thin soil layer underneath the septic tank effluent (STE) distribution chamber where pollutants are degraded by naturally existing live biomass bacteria. In [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L108), `thk_bioz` (mm) determines the biozone volume ($V_{\text{bz}}$, $\text{m}^3$) and the [plaque-adjusted saturated storage capacity](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L198) ($UL$, mm):
+The biozone layer is a thin soil layer underneath the septic tank effluent (STE) distribution chamber where pollutants are degraded by naturally existing live biomass bacteria. In [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sep_biozone.f90#L108), `thk_bioz` (mm) determines the biozone volume ($V_{\text{bz}}$, $\text{m}^3$) and the [plaque-adjusted saturated storage capacity](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sep_biozone.f90#L198) ($UL$, mm):
 
 $$V_{\text{bz}} = h_{\text{bz}} \cdot A_{\text{hru}} \cdot 10, \qquad UL = \phi \cdot h_{\text{bz}} - \frac{M_{\text{plq}}}{10 \, \rho_b}$$
 

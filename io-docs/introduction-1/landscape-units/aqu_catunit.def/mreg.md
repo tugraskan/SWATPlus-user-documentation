@@ -4,8 +4,8 @@ description: "Number of regions"
 
 # mreg
 
-**Code reference:** `mreg` -> `db_mx%aqu_out`, `db_mx%aqu_reg` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_elements.f90#L19), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_elements.f90#L39), [stored](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_elements.f90#L81)).
+**Code reference:** `mreg` -> `db_mx%aqu_out`, `db_mx%aqu_reg` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_elements.f90#L19), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_elements.f90#L39), [stored](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_elements.f90#L81)).
 
-Total number of aquifer cataloging-unit regions defined in [`aqu_catunit.def`](README.md) (`integer`, dimensionless, default `0`). In [`aqu_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/aqu_read_elements.f90#L39-L124), `mreg` is stored into `db_mx%aqu_out` (`#L81`) and `db_mx%aqu_reg` (`#L124`).
+Total number of aquifer cataloging-unit regions defined in [`aqu_catunit.def`](README.md) (`integer`, dimensionless, default `0`). In [`aqu_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/aqu_read_elements.f90#L39-L124), `mreg` is stored into `db_mx%aqu_out` (`#L81`) and `db_mx%aqu_reg` (`#L124`).
 
-*(Note: In SWAT+ main (6f515368) and dev (9ad57fee), this column is parsed into memory but is not used in simulation calculations).*
+*(Note: In SWAT+ main (6f515368) and dev (5d5a7a53), this column is parsed into memory but is not used in simulation calculations).*

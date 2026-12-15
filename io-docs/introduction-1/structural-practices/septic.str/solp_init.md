@@ -4,9 +4,9 @@ description: Intercept of the linear effluent soluble P equation
 
 # solp\_int
 
-**Code reference:** `sep(isep)%solpintc` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/septic_data_module.f90#L49)).
+**Code reference:** `sep(isep)%solpintc` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/septic_data_module.f90#L49)).
 
-Intercept of the linear effluent soluble P equation used with [`solp_slp`](solp_slp.md) in [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/sep_biozone.f90#L282) when biozone labile P is below the total sub-biozone sorption capacity:
+Intercept of the linear effluent soluble P equation used with [`solp_slp`](solp_slp.md) in [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/sep_biozone.f90#L282) when biozone labile P is below the total sub-biozone sorption capacity:
 
 $$P_{\text{end}} = m_p \cdot P_{\text{tot}} + b_p$$
 

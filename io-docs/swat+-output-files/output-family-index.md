@@ -1,6 +1,6 @@
 # Output Family Index
 
-This index maps filename families in SWAT+ dev `9ad57fee` to their reference pages. The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
+This index maps filename families in SWAT+ dev `5d5a7a53` to their reference pages. The common time-series suffixes are `_day`, `_mon`, `_yr`, and `_aa`. See each family page for its intervals, activation conditions, and row layouts. See [Output File Format](output-file-format.md) for preambles and TXT and CSV differences.
 
 ## Landscape and basin
 
@@ -29,7 +29,7 @@ This index maps filename families in SWAT+ dev `9ad57fee` to their reference pag
 | `recall_*`, `basin_psc_*` | [Recall](recall/README.md) |
 | `hydin_*`, `hydout_*`, `deposition_*` | [Hydrographs](hydrographs/README.md); [Deposition schema](hydrographs/deposition.md) |
 
-The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for their time suffixes. [Channel sediment budget opener](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/header_sd_channel.f90#L350) · [Order budget opener](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/header_sd_channel.f90#L282)
+The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for their time suffixes. [Channel sediment budget opener](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/header_sd_channel.f90#L350) · [Order budget opener](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/header_sd_channel.f90#L282)
 
 ## Constituents
 
@@ -52,7 +52,7 @@ The `ch_sedbud_*` and `chanbud_order_*` files use `_d`, `_m`, `_y`, and `_a` for
 
 ## Carbon and nitrogen
 
-Modern carbon/nitrogen reports include `hru_ncycle_*`, `hru_carb_gl_*`, `hru_scf_*`, `lsu_carb_gl_*`, `lsu_scf_*`, `hru_plc_stat_*`, `lsu_plc_stat_*`, `hru_cbn_lyr_*`, `hru_n_p_pool_stat_*`, `hru_soil_snap_*` (with `_tot` for beginning/ending), `hru_cflux_stat_*`, `hru_cpool_stat_*`, `hru_carb_drv_*`, and `hru_carb_dyn_*`. Legacy reports under `hru_cb` and `hru_cb_vars` include `hru_cbn_lyr.*`, `hru_seq_lyr.*`, `hru_n_p_pool_stat.*`, `hru_plc_stat.*`, `hru_cflux_stat.*`, `hru_cpool_stat.*`, `hru_begsim_soil_prop.*`, `hru_endsim_soil_prop.*`, `basin_carbon_all.txt`, `hru_carbvars.*`, and `hru_org_*_vars.*`. See [Modern Carbon and Nitrogen Outputs](carbon/modern-carbon-nitrogen.md) and the [carbon output overview](carbon/README.md). In SWAT+ dev (`9ad57fee`), the `hru_ncycle_*` openers only write headers with no data writer, `hru_scf_*` / `lsu_scf_*` and `hru_cflux_stat_aa.*` always write `0` in their flux columns, and the older `header_snutc` / `soil_nutcarb_output` calls (`hru_orgc.txt`, `hru_totc.txt`, `basin_totc.txt`) are commented out and produce no files. [Nutrient-cycling openers](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_init.f90#L118-L177), [Dormant SNUTC calls](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_open.f90#L21)
+Modern carbon/nitrogen reports include `hru_ncycle_*`, `hru_carb_gl_*`, `hru_scf_*`, `lsu_carb_gl_*`, `lsu_scf_*`, `hru_plc_stat_*`, `lsu_plc_stat_*`, `hru_cbn_lyr_*`, `hru_n_p_pool_stat_*`, `hru_soil_snap_*` (with `_tot` for beginning/ending), `hru_cflux_stat_*`, `hru_cpool_stat_*`, `hru_carb_drv_*`, and `hru_carb_dyn_*`. Legacy reports under `hru_cb` and `hru_cb_vars` include `hru_cbn_lyr.*`, `hru_seq_lyr.*`, `hru_n_p_pool_stat.*`, `hru_plc_stat.*`, `hru_cflux_stat.*`, `hru_cpool_stat.*`, `hru_begsim_soil_prop.*`, `hru_endsim_soil_prop.*`, `basin_carbon_all.txt`, `hru_carbvars.*`, and `hru_org_*_vars.*`. See [Modern Carbon and Nitrogen Outputs](carbon/modern-carbon-nitrogen.md) and the [carbon output overview](carbon/README.md). In SWAT+ dev (`5d5a7a53`), the `hru_ncycle_*` openers only write headers with no data writer, `hru_scf_*` / `lsu_scf_*` and `hru_cflux_stat_aa.*` always write `0` in their flux columns, and the older `header_snutc` / `soil_nutcarb_output` calls (`hru_orgc.txt`, `hru_totc.txt`, `basin_totc.txt`) are commented out and produce no files. [Nutrient-cycling openers](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/output_landscape_init.f90#L118-L177), [Dormant SNUTC calls](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_open.f90#L21)
 
 ## Dynamic and diagnostic outputs
 

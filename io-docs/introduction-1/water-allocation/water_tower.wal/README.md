@@ -3,16 +3,16 @@ description: "This file defines water towers and their storage, drawdown, and wa
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`water_tower_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_tower_read.f90#L27-L46), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records, causing repeated reading until end-of-file.
+In [`water_tower_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_tower_read.f90#L27-L46), the outer `do ... end do` loop lacks an `exit` statement after reading `imax` records, causing repeated reading until end-of-file.
 {% endhint %}
 
 This file defines water towers and their storage, drawdown, and water-loss settings.
 
-SWAT+ looks for `water_tower.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_tower_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_tower_read.f90#L28) reader.
+SWAT+ looks for `water_tower.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`water_tower_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_tower_read.f90#L28) reader.
 
 # water_tower.wal
 

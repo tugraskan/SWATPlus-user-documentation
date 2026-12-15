@@ -9,7 +9,7 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 This file contains channel geometry and hydraulic parameters.
 
 {% hint style="info" %}
-[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/proc_cha.f90#L19-L41) reads `hydrology.cha` and initializes `chan` travel-time coefficients, but daily `case ("chan")` routing in [`command.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/command.f90#L307-L312) is commented out. Active channel routing uses [`hyd-sed-lte.cha`](../hyd-sed-lte.cha/).
+[`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/proc_cha.f90#L19-L41) reads `hydrology.cha` and initializes `chan` travel-time coefficients, but daily `case ("chan")` routing in [`command.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/command.f90#L307-L312) is commented out. Active channel routing uses [`hyd-sed-lte.cha`](../hyd-sed-lte.cha/).
 {% endhint %}
 
 # hydrology.cha

@@ -3,11 +3,11 @@ description: "This file defines landscape regions, their land-use groups, and th
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the table are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In SWAT+ dev (`9ad57fee`), [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/reg_read_elements.f90#L1-L205) is never called. Soft-calibration regions are instead read from `water_balance.sft` by [`lcu_read_softcal.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/lcu_read_softcal.f90#L63-L108), so `ls_reg.def` is not opened during standard runs.
+In SWAT+ dev (`5d5a7a53`), [`reg_read_elements.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/reg_read_elements.f90#L1-L205) is never called. Soft-calibration regions are instead read from `water_balance.sft` by [`lcu_read_softcal.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/lcu_read_softcal.f90#L63-L108), so `ls_reg.def` is not opened during standard runs.
 {% endhint %}
 
 This file defines landscape regions, their land-use groups, and the elements they contain.

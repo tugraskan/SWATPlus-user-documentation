@@ -11,7 +11,7 @@ This file contains parameters for pathogen growth, die-off, partitioning, and tr
 # pathogens.pth
 
 {% hint style="info" %}
-SWAT+ dev also contains a reader for a file named `pathogen_db.pth` that fills the same pathogen array, but nothing calls it, so that file has no effect ([`pathogen_db_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/pathogen_db_read.f90#L1-L58)). Use `pathogens.pth`.
+SWAT+ dev also contains a reader for a file named `pathogen_db.pth` that fills the same pathogen array, but nothing calls it, so that file has no effect ([`pathogen_db_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/pathogen_db_read.f90#L1-L58)). Use `pathogens.pth`.
 {% endhint %}
 
 The first two lines contain a title and column headings. Each following row contains the fields below, in this order.
@@ -40,5 +40,5 @@ The first two lines contain a title and column headings. Each following row cont
 **Type note:** `string` means Fortran `character`; `integer` and `real` use the same names in Fortran.
 
 {% hint style="warning" %}
-Suspected defect (this comes from source reading, not a model run): channel routing chooses the pathogen record by the pathogen's position in [constituents.cs](../../constituents/constituents.cs/paths.md), not by the matched name ([`ch_rtpath.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ch_rtpath.f90#L90)). HRU routines use the record matched by name ([`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/path_ls_process.f90#L33)); SWAT+ dev before `f1fcdc5` used the HRU's initialization record number there, and before `4635539` the surface runoff routine moved the whole surface-layer pathogen amount to runoff each day.
+Suspected defect (this comes from source reading, not a model run): channel routing chooses the pathogen record by the pathogen's position in [constituents.cs](../../constituents/constituents.cs/paths.md), not by the matched name ([`ch_rtpath.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ch_rtpath.f90#L90)). HRU routines use the record matched by name ([`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/path_ls_process.f90#L33)); SWAT+ dev before `f1fcdc5` used the HRU's initialization record number there, and before `4635539` the surface runoff routine moved the whole surface-layer pathogen amount to runoff each day.
 {% endhint %}

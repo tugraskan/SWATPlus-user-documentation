@@ -3,16 +3,16 @@ description: "This file supplies named organic/mineral component values for outs
 ---
 
 {% hint style="info" %}
-An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `9ad57fee`). A dash means that a unit, recommended default, or range has not been established.
+An Editor export of this format has not been verified. Field names and values in the tables are based on the SWAT+ Fortran source (main `6f515368`; the read layout is unchanged on dev `5d5a7a53`). A dash means that a unit, recommended default, or range has not been established.
 {% endhint %}
 
 {% hint style="warning" %}
-In [`om_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/om_osrc_read.f90#L30-L45), the outer `do ... end do` read loop lacks an `exit` statement after reading `imax` records.
+In [`om_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/om_osrc_read.f90#L30-L45), the outer `do ... end do` read loop lacks an `exit` statement after reading `imax` records.
 {% endhint %}
 
 This file supplies named organic/mineral component values for outside water sources.
 
-SWAT+ looks for `om_osrc.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`om_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/om_osrc_read.f90#L31) reader.
+SWAT+ looks for `om_osrc.wal` in the simulation working directory; it is not selected through `file.cio`. See the [`om_osrc_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/om_osrc_read.f90#L31) reader.
 
 # om_osrc.wal
 

@@ -4,7 +4,7 @@ description: This file contains pre-defined harvest operations.
 
 # harv.ops
 
-This file defines pre-defined harvest operations read by [`mgt_read_harvops.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/mgt_read_harvops.f90#L25-L51). Each operation is referenced for both harvest (`harv`/`harvest`) and harvest-and-kill (`hvkl`/`harvest_kill`) actions to harvest plant yield or residue while leaving or terminating the stand according to the scheduled operation.
+This file defines pre-defined harvest operations read by [`mgt_read_harvops.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/mgt_read_harvops.f90#L25-L51). Each operation is referenced for both harvest (`harv`/`harvest`) and harvest-and-kill (`hvkl`/`harvest_kill`) actions to harvest plant yield or residue while leaving or terminating the stand according to the scheduled operation.
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

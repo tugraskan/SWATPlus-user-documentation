@@ -4,9 +4,9 @@ description: "HRU number for the j-th member"
 
 # hru_num(j)
 
-**Code reference:** `hruirr_db(irr)%hru_num(j)` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_module.f90#L61), [read](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_hru_irr_read.f90#L45)).
+**Code reference:** `hruirr_db(irr)%hru_num(j)` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_module.f90#L61), [read](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_hru_irr_read.f90#L45)).
 
-1-based HRU number for the j-th irrigated HRU in the group. Copied into `pou(ipou)%irr%hru(ihru)` in [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/water_allocation_read.f90#L129), and used in [`wallo_pou_deliv.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/wallo_pou_deliv.f90#L41-L101) to sum the POU's daily irrigation demand and deliver irrigation to each HRU. On SWAT+ dev the HRU demand (`m^3`) is set by the `irr_wallo` decision-table action ([`actions.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/actions.f90#L256-L260)):
+1-based HRU number for the j-th irrigated HRU in the group. Copied into `pou(ipou)%irr%hru(ihru)` in [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/water_allocation_read.f90#L129), and used in [`wallo_pou_deliv.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/wallo_pou_deliv.f90#L41-L101) to sum the POU's daily irrigation demand and deliver irrigation to each HRU. On SWAT+ dev the HRU demand (`m^3`) is set by the `irr_wallo` decision-table action ([`actions.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/actions.f90#L256-L260)):
 
 $$d_{\text{hru}} = I \cdot A_{\text{hru}} \cdot 10$$
 

@@ -4,7 +4,7 @@ description: "Day of month (time%day_mo)"
 
 # day
 
-**Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/time_module.f90#L25); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/ru_output.f90#L23-L61)).
+**Code reference:** `time%day_mo` ([declaration](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/time_module.f90#L25); [`ru_output.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/ru_output.f90#L23-L61)).
 
 `day` reports the calendar day of the month (`1`–`31`) at the time the record is written.
 

@@ -8,11 +8,11 @@ The inspected SWAT+ Editor has an exporter for this format. Field names and valu
 
 This file defines each groundwater cell: its status, geometry, property zones and initial head, plus optional per-cell overrides.
 
-SWAT+ looks for `cells.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L430-L501) reader.
+SWAT+ looks for `cells.gw` in the simulation working directory; it is not selected through `file.cio`. See the [`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L430-L501) reader.
 
 # cells.gw
 
-The first two lines are a title and column headings. Then give one line per cell, `ncell` lines in cell order, with fields separated by spaces. The first 14 columns are required; a line with fewer stops the run with a message in the GWFlow record file. Columns 15–23 are optional and positional: to give a later column, fill the ones before it, using `null` where there is no value ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/gwflow_read.f90#L433-L499)).
+The first two lines are a title and column headings. Then give one line per cell, `ncell` lines in cell order, with fields separated by spaces. The first 14 columns are required; a line with fewer stops the run with a message in the GWFlow record file. Columns 15–23 are optional and positional: to give a later column, fill the ones before it, using `null` where there is no value ([`gwflow_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/gwflow_read.f90#L433-L499)).
 
 | **Field** | **Description** | **Type** | **Unit** | **Default** | **Range** |
 | --------- | --------------- | -------- | -------- | ----------- | --------- |

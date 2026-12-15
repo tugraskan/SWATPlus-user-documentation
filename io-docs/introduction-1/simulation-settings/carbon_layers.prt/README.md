@@ -8,7 +8,7 @@ An Editor export of this format has not been verified. Field names and values in
 
 This file specifies the number of soil layers included in carbon-layer output.
 
-SWAT+ looks for `carbon_layers.prt` in the simulation working directory; it is not selected through `file.cio`. See [`carbon_layers_read.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/carbon_layers_read.f90#L29-L46) for reading and validation, and [`output_landscape_init.f90`](https://github.com/swat-model/swatplus/blob/9ad57fee5ef9aedf46cbf103cb8faa69d4e34f41/src/output_landscape_init.f90#L26-L32) for the automatic default when the file is absent.
+SWAT+ looks for `carbon_layers.prt` in the simulation working directory; it is not selected through `file.cio`. See [`carbon_layers_read.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/carbon_layers_read.f90#L29-L46) for reading and validation, and [`output_landscape_init.f90`](https://github.com/swat-model/swatplus/blob/5d5a7a5392dd85cb222d79b88a9e83fc562c624b/src/output_landscape_init.f90#L26-L32) for the automatic default when the file is absent.
 
 # carbon_layers.prt
 

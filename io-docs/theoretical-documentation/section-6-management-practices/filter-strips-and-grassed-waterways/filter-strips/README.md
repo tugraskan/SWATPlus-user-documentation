@@ -35,22 +35,27 @@ The two segments receive separate runoff and sediment loadings. Their estimated 
 
 #### Contributing areas and delivered loads
 
-The code computes each area explicitly. Dividing the first and second contributing areas by their corresponding strip areas gives equations 6:5.1.7 and 6:5.1.8. The bypass is the product of `vfscon` and `vfsch` times the HRU area. Its effect enters through the reduced contributing area for segment 2 and the full-HRU denominator in the weighted reductions. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L89-L103) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L132)
-
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L89-L99)
+The code computes segment areas explicitly in [VFS SWAT+ Model Structure](vfs-model-structure.md). Setup bounds on `vfsratio`, `vfscon`, and `vfsch` are enforced in [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68):
 
 ```fortran
-      drain_vfs1 = (1. - hru(j)%lumv%vfscon)* hru(j)%area_ha
-      drain_vfs2 = ((1. - hru(j)%lumv%vfsch) * hru(j)%lumv%vfscon)* hru(j)%area_ha
-      drain_vfs3 = hru(j)%lumv%vfscon * hru(j)%lumv%vfsch * hru(j)%area_ha
+      case ("fstrip")
+        hru(j)%lumv%vfsi = filtstrip_db(istr)%vfsi
+        hru(j)%lumv%vfsratio = filtstrip_db(istr)%vfsratio
+        hru(j)%lumv%vfscon = filtstrip_db(istr)%vfscon
+        hru(j)%lumv%vfsch = filtstrip_db(istr)%vfsch
 
-      !! Calculate area of vfs 1 and 2 in ha
-      area_vfs1 = hru(j)%area_ha * 0.9 / hru(j)%lumv%vfsratio
-      area_vfs2 = hru(j)%area_ha * 0.1 / hru(j)%lumv%vfsratio
-
-      !!    Calculate drainage area to vfs area ratio (unitless)
-      vfs_ratio1 = drain_vfs1/area_vfs1
-      vfs_ratio2 = drain_vfs2/area_vfs2
+        !! Set some defaults if needed
+        if (hru(j)%lumv%vfsratio <= 0.) hru(j)%lumv%vfsratio = 0.
+        !! minimum value for vfsratio is 0 max is 300
+        if (hru(j)%lumv%vfsratio <= 0.) hru(j)%lumv%vfsratio = 0.
+        if (hru(j)%lumv%vfsratio > 300) hru(j)%lumv%vfsratio = 300
+        !! minimum value for vfscon is 0.1 default is 0.5 max is 0.95
+        if (hru(j)%lumv%vfscon <= 0) hru(j)%lumv%vfscon = 0.5
+        if (hru(j)%lumv%vfscon <= 0.1) hru(j)%lumv%vfscon = 0.1
+        if (hru(j)%lumv%vfscon > 0.95) hru(j)%lumv%vfscon = 0.95
+        !! minimum value for vfsch is 0 max is .95
+        if (hru(j)%lumv%vfsch <= 0.) hru(j)%lumv%vfsch = 0.
+        if (hru(j)%lumv%vfsch > .95) hru(j)%lumv%vfsch = .95
 ```
 
 The daily HRU controller calls the strip after surface storage, using shared HRU arrays for runoff, released sediment, and nutrients. The strip adjusts loads in place. The HRU output then reads those loads and the surface runoff depth remains available for routing. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L28-L31) [stor_surfstor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/stor_surfstor.f90#L95-L99) [stor_surfstor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/stor_surfstor.f90#L196-L201) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L676-L689) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L877-L884)

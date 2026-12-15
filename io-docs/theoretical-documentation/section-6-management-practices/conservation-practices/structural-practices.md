@@ -77,33 +77,9 @@ Drainage water management changes the effective depth to influence the water-tab
 
 #### Support-practice parameters and actions
 
-[cons_prac_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cons_prac_read.f90#L36-L47) reads the named practice records. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L88-L95) resolves the name to a row and [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L379) assigns that row's support factor. The default row has `pfac = 1.0` in [landuse_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_data_module.f90#L52-L53). The initialization computes a capped `sl_len`, then uses the uncapped topographic length in the slope-length factor (unused cap).
+[cons_prac_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cons_prac_read.f90#L36-L47) reads the named practice records. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L88-L95) resolves the name to a row and [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L379) assigns that row's support factor (for the `plant_init` slope-length snippet, see [Topographic Factor](../../section-4-erosion/sediment/musle/topographic-factor.md)). The default row has `pfac = 1.0` in [landuse_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_data_module.f90#L52-L53). The initialization computes a capped `sl_len`, then uses the uncapped topographic length in the slope-length factor (unused cap).
 
-[plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L376)
-
-```fortran
-        !! set p factor and slope length (ls factor)
-        icp = lum_str(ilum)%cons_prac
-        xm = .6 * (1. - Exp(-35.835 * hru(iihru)%topo%slope))
-        sin_sl = Sin(Atan(hru(iihru)%topo%slope))
-        sl_len = amin1 (hru(iihru)%topo%slope_len, cons_prac(icp)%sl_len_mx)
-```
-
-The `p_factor` action takes the new factor directly from `const`. `contour`, `stripcrop` and `terrace` use the equations above and leave the slope-length factor and runoff curve number as they were. The special multipliers require the exact `file_pointer` strings `pasture` and `sod_outlet`. These branches apply no bounds to the resulting support factor. They update the same composite factor as [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80), which [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses for sediment yield. See [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1083), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1086-L1098), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1101-L1115) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1118-L1132).
-
-[actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1105-L1113)
-
-```fortran
-            p_factor = hru(j)%lumv%usle_p
-            !! set new p factor as function of slope - from cons_practice.lum relationship
-            hru(j)%lumv%usle_p = 2.32 * hru(j)%topo%slope + .36
-            !! adjust for pasture - above equation is for row crops
-            if (d_tbl%act(iac)%file_pointer == "pasture") hru(j)%lumv%usle_p = .5 * hru(j)%lumv%usle_p
-            !! reset composite usle value - in hydro_init
-            rock = Exp(-.053 * soil(j)%phys(1)%rock)
-            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
-                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
-```
+The `p_factor` action takes the new factor directly from `const`. `contour`, `stripcrop` and `terrace` use the equations above and leave the slope-length factor and runoff curve number as they were. The special multipliers require the exact `file_pointer` strings `pasture` and `sod_outlet`. These branches apply no bounds to the resulting support factor. They update the same composite factor as [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80), which [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses for sediment yield (for the `actions` USLE update snippet, see [Support Practice Factor](../../section-4-erosion/sediment/musle/support-practice-factor.md)). See [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1083), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1086-L1098), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1101-L1115) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1118-L1132).
 
 #### Structural setup, tillage and burning
 
@@ -121,7 +97,7 @@ The installation actions share an additional lookup risk. `istr1` starts at zero
 
 #### Tile depth, spacing and flow control
 
-[landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L97-L104) resolves the initial tile name. [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L18-L20) loads the selected tile record at setup, and `tile_install` in [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1135-L1159) can replace it during the run. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L27-L49) copies depth, spacing and the other tile properties. It selects the first soil layer whose bottom lies strictly below a positive drain depth. At a layer boundary this selects the next layer. At or below the profile bottom it leaves no assigned drain layer and issues a warning. It sets the lag fraction to zero unless the layer is valid and the lag exceeds 0.01 h. [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L147-L152) repeats this initialization check, and [swr_substor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_substor.f90#L52-L73) uses the resulting fraction for both water and nitrate.
+[landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L97-L104) resolves the initial tile name. [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L18-L20) loads the selected tile record at setup, and `tile_install` in [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1135-L1159) can replace it during the run. It sets the lag fraction to zero unless the layer is valid and the lag exceeds 0.01 h ([hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L147-L152) repeats this initialization check; for the `tile_ttime` assignment and `swr_substor` subsurface lag routine, see [Lateral Flow Lag](../../section-2-hydrology/chapter-2-3-soil-water/2-3.5-lateral-flow/2-3.5.1-lateral-flow-lag.md)). [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L27-L43) copies depth, spacing and the other tile properties and assigns `ldrain`:
 
 ```fortran
       case ("tiledrain")
@@ -140,12 +116,6 @@ The installation actions share an additional lookup risk. `istr1` starts at zero
             ": no tile flow is simulated there"
         else
           hru(j)%lumv%ldrain = 0
-        end if
-        !! setting tile lage time
-        if (hru(j)%lumv%ldrain > 0 .and. sdr(istr)%lag > 0.01) then
-          hru(j)%lumv%tile_ttime = 1. - Exp(-24. /sdr(istr)%lag)
-        else
-          hru(j)%lumv%tile_ttime = 0.
         end if
 ```
 

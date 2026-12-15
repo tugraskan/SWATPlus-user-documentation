@@ -18,15 +18,7 @@ The lightly loaded segment uses its own bounded runoff reduction. [smp_filter.f9
 
 The filter combines the segment percentages by drainage area and scales the soluble phosphorus load in surface runoff. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L230-L231)
 
-**Suspected bug in the current SWAT+ source.** The concentrated segment evaluates the published soluble phosphorus regression and stores the result in `remove21`. The bounds and weighted average both use `remove2`, which still holds the bounded particulate phosphorus estimate from the immediately preceding calculation. The second soluble phosphorus estimate therefore never reaches the load calculation. The carryover is a suspected defect in the implementation of the runoff-based theory. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L215) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L231)
-
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L213)
-
-```fortran
-      remove2 = 0.903 * sed_remove2
-      if (remove2 > 100.) remove2 = 100.
-      if (remove2 < 0.) remove2 = 0.
-```
+**Suspected bug in the current SWAT+ source.** The concentrated segment evaluates the published soluble phosphorus regression and stores the result in `remove21`. The bounds and weighted average both use `remove2`, which still holds the bounded particulate phosphorus estimate from the immediately preceding calculation (owned in [Total Phosphorus](total-phosphorus.md)). The second soluble phosphorus estimate therefore never reaches the load calculation. The carryover is a suspected defect in the implementation of the runoff-based theory.
 
 [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224)
 

@@ -19,27 +19,21 @@ where:
 
 The filter acts after surface lagging when the strip flag is positive and surface runoff exceeds 0.0001 mm. Top-layer conductivity and segment runoff depth drive the runoff regressions, and the sediment equation takes the bounded runoff reduction for each segment. The filter then applies separate reductions to the nutrient loads. It leaves runoff volume unchanged. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L598-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L231)
 
-The particulate phosphorus reduction scales all three sediment-bound phosphorus pools carried with the load. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L215-L218)
+Both segments' sediment reduction values feeding the organic N ([Total Nitrogen](total-nitrogen.md)) and particulate P ([Total Phosphorus](total-phosphorus.md)) regressions are first bounded and area-weighted in [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L132):
 
 ```fortran
-      partP_remove = (remove1 * drain_vfs1 + remove2 * drain_vfs2)/hru(j)%area_ha
-      sedminpa(j) = sedminpa(j) * (1. - partP_remove / 100.)
-      sedminps(j) = sedminps(j) * (1. - partP_remove / 100.)
-      sedorgp(j) = sedorgp(j) * (1. - partP_remove / 100.)
+      sed_remove1 = 79.0 - 1.04 * vfs_sed1 + 0.213 * surq_remove1
+      if (sed_remove1 > 100.) sed_remove1 = 100.
+      if (sed_remove1 < 0.) sed_remove1 = 0.
+
+      sed_remove2 = 79.0 - 1.04 * vfs_sed2 + 0.213 * surq_remove2
+      if (sed_remove2 > 100.) sed_remove2 = 100.
+      if (sed_remove2 < 0.) sed_remove2 = 0.
+
+      sed_remove = (sed_remove1 * drain_vfs1 + sed_remove2 * drain_vfs2) / hru(j)%area_ha
 ```
 
-**Suspected bug in the current SWAT+ source.** The soluble phosphorus calculation for segment 2 assigns its regression result to `remove21` but bounds and averages `remove2`, which still holds the segment's particulate phosphorus removal. Segment 1 uses its soluble phosphorus regression. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L207-L231)
-
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L231)
-
-```fortran
-      remove21 = 29.3 + 0.51 * surq_remove2
-      if (remove2 > 100.) remove2 = 100.
-      if (remove2 < 0.) remove2 = 0.
-
-      solp_remove = (remove1 * drain_vfs1 + remove2 * drain_vfs2)/hru(j)%area_ha
-      surqsolp(j) = surqsolp(j) * (1. - solp_remove / 100.)
-```
+For the particulate phosphorus multiplier and the soluble phosphorus segment-2 `remove21` vs. `remove2` carryover in `smp_filter`, see [Total Phosphorus](total-phosphorus.md) and [Soluble Phosphorus](soluble-phosphorus.md).
 
 **Suspected bug in the current SWAT+ source.** An enabled strip can retain a zero field-to-strip area ratio. The segment areas divide by that ratio and the resulting segment runoff depths feed the logarithms. The runoff-depth threshold checks HRU runoff only. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L61) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L118)
 

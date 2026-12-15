@@ -1,31 +1,91 @@
-# 3:1.2 Mineralization & Decomposition  / Immobilization
+# 3:1.2 Mineralization & Decomposition / Immobilization
 
 Decomposition is the breakdown of fresh organic residue into simpler organic components. Mineralization is the microbial conversion of organic, plant-unavailable nitrogen to inorganic, plant-available nitrogen. Immobilization is the microbial conversion of plant-available inorganic soil nitrogen to plant-unavailable organic nitrogen.
 
-Bacteria decompose organic material to obtain energy for growth processes. Plant residue is broken down into glucose which is then converted to energy:
+Bacteria decompose organic material to obtain energy for growth processes. Plant residue is broken down into glucose, which is then oxidized to release energy:
 
-&#x20;$$C_6H_{12}O_6+O_2\xrightarrow{energy\, released}6CO_2+6H_2O$$ &#x20;
+$$\text{C}_{6}\text{H}_{12}\text{O}_{6} + 6\text{O}_{2} \xrightarrow{\text{energy released}} 6\text{CO}_{2} + 6\text{H}_{2}\text{O}$$
 
-The energy released by the conversion of glucose to carbon dioxide and water is used for various cell processes, including protein synthesis. Protein synthesis requires nitrogen. If the residue from which the glucose is obtained contains enough nitrogen, the bacteria will use nitrogen from the organic material to meet the demand for protein synthesis. If the nitrogen content of the residue is too low to meet the bacterial demand for nitrogen, the bacteria will use $$NH_4^+$$ and $$NO_3^-$$ from the soil solution to meet its needs. If the nitrogen content of the residue exceeds the bacterial demand for nitrogen, the bacterial will release the excess nitrogen into soil solution as $$NH_4^+$$. A general relationship between C:N ratio and mineralization/immobilization is:
+where $\text{C}_{6}\text{H}_{12}\text{O}_{6}$ is glucose, $\text{O}_{2}$ is oxygen, $\text{CO}_{2}$ is carbon dioxide, and $\text{H}_{2}\text{O}$ is water.
 
-C:N $$\lt$$ 30:1               immobilization occurs; a net decrease in soil $$NH^+_4$$ and $$NO^-_3$$
+The energy released by the oxidation of glucose is used for cell processes, including protein synthesis, which requires nitrogen. If the decomposing residue contains enough nitrogen to meet bacterial demand, excess nitrogen is released into soil solution; if residue nitrogen is insufficient, microbes immobilize inorganic $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ from soil solution. A general relationship between residue $\text{C:N}$ ratio and net mineralization/immobilization is:
 
-20:1 $$\le$$ C:N $$\le$$ 30:1 expect no net change; immobilization and mineralization processes are at equilibrium                                                                            &#x20;
+* $\text{C:N} > 30:1$: net immobilization occurs (net decrease in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
+* $20:1 \le \text{C:N} \le 30:1$: approximate equilibrium (little net change between immobilization and mineralization)
+* $\text{C:N} < 20:1$: net mineralization occurs (net gain in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
 
-C:N $$\lt$$ 20:1               mineralization occurs, a net gain in soil $$NH^+_4$$ and $$NO^-_3$$
+In its default static-carbon mode, SWAT+ uses net mineralization algorithms adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two subsurface organic pools are considered: the active organic N pool associated with soil humus ([3:1.2.1 Humus Mineralization](3-1.2.1-humus-mineralization.md)) and the fresh organic N pool associated with subsurface crop residue ([3:1.2.2 Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md)), alongside surface residue decay. Mineralization and decomposition in a soil layer occur only when the regulating soil layer temperature is above $0\,^\circ\text{C}$ (for the thin $10\ \text{mm}$ surface layer, temperature and moisture are taken from the second soil layer). When coupled carbon–nitrogen cycling is enabled instead, multi-pool litter and humus transformations are simulated as documented in [Carbon](../../carbon/README.md).
 
-The nitrogen mineralization algorithms in SWAT+ are net mineralization algorithms which incorporate immobilization into the equations. The algorithms were adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two sources are considered for mineralization: the fresh organic N pool associated with crop residue and microbial biomass and the active organic N pool associated with soil humus. Mineralization and decomposition are allowed to occur only if the temperature of the soil layer is above 0°C.
+Two environmental factors account for temperature and moisture effects on mineralization and decomposition. The nutrient cycling temperature factor is calculated as:
 
-Mineralization and decomposition are dependent on water availability and temperature. Two factors are used in the mineralization and decomposition equations to account for the impact of temperature and water on these processes.
+$$\gamma_{\text{tmp},ly} = 0.9 \frac{T_{\text{soil},k}}{T_{\text{soil},k} + \exp(9.93 - 0.312\, T_{\text{soil},k})} + 0.1 \qquad \text{3:1.2.1}$$
 
-The nutrient cycling temperature factor is calculated:
+where $\gamma_{\text{tmp},ly}$ is the nutrient cycling temperature factor for layer $ly$ (dimensionless) and $T_{\text{soil},k}$ is the soil temperature ($^\circ\text{C}$, evaluated at $k = 2$ when $ly = 1$ and $k = ly$ for deeper layers).
 
-$$\gamma_{tmp,ly}=0.9*\frac{T_{soil,ly}}{T_{soil,ly}+exp[9.93-0.312*T_{soil,ly}]}+0.1$$                                                                                            3:1.2.1
+The nutrient cycling soil-water factor is calculated as:
 
-where $$\gamma_{tmp,ly}$$ is the nutrient cycling temperature factor for layer $$ly$$, and $$T_{soil,ly}$$ is the temperature of layer $$ly$$ (°C). The nutrient cycling temperature factor is never allowed to fall below 0.1.
+$$\gamma_{\text{sw},ly} = 0.1 + 0.9 \sqrt{\frac{SW_{k}}{FC_{k}}}$$
 
-The nutrient cycling water factor is calculated:
+where $\gamma_{\text{sw},ly}$ is the nutrient cycling water factor for layer $ly$ (dimensionless), $SW_{k}$ is the soil water content of the regulating layer ($\text{mm H}_{2}\text{O}$), and $FC_{k}$ is the available water content at field capacity of the regulating layer ($\text{mm H}_{2}\text{O}$). These factors are combined into a composite environmental scaling factor:
 
-$$\gamma_{sw,ly}=\frac{SW_{ly}}{FC_{ly}}$$                                                                                                                                                                  3:1.2.2
+$$\gamma_{\text{csf},ly} = \sqrt{\gamma_{\text{tmp},ly}\, \gamma_{\text{sw},ly}}$$
 
-where $$\gamma_{sw,ly}$$ is the nutrient cycling water factor for layer $$ly$$, $$SW_{ly}$$ is the water content of layer $$ly$$ on a given day (mm H$$_2$$O), and $$FC_{ly}$$ is the water content of layer $$ly$$ at field capacity (mm H$$_2$$O). The nutrient cycling water factor is never allowed to fall below 0.05.
+where $\gamma_{\text{csf},ly}$ is the combined temperature and soil-water cycling factor (dimensionless), $\gamma_{\text{tmp},ly}$ is the temperature factor (dimensionless), and $\gamma_{\text{sw},ly}$ is the soil-water factor (dimensionless).
+
+### Source Code Implementation
+
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| Carbon-model dispatch (`cswat`) | **SWAT+ switch** — [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L404) routes `bsn_cc%cswat == 0` through `rsd_decomp` + `nut_nminrl`, whereas `bsn_cc%cswat == 2` calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../../carbon/README.md)). |
+| **3:1.2.1** (Temperature factor $\gamma_{\text{tmp},ly}$) | **Direct (with layer-1 substitution and floor)** — Uses layer `kk = 2` for layer `k = 1` when `tmp > 0.` and floors `cdg = Max(0.1, cdg)`. |
+| Soil-water factor $\gamma_{\text{sw},ly}$ (replaces **3:1.2.2**) | **Changed** — Replaces linear `SW / FC` with `sut = 0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05` (with layer `kk = 2` for layer `1`). |
+| Combined factor $\gamma_{\text{csf},ly}$ | **Direct** — Computes `csf = Sqrt(cdg * sut)` with `xx = cdg * sut` clamped to `[0., 1.e6]`. |
+
+Environmental temperature and soil-water factors for static-carbon mineralization are computed in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L91-L114):
+
+```fortran
+      do k = 1, soil(j)%nly
+
+        if (k == 1) then
+          kk = 2
+        else
+          kk = k
+        end if
+
+        !! mineralization can occur only if temp above 0 deg
+        if (soil(j)%phys(kk)%tmp > 0.) then
+          !! compute soil water factor
+          sut = .1 + .9 * Sqrt(soil(j)%phys(kk)%st / soil(j)%phys(kk)%fc)
+          sut = Max(.05, sut)
+
+          !!compute soil temperature factor
+          xx = soil(j)%phys(kk)%tmp
+          cdg = .9 * xx / (xx + Exp(9.93 - .312 * xx)) + .1
+          cdg = Max(.1, cdg)
+
+          !! compute combined factor
+          xx = cdg * sut
+          if (xx < 0.) xx = 0.
+          if (xx > 1.e6) xx = 1.e6
+          csf = Sqrt(xx)
+```
+
+Note that `soil(j)%phys(kk)%fc` stores available water capacity between wilting point and field capacity (`AWC`, $\text{mm}$), so `st / fc` is the mobile soil-water fraction above wilting point. Subsurface humus mineralization, residue decomposition, and denitrification in `nut_nminrl` follow directly inside this layer loop and are documented in [Humus Mineralization](3-1.2.1-humus-mineralization.md), [Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md), and [Denitrification](../3-1.4-denitrification.md).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $\gamma_{\text{tmp},ly}$ | `cdg` | Soil-temperature nutrient cycling factor (`dimensionless`), floored at `0.1` in `nut_nminrl` |
+| $T_{\text{soil},k}$ | `soil(j)%phys(kk)%tmp` | Daily soil-layer temperature (`deg C`), using `kk = 2` for `k = 1` |
+| $\gamma_{\text{sw},ly}$ | `sut` | Soil-water nutrient cycling factor (`dimensionless`), floored at `0.05` in `nut_nminrl` |
+| $SW_{k}$, $FC_{k}$ | `soil(j)%phys(kk)%st`, `soil(j)%phys(kk)%fc` | Layer mobile soil water (`st`, mm) and plant-available water capacity (`fc`, from [`awc`](../../../../introduction-1/soils/soils.sol/awc.md) in `soils.sol`, mm) |
+| $\gamma_{\text{csf},ly}$ | `csf` | Combined factor `Sqrt(cdg * sut)` (`dimensionless`) passed to humus and residue mineralization |
+
+### Changes from SWAT 2009
+
+* SWAT+ replaces the SWAT 2009 linear soil-water factor $\gamma_{\text{sw},ly} = SW_{ly}/FC_{ly}$ (`3:1.2.2`) with `0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05`, and substitutes soil layer 2 temperature and water (`kk = 2`) when evaluating the added $10\ \text{mm}$ surface layer (`k = 1`).
+* Fixed the legacy $\text{C:N}$ inequality typo (immobilization occurs for $\text{C:N} > 30:1$, not $\text{C:N} < 30:1$) and balanced the glucose oxidation stoichiometry ($+ 6\text{O}_{2}$).
+
+### Related literature
+
+* Neitsch et al. (2011), Section 3:1.2, present the PAPRAN mineralization overview and nutrient cycling temperature factor (`3:1.2.1`).
+* Seligman and van Keulen (1981) describe the PAPRAN soil nitrogen mineralization formulation.

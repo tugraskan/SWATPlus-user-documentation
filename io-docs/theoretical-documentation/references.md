@@ -340,7 +340,7 @@ Nearing, M.A., B.Y. Liu, L.M. Risse, and X. Zhang. 1996. Curve number and Green-
 
 Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2005. _Soil and Water Assessment Tool Theoretical Documentation, Version 2005_. USDA-ARS Grassland, Soil and Water Research Laboratory, Temple, TX. [SWAT 2005 Theory](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf).
 
-Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documenrtation. Grassland, Soil and Water Research Service, Temple, TX.
+Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documentation. Grassland, Soil and Water Research Service, Temple, TX.
 
 Neitsch, S.L., J.G. Arnold, J.R. Kiniry, and J.R. Williams. 2011. Soil and water assessment tool theoretical documentation, version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A\&M University, College Station, TX. [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf).
 
@@ -426,7 +426,7 @@ Sánchez-Gómez, A., J.G. Arnold, K. Bieger, N. Čerkasova, N.B. Sammons, S. Mar
 
 Sangrey, D.A., K.O. Harrop-Williams, and J.A. Klaiber. 1984. Predicting ground-water response to precipitation. ASCE J. Geotech. Eng. 110(7): 957-975.
 
-Seligmand, N.G. and H. van Keulen. 1981. PAPRAN: A simulation model of annual pasture production limited by rainfall and nitrogen. p. 192-221. _In_ M.J. Frissel and J.A. van Veeds. (eds) Simulation of nitrogen behaviour of soil-plant systems, Proc. Workshop. Wageningen, Jan.-Feb. 1980.
+Seligman, N.G. and H. van Keulen. 1981. PAPRAN: A simulation model of annual pasture production limited by rainfall and nitrogen. p. 192-221. _In_ M.J. Frissel and J.A. van Veen (eds.) Simulation of nitrogen behaviour of soil-plant systems, Proc. Workshop. Wageningen, Jan.-Feb. 1980.
 
 Sharpley, A.N. 1982. A prediction of the water extractable phosphorus content of soil following a phosphorus addition. J. Environ. Qual. 11:166-170.
 

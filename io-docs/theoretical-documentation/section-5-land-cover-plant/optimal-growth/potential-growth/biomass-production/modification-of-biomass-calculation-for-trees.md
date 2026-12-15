@@ -1,11 +1,74 @@
 # Modification of Biomass Calculation for Trees
 
-With annuals and perennials, the plants are able to reach full maturity within a single calendar year. With trees, a number of years are needed for a plant to transition from a seedling to a sapling to a fully-developed tree. The parameters in the plant growth database related to radiation-use efficiency represent the annual growth for a fully-developed tree. The heat units to maturity input in the management file is also used to simulate growth within a single year, defining for trees and perennials the period within a year bounded by the development of buds at the beginning of the annual growing season and the maturation of plant seeds at the end of the growing season.
+Unlike annuals and herbaceous perennials that complete growth within one calendar year, forest and orchard stands require multiple years to mature from seedlings into full-stature trees. In SWAT+, database radiation-use efficiency represents a mature tree stand, while thermal heat units define the intra-annual growing window between budburst and seed maturation.
 
-&#x20;       To simulate the smaller amount of biomass accumulation seen in seedlings/saplings, tree growth within a single year is limited to a fixed amount determined by the age of the tree relative to the number of years for the tree species to reach full development. Parameters in the plant growth database define the total number of years for trees to reach full development as well as the biomass of a fully-developed tree. Until the trees in an HRU reach full development, the amount of biomass they can accumulate in a single year is limited to:
+In the legacy SWAT 2009 formulation (Neitsch et al., 2011), annual biomass accumulation in immature tree stands was bounded daily by:
 
-&#x20;            $$bio_{annual}=1000*(\frac{yr_{cur}}{yr_{fulldev}})*bio_{fulldev}$$                                                   5:2.1.9
+$$bio_{\text{annual}} = 1000\,\left(\frac{yr_{\text{cur}}}{yr_{\text{fulldev}}}\right)\,bio_{\text{fulldev}} \qquad \text{5:2.1.9}$$
 
-where $$bio_{annual}$$ is the amount of biomass a tree can accumulate in a single year (kg/ha), $$yr_{cur}$$ is the current age of the tree (years), $$yr_{fulldev}$$ is the number of years for the tree species to reach full development (years), $$bio_{fulldev}$$ is the biomass of a fully developed tree stand for the specific tree species (metric tons/ha), and 1000 is a conversion factor.
+where $bio_{\text{annual}}$ is the maximum allowable annual biomass accumulation ($\text{kg/ha}$), $yr_{\text{cur}}$ is the stand age ($\text{years}$), $yr_{\text{fulldev}}$ is years to full development ($\text{years}$), and $bio_{\text{fulldev}}$ is the maximum biomass of a mature stand ($\text{metric tons/ha}$).
 
-&#x20;        Once the total growth in biomass in a year, $$bio$$, reaches the annual limit, $$bio_{fulldev}$$, no more growth occurs until the next year when a new annual limit is calculated. When a tree stand has reached its biomass limit in a year, the increase in plant biomass for a day,$$\Delta bio_i$$, is set to 0.
+In SWAT+, Equation 5:2.1.9 is **not applied daily**: immature tree growth is instead constrained through age-scaled maximum leaf area index during canopy development (see [Canopy Cover and Height](../canopy-cover-and-height.md)), and excess above-ground perennial biomass above the stand maximum threshold is transferred to residue at year-end.
+
+### Source Code Implementation
+
+**Classification: Replaced mechanism (`pl_mortality` year-end die-off replaces `5:2.1.9`).**
+
+In `pl_biomass_gro`, daily biomass accumulation no longer caps woody stands against Equation 5:2.1.9 (local variable `rto = 1.` is initialized and unused). Instead, on the final day of each year (`if (time%end_yr == 1)` in `pl_grow`), [`pl_mortality.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_mortality.f90#L24-L55) evaluates excess above-ground biomass relative to `pldb(idp)%bmx_peren * 1000.` ($\text{kg/ha}$) and partitions dead shoots and roots to surface and soil residue pools:
+
+```fortran
+      bm_dieoff = (1. + pldb(idp)%bm_dieoff) * (pl_mass(j)%ab_gr(ipl)%m - (pldb(idp)%bmx_peren * 1000.))  !t/ha -> kg/ha
+      if (bm_dieoff > 1.e-6 .and. pl_mass(j)%ab_gr(ipl)%m > bm_dieoff) then
+
+        !! partition all plant components by above ground ratio
+
+        rto = bm_dieoff / pl_mass(j)%ab_gr(ipl)%m  ! Fraction of dead biomass
+
+        rto = amin1 (1., rto)
+
+        !! add dead material to residue
+        rto1 = 1. - rto  ! Fraction remaining of living biomass
+        rto1 = max (0., rto1)
+
+        !! add above ground biomass that has died off to surface residue pools
+        pl_mass(j)%abg_rsd(ipl) = pl_mass(j)%abg_rsd(ipl) + rto * pl_mass(j)%ab_gr(ipl)
+        pl_mass(j)%abg_rsd_tot = pl_mass(j)%abg_rsd_tot + rto * pl_mass(j)%ab_gr(ipl)
+
+        !! add dead roots to soil residue pools
+        do ly = 1, soil(j)%nly
+          soil1(j)%pl(ipl)%rsd(ly)%blg = soil1(j)%pl(ipl)%rsd(ly)%blg + rto * pcom(j)%plg(ipl)%rtfr(ly) &
+                                                                          * pl_mass(j)%root(ipl)
+        end do
+
+        ! Reduce remaining living biomass
+        pl_mass(j)%tot(ipl) = rto1 * pl_mass(j)%tot(ipl)
+        pl_mass(j)%ab_gr(ipl) = rto1 * pl_mass(j)%ab_gr(ipl)
+        pl_mass(j)%leaf(ipl) = rto1 * pl_mass(j)%leaf(ipl)
+        pl_mass(j)%stem(ipl) = rto1 * pl_mass(j)%stem(ipl)
+        pl_mass(j)%seed(ipl) = rto1 * pl_mass(j)%seed(ipl)
+        pl_mass(j)%root(ipl) = rto1 * pl_mass(j)%root(ipl)
+
+      end if
+```
+
+By source reading:
+
+- Line 24 multiplies excess biomass (`ab_gr%m - bmx_peren * 1000.`) by `(1. + pldb(idp)%bm_dieoff)`. When `bm_dieoff` uses its default `1.00` (set when `bm_dieoff <= 1.e-6` in `plantparm_init`), any qualifying excess is doubled before computing the die-off fraction `rto`, reducing above-ground biomass below `bmx_peren * 1000.`.
+- `pl_mortality` executes on all plant types when `time%end_yr == 1` (`bmx_peren == 0.` avoids triggering when `bm_dieoff > 0.` because `2 * ab_gr%m > ab_gr%m`).
+
+Table: SWAT+ input variables that pertain to perennial and tree biomass limits.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $yr_{\text{fulldev}}$ (years) | `pldb(idp)%mat_yrs` | [yrs\_mat](../../../../../introduction-1/databases/plants.plt/yrs_mat.md) in `plants.plt` |
+| $bio_{\text{fulldev}}$ (metric tons/ha) | `pldb(idp)%bmx_peren` | [bm\_tree\_max](../../../../../introduction-1/databases/plants.plt/bm_tree_max.md) in `plants.plt` |
+| Perennial biomass die-off factor | `pldb(idp)%bm_dieoff` | [bm\_dieoff](../../../../../introduction-1/databases/plants.plt/bm_dieoff.md) in `plants.plt` (defaults to `1.00`) |
+| Stand age (years) | `pcom(j)%plcur(ipl)%curyr_mat` | Incremented annually; constrains `laimax` in `pl_leaf_gro` |
+
+### Related literature
+
+Tree biomass stand-age scaling and Equation 5:2.1.9 are documented in Neitsch et al. (2011).
+
+### Changes from SWAT 2009
+
+SWAT+ removes the daily Equation 5:2.1.9 cap from `pl_biomass_gro`, instead limiting sapling leaf area index by age in `pl_leaf_gro` and transferring excess above-ground biomass (`ab_gr%m > bmx_peren * 1000.`) plus proportional roots to residue at year-end inside `pl_mortality`.

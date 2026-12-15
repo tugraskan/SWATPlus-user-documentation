@@ -1,60 +1,113 @@
 # Phosphorus Uptake
 
-&#x20;                        Plant phosphorus uptake is controlled by the plant phosphorus equation. The plant phosphorus equation calculates the fraction of phosphorus in the plant biomass as a function of growth stage given optimal growing conditions.
+Plant phosphorus uptake follows an optimal phosphorus fraction curve that declines from emergence to maturity under ideal growing conditions:
 
-&#x20;      $$fr_P=(fr_{P,1}-fr_{P,3})*[1-\frac{fr_{PHU}}{fr_{PHU}+exp(p_1-p_2*fr_{PHU})}]+fr_{P,3}$$                          5:2.3.19
+$$fr_P = \left(fr_{P,1} - fr_{P,3}\right)\,\left[1 - \frac{fr_{\text{mat}}}{fr_{\text{mat}} + \exp(p_1 - p_2\,fr_{\text{mat}})}\right] + fr_{P,3} \qquad \text{5:2.3.19}$$
 
-where $$fr_P$$ is the fraction of phosphorus in the plant biomass on a given day, $$fr_{P,1}$$ is the normal fraction of phosphorus in the plant biomass at emergence, $$fr_{P,3}$$ is the normal fraction of phosphorus in the plant biomass at maturity, $$fr_{PHU}$$ is the fraction of potential heat units accumulated for the plant on a given day in the growing season, and $$p_1$$ and $$p_2$$ are shape coefficients.
+where $fr_P$ is the optimal fraction of phosphorus in plant biomass, $fr_{P,1}$ and $fr_{P,3}$ are normal phosphorus fractions at emergence and maturity, $fr_{\text{mat}}$ is the maturity fraction ($fr_{\text{PHU}}$ for annuals, $yr_{\text{cur}}/yr_{\text{fulldev}}$ for perennials in SWAT+), and $p_1$, $p_2$ are shape coefficients solved from emergence, 50%-maturity ($fr_{P,2}$), and near-maturity ($fr_{P,\sim 3}$ with $fr_{P,\sim 3} - fr_{P,3} = 0.00001$) points:
 
-&#x20;       The shape coefficients are calculated by solving equation 5:2.3.19 using two known points        ($$fr_{P,2},fr_{PHU,50\%}$$) and ($$fr_{P,3},fr_{PHU,100\%}$$):
+$$p_1 = \ln\!\left[\frac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] + p_2\,fr_{\text{PHU},50\%} \qquad \text{5:2.3.20}$$
 
-&#x20;                  $$p_1=1n[\frac{fr_{PHU,50\%}}{(1-\frac{(fr_{P,2}-fr_{P,3})}{fr_{P,1}-fr_{P,3})})}-fr_{PHU,50\%}]+p_2*fr_{PHU,50\%}$$                       5:2.3.20
+$$p_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},100\%}}{1 - \dfrac{fr_{P,\sim 3} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},100\%}\right]}{fr_{\text{PHU},100\%} - fr_{\text{PHU},50\%}} \qquad \text{5:2.3.21}$$
 
-&#x20;                 $$p_2=\frac{(1n[\frac{fr_{PHU,50\%}}{(1-\frac{(fr_{P,2}-fr_{P,3})}{(fr_{P,1}-fr_{P,3})})}-fr_{PHU,50\%}]-1n[\frac{fr_{PHU,100\%}}{(1-\frac{(fr_{P,\sim3}-fr_{P,3})}{(fr_{P,1}-fr_{P,3})})}-fr_{PHU,100\%}])}{fr_{PHU,100\%}-fr_{PHU,50\%}}$$                 5:2.3.21
+In SWAT+, optimal plant phosphorus mass is evaluated against above-ground plant biomass rather than total biomass:
 
-where $$p_1$$ is the first shape coefficient, $$p_2$$ is the second shape coefficient, $$fr_{P,1}$$ is the normal fraction of phosphorus in the plant biomass at emergence, $$fr_{P,2}$$ is the normal fraction of phosphorus in the plant biomass at 50% maturity, $$fr_{P,3}$$ is the normal fraction of phosphorus in the plant biomass at maturity, $$fr_{P,\sim 3}$$ is the normal fraction of phosphorus in the plant biomass near maturity, $$fr_{PHU,50\%}$$ is the fraction of potential heat units accumulated for the plant at 50% maturity ($$fr_{PHU,50\%}$$=0.5), and $$fr_{PHU,100\%}$$ is the fraction of potential heat units accumulated for the plant at maturity ($$fr_{PHU,100\%}$$=1.0). The normal fraction of phosphorus in the plant biomass near maturity ($$fr_{N,\sim 3}$$) is used in equation 5:2.3.21 to ensure that the denominator term $$(1-\frac{(fr_{P,\sim3}-fr_{P,3})}{(fr_{P,1}-fr_{P,3})})$$does not equal 1. The model assumes $$(fr_{P,\sim 3}-fr_{P,3})=0.00001$$
+$$bio_{P,\text{opt}} = fr_P \cdot bio \qquad \text{5:2.3.22}$$
 
-&#x20;             To determine the mass of phosphorus that should be stored in the plant biomass for the growth stage, the phosphorus fraction is multiplied by the total plant biomass:
+Daily phosphorus demand includes a $1.5$ luxury-uptake multiplier and a $4\,fr_{P,3}\,\Delta bio$ cap (applied in SWAT+ when luxury demand exceeds $10\,\text{kg P/ha}$):
 
-&#x20;       $$bio_{P,opt}=fr_P*bio$$                                                                                      5:2.3.22
+$$P_{\text{up}} = 1.5\,\min\!\begin{cases} bio_{P,\text{opt}} - bio_P \\ 4\,fr_{P,3}\,\Delta bio \end{cases} \qquad \text{5:2.3.23}$$
 
-where $$bio_{P,opt}$$ is the optimal mass of phosphorus stored in plant material for the current growth stage (kg P/ha), $$fr_P$$ is the optimal fraction of phophorus in the plant biomass for the current growth stage, and $$bio$$ is the total plant biomass on a given day (kg ha$$^{-1}$$).
+Depth-distributed extraction from root-zone labile phosphorus pools follows the exponential distribution parameter $\beta_p$:
 
-&#x20;       Originally, SWAT+ calculated the plant nutrient demand for a given day by taking the difference between the nutrient content of the plant biomass expected for the plant’s growth stage and the actual nutrient content. This method was found to calculate an excessive nutrient demand immediately after a cutting (i.e. harvest operation). The plant phosphorus demand for a given day is calculated:
+$$P_{\text{up},z} = \frac{P_{\text{up}}}{1 - \exp(-\beta_p)}\,\left[1 - \exp\!\left(-\beta_p\,\frac{z}{z_{\text{root}}}\right)\right] \qquad \text{5:2.3.24}$$
 
-&#x20;         $$P_{up}=1.5*Min \begin{cases} bio_{P,opt}-bio_P \\ 4*fr_{P,3}* \Delta bio  \end {cases}$$                                                          5:2.3.23
+$$P_{\text{up},ly} = P_{\text{up},zl} - P_{\text{up},zu} \qquad \text{5:2.3.25}$$
 
-where $$P_{up}$$ is the potential phosphorus uptake (kg P/ha), $$bio_{P,opt}$$ is the optimal mass of phosphorus stored in plant material for the current growth stage (kg P/ha), and $$bio_P$$ is the actual mass of phosphorus stored in plant material (kg P/ha), $$fr_{P,3}$$ is the normal fraction of phosphorus in the plant biomass at maturity, and $$\Delta bio$$ is the potential increase in total plant biomass on a given day (kg/ha). The difference between the phosphorus content of the plant biomass expected for the plant’s growth stage and the actual phosphorus content is multiplied by 1.5 to simulate luxury phosphorus uptake.
+$$P_{\text{actualup},ly} = \min\!\left[P_{\text{up},ly} + P_{\text{demand}},\,P_{\text{solution},ly}\right] \qquad \text{5:2.3.26}$$
 
-&#x20;               The depth distribution of phosphorus uptake is calculated with the function:
+allowing deeper root-zone layers to compensate when surface labile phosphorus is depleted.
 
-&#x20;          $$P_{up,z}=\frac{P_{up}}{[1-exp(-\beta_p)]}*[1-exp(-\beta_p*\frac{z}{z_{root}})]$$                                               5:2.3.24
+### Source Code Implementation
 
-where $$P_{up,z}$$ is the potential phosphorus uptake from the soil surface to depth $$z$$ (kg P/ha), $$P_{up}$$ is the potential phosphorus uptake (kg P/ha), $$\beta _P$$ is the phosphorus uptake distribution parameter,$$z$$ is the depth from the soil surface (mm), and $$z_{root}$$ is the depth of root development in the soil (mm). The potential phosphorus uptake for a soil layer is calculated by solving equation 5:2.3.24 for the depth at the upper and lower boundaries of the soil layer and taking the difference.
+**Classification: Direct implementation (`plantparm_init`, `pl_pupd` uses `ab_gr%m`, and `pl_pup`).**
 
-&#x20;          $$P_{up,ly}=P_{up,zl}-P_{up,zu}$$                                                                                  5:2.3.25&#x20;
+Phosphorus curve shape coefficients `pup1` and `pup2` (Equations 5:2.3.20–5:2.3.21) are fitted during initialization in [`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L78-L86):
 
-where $$P_{up,ly}$$ is the potential phosphorus uptake for layer $$ly$$ (kg P/ha), $$P_{up,zl}$$ is the potential phosphorus uptake from the soil surface to the lower boundary of the soil layer (kg P/ha), and $$P_{up,zu}$$ is the potential phosphorus uptake from the soil surface to the upper boundary of the soil layer (kg P/ha).
+```fortran
+          if (pldb(ic)%pltpfr1 - pldb(ic)%pltpfr2 < .0001)                  &
+                         pldb(ic)%pltpfr2 = pldb(ic)%pltpfr1 - .0001
+          if (pldb(ic)%pltpfr2 - pldb(ic)%pltpfr3 < .0001)                  &
+                         pldb(ic)%pltpfr3 = .75 * pldb(ic)%pltpfr3
+          b1 = pldb(ic)%pltpfr1 - pldb(ic)%pltpfr3     !!normalize P fractions
+          b2 = 1. - (pldb(ic)%pltpfr2 - pldb(ic)%pltpfr3) / b1
+          b3 = 1. - .00001 / b1
+!!        determine shape parameters for plant phosphorus uptake equation
+          call ascrv(b2, b3, .5, 1., plcp(ic)%pup1, plcp(ic)%pup2)
+```
 
-&#x20;             Root density is greatest near the surface, and phosphorus uptake in the upper portion of the soil will be greater than in the lower portion. The depth distribution of phosphorus uptake is controlled by $$\beta_p$$, the phosphorus uptake distribution parameter, a variable users are allowed to adjust. The illustration of nitrogen uptake as a function of depth for four different uptake distribution parameter values in Figure 5:2-4 is valid for phosphorus uptake as well.
+Optimal plant P demand `uapd(ipl)` (`1.5 * (up2 - ab_gr%p)`) is evaluated in [`pl_pupd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pupd.f90#L51-L64):
 
-&#x20;            Phosphorus removed from the soil by plants is taken from the solution phosphorus pool. The importance of the phosphorus uptake distribution parameter lies in its control over the maximum amount of solution $$P$$ removed from the upper layers. Because the top 10 mm of the soil profile interacts with surface runoff, the phosphorus uptake distribution parameter will influence the amount of labile phosphorus available for transport in surface runoff. The model allows lower layers in the root zone to fully compensate for lack of solution P in the upper layers, so there should not be significant changes in phosphorus stress with variation in the value used for $$\beta _p$$.
+```fortran
+      if (pldb(idp)%typ == "perennial") then
+        matur_frac = float(pcom(j)%plcur(ipl)%curyr_mat) / float(pldb(idp)%mat_yrs)
+      else  !annuals
+        matur_frac = pcom(j)%plcur(ipl)%phuacc
+      end if
 
-&#x20;             The actual amount if phosphorus removed from a soil layer is calculated:
+      pcom(j)%plm(ipl)%p_fr = (pldb(idp)%pltpfr1 - pldb(idp)%pltpfr3) *             &
+        (1. - matur_frac / (matur_frac + Exp(plcp(idp)%pup1 - plcp(idp)%pup2 *      &
+        matur_frac))) + pldb(idp)%pltpfr3
 
-&#x20;                          $$P_{actualup,ly}=min\lfloor P_{up,ly}+P_{demand},P_{solution,ly}\rfloor$$                               5:2.3.26
+      up2(ipl) = pcom(j)%plm(ipl)%p_fr * pl_mass(j)%ab_gr(ipl)%m
+      if (up2(ipl) < pl_mass(j)%ab_gr(ipl)%p) up2(ipl) = pl_mass(j)%ab_gr(ipl)%p
+      uapd(ipl) = up2(ipl) - pl_mass(j)%ab_gr(ipl)%p
+      uapd(ipl) = 1.5 * uapd(ipl)                     !! luxury p uptake
+```
 
-where $$P_{actualup,ly}$$ is the actual phosphorus uptake for layer $$ly$$ (kg P/ha), $$P_{up,ly}$$ is the potential phosphorus uptake for layer $$ly$$ (kg P/ha), $$P_{demand}$$ is the phosphorus uptake demand not met by overlying soil layers (kg P/ha), and $$P_{solution,ly}$$ is the phosphorus content of the soil solution in layer $$ly$$ (kg P/ha).
+Soil labile phosphorus extraction across root-zone layers and organ partitioning (Equations 5:2.3.24–5:2.3.26) execute in [`pl_pup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L57-L81):
 
-&#x20;Table 5:2-3: SWAT+ input variables that pertain to plant nutrient uptake.
+```fortran
+      root_depth = max (10.1, pcom(j)%plg(ipl)%root_dep)
+      soil_depth = 0.
+      do l = 1, soil(j)%nly
+        soil_depth = soil(j)%phys(l)%d
+        if (root_depth < soil_depth) then
+          root_depth = soil(j)%phys(l)%d
+          exit
+        end if
+      end do
 
-| Variable Name | Definition                                                                  | Input File |
-| ------------- | --------------------------------------------------------------------------- | ---------- |
-| PLTNFR(1)     | $$fr_{N,1}$$: Normal fraction of $$N$$ in the plant biomass at emergence    | crop.dat   |
-| PLTNFR(2)     | $$fr_{N,2}$$: Normal fraction of $$N$$ in the plant biomass at 50% maturity | crop.dat   |
-| PLTNFR(3)     | $$fr_{N,3}$$: Normal fraction of $$N$$ in the plant biomass at maturity     | crop.dat   |
-| N\_UPDIS      | $$\beta_n$$: Nitrogen uptake distribution parameter                         | .bsn       |
-| PLTPFR(1)     | $$fr_{P,1}$$: Normal fraction of $$P$$ in the plant biomass at emergence    | crop.dat   |
-| PLTPFR(2)     | $$fr_{P,2}$$: Normal fraction of $$P$$ in the plant biomass at 50% maturity | crop.dat   |
-| PLTPFR(3)     | $$fr_{P,3}$$: Normal fraction of $$P$$ in the plant biomass at maturity     | crop.dat   |
-| P\_UPDIS      | $$\beta _p$$: Phosphorus uptake distribution parameter                      | .bsn       |
+      do l = 1, soil(j)%nly
+        soil_depth = soil(j)%phys(l)%d
+        if (root_depth < soil_depth) exit
+        upmx = uapd(ipl) * rto_solp * (1. - Exp_w(-bsn_prm%p_updis * soil_depth / root_depth)) / uptake%p_norm
+        uapl = Min(upmx - pplnt(j), soil1(j)%mp(l)%lab)
+        pplnt(j) = pplnt(j) + uapl
+        soil1(j)%mp(l)%lab = soil1(j)%mp(l)%lab - uapl
+      end do
+      if (pplnt(j) < 0.) pplnt(j) = 0.
+
+      pl_mass(j)%tot(ipl)%p = pl_mass(j)%tot(ipl)%p + pplnt(j)
+      pl_mass(j)%ab_gr(ipl)%p = pl_mass(j)%ab_gr(ipl)%p + pplnt(j) * (1. - pcom(j)%plg(ipl)%root_frac)
+      pl_mass(j)%root(ipl)%p = pl_mass(j)%root(ipl)%p + pplnt(j) * pcom(j)%plg(ipl)%root_frac
+      pl_mass_up%p = pplnt(j)
+      hnb_d(j)%puptake = hnb_d(j)%puptake + pplnt(j)
+```
+
+Table 5:2-3: SWAT+ input variables that pertain to plant nutrient uptake.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $fr_{N,1}$, $fr_{N,2}$, $fr_{N,3}$ | `pltnfr1`, `pltnfr2`, `pltnfr3` | [frac\_n\_em](../../../../introduction-1/databases/plants.plt/frac_n_em.md), [frac\_n\_50](../../../../introduction-1/databases/plants.plt/frac_n_50.md), [frac\_n\_mat](../../../../introduction-1/databases/plants.plt/frac_n_mat.md) in `plants.plt` |
+| $\beta_n$ | `bsn_prm%n_updis` | [n\_uptake](../../../../introduction-1/basin-1/parameters.bsn/n_uptake.md) in `parameters.bsn` |
+| $fr_{P,1}$, $fr_{P,2}$, $fr_{P,3}$ | `pltpfr1`, `pltpfr2`, `pltpfr3` | [frac\_p\_em](../../../../introduction-1/databases/plants.plt/frac_p_em.md), [frac\_p\_50](../../../../introduction-1/databases/plants.plt/frac_p_50.md), [frac\_p\_mat](../../../../introduction-1/databases/plants.plt/frac_p_mat.md) in `plants.plt` |
+| $\beta_p$, $1 - \exp(-\beta_p)$ | `bsn_prm%p_updis`, `uptake%p_norm` | [p\_uptake](../../../../introduction-1/basin-1/parameters.bsn/p_uptake.md) in `parameters.bsn` |
+
+### Related literature
+
+Optimal phosphorus dilution curves and luxury uptake follow Neitsch et al. (2011).
+
+### Changes from SWAT 2009
+
+SWAT+ evaluates optimal P target `up2` against above-ground biomass `ab_gr(ipl)%m` rather than total biomass `tot%m` (`pl_pupd`), uses `curyr_mat / mat_yrs` for perennials, scales `root_depth` to the bottom of the enclosing layer (`pl_pup`), and gates the `4 * pltpfr3 * bioday` cap on `uapd > 10.` (`pl_biomass_gro`).

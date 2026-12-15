@@ -1,35 +1,59 @@
 # Analytical Solutions
 
-The balanced equation for $$S_C$$ in a single layer (Eq. \[3:5.1.2a]) can be combined with Eq. \[3:5.1.3a] and Eq. \[3:5.1.7] and with a few assumptions allow for an analytical solution to the differential equation. The soil clay content and the C input rate were assumed to be constant and the powers $$\alpha$$ and $$\beta$$ set to 1, so that the balance equation can be solved explicitly for $$S_C$$. The time step was considered to be a year and we assumed that residues and manure fully decompose in that time frame so that $$k_R=k_M=1$$. Since the influence of residues and manure on the $$S_C$$ balance is similar we assumed that C inputs are only through residues. With these substitutions Eq. \[3:5.1.2a] becomes:
+Under the one-pool C-FARM soil organic carbon formulation of Kemanian and Stockle (2010), if soil clay content, annual residue carbon input, environmental modifiers, and tillage factors are assumed constant, setting the exponents modulating humification and turnover to unity ($\alpha = \beta = 1$) reduces the single-layer organic carbon balance in [Sub-model Description](sub-model-description.md) to an ordinary differential equation with a closed-form solution. Assuming an annual time step in which all added residues decompose within the year ($k_R = k_M = 1$) and grouping all carbon inputs as residue carbon $R_C$, the simplified balance equation is:
 
-&#x20;           $$\frac{dS_C}{dt}=h_xR_C-\frac{h_xR_C}{S_x}S_C-\frac{k}{S_x}S^2_C$$                                                          3:5.3.1
+$$\frac{dS_C}{dt} = h_x R_C - \frac{h_x R_C}{S_x} S_C - \frac{k}{S_x} S_C^2 \qquad \text{3:5.3.1}$$
 
-The constant k substitutes for $$k_xf_Ef_{tool}$$. This differential equation can be solved analytically, with integration rendering the following solution:
+where $S_C$ is the soil organic carbon mass (Mg C/ha), $t$ is time (yr), $h_x$ is the maximum residue humification efficiency (kg/kg), $R_C$ is the annual residue carbon input rate (Mg C/ha/yr), $S_x$ is the saturation soil organic carbon capacity of the layer (Mg C/ha, denoted $S_{CC}$ in Figure 3:5-1), and $k$ is the apparent SOM turnover rate constant incorporating environmental and tillage modifiers (1/yr).
 
-&#x20;         $$S_C(t)=\frac{h_xR_C}{2k}[(\frac{\phi e^{\frac{\gamma_t}{S_x}}-1}{\phi e^{\frac{\gamma _t}{S_x}}+1})\sqrt{1+\frac{4kS_x}{h_xR_C}}-1]$$                                             3:5.3.2
+Integrating Equation 3:5.3.1 analytically yields the transient trajectory of $S_C(t)$:
 
-&#x20;          $$\gamma=h_xR_C\sqrt{1+\frac{4kS_x}{h_xR_C}},$$
+$$S_C(t) = \frac{h_x R_C}{2k}\left[\left(\frac{\phi e^{\gamma t / S_x} - 1}{\phi e^{\gamma t / S_x} + 1}\right)\sqrt{1 + \frac{4k S_x}{h_x R_C}} - 1\right] \qquad \text{3:5.3.2}$$
 
-&#x20;           $$\phi=-\frac{2kS_C(t=0)+h_xR_C+\gamma}{2kS_C(t=0)+h_xR_C-\gamma}$$
+with auxiliary constants $\gamma$ and $\phi$ defined as:
 
-The integration constant $$\phi$$ depends on the initial $$S_C$$. The steady state solution for Eq. 3:5.3.2 is:
+$$\gamma = h_x R_C \sqrt{1 + \frac{4k S_x}{h_x R_C}}$$
 
-&#x20;              $$S_C=\frac{h_xR_C}{2k}\sqrt{1+\frac{4kS_x}{h_xR_C}}-1]$$                                                             3:5.3.3
+$$\phi = -\frac{2k S_C(0) + h_x R_C + \gamma}{2k S_C(0) + h_x R_C - \gamma}$$
 
-The ratio $$\frac{h_xR_C}{k}$$ is the equilibrium $$S_C$$ that would be obtained if neither $$h_C$$ nor $$k_S$$ had a dependence on $$S_C$$. As $$R_C$$ increases, the value of the fraction $$\frac{4kS_x}{h_xR_C}$$ will get smaller. Therefore, the squared root term in Eq. 3:5.3.3 can be approximated as $$1+\frac{1}{2}\frac{4kS_x}{h_xR_C}$$ by preserving just the first two terms of the binomial expansion, from which Eq. 3:5.3.4 can be re-written as:
+where $S_C(0)$ is the initial soil organic carbon at $t = 0$ (Mg C/ha), $\gamma$ is the characteristic exponential rate parameter (Mg C/ha/yr), and $\phi$ is a dimensionless integration constant determined by initial carbon storage.
 
-&#x20;           $$S_C=\frac{h_xR_C}{2k}(1+(\frac{1}{2})\frac{4kS_x}{h_xR_C}-1)=S_x$$                                                 3:5.3.4
+As $t \rightarrow \infty$, the quotient of exponential terms approaches unity, yielding the steady-state soil organic carbon storage:
 
-Therefore, as $$R_C$$ increases $$S_C$$ approaches $$S_x$$ asymptotically (Figure 1). Taking as a reference a soil layer with $$S_x$$ = 25 Mg C ha$$^{-1}$$, $$h_x$$ = 0.2, and $$k=0.01$$ $$y^{-1}$$, it can be seen in Figure 1 that doubling $$h_x$$ and $$k$$ have a similar effect but of opposite sign such that the equilibrium $$S_C$$ increases with increasing $$h_x$$ and decreases with increasing $$k$$. In both cases the increase and the decrease in $$S_C$$ are less than proportional to the increase in these two parameters. The equilibrium $$S_C$$, however, is very sensitive to changes in $$S_x$$, which makes this variable critical for a correct representation of $$S_C$$ dynamics. This formulation is a mathematical representation of the concept of $$S_C$$ saturation (Hassink and Whitmore, 1997; Six et al., 2002), enhanced with a control of the decomposition rate by $$S_C$$.
+$$S_C = \frac{h_x R_C}{2k}\left[\sqrt{1 + \frac{4k S_x}{h_x R_C}} - 1\right] \qquad \text{3:5.3.3}$$
 
-&#x20;            The transient trajectory of $$S_C$$ is controlled by the quotient of the two exponential terms in Eq. \[3:5.3.5].
+where $h_x R_C / k$ represents the linear non-saturating equilibrium carbon mass that would result if neither humification nor turnover depended on $S_C$. At high carbon input rates where $4k S_x / (h_x R_C) \ll 1$, a first-order binomial expansion of the square root gives:
 
-&#x20;                $$d=1-\frac{\sum^N_{i=1}(O_i-S_i)^2}{\sum^N_{i=1}(|S_i-\overline O|+|O_i-\overline O|)^2}$$                                               \[3.5.3.5]
+$$S_C = \frac{h_x R_C}{2k}\left(1 + \frac{1}{2}\frac{4k S_x}{h_x R_C} - 1\right) = S_x \qquad \text{3:5.3.4}$$
 
-For a given $$S_x$$ and initial $$S_C$$, increasing the inputs ($$R_C$$) changes the steady state $$S_C$$ with decreasing marginal increments as $$S_C$$ approaches $$S_x$$, yet the steady state condition is approached faster with higher inputs (Figure 3:5-1). For a given $$R_C$$, changing $$S_x$$ has a substantial impact on the rate of change of $$S_C$$ when the inputs are medium to high (Figure 3:5-1) but a minor effect if inputs are too low. This formulation strongly suggests that soils with higher carbon storage capacity (higher $$S_x$$) that are currently depleted of $$S_C$$ should be the primary targets for storing $$S_C$$, or that soils with low $$S_x$$ may store carbon quickly for a few years but the rate of gains will decrease earlier than in soils with higher $$S_x$$.
+where $S_C$ approaches the soil carbon saturation limit $S_x$ asymptotically. Taking a reference soil layer with $S_x = 25$ Mg C/ha, $h_x = 0.2$ kg/kg, and $k = 0.01$ 1/yr (Figure 3:5-1), doubling $h_x$ or halving $k$ increases equilibrium $S_C$ less than proportionally, whereas $S_x$ controls both the asymptotic upper bound and the rate of approach under moderate-to-high residue inputs.
 
-&#x20;          The conditions for which the $$S_C$$ can be modeled analytically as shown here are very restrictive. The numerical solution implemented in the model is more flexible as the constants $$\alpha$$ and $$\beta$$ are allowed to differ from 1. The model can be expanded to accommodate saturation of different SOM pools, instead of just one uniform pool, as strongly suggested by the results and analysis of Stewart et al. (2008). Yet, this will require a level of parameterization for which we consider there is simply not sufficient information for a realistic implementation in numerical models.
+The analytical conditions above ($\alpha = \beta = 1$ with constant annual inputs) are restrictive compared with numerical daily multi-pool SOM models (Stewart et al., 2008).
 
 ![](../../../.gitbook/assets/carbon.jpg)
 
-&#x20;           Figure 3:5-1. Equilibrium soil organic carbon (SC, Mg C ha$$^{-1}$$) for the steady state condition (Eq. \[3:5.3.3]) with different values for humification ($$h_x$$, kg kg$$^{-1}$$), SOM apparent turnover rate ($$k$$, yr$$^{-1}$$), and saturation soil organic carbon ($$S_{CC}$$, Mg C ha$$^{-1}$$). The line without a symbol in both panels was arbitrarily chosen as a reference. The linear, no asymptotic line in Panel A shows the equilibrium for the case in which $$h_x$$ and $$k$$ do not depend on $$S_C$$ so that $$S_C$$ at equilibrium = $$h_xR_C/k$$, where $$R_C$$ is the residue carbon input rate (Mg C ha$$^{-1}$$ yr$$^{-1}$$). Panel A shows the equilibrium when $$S_{CC}$$ is doubled and Panel B shows the equilibrium $$S_C$$ when $$h_x$$ or $$k$$ is doubled.
+Figure 3:5-1. Equilibrium soil organic carbon ($S_C$, Mg C/ha) for the steady-state condition (Equation 3:5.3.3) with varying maximum humification ($h_x$, kg/kg), apparent SOM turnover rate ($k$, 1/yr), and saturation soil organic carbon ($S_{CC}$, Mg C/ha). The linear curve in Panel A shows the non-saturating equilibrium $S_C = h_x R_C / k$.
+
+### Source Code Implementation
+
+**Classification: Not implemented in SWAT+.** Equations 3:5.3.1 to 3:5.3.4 belong to the one-pool C-FARM analytical formulation (`cswat = 1`), which is reserved and not implemented in SWAT+ (`src/` contains no simulation routines for `cswat = 1`). Active dynamic carbon modeling uses only `cswat = 2` (five-pool CENTURY/SWAT-C); see [Sub-model Description](sub-model-description.md).
+
+The dynamic carbon parameter reader [`carbon_bsn_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/carbon_bsn_read.f90#L47) returns immediately unless `bsn_cc%cswat == 2`, confirming that neither one-pool C-FARM nor its analytical parameters are loaded or executed:
+
+```fortran
+      if (bsn_cc%cswat /= 2) return
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $S_C$, $S_x$ ($S_{CC}$) | Not implemented (`cswat = 1` reserved) | Historical C-FARM analytical theory; see [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) (`cswat = 2` active) |
+| $h_x$, $k$, $R_C$ | Not implemented (`cswat = 1` reserved) | Replaced in active runs (`cswat = 2`) by daily five-pool CENTURY/SWAT-C rates in [Sub-model Description](sub-model-description.md) |
+| $\gamma$, $\phi$ | Not implemented (`cswat = 1` reserved) | Analytical integration constants for Equations 3:5.3.1 to 3:5.3.4 |
+
+### Related literature
+
+Kemanian and Stockle (2010) derived the one-pool saturating SOM differential equation and its closed-form steady-state analysis building on soil carbon saturation concepts from Hassink and Whitmore (1997) and Six et al. (2002), while Stewart et al. (2008) analyzed measurable pool saturation across long-term soils.
+
+### Changes from SWAT 2009
+
+SWAT 2009 documented these C-FARM analytical solutions under Equations 3:5.3.1 to 3:5.3.4. In current SWAT+, the single-pool C-FARM model (`cswat = 1`) is reserved and unimplemented, so these analytical expressions are not executed; active simulations use the numerical five-pool CENTURY/SWAT-C formulation (`cswat = 2`).

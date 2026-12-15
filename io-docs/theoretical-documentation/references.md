@@ -478,6 +478,8 @@ Stanhill, G. and M. Fuchs. 1977. The relative flux density of photosynthetically
 
 Stefan, H.G. and E.B. Preud’homme. 1993. Stream temperature estimation from air temperature. Water Resources Bulletin 29(1): 27-45.
 
+Stewart, C.E., A.F. Plante, K. Paustian, R.T. Conant, and J. Six. 2008. Soil carbon saturation: Linking concept and measurable carbon pools. _Soil Science Society of America Journal_ 72(2):379–392.
+
 Stockle, C.O. and J.R. Kiniry. 1990. Variability in crop radiation-use efficiency associated with vapor-pressure deficit. Field Crops Res. 25:171-181.
 
 Stockle, C.O., J.R. Williams, N.J. Rosenberg, and C.A. Jones. 1992. A method for estimating the direct and climatic effects of rising atmospheric carbon dioxide on growth and yield of crops: Part 1—Modification of the EPIC model for climate change analysis. Agricultural Systems 38:225-238.
@@ -577,3 +579,5 @@ Xu, Y.D., B.J. Fu, C.S. He, and G.Y. Gao. 2012. Watershed discretization based o
 Yang, C. T.  1996.  Sediment Transport Theory and practice.  The McGraw-Hill Companies, Inc., New York.
 
 Zanini, L., Robertson, W. D., Ptacek, C. J., Schiff, S. L., and Mayer, T. (1998). "Phosphorus characterization in sediments impacted by septic effluent at four sites in central Canada." _Journal of Contaminant Hydrology_, 33(3-4), 405-429.
+
+Zhang, X., R.C. Izaurralde, J.G. Arnold, J.R. Williams, and R. Srinivasan. 2013. Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: model development and initial evaluation. _Science of the Total Environment_ 463–464:810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056).

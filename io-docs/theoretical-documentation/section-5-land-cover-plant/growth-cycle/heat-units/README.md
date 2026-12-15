@@ -1,23 +1,55 @@
 # Heat Units
 
-Temperature is one of the most important factors governing plant growth. Each plant has its own temperature range, i.e. its minimum, optimum, and maximum for growth. For any plant, a minimum or base temperature must be reached before any growth will take place. Above the base temperature, the higher the temperature the more rapid the growth rate of the plant. Once the optimum temperature is exceeded the growth rate will begin to slow until a maximum temperature is reached at which growth ceases.
+Temperature is one of the primary environmental factors governing plant development. Each plant species has a minimum (base) temperature below which growth ceases, an optimum temperature, and an upper threshold. Above the base temperature, development progresses more rapidly as daily mean temperature increases.
 
-In the 1920s and 1930s, canning factories were searching for ways to time the planting of sweet peas so that there would be a steady flow of peas at the peak of perfection to the factory. Crops planted at weekly intervals in the early spring would sometimes come to maturity with only a 1- or 2-day differential while at other times there was a 6- to 8-day differential (Boswell, 1926; 1929). A heat unit theory was suggested (Boswell, 1926; Magoon and Culpepper, 1932) that was revised and successfully applied (Barnard, 1948; Phillips, 1950) by canning companies to determine when plantings should be made to ensure a steady harvest of peas with no “bunching” or “breaks”.
+Historical canning-crop studies (Boswell, 1926, 1929; Magoon and Culpepper, 1932; Barnard, 1948; Phillips, 1950) established heat unit summation as a reliable measure linking thermal time to plant maturity. SWAT+ uses a direct summation heat index without an upper high-temperature cutoff:
 
-The heat unit theory postulates that plants have heat requirements that can be quantified and linked to time to maturity. Because a plant will not grow when the mean temperature falls below its base temperature, the only portion of the mean daily temperature that contributes towards the plant’s development is the amount that exceeds the base temperature. To measure the total heat requirements of a plant, the accumulation of daily mean air temperatures above the plant’s base temperature is recorded over the period of the plant’s growth and expressed in terms of heat units. For example, assume sweet peas are growing with a base temperature of 5°C. If the mean temperature on a given day is 20°C, the heat units accumulated on that day are 20 – 5 = 15 heat units. Knowing the planting date, maturity date, base temperature and mean daily temperatures, the total number of heat units required to bring a crop to maturity can be calculated.
+$$HU = \overline{T}_{\text{av}} - T_{\text{base}} \qquad \text{when } \overline{T}_{\text{av}} > T_{\text{base}} \qquad \text{5:1.1.1}$$
 
-The heat index used by SWAT+ is a direct summation index. Each degree of the daily mean temperature above the base temperature is one heat unit. This method assumes that the rate of growth is directly proportional to the increase in temperature. It is important to keep in mind that the heat unit theory without a high temperature cutoff does not account for the impact of harmful high temperatures. SWAT+ assumes that all heat above the base temperature accelerates crop growth and development.
+where $HU$ is the heat units accumulated on a given day ($\text{heat units}$), $\overline{T}_{\text{av}}$ is the mean daily air temperature ($^{\circ}\text{C}$), and $T_{\text{base}}$ is the plant's minimum temperature for growth ($^{\circ}\text{C}$).
 
 ![Figure 5:1-1: Mean daily temperature recorded for Greenfield, Indiana](../../../../.gitbook/assets/gc1.jpg)
 
-The mean daily temperature during 1992 for Greenfield, Indiana is plotted in Figure 5:1-1 along with the base temperature for corn (8°C). Crop growth will only occur on those days where the mean daily temperature exceeds the base temperature. The heat unit accumulation for a given day is calculated with the equation:
+The total heat units required for a plant to reach physiological maturity are termed potential heat units:
 
-&#x20;                    $$HU=\overline T_{av}-T_{base}$$ when  $$\overline T_{av}>T_{base}$$                                         5:1.1.1
+$$PHU = \sum_{d=1}^{m} HU \qquad \text{5:1.1.2}$$
 
-where $$HU$$ is the number of heat units accumulated on a given day (heat units), is the mean daily temperature (°C), and $$T_{base}$$ is the plant’s base or minimum temperature for growth (°C). The total number of heat units required for a plant to reach maturity is calculated:
+where $PHU$ is the potential heat units required for maturity ($\text{heat units}$), $HU$ is the heat units accumulated on day $d$ starting from planting ($d = 1$), and $m$ is the number of days required to reach maturity.
 
-&#x20;          $$PHU=\sum_{d=1}^m HU$$                                                                                    5:1.1.2
+### Source Code Implementation
 
-where $$PHU$$ is the total heat units required for plant maturity (heat units), $$HU$$ is the number of heat units accumulated on day $$d$$ where $$d=1$$ on the day of planting and $$m$$ is the number of days required for a plant to reach maturity. $$PHU$$ is also referred to as potential heat units.
+**Classification: Direct implementation (`pl_nut_demand` normalized heat-unit increment).**
 
-When calculating the potential heat units for a plant, the number of days to reach maturity must be known. For most crops, these numbers have been quantified and are easily accessible. For other plants, such as forest or range, the time that the plants begin to develop buds should be used as the beginning of the growing season and the time that the plant seeds reach maturation is the end of the growing season. For the Greenfield Indiana example, a 120 day corn hybrid was planted on May 15. Summing daily heat unit values, the total heat units required to bring the corn to maturity was 1456.
+Daily thermal-time accumulation is evaluated inside [`pl_nut_demand.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nut_demand.f90#L63-L72) for every active, non-dormant plant in the HRU community. SWAT+ increments the normalized accumulated heat unit fraction `phuacc` by dividing daily positive $\overline{T}_{\text{av}} - T_{\text{base}}$ (Equation 5:1.1.1) by the plant's maturity heat units `phumat` (and tracks a parallel perennial/tree fraction `phuacc_p`):
+
+```fortran
+        !! update accumulated heat units for the plant
+        delg = 0.
+        if (pcom(j)%plcur(ipl)%phumat > 0.1) then
+          delg = (w%tave - pldb(idp)%t_base) / pcom(j)%plcur(ipl)%phumat
+          delg_p = (w%tave - pldb(idp)%t_base) / pcom(j)%plcur(ipl)%phumat_p
+        end if
+        if (delg < 0.) delg = 0.
+        if (delg_p < 0.) delg_p = 0.
+        pcom(j)%plcur(ipl)%phuacc = pcom(j)%plcur(ipl)%phuacc + delg
+        pcom(j)%plcur(ipl)%phuacc_p = pcom(j)%plcur(ipl)%phuacc_p + delg_p
+```
+
+Unlike SWAT 2009, SWAT+ computes plant `phumat` during initialization (`plant_init`) from weather-generator daily temperature normals and database `days_mat` whenever days to maturity are positive, rather than reading `PHU` strictly from management inputs.
+
+Table: SWAT+ input variables that pertain to plant heat unit accumulation.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $T_{\text{base}}$ ($^{\circ}\text{C}$) | `pldb(idp)%t_base` | [tmp\_base](../../../../introduction-1/databases/plants.plt/tmp_base.md) in `plants.plt` |
+| $\overline{T}_{\text{av}}$ ($^{\circ}\text{C}$) | `w%tave` | Daily HRU mean air temperature; see [Chapter 1:1](../../../section-1-climate/chapter-1-1-energy/README.md) |
+| $PHU$ (heat units) | `pcom(j)%plcur(ipl)%phumat` | Initialized in `plant_init` from `days_mat` / weather normals or plant schedule |
+| $fr_{\text{PHU}}$ | `pcom(j)%plcur(ipl)%phuacc` | Cumulative daily thermal fraction updated in `pl_nut_demand` |
+
+### Related literature
+
+Heat unit theory draws on Boswell (1926, 1929), Magoon and Culpepper (1932), Barnard (1948), and Phillips (1950), as implemented in SWAT 2009 (Neitsch et al., 2011).
+
+### Changes from SWAT 2009
+
+SWAT+ normalizes daily heat units into `phuacc` inside `pl_nut_demand` (maintaining `phuacc` and `phuacc_p`) and automatically derives default `phumat` from weather-generator monthly temperatures and crop `days_mat` in `plant_init` when management schedules do not prescribe fixed values.

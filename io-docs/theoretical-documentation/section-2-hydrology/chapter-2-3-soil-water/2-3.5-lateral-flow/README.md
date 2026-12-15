@@ -26,6 +26,8 @@ $$SW_{\text{ly,excess}} = SW_{\text{ly}} - FC_{\text{ly}} \quad \text{if } SW_{\
 
 $$SW_{\text{ly,excess}} = 0 \quad \text{if } SW_{\text{ly}} \le FC_{\text{ly}} \qquad \text{2:3.5.5}$$
 
+where $SW_{\text{ly}}$ is current layer soil water above wilting point (mm H2O) and $FC_{\text{ly}}$ is layer water content at field capacity above wilting point (mm H2O).
+
 Net daily lateral discharge at the hillslope outlet is $Q_{\text{lat}} = 24 \, H_o \, v_{\text{lat}}$ (mm H2O/d), where outlet flow velocity is $v_{\text{lat}} = K_{\text{sat}} \sin(\alpha_{\text{hill}}) \approx K_{\text{sat}} \tan(\alpha_{\text{hill}}) = K_{\text{sat}} \, slp$. Combining these relations with a dimensionless lateral-flow adjustment coefficient $c_{\text{lat}}$ gives:
 
 $$Q_{\text{lat}} = 0.024 \, c_{\text{lat}} \left(\frac{2 \, SW_{\text{ly,excess}} \, K_{\text{sat}} \, slp}{\phi_d \, L_{\text{hill}}}\right) \qquad \text{2:3.5.9}$$
@@ -53,7 +55,7 @@ In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the
 
 #### Layer calculation and bounds
 
-[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58) skips frozen layers (`tmp <= 0.`), and [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L74) sets `latlyr = 0.` for `ly1 == 1` and evaluates equation `2:3.5.9` for deeper layers using `ho`:
+[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58) skips frozen layers (`tmp <= 0.`), and [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L73) sets `latlyr = 0.` for `ly1 == 1` and evaluates equation `2:3.5.9` for deeper layers using `ho`:
 
 ```fortran
         !! COMPUTE LATERAL FLOW USING HILLSLOPE STORAGE METHOD

@@ -160,7 +160,7 @@ Fiener, P., and K. Auerswald. 2006. Seasonal variation of grassed waterway effec
 
 Fontaine, T.A., T.S. Cruickshank, J.G. Arnold, and R.H. Hotchkiss. 2002. Development of a snowfall–snowmelt routine for mountainous terrain for the Soil Water Assessment Tool (SWAT). _Journal of Hydrology_ 262(1–4):209–223. [DOI](https://doi.org/10.1016/S0022-1694(02)00029-X).
 
-Foster, G.R., L.J. Lane, J.D. Nowlin, J.M. Laflen, and R.A. Young.  1980.  A model to estimate the sediment yield from file-sized areas:  Development of model.  CP-80-10.  Intl. Inst. For Applied Systems Analysis.  A-2361.  Lexenburg, Austria.
+Foster, G.R., L.J. Lane, J.D. Nowlin, J.M. Laflen, and R.A. Young.  1980.  A model to estimate the sediment yield from field-sized areas:  Development of model.  CP-80-10.  Intl. Inst. For Applied Systems Analysis.  A-2361.  Laxenburg, Austria.
 
 Fuller, W.E. 1914. Flood flows. _Transactions of the American Society of Civil Engineers_ 77:564–617.
 
@@ -440,7 +440,7 @@ Siegrist, R.L. et al., 2005. Quantifying Site-Scale Processes and Watershed-Scal
 
 Sloan, P.G. and I.D. Moore. 1984. Modeling subsurface stormflow on steeply sloping forested watersheds. Water Resources Research. 20(12): 1815-1822. [DOI](https://doi.org/10.1029/WR020i012p01815).
 
-Sloan, P.G., I.D. Morre, G.B. Coltharp, and J.D. Eigel. 1983. Modeling surface and subsurface stormflow on steeply-sloping forested watersheds. Water Resources Inst. Report 142. Univ. Kentucky, Lexington.
+Sloan, P.G., I.D. Moore, G.B. Coltharp, and J.D. Eigel. 1983. Modeling surface and subsurface stormflow on steeply-sloping forested watersheds. Water Resources Inst. Report 142. Univ. Kentucky, Lexington.
 
 Smedema, L.K. and D.W. Rycroft. 1983. Land drainage—planning and design of agricultural drainage systems, Cornell University Press, Ithica, N.Y.
 

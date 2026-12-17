@@ -1,26 +1,48 @@
 # Bacteria Decay
 
-A first order decay function is used to calculate changes in bacteria concentrations (Bowie et al., 1985).
+A first-order decay function is used to calculate changes in bacteria concentrations in water bodies (Bowie et al., 1985):
 
-&#x20;      $$bact_{lpres,i}=bact_{lpre s,i-1}*exp(\mu _{lpres,die})$$                  8:5.1.1
+$$bact_{\text{lpres},i} = bact_{\text{lpres},i-1} \cdot \exp(-\mu_{\text{lpres,die}}) \qquad \text{8:5.1.1}$$
 
-&#x20;       $$bact_{pres,i}=bact_{pres,i-1}*exp(\mu _{pres,die})$$                    8:5.1.2
+$$bact_{\text{pres},i} = bact_{\text{pres},i-1} \cdot \exp(-\mu_{\text{pres,die}}) \qquad \text{8:5.1.2}$$
 
-where $$bact_{lpres,i}$$ is the amount of less persistent bacteria present in the reservoir on day $$i$$ (#cfu/100mL), $$bact_{lpres,i-1}$$ is the amount of less persistent bacteria present in the reservoir on day $$i-1$$ (#cfu/100mL), $$\mu_{lpres,die}$$ is the rate constant for die-off of less persistent bacteria in water bodies (1/day), $$bact_{pres,i}$$ is the amount of persistent bacteria present in the reservoir on day $$i$$ (#cfu/100mL), $$bact_{pres,i-1}$$ is the amount of persistent bacteria present in the reservoir on day $$i-1$$ (#cfu/100mL), and $$\mu_{pres,die}$$_,_ is the rate constant for die-off of persistent bacteria in water bodies (1/day).
+where $bact_{\text{lpres},i}$ and $bact_{\text{lpres},i-1}$ are less-persistent bacteria concentrations on day $i$ and $i-1$ ($\text{\# cfu/100 mL}$), $\mu_{\text{lpres,die}}$ is the water-body die-off rate constant for less-persistent bacteria ($\text{day}^{-1}$), $bact_{\text{pres},i}$ and $bact_{\text{pres},i-1}$ are persistent bacteria concentrations on day $i$ and $i-1$ ($\text{\# cfu/100 mL}$), and $\mu_{\text{pres,die}}$ is the water-body die-off rate constant for persistent bacteria ($\text{day}^{-1}$). The die-off rate constants are adjusted for temperature:
 
-&#x20;      The die-off rate constants are adjusted for temperature using the equations:
+$$\mu_{\text{lpres,die}} = \mu_{\text{lpres,die,20}} \cdot \theta_{\text{bact}}^{(T_{\text{water}} - 20)} \qquad \text{8:5.1.3}$$
 
-&#x20;          $$\mu_{lpres,die} =\mu_{lpres,die,20} * \theta _{bact}^{(T_{water}-20)}$$                       8:5.1.3
+$$\mu_{\text{pres,die}} = \mu_{\text{pres,die,20}} \cdot \theta_{\text{bact}}^{(T_{\text{water}} - 20)} \qquad \text{8:5.1.4}$$
 
-&#x20;          $$\mu_{pres,die} =\mu_{pres,die,20} * \theta _{bact}^{(T_{water}-20)}$$                                       8:5.1.4
+where $\mu_{\text{lpres,die,20}}$ and $\mu_{\text{pres,die,20}}$ are die-off constants at $20\,^\circ\text{C}$ ($\text{day}^{-1}$), $\theta_{\text{bact}}$ is the temperature adjustment factor, and $T_{\text{water}}$ is water temperature ($^\circ\text{C}$).
 
-where $$\mu_{lpres,die}$$_,_ is the rate constant for die-off of less persistent bacteria in water bodies (1/day), $$\mu_{pres,die}$$ is the rate constant for die-off of persistent bacteria in water bodies (1/day), $$\mu_{lpres,die,20}$$ is the rate constant for die-off of less persistent bacteria in water bodies at 20$$\degree$$C (1/day), $$\mu_{pres,die,20}$$ is the rate constant for die-off of persistent bacteria in water bodies at 20$$\degree$$C (1/day), $$\theta _{bact}$$ is the temperature adjustment factor for bacteria die-off/re-growth, and $$T_{water}$$ is the water temperature ($$\degree$$C).
+### Source Code Implementation
 
-Table 8:5-1: SWAT+ input variables that pertain to bacteria die-off in the water bodies.
+**Classification: Not implemented in SWAT+ (`res_initial` copies initial water and benthic pathogen values into `res_water%path` and `res_benthic%path`, and `pathogens.pth` parses `do_res` and `t_adj`, but no routine evaluates Equations 8:5.1.1–8:5.1.4).**
 
-| Variable Name | Definition                                                                                                    | Input File |
-| ------------- | ------------------------------------------------------------------------------------------------------------- | ---------- |
-| WDPRES        | $$\mu_{pres,die,20}$$: Die-off factor for persistent bacteria in water bodies at 20$$\degree$$C (1/day)       | .bsn       |
-| WDLPRES       | $$\mu_{lpres,die,20}$$: Die-off factor for less persistent bacteria in water bodies at 20$$\degree$$C (1/day) | .bsn       |
-| THBACT        | $$\theta _{bact}$$: Temperature adjustment factor for bacteria die-off/growth                                 | .bsn       |
+[res_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90) loads initial reservoir pathogen counts from `path_water_ini`:
 
+[res_initial.f90#L116-L121](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L116-L121)
+
+```fortran
+          !! initialize pathogens in reservoir water and benthic from input data
+          init = res_init(i)%path
+          do ipath = 1, cs_db%num_paths
+            res_water(ires)%path(ipath) = path_water_ini(init)%water(ipath)
+            res_benthic(ires)%path(ipath) = path_water_ini(init)%benthic(ipath)
+          end do
+```
+
+Table 8:5-1 reconciles the historical `.bsn` bacteria variables against generalized `pathogens.pth` parameters (currently unexecuted for water bodies).
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| `WDPRES` / `WDLPRES` ($1/\text{day}$) | `path_db(:)%do_res` (unexecuted) | [do\_res](../../../introduction-1/databases/pathogens.pth/do_res.md) in `pathogens.pth` |
+| `THBACT` ($\theta_{\text{bact}}$) | `path_db(:)%t_adj` (unexecuted) | [t\_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) in `pathogens.pth` |
+| Reservoir initial counts | `res_water%path`, `res_benthic%path` | [path](../../../introduction-1/reservoirs/initial.res/path.md) (`initial.res`) |
+
+### Related literature
+
+- Bowie, G.L., et al. 1985. *Rates, Constants, and Kinetic Formulations in Surface Water Quality Modeling*, 2nd ed.
+
+### Changes from SWAT 2009
+
+SWAT+ replaces fixed basin-wide `WDPRES` and `WDLPRES` parameters with multi-pathogen `do_res` records in `pathogens.pth` and allocates `res_water%path` / `res_benthic%path` storage, but leaves reservoir and wetland pathogen decay unimplemented.

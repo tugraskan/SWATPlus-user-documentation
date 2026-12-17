@@ -70,23 +70,14 @@ Because `wet(j)` stores volume in `m^3` and total constituent masses (`t` / `kg`
 
 #### Irrigation and other additions
 
-Scheduled `irpm` operations ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L577)) and decision-table irrigation actions ([`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L241-L282)) set `irrig(j)%applied` directly. For continuous paddy irrigation, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) calls `wet_irrp` when ponding is below target threshold; [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L28) computes volumetric demand:
+Scheduled `irpm` operations ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L577)) and decision-table irrigation actions ([`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L241-L282)) set `irrig(j)%applied` directly. For continuous paddy irrigation, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) calls `wet_irrp` when ponding is below target threshold; [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L25) computes the wetted HRU area factor before evaluating volumetric demand (see [Irrigation](../../../section-6-management-practices/water-management/irrigation/README.md) for the demand line):
 
 ```fortran
       j = ihru
       wsa1 = hru(j)%area_ha * 10.
-
-      !! store initial values
-      irrig(j)%demand = max(0., hru(j)%irr_hmax - wet_ob(j)%depth*1000. - w%precip) * wsa1 !m3
 ```
 
-[`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L110) withdraws from the configured source and multiplies by `irrig(j)%eff` to obtain applied depth, while [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) resets `irrig%eff` to zero every day and `wet_irrp` leaves its own efficiency assignment commented out. Unless a scheduled `irrp` operation ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L559)) reloads efficiency on that day, `wet_irrp` deducts water from the source while crediting zero applied depth. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L79-L81) then adds applied irrigation water and nitrate to storage:
-
-```fortran
-      !! add irrigation water to the paddy/wetland storage 
-      wet(j)%flo =  wet(j)%flo + irrig(j)%applied * wsa1 !m3
-      wet(j)%no3 = wet(j)%no3 + irrig(j)%no3 * irrig(j)%applied * wsa1 * 0.001 !kg
-```
+[`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L110) withdraws from the configured source and multiplies by `irrig(j)%eff` to obtain applied depth, while [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) resets `irrig%eff` to zero every day and `wet_irrp` leaves its own efficiency assignment commented out. Unless a scheduled `irrp` operation ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L559)) reloads efficiency on that day, `wet_irrp` deducts water from the source while crediting zero applied depth. `wetland_control` then adds applied irrigation water and nitrate to storage (see [Water Management](../../../section-6-management-practices/water-management/README.md)).
 
 When groundwater exchange is active, [`gwflow_wetland.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L136-L146) adds groundwater inflow to `wet(hru_id)%flo` and `wet_in_d(hru_id)%flo`; later in the HRU step, [`swr_satexcess.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L81-L92) returns excess soil water to ponded storage or routes it directly to outflow when weir crest height is below `0.001` m.
 

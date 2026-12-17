@@ -33,19 +33,9 @@ The [potential loss calculation](https://github.com/swat-model/swatplus/blob/43c
         res_wat_d(jres)%evap = 10. * res_hyd(jres)%evrsv * wst(iwst)%weat%pet * res_wat_d(jres)%area_ha
 ```
 
-The [storage update](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L192) adds precipitation and deducts outflow before subtracting evaporation. If evaporation makes storage negative, the code subtracts the shortfall from the potential loss and sets storage to zero. This is equivalent to the minimum in the theory section.
+Following precipitation and outflow, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L187-L192) subtracts evaporation from available storage; if evaporation makes storage negative, the code subtracts the shortfall from the potential loss and sets storage to zero:
 
 ```fortran
-        !! add precip to reservoir storage
-        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
-
-        !! subtract outflow from reservoir storage
-        res(jres)%flo = res(jres)%flo - ht2%flo
-        if (res(jres)%flo < 0.) then
-          ht2%flo = ht2%flo + res(jres)%flo
-          res(jres)%flo = 0.
-        end if
-
         !! subtract evaporation from reservoir storage
         res(jres)%flo = res(jres)%flo - res_wat_d(jres)%evap
         if (res(jres)%flo < 0.) then

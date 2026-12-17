@@ -1,39 +1,56 @@
 # Solid-Liquid Partitioning
 
-As in the water layer, pesticides in the sediment layer will partition into particulate and dissolved forms. Calculation of the solid-liquid partitioning in the sediment layer requires a suspended solid concentration. The “concentration” of solid particles in the sediment layer is defined as:
+As in the water layer, pesticides in the sediment layer partition into particulate and dissolved forms. The concentration of solid particles in the sediment layer is:
 
-&#x20;        $$conc_{sed}^*=\frac{M_{sed}}{V_{tot}}$$                                                    8:4.2.1
+$$conc_{\text{sed}}^* = \frac{M_{\text{sed}}}{V_{\text{tot}}} \qquad \text{8:4.2.1}$$
 
-where $$conc_{sed}^*$$ is the “concentration” of solid particles in the sediment layer (g/m$$^3$$), $$M_{sed}$$ is the mass of solid particles in the sediment layer (g) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$).
+where $conc_{\text{sed}}^*$ is the solid concentration in the sediment layer ($\text{g/m}^3$), $M_{\text{sed}}$ is solid particle mass ($\text{g}$), and $V_{\text{tot}}$ is total sediment-layer volume ($\text{m}^3$). Porosity $\phi$ and solid fraction $(1 - \phi)$ are defined as:
 
-Mass and volume are also used to define the porosity and density of the sediment layer. In the sediment layer, porosity is the fraction of the total volume in the liquid phase:
+$$\phi = \frac{V_{\text{wtr}}}{V_{\text{tot}}}, \qquad 1 - \phi = \frac{V_{\text{sed}}}{V_{\text{tot}}} \qquad \text{8:4.2.2–8:4.2.3}$$
 
-&#x20;        $$\phi=\frac{V_{wtr}}{V_{tot}}$$                                                                8:4.2.2
+and particle density $\rho_s$ is:
 
-where $$\phi$$ is the porosity, $$V_{wtr}$$ is the volume of water in the sediment layer (m$$^3$$) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$). The fraction of the volume in the solid phase can then be defined as:
+$$\rho_s = \frac{M_{\text{sed}}}{V_{\text{sed}}} \qquad \text{8:4.2.4}$$
 
-&#x20;       $$1-\phi=\frac{V_{sed}}{V_{tot}}$$                                                       8:4.2.3
+so that:
 
-where $$\phi$$ is the porosity, $$V_{sed}$$ is the volume of solids in the sediment layer (m$$^3$$) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$).
+$$conc_{\text{sed}}^* = (1 - \phi) \cdot \rho_s \qquad \text{8:4.2.5}$$
 
-&#x20;           The density of sediment particles is defined as:
+Typical values for fine-grained sediments are $\phi = 0.8\text{--}0.95$ and $\rho_s = 2.4\text{--}2.7 \cdot 10^6\,\text{g/m}^3$ (Chapra, 1997). The dissolved and particulate fractions in sediment are:
 
-&#x20;       $$\rho_s=\frac{M_{sed}}{V_{sed}}$$                                                         8:4.2.4
+$$F_{d,\text{sed}} = \frac{1}{\phi + (1 - \phi) \cdot \rho_s \cdot K_d} \qquad \text{8:4.2.6}$$
 
-where $$\rho_s$$ is the particle density (g/m$$^3$$), $$M_{sed}$$ is the mass of solid particles in the sediment layer (g), and $$V_{sed}$$ is the volume of solids in the sediment layer (m$$^3$$).
+$$F_{p,\text{sed}} = 1 - F_{d,\text{sed}} \qquad \text{8:4.2.7}$$
 
-&#x20;           Solving equation 8:4.2.3 for $$V_{tot}$$ and equation 8:4.2.4 for $$M_{sed}$$ and substituting into equation 8:4.2.1 yields:
+where $F_{d,\text{sed}}$ and $F_{p,\text{sed}}$ are the dissolved and particulate pesticide fractions in sediment, and $K_d$ is the partition coefficient ($\text{m}^3\text{/g}$).
 
-&#x20;        $$conc^*_{sed}= (1-\phi)*\rho_s$$                                  8:4.2.5
+### Source Code Implementation
 
-where $$conc^*_{sed}$$ is the “concentration” of solid particles in the sediment layer (g/m$$^3$$), $$\phi$$ is the porosity, and $$\rho_s$$ is the particle density (g/m$$^3$$).
+**Classification: Implemented with modifications (`res_pest` computes porosity-based `fd2` from `sediment.res` bulk density `bd`, then immediately overwrites `fd2` with the hardcoded Chapra defaults `1. / (0.8 + 0.026 * kd)` representing $\phi = 0.8$, $\rho_s = 2.6$, and $1\%$-carbon porosity scaling).**
 
-&#x20;           Typical values of porosity and particle density for fine-grained sediments are $$\phi$$  = 0.8-0.95 and $$\rho_s$$ = 2.4-2.7 \*10$$^6$$ g/m$$^3$$ (Chapra, 1997). Assuming $$\phi$$ = 0.8 and $$\rho_s$$= 2.6\*10$$^6$$ g/m$$^3$$, the “concentration” of solid particles in the sediment layer is 5.2$$*$$10$$^5$$ g/m$$^3$$.
+[res_pest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) evaluates `bd / (1 - bd / 2.65)` and `fd2` on lines `63–66`, then overwrites `fd2` and `fp2` with fixed constants on lines `68–70`:
 
-&#x20;       The fraction of pesticide in each phase is then calculated:
+[res_pest.f90#L61-L70](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L61-L70)
 
-&#x20;               $$F_{d,sed}=\frac{1}{\phi+(1-\phi)*\rho_s*K_d}$$                            8:4.2.6
+```fortran
+        !! assume; fraction organic = 1%;\; por=0.8; density=2.6 t/m^3
+        !! benthic layer --> kg sed/L water = t/m3 = bd (t sed/m3 total) / por --> por*total gives volume of water
+        sedmass_watervol = res_sed(jsed)%bd / (1. - res_sed(jsed)%bd / 2.65)
+        fd2 = 1. / (1. + kd * sedmass_watervol)
+        fd2 = amin1 (1., fd2)
+        fp2 = 1. - fd2
 
-&#x20;                $$F_{p,sed}=1-F_{d,sed}$$                                  8:4.2.7
+        fd2 = 1. / (.8 + .026 * kd)
+        fd2 = amin1 (1., fd2)
+        fp2 = 1. - fd2
+```
 
-where $$F_{d,sed}$$ is the fraction of total sediment pesticide in the dissolved phase, $$F_{p,sed}$$ is the fraction of total sediment pesticide in the particulate phase, $$\phi$$ is the porosity, $$\rho_s$$ is the particle density (g/m$$^3$$), and $$K_d$$ is the pesticide partition coefficient (m$$^3$$/g). The pesticide partition coefficient used for the water layer is also used for the sediment layer.
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Sediment bulk density `bd` (`t/m^3`) | `res_sed(jsed)%bd` | [bd](../../../../introduction-1/reservoirs/sediment.res/bd.md) in `sediment.res` (overwritten for `fd2`) |
+| Sediment organic carbon `%` | `res_sed(jsed)%carbon` | [carbon](../../../../introduction-1/reservoirs/sediment.res/carbon.md) (`kd` uses `koc * carbon / 100.`) |
+| Active benthic $F_{d,\text{sed}}$ | `amin1(1., 1. / (.8 + .026 * kd))` | Hardcoded overwrite on `#L68-L70` in `res_pest` |
+
+### Related literature
+
+- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

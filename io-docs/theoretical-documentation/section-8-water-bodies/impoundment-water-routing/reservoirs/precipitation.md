@@ -25,14 +25,7 @@ After evaluating potential evaporation and seepage, [`res_control.f90`](https://
         res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
 ```
 
-When `bsn_cc%lapse == 1`, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L48-L51) invokes [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L20-L35) (which writes `ob%plaps` and `ob%tlaps`), then restores the unlapsed station weather `w`, so reservoir precipitation uses station values without elevation lapse adjustment:
-
-```fortran
-        !! adjust precip and temperature for elevation using lapse rates
-        w = wst(iwst)%weat
-        if (bsn_cc%lapse == 1) call cli_lapse
-        wst(iwst)%weat = w
-```
+When `bsn_cc%lapse == 1`, `res_control` saves station weather `w`, invokes `cli_lapse` (see [Elevation Lapse Rates](../../../section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md)), and restores the unlapsed station weather `w`, so reservoir precipitation uses station values without elevation lapse adjustment ([Reservoirs](README.md)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

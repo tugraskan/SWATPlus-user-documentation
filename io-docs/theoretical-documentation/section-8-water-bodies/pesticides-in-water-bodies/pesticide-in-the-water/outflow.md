@@ -1,18 +1,53 @@
 # Outflow
 
-Pesticide is removed from the water body in outflow. The amount of dissolved and particulate pesticide removed from the water body in outflow is:
+Pesticide is removed from the water body in outflow in both dissolved and particulate phases:
 
-&#x20;     $$pst_{sol,o}=Q*\frac{F_d*pst_{lkwtr}}{V}$$                                                           8:4.1.14
+$$pst_{\text{sol,o}} = Q \cdot \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.14}$$
 
-&#x20;     $$pst_{sorb,o}=Q*\frac{F_p*pst_{lkwtr}}{V}$$                                                          8:4.1.15
+$$pst_{\text{sorb,o}} = Q \cdot \frac{F_p \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.15}$$
 
-where $$pst_{sol,o}$$ is the amount of dissolved pesticide removed via outflow (mg pst), $$pst_{sorb,o}$$ is the amount of particulate pesticide removed via outflow (mg pst), $$Q$$ is the rate of outflow from the water body (m$$^3$$ H$$_2$$O/day), $$F_d$$ is the fraction of total pesticide in the dissolved phase, $$F_p$$ is the fraction of total pesticide in the particulate phase, $$pst_{lkwtr}$$ is the amount of pesticide in the water (mg pst), and $$V$$ is the volume of water in the water body (m$$^3$$ H$$_2$$O).
+where $pst_{\text{sol,o}}$ and $pst_{\text{sorb,o}}$ are dissolved and particulate pesticide removed via outflow ($\text{mg pst}$), $Q$ is the outflow volume ($\text{m}^3/\text{day}$), $F_d$ and $F_p$ are dissolved and particulate fractions, $pst_{\text{lkwtr}}$ is pesticide mass in the water ($\text{mg pst}$), and $V$ is water volume ($\text{m}^3$).
 
-Table 8:4-1: SWAT+ input variables that pesticide partitioning.
+### Source Code Implementation
 
-| Variable Name | Definition                                                                               | Input File |
-| ------------- | ---------------------------------------------------------------------------------------- | ---------- |
-| LKPST\_KOC    | $$K_d$$: Pesticide partition coefficient (m$$^3$$/g)                                     | .lwq       |
-| LKPST\_REA    | $$k_{p,aq}$$: Rate constant for degradation or removal of pesticide in the water (1/day) | .lwq       |
-| LKPST\_VOL    | $$v_v$$: Volatilization mass-transfer coefficient (m/day)                                | .lwq       |
-| LKPST\_STL    | $$v_s$$: Pesticide settling velocity (m/day)                                             | .lwq       |
+**Classification: Implemented with modifications (`res_pest` computes dissolved outflow `solpesto` per Equation 8:4.1.14, deducts `solpesto` from `tpest1` immediately, and then computes sorbed outflow `sorpesto` from the already-reduced `tpest1`).**
+
+[res_pest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) calculates `solpesto` and `sorpesto` from `ht2%flo / res(jres)%flo` and records both in `respst_d(jres)%pest(ipst)%sol_out` and `%sor_out`:
+
+[res_pest.f90#L172-L190](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L172-L190)
+
+```fortran
+        !! calculate soluble pesticide transported out of reservoir
+        solpesto = ht2%flo * fd1 * tpest1 / res(jres)%flo
+        if (solpesto > tpest1) then
+          solpesto = tpest1
+          tpest1 = 0.
+        else
+          tpest1 = tpest1 - solpesto
+        end if
+
+        !! calculate sorbed pesticide transported out of reservoir
+        sorpesto = ht2%flo * fp1 * tpest1 / res(jres)%flo
+        if (sorpesto > tpest1) then
+          sorpesto = tpest1
+          tpest1 = 0.
+        else
+          tpest1 = tpest1 - sorpesto
+        end if
+        respst_d(jres)%pest(ipst)%sol_out = solpesto
+        respst_d(jres)%pest(ipst)%sor_out = sorpesto
+```
+
+By source reading, subtracting `solpesto` from `tpest1` at line `178` before evaluating `sorpesto` at line `182` reduces `sorpesto` by the factor $(1 - F_d \cdot ht2\%\text{flo} / res\%\text{flo})$ relative to Equation 8:4.1.15. Table 8:4-1 reconciles legacy `.lwq` variable names against SWAT+ `pesticide.pes` inputs.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| `LKPST_KOC` ($K_{\text{oc}}$) | `pestdb(ipest_db)%koc` | [soil\_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md) in `pesticide.pes` |
+| `LKPST_REA` ($t_{1/2,\text{aq}}$, `day`) | `pestdb(ipest_db)%aq_hlife` | [aq\_hlife](../../../../introduction-1/databases/pesticide.pes/aq_hlife.md) (`decay_a` in `pesticide.pes`) |
+| `LKPST_VOL` ($v_v$, `m/day`) | `pestdb(ipest_db)%aq_volat` | [aq\_volat](../../../../introduction-1/databases/pesticide.pes/aq_volat.md) in `pesticide.pes` |
+| `LKPST_STL` ($v_s$, `m/day`) | `pestdb(ipest_db)%aq_settle` | [aq\_settle](../../../../introduction-1/databases/pesticide.pes/aq_settle.md) in `pesticide.pes` |
+| $pst_{\text{sol,o}}$, $pst_{\text{sorb,o}}$ | `solpesto`, `sorpesto` | Sequential `tpest1` subtraction lowers `sorpesto` in `res_pest` |
+
+### Related literature
+
+- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

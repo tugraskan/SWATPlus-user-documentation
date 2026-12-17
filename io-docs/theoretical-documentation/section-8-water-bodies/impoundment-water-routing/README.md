@@ -20,32 +20,19 @@ Routed inflow and direct rainfall add water. Evaporation and outlet discharge re
 | Network reservoirs ([Reservoirs](reservoirs/README.md)) | Direct sequential daily balance in `res_control` (`8:1.1.1`) across inflow, allocation withdrawals, precipitation, release, evaporation, and seepage. |
 | HRU impoundments ([Ponds, Wetlands, and Paddies](ponds-wetlands/README.md)) | Direct HRU-level balance (`8:1.2.1`) split across standing-water evaporation in `et_act`, rainfall/irrigation/seepage/outflow in `wetland_control`, and soil saturation excess in `swr_satexcess`. |
 
-**Network reservoirs.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L76) adds routed inflow, invokes `wallo_control` when the reservoir is a point of diversion ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)), and updates the 60-month inflow/demand history initialized in [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L51) ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L124)). After evaluating release via the decision-table or `ctbl_` condition-table path ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L126-L166)), [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L175) computes evaporation, direct precipitation, and seepage (or calls `gwflow_reservoir`), and [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L206) updates storage and surface area:
+**Network reservoirs.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L76) adds routed inflow, invokes `wallo_control` when the reservoir is a point of diversion, updates the 60-month inflow/demand history, evaluates release, and updates precipitation, evaporation, seepage, storage, and surface area (see [Reservoirs](reservoirs/README.md) and component pages). Before the reservoir becomes operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) passes incoming flow and constituents through unchanged:
 
 ```fortran
-        !! calculate water balance for day
-        res_wat_d(jres)%evap = 10. * res_hyd(jres)%evrsv * wst(iwst)%weat%pet * res_wat_d(jres)%area_ha
-        res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha
-        if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)
-          res_wat_d(jres)%seep = 240. * res_hyd(jres)%k * res_wat_d(jres)%area_ha
-        else
-          call gwflow_reservoir(jres)
-        endif
+      else
+        !! reservoir has not been constructed yet
+        ob(icmd)%hd(1) = ob(icmd)%hin
+        if (cs_db%num_tot > 0) obcs(icmd)%hd(1) = obcs(icmd)%hin(1)
+      end if
 ```
 
-**HRU impoundments.** [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) applies routed run-on and [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L205) evaluates standing-water evaporation before [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L352) dispatches `wetland_control` and passes `hru(j)%water_seep` as soil infiltration:
+**HRU impoundments.** Following wetland dispatch in [Water Bodies](../README.md), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L344-L352) sets soil infiltration `inflpcp` from wetland seepage when `ires > 0`:
 
 ```fortran
-        !! wetland/paddy processes
-        ht2 = hz
-        wet_outflow = 0.
-        if (ires > 0) then
-          call wetland_control
-        else
-          ht2%flo = wet(j)%flo * hru(j)%area_ha * 10.
-          wet(j)%flo = 0.
-        end if
- 
         !! compute effective rainfall (amount that percs into soil)
         if (ires > 0) then
           !! for wetland use seepage into soil from ponded water

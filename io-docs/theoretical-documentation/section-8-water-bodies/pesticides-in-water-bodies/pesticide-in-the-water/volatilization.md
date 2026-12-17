@@ -2,26 +2,52 @@
 
 Pesticide in the dissolved phase is available for volatilization. The amount of pesticide removed from the water via volatilization is:
 
-&#x20;        $$pst_{vol,wtr}=v_v*SA*\frac{F_d*pst_{lkwtr}}{V}$$                                                     8:4.1.8
+$$pst_{\text{vol,wtr}} = v_v \cdot SA \cdot \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.8}$$
 
-&#x20;    where $$pst_{vol,wtr}$$ is the amount of pesticide removed via volatilization (mg pst), $$v_v$$ is the volatilization mass-transfer coefficient (m/day), $$SA$$ is the surface area of the water body (m$$^2$$), $$F_d$$ is the fraction of total pesticide in the dissolved phase, $$pst_{lkwtr}$$ is the amount of pesticide in the water (mg pst), and _V_ is the volume of water in the water body(m$$^3$$ H$$_2$$O).
+where $pst_{\text{vol,wtr}}$ is the amount removed via volatilization ($\text{mg pst}$), $v_v$ is the volatilization mass-transfer coefficient ($\text{m/day}$), $SA$ is the water body surface area ($\text{m}^2$), $F_d$ is the dissolved fraction, $pst_{\text{lkwtr}}$ is the pesticide mass in the water ($\text{mg pst}$), and $V$ is the water volume ($\text{m}^3$).
 
-&#x20;           The volatilization mass-transfer coefficient can be calculated based on Whitman’s two-film or two-resistance theory (Whitman, 1923; Lewis and Whitman, 1924 as described in Chapra, 1997). While the main body of the gas and liquid phases are assumed to be well-mixed and homogenous, the two-film theory assumes that a substance moving between the two phases encounters maximum resistance in two laminar boundary layers where transfer is a function of molecular diffusion. In this type of system the transfer coefficient or velocity is:
+The volatilization mass-transfer coefficient can be estimated using two-film theory (Whitman, 1923; Lewis and Whitman, 1924; Chapra, 1997):
 
-&#x20;           $$v_v=K_l*\frac{H_e}{H_e+R*T_K*(K_l/K_g)}$$                                                         8:4.1.9
+$$v_v = K_l \cdot \frac{H_e}{H_e + R \cdot T_K \cdot (K_l / K_g)} \qquad \text{8:4.1.9}$$
 
-where $$v_v$$ is the volatilization mass-transfer coefficient (m/day), $$K_l$$ is the mass-transfer velocity in the liquid laminar layer (m/day), $$K_g$$ is the mass-transfer velocity in the gaseous laminar layer (m/day), $$H_{e}$$ is Henry’s constant (atm m$$^3$$ mole$$^{-1}$$), $$R$$ is the universal gas constant (8.206 $$*$$ 10$$^{-5}$$ atm m$$^3$$ (K mole)$$^{-1}$$), and $$T_K$$ is the temperature     ($$K$$).
+where $K_l$ and $K_g$ are liquid and gaseous laminar mass-transfer velocities ($\text{m/day}$), $H_e$ is Henry's constant ($\text{atm}\cdot\text{m}^3/\text{mol}$), $R$ is the universal gas constant ($8.206 \cdot 10^{-5}\,\text{atm}\cdot\text{m}^3/(\text{K}\cdot\text{mol})$), and $T_K$ is temperature ($\text{K}$). For stagnant-film or semi-empirical wind estimation (Chapra, 1997):
 
-For lakes, the transfer coefficients are estimated using a stagnant film approach:
+$$K_l = \frac{D_l}{z_l}, \qquad K_g = \frac{D_g}{z_g} \qquad \text{8:4.1.10}$$
 
-&#x20;           $$K_l=\frac{D_l}{z_l}$$                                      $$K_g=\frac{D_g}{z_g}$$                              8:4.1.10
+$$K_l = K_{l,\text{O}_2} \cdot \left(\frac{32}{MW}\right)^{0.25} \qquad \text{8:4.1.11}$$
 
-where $$K_l$$ is the mass-transfer velocity in the liquid laminar layer (m/day), $$K_g$$ is the mass-transfer velocity in the gaseous laminar layer (m/day), $$D_l$$ is the liquid molecular diffusion coefficient (m$$^2$$/day), $$D_g$$ is the gas molecular diffusion coefficient (m$$^2$$/day), $$z_l$$ is the thickness of the liquid film (m), and $$z_g$$ is the thickness of the gas film (m).
+$$K_g = 168 \cdot u_w \cdot \left(\frac{18}{MW}\right)^{0.25} \qquad \text{8:4.1.12}$$
 
-&#x20;           Alternatively, the transfer coefficients can be estimated with the equations:
+where $D_l, D_g$ are diffusivities ($\text{m}^2/\text{day}$), $z_l, z_g$ are film thicknesses ($\text{m}$), $K_{l,\text{O}_{2}}$ is oxygen transfer velocity ($\text{m/day}$), $MW$ is molecular weight, and $u_w$ is wind speed ($\text{m/s}$).
 
-&#x20;            $$K_l=K_{l,O_2}*(\frac{32}{MW})^{0.25}$$                                                        8:4.1.11
+### Source Code Implementation
 
-&#x20;            $$K_g =168*\mu_w*(\frac{18}{MW})^{0.25}$$                                                 8:4.1.12
+**Classification: Implemented with modifications (`res_pest` implements Equation 8:4.1.8 using user-supplied `aq_volat / depth` capped at remaining `tpest1`; two-film Equations 8:4.1.9–8:4.1.12 are reference estimation methods not computed in code).**
 
-where $$K_l$$ is the mass-transfer velocity in the liquid laminar layer (m/day), $$K_g$$ is the mass-transfer velocity in the gaseous laminar layer (m/day), $$K_{l,O_2}$$ is the oxygen transfer coefficient (m/day), $$MW$$ is the molecular weight of the compound, and $$\mu_w$$ is the wind speed (m/s). Chapra (1997) lists several different equations that can be used to calculate $$K_{l,O_2}$$.       &#x20;
+[res_pest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) evaluates `volatpst = pestdb(ipest_db)%aq_volat * fd1 * tpest1 / depth` (noting `SA / V = 1 / depth`), caps loss at remaining `tpest1`, and records `respst_d(jres)%pest(ipst)%volat`:
+
+[res_pest.f90#L89-L97](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L89-L97)
+
+```fortran
+        !! determine pesticide lost through volatilization
+        volatpst = pestdb(ipest_db)%aq_volat * fd1 * tpest1 / depth
+        if (volatpst > tpest1) then
+          volatpst = tpest1
+          tpest1 = 0.
+        else
+          tpest1 = tpest1 - volatpst
+        end if
+        respst_d(jres)%pest(ipst)%volat = volatpst
+```
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $v_v$ (`m/day`) | `pestdb(ipest_db)%aq_volat` | [aq\_volat](../../../../introduction-1/databases/pesticide.pes/aq_volat.md) in `pesticide.pes` |
+| Volatilization loss $pst_{\text{vol,wtr}}$ | `min(tpest1, aq_volat * fd1 * tpest1 / depth)` | Divided by mean `depth` (`V / SA`) in `res_pest` |
+| Two-film Eqs. 8:4.1.9–12 | Not implemented | Reference equations for selecting `aq_volat` |
+
+### Related literature
+
+- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Lewis, W.K., and W.G. Whitman. 1924. Principles of gas absorption. *Ind. Eng. Chem.* 16:1215-1220.
+- Whitman, W.G. 1923. The two-film theory of gas adsorption. *Chem. Metallurg. Eng.* 29:146-148.

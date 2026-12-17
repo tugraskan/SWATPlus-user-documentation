@@ -62,31 +62,14 @@ A separate withdrawal for water supply reduces the water available for release a
         end if
 ```
 
-Before operation starts, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L259-L263) forwards the incoming hydrograph downstream unchanged. Once operational, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L78-L166) updates rolling monthly inflow/demand history, evaluates release via the decision-table ([Outflow](outflow/README.md)) or `ctbl_` condition-table path (skipping `res_sediment` on `ctbl_`), and computes precipitation, evaporation, and seepage ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L175)). [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L199) then updates storage in sequence, capping each deduction at zero, before refreshing surface area ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L201-L206)):
+Before operation starts, incoming flow passes downstream unchanged ([Reservoir Outflow](outflow/README.md)). Once operational, `res_control` updates rolling monthly inflow/demand history, evaluates release ([Outflow](outflow/README.md)), and applies sequential daily updates for [Precipitation](precipitation.md), [Evaporation](evaporation.md), [Seepage](seepage.md), and [Surface Area](surface-area.md). Finally, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L252-L257) records daily inflow/outflow and basin sediment deposition:
 
 ```fortran
-        !! add precip to reservoir storage
-        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
-
-        !! subtract outflow from reservoir storage
-        res(jres)%flo = res(jres)%flo - ht2%flo
-        if (res(jres)%flo < 0.) then
-          ht2%flo = ht2%flo + res(jres)%flo
-          res(jres)%flo = 0.
-        end if
-
-        !! subtract evaporation from reservoir storage
-        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%evap
-        if (res(jres)%flo < 0.) then
-          res_wat_d(jres)%evap = res_wat_d(jres)%evap + res(jres)%flo
-          res(jres)%flo = 0.
-        end if
-      
-        !! subtract seepage from reservoir storage
-        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%seep
-        if (res(jres)%flo < 0.) then
-          res_wat_d(jres)%seep = res_wat_d(jres)%seep + res(jres)%flo
-          res(jres)%flo = 0.
+        !! set inflow and outflow variables for reservoir_output
+        if (time%yrs > pco%nyskip) then
+          res_in_d(jres) = ht1
+          res_out_d(jres) = ht2
+          bsn_sedbud%res_dep_t = bsn_sedbud%res_dep_t + (res_in_d(jres)%sed - res_out_d(jres)%sed)
         end if
 ```
 

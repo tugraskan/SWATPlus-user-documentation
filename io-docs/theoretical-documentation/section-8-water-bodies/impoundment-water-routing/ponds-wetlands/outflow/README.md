@@ -18,25 +18,9 @@ where $R_{\text{out}}$ is the equivalent runoff depth ($\text{mm}$), $V_{\text{o
 | --- | --- | --- |
 | 8:1.2.20 Equivalent runoff depth | $R_{\text{out}} = V_{\text{out}} / (10 A)$ | **Exact match in `wetland_control`** (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
 
-The hydrology record name in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L203) selects `res_weir_release` when `hyd == "paddy"`, and otherwise evaluates `conditions` and `res_hydro` using the wetland's `pvol` and `evol`, then converts `ht2%flo` into `surfq(j)` (and splits equally into `hhsurfq` when `time%step > 1`):
+The hydrology record name in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L193) selects `res_weir_release` when `hyd == "paddy"`, and otherwise evaluates `conditions` and `res_hydro` (see [Impounded and Depressional Areas](../../../../section-6-management-practices/water-management/impounded-depressional-areas.md) for the dispatch block). [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L195-L203) then converts `ht2%flo` into equivalent HRU runoff depth `surfq(j)` (and splits equally into `hhsurfq` when `time%step > 1`):
 
 ```fortran
-      !! wetland outflow using weir equation or decision table
-      if (wet_dat_c(ires)%hyd == "paddy") then
-        !! weir discharge by manual operation Jaehak 2025
-        call res_weir_release (j, irel, ihyd, evol_m3, dep, weir_hgt)
-        wet(j)%flo = wbody%flo
-      else
-        !! discharge (ht2) by decision tables
-        d_tbl => dtbl_res(irel)
-        wbody => wet(j)
-        wbody_wb => wet_wat_d(j)
-        call conditions (j, irel)
-        call res_hydro (j, irel, pvol_m3, evol_m3)
-        !! subtract outflow from wetland storage (similar to res_control)
-        wet(j)%flo = max(0., wet(j)%flo - ht2%flo)
-      end if
-      
       !! surface runoff from wetland is discharge (outflow) ht2
       surfq(j) = ht2%flo / wsa1 !mm
         

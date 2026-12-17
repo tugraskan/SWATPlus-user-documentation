@@ -84,6 +84,8 @@ Bruun, S. and J. Luxhoi, 2006. Letter to the Editor on “Can incubations be use
 
 Bumgarner, J.R., McCray, J.E., 2007. Estimating Biozone Hydraulic Conductivity in Wastewater Soil-infiltration Systems using Inverse Numerical modeling. Water Research, 41(11): 2349-2360.
 
+Butts, T.A. and R.L. Evans. 1983. Small stream channel dam aeration characteristics. _Journal of Environmental Engineering_ 109(3):555-573.
+
 Campbell, G.S. 1985. Soil physics with BASIC: transport models for soil-plant systems. Elsevier, Amsterdam.
 
 Carslaw, H.S. and J.C. Jaeger. 1959. Conduction of heat in solids. Oxford University Press, London.

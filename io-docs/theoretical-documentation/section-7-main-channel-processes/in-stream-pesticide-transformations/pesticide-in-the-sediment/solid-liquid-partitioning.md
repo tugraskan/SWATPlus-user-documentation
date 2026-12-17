@@ -1,39 +1,57 @@
 # Solid-Liquid Partitioning
 
-As in the water layer, pesticides in the sediment layer will partition into particulate and dissolved forms. Calculation of the solid-liquid partitioning in the sediment layer requires a suspended solid concentration. The “concentration” of solid particles in the sediment layer is defined as:
+Like the overlying water column, pesticide in the active benthic sediment layer partitions between dissolved pore water and sediment-sorbed solids. The effective bulk solid concentration $conc^*_{\text{sed}}$ ($\text{g/m}^3$), liquid porosity $\phi$, solid volume fraction $1 - \phi$, and particle density $\rho_s$ ($\text{g/m}^3$) are defined from sediment mass $M_{\text{sed}}$ ($\text{g}$) and layer water/solid/total volumes ($V_{\text{wtr}}$, $V_{\text{sed}}$, $V_{\text{tot}}$ in $\text{m}^3$):
 
-&#x20;            $$conc^*_{sed}=\frac{M_{sed}}{V_{tot}}$$                                                                                     7:4.2.1
+$$conc^*_{\text{sed}} = \frac{M_{\text{sed}}}{V_{\text{tot}}} \qquad \text{7:4.2.1}$$
 
-where $$conc^*_{sed}$$ is the “concentration” of solid particles in the sediment layer (g/m$$^3$$), $$M_{sed}$$ is the mass of solid particles in the sediment layer (g) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$).&#x20;
+$$\phi = \frac{V_{\text{wtr}}}{V_{\text{tot}}} \qquad \text{7:4.2.2}$$
 
-&#x20;              Mass and volume are also used to define the porosity and density of the sediment layer. In the sediment layer, porosity is the fraction of the total volume in the liquid phase:
+$$1 - \phi = \frac{V_{\text{sed}}}{V_{\text{tot}}} \qquad \text{7:4.2.3}$$
 
-&#x20;              $$\phi=\frac{V_{wtr}}{V_{tot}}$$                                                                                             7:4.2.2
+$$\rho_s = \frac{M_{\text{sed}}}{V_{\text{sed}}} \qquad \text{7:4.2.4}$$
 
-where $$\phi$$ is the porosity, $$V_{wtr}$$ is the volume of water in the sediment layer (m$$^3$$) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$). The fraction of the volume in the solid phase can then be defined as:                 &#x20;
+Combining Equations 7:4.2.1–7:4.2.4 gives $conc^*_{\text{sed}} = \left(1 - \phi\right)\rho_s$ (Equation 7:4.2.5):
 
-&#x20;               $$1-\phi=\frac{V_{sed}}{V_{tot}}$$                                                                                   7:4.2.3
+$$conc^*_{\text{sed}} = \left(1 - \phi\right)\,\rho_s \qquad \text{7:4.2.5}$$
 
-where $$\phi$$ is the porosity, $$V_{sed}$$ is the volume of solids in the sediment layer (m$$^3$$) and $$V_{tot}$$ is the total volume of the sediment layer (m$$^3$$).
+For reference defaults $\phi = 0.5$ and $\rho_s = 2.6 \times 10^6\,\text{g/m}^3$, $conc^*_{\text{sed}} = 1.3 \times 10^6\,\text{g/m}^3$. The dissolved and particulate fractions in benthic sediment ($F_{d,\text{sed}}$, $F_{p,\text{sed}}$) are:
 
-&#x20;           The density of sediment particles is defined as:    &#x20;
+$$F_{d,\text{sed}} = \frac{1}{\phi + \left(1 - \phi\right)\rho_s\,K_d} \qquad \text{7:4.2.6}$$
 
-&#x20;                  $$\rho_s=\frac{M_{sed}}{V_{sed}}$$                                                                                   7:4.2.4
+$$F_{p,\text{sed}} = 1 - F_{d,\text{sed}} \qquad \text{7:4.2.7}$$
 
-where $$\rho_s$$ is the particle density (g/m$$^3$$), $$M_{sed}$$ is the mass of solid particles in the sediment layer (g), and $$V_{sed}$$ is the volume of solids in the sediment layer (m$$^3$$).
+where $K_d$ is the pesticide partition coefficient shared with the water column.
 
-&#x20;           Solving equation 7:4.2.3 for $$V_{tot}$$ and equation 7:4.2.4 for $$M_{sed}$$ and substituting into equation 7:4.2.1 yields:             &#x20;
+In SWAT+, porosity $\phi$ is computed dynamically from channel bed bulk density assuming particle density $2.65\,\text{g/cm}^3$, and the benthic pore-water dissolved fraction is evaluated as $\phi / (\phi + K_d\,\rho_b)$ with consistent bulk-volume units so that $\phi$ appears in the numerator rather than $1$ as written in legacy Equation 7:4.2.6.
 
-&#x20;                   $$conc^*_{sed}=(1-\phi)*\rho_s$$                                                         7:4.2.5
+### Source Code Implementation
 
-where $$conc^*_{sed}$$ is the “concentration” of solid particles in the sediment layer (g/m$$^3$$), $$\phi$$ is the porosity, and $$\rho_s$$ is the particle density (g/m$$^3$$).
+**Classification: Corrected formulation (`ch_rtpest` computes `por = 1. - ch_bd / 2.65` and bulk-volume pore-water fraction `fd2 = por / (por + kd * ch_bd)`).**
 
-&#x20;           Assuming $$\phi = 0.5$$ and $$\rho_s=2.6*10^6$$ g/m$$^3$$, the “concentration” of solid particles in the sediment layer is $$1.3*10^6$$ g/m$$^3$$.
+Benthic porosity and pore-water fraction (`fd2`, corresponding to $F_{d,\text{sed}}$ with $\phi$ in the numerator) execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L108-L113):
 
-The fraction of pesticide in each phase is then calculated:
+```fortran
+          !! Benthic partition: fd2 = pore water fraction in benthic sediment
+          !! per unit bulk volume: dissolved = por*cw; sorbed = ch_bd*kd*cw
+          !! fd2 = por / (por + kd*ch_bd); kd [cm3/g] * ch_bd [g/cm3] = dimensionless
+          por = 1. - sd_ch(jrch)%ch_bd / 2.65
+          !fd2 = 1. / (por + kd)                              !! ORIGINAL: numerator=1 and bd=1 assumed (wrong)
+          fd2 = por / (por + kd * sd_ch(jrch)%ch_bd)         !! CORRECTED
+```
 
-&#x20;                   $$F_{d,sed}=\frac{1}{\phi +(1- \phi)*\rho_s *K_d}$$                                                          7:4.2.6
+Table: SWAT+ benthic sediment partitioning inputs in `ch_rtpest`.
 
-&#x20;                  $$F_{p,sed}=1-F_{d,sed}$$                                                                 7:4.2.7
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Bed dry bulk density $\rho_b$ ($\text{g/cm}^3$) | `sd_ch(jrch)%ch_bd` | Dry bulk density in [dry\_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) (`hyd-sed-lte.cha`) |
+| Sediment porosity $\phi$ ($0\text{--}1$) | `por = 1. - ch_bd / 2.65` | Derived assuming particle density $2.65\,\text{g/cm}^3$ |
+| Pore-water dissolved fraction | `fd2 = por / (por + kd * ch_bd)` | Corrects bulk-volume scaling of `7:4.2.6` for diffusion |
 
-where $$F_{d,sed}$$ is the fraction of total sediment pesticide in the dissolved phase, $$F_{p,sed}$$  is the fraction of total sediment pesticide in the particulate phase, $$\phi$$ is the porosity, $$\rho_s$$ is the particle density (g/m$$^3$$), and _K_$$_d$$ is the pesticide partition coefficient (m$$^3$$/g). The pesticide partition coefficient used for the water layer is also used for the sediment layer.
+### Related literature
+
+- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.1 (Equations 7:4.2.1–7:4.2.7).
+
+### Changes from SWAT 2009
+
+SWAT+ computes benthic porosity dynamically from `sd_ch%ch_bd` instead of a constant `0.5`, and replaces the legacy `fd2 = 1. / (por + kd)` formula with dimensionally consistent `por / (por + kd * ch_bd)`.

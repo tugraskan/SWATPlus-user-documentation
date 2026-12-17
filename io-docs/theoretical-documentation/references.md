@@ -378,6 +378,8 @@ Overton, D.E. 1966. Muskingum flood routing of upland streamflow. Journal of Hyd
 
 Owens, M. R.W. Edwards, and J.W. Gibbs. 1964. Some reaeration studies in streams. International Journal of Air and Water Pollution 8:469-486.
 
+Pachepsky, Y.A., A.M. Sadeghi, S.A. Bradford, D.R. Shelton, A.K. Guber, and T. Dao. 2006. Transport and fate of manure-borne pathogens: Modeling perspective. _Agricultural Water Management_ 86(1-2):81-92.
+
 Paine, M.D. 1973. Confined animals and public environment (Great Plains Beef Cattle Feeding Handbook, GPE-7000/EC-72-246). Lincoln: University of Nebraska, College of Agriculture, Cooperative Extension Service.
 
 Panuska, J.C. and D.M. Robertson. 1999. Estimating phosphorus concentration following alum treatment using apparent settling velocity. Lake and Reserv. Manage. 15:28-38.

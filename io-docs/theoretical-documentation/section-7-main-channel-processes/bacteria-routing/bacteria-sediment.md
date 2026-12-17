@@ -1,43 +1,67 @@
 # Bacteria Sediment
 
-In sediment channel routing, the maximum concentration of sediment that can be transported by the water, $$conc_{sed,ch,mx}$$, (ton/m$$^3$$ or kg/L) is compared to the concentration of sediment in the reach at the beginning of the time step, $$conc_{sed,ch,i}$$ (Neitsch et al., 2005).
+In legacy SWAT documentation (Neitsch et al., 2005; Bai and Lung, 2005; Pachepsky et al., 2006), stream bacteria exchange with streambed sediment is tied to sediment transport capacity ($conc_{\text{sed,ch,mx}}$ vs. initial sediment concentration $conc_{\text{sed,ch},i}$). When flow resuspends bed sediment ($conc_{\text{sed,ch},i} < conc_{\text{sed,ch,mx}}$):
 
-&#x20;              If $$conc_{sed,ch,i}$$ < $$conc_{sed,ch,mx}$$, resuspension is the dominant process in the reach segment and the net amount of sediment reentrained is calculated:
+$$sed_{\text{deg}} = \left(conc_{\text{sed,ch,mx}} - conc_{\text{sed,ch},i}\right)\,V_{\text{ch}}\,K_{\text{ch}}\,C_{\text{ch}} \qquad \text{7:5.2.1}$$
 
-&#x20;              $$sed_{deg}=(conc_{sed,ch,mx}-conc_{sed,ch,i})*V_{ch}*K_{ch}*C_{ch}$$               7:5.2.1
+$$bact_{\text{deg}} = sed_{\text{deg}}\,conc_{\text{bact,sed}} \qquad \text{7:5.2.2}$$
 
-where $$sed_{deg}$$ is the amount of sediment reentrained in the reach segment (metric tons), $$conc_{sed,ch,mx}$$ is the maximum concentration of sediment that can be transported by the water (ton sediment/m$$^3$$ H$$_2$$O or kg sediment/L H$$_2$$O), $$conc_{sed,ch,i}$$ is the initial sediment concentration in the reach (ton sediment/m$$^3$$ H$$_2$$O or kg sediment/L H$$_2$$O), $$V_{ch}$$ is the volume of water in the reach segment (m$$^3$$ H$$_2$$O), $$K_{ch}$$ is the channel erodibility factor (cm/hr/Pa), and $$C_{ch}$$ is the channel cover factor. When sediment resuspends, both bacteria in sediment solution and on sediment particles are released, and the net amount of bacteria released from streambed is calculated:
+$$\log\!\left(conc_{\text{bact,sed}}\right) = bsc_1\,\sin\!\left(bsc_2\,\frac{day - bsc_3}{366}\,\pi\right) + bsc_4 \qquad \text{7:5.2.3}$$
 
-&#x20;                $$bact_{deg}=sed_{deg} *conc_{bact,sed}$$                                                           7:5.2.2
+where $sed_{\text{deg}}$ is reentrained sediment ($\text{metric tons}$), $V_{\text{ch}}$ is reach water volume ($\text{m}^3$), $K_{\text{ch}}$ and $C_{\text{ch}}$ are channel erodibility and cover factors, $bact_{\text{deg}}$ is resuspended bacteria ($\text{\# cfu}$), $conc_{\text{bact,sed}}$ is streambed bacteria concentration ($\text{\# cfu/ton}$), $day$ is day of year, and $bsc_1$–$bsc_4$ are empirical sine coefficients.
 
-where $$bact_{deg}$$ is the amount of bacteria released from streambed in the reach segment (# cfu), $$sed_{deg}$$ is the amount of sediment reentrained in the reach segment (metric tons), and $$conc_{bact,sed}$$ is the concentration of bacteria in streambed in the reach segment (# cfu/ton sediment). Bacteria concentration in streambed is calculated by the empirical regression equation, logarithmic sine function of the days of year:
+When sediment deposits ($conc_{\text{sed,ch},i} > conc_{\text{sed,ch,mx}}$):
 
-&#x20;                $$log(conc_{bact,sed})=bsc_1*sin(bsc_2*\frac{day-bsc_3}{366}*\pi)+bsc_4$$            7:5.2.3
+$$sed_{\text{dep}} = \left(conc_{\text{sed,ch},i} - conc_{\text{sed,ch,mx}}\right)\,V_{\text{ch}} \qquad \text{7:5.2.4}$$
 
-where $$conc_{bact,sed}$$ is the concentration of bacteria in streambed (# cfu/ton sediment), _day_ is the days of year, and $$bsc_1$$ through $$bsc_4$$ are the regression coefficients in streambed bacteria concentration equation.
+$$bact_{\text{dep}} = bact_{\text{ch},i}\,\frac{K_p\,sed_{\text{dep}}}{V_{\text{ch}} + K_p\,\left(conc_{\text{sed,ch},i}\,V_{\text{ch}}\right)} \qquad \text{7:5.2.5}$$
 
-&#x20;               If $$conc_{sed,ch,i}$$ > $$conc_{sed,ch,mx}$$, deposition is the dominant process in the reach segment and the net amount of sediment deposited is calculated:
+$$K_p = 10^{-1.6}\,clay^{1.98} \qquad \text{7:5.2.6}$$
 
-&#x20;               $$sed_{dep}=(conc_{sed,ch,i}-conc_{sed,ch,mx})*V_{ch}$$                                  7:5.2.4
+$$bact_{\text{ch}} = bact_{\text{ch},i} + bact_{\text{deg}} - bact_{\text{dep}} \qquad \text{7:5.2.7}$$
 
-where $$sed_{dep}$$ is the amount of sediment deposited in the reach segment (metric tons), $$conc_{sed,ch,i}$$ is the initial sediment concentration in the reach (ton sediment/m$$^3$$ H$$_2$$O or kg sediment/L H$$_2$$O), $$conc_{sed,ch,mx}$$ is the maximum concentration of sediment that can be transported by the water (ton sediment/m$$^3$$ H$$_2$$O or kg sediment/L H$$_2$$O), and $$V_{ch}$$is the volume of water in the reach segment (m$$^3$$ H$$_2$$O). When suspended sediment deposits, bacteria on settling sediment particles are deposited, and the net amount of bacteria settled from stream water is calculated (Bai and Lung, 2005):
+$$conc_{\text{bact,ch}} = \frac{bact_{\text{ch}}}{V_{\text{ch}}}\,10^{-4} \qquad \text{7:5.2.8}$$
 
-&#x20;             $$bact_{dep}=bact_{ch,i}*\frac{K_p*sed_{dep}}{V_{ch}+K_p*(conc_{sed,ch,i}*V_{ch})}$$                                         7:5.2.5
+where $sed_{\text{dep}}$ is deposited sediment ($\text{metric tons}$), $bact_{\text{dep}}$ is settled bacteria ($\text{\# cfu}$), $K_p$ is the bacteria sediment-water partition coefficient ($\text{m}^3/\text{ton}$), $clay$ is suspended clay percentage ($\%$), and $conc_{\text{bact,ch}}$ is stream bacteria concentration ($\text{\# cfu/100 mL}$).
 
-where  $$bact_{dep}$$ is the amount of bacteria settled from stream water in the reach segment (# cfu), $$bact_{ch,i}$$ is the amount of bacteria in the stream water in the reach segment at the beginning of the time period (# cfu), $$K_p$$ is the linear partitioning coefficient of bacteria between the suspended sediment and water (m$$^3$$ H$$_2$$O/ton sediment or L H$$_2$$O/kg sediment), $$sed_{dep}$$ is the amount of sediment deposited in the reach segment (metric tons), $$V_{ch}$$ is the volume of water in the reach segment (m$$^3$$ H$$_2$$O), and $$conc_{sed,ch,i}$$ is the initial sediment concentration in the reach (ton sediment/m$$^3$$ H$$_2$$O or kg sediment/L H$$_2$$O). The linear partitioning coefficient is calculated from the empirical regression equation (Pachepsky et al., 2006):
+In SWAT+, Equations 7:5.2.1–7:5.2.8 for streambed bacteria resuspension, seasonal sine concentration, clay-based $K_p$ partitioning, and settling are **not implemented**: channel pathogen routing simulates water-column die-off only.
 
-&#x20;                  $$K_p=10^{-1.6}*clay^{1.98}$$                                                             7:5.2.6
+### Source Code Implementation
 
-where $$K_p$$ is the linear partitioning coefficient of bacteria onto the suspended sediment (m$$^3$$ H$$_2$$O/ton sediment or L H$$_2$$O/kg sediment) and $$clay$$ is the percentage of clay in suspended sediment in stream water in the reach segment (%). _clay_ normally varies between 2 and 50%.
+**Classification: Not implemented (`ch_rtpath` declares no streambed sediment-bacteria partitioning, resuspension, or settling variables or calculations).**
 
-&#x20;           Once the amount of bacteria released and settled has been calculated, the final amount of sediment in the reach is determined:
+Inspection of the variable declarations in [`ch_rtpath.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpath.f90#L63-L73) confirms that channel pathogen routing includes no `bsc` coefficients, $K_p$ partitioning, or `sed_deg`/`sed_dep` bacteria exchange terms (and leaves local reach indices uninitialized at `0`):
 
-&#x20;             $$bact_{ch}=bact_{ch,i}+bact_{deg}-bact_{dep}$$                                     7:5.2.7
+```fortran
+      real, external :: Theta  !units         |description
+      real :: path_tot = 0.    !10^4 cfu      |mass persistent bacteria
+      real :: netwtr = 0.      !m^3 H2O       |net amount of water in reach during time step
+      real :: tday = 0.        !day           |routing time for the reach
+      real :: wtmp = 0.        !deg C         |temperature of water in reach
+      real :: rchwtr = 0.      !m^3 H2O       |water stored in reach at beginning of day
+      integer :: iwst = 0      !units         |description
+      integer :: ipath = 0     !none          |pathogen counter
+      integer :: jrch = 0      !none          |reach number
+      integer :: iob = 0       !none          |
+      integer :: icmd = 0      !none          |
+```
 
-where $$bact_{ch}$$ is the amount of bacteria in the stream water in the reach segment (# cfu), $$bact_{ch,i}$$ is the amount of bacteria in the stream water in the reach segment at the beginning of the time period (# cfu), $$bact_{deg}$$ is the amount of bacteria released from streambed in the reach segment (# cfu), and $$bact_{dep}$$ is the amount of bacteria settled from stream water in the reach segment (# cfu).
+For active channel sediment erosion and deposition routines (`sd_channel_sediment3`), see [Sediment Routing](../sediment-routing/README.md).
 
-&#x20;        The final bacteria concentration in the reach is calculated:
+Table: SWAT+ status of streambed sediment-bacteria exchange terms.
 
-&#x20;               $$conc_{bact,ch}=\frac{bact_{ch}}{V_{ch}}*10^{-4}$$                                                    7:5.2.8
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Resuspension & seasonal bed $bact_{\text{deg}}$ (`7:5.2.1`–`7:5.2.3`) | None | Not implemented in `ch_rtpath` |
+| Partitioning $K_p$ & settling `bact_dep` (`7:5.2.4`–`7:5.2.6`) | None | Not implemented in `ch_rtpath` |
+| Channel pathogen storage | `ch_water(jrch)%path(ipath)` | Updated by die-off only in `ch_rtpath` |
 
-where $$conc_{bact,ch}$$ is the concentration of bacteria in the stream water in the reach segment (# cfu/100 mL), $$bact_{ch}$$ is the amount of bacteria in the stream water in the reach segment (# cfu), and $$V_{ch}$$ is the volume of water in the reach segment (m$$^3$$ H$$_2$$O).
+### Related literature
+
+- Neitsch et al. (2005), *SWAT Theoretical Documentation, Version 2005* (legacy sediment-bacteria equations 7:5.2.1–7:5.2.8).
+- Bai and Lung (2005), *Modeling sediment impact on the transport of fecal bacteria* (partitioned settling, Equation 7:5.2.5).
+- Pachepsky et al. (2006), *Transport and fate of manure-borne pathogens: Modeling perspective* (clay regression, Equation 7:5.2.6).
+
+### Changes from SWAT 2009
+
+SWAT+ removes streambed sediment-bacteria resuspension, seasonal sine concentration, clay-based $K_p$ partitioning, and settling from channel routing (`ch_rtpath` retains die-off only).

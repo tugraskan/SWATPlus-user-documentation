@@ -10,13 +10,15 @@ The soil library first derives water-content properties and porosity in [soil_ph
 
 In the active branch, field capacity uses the biomass increment carried into the call. Saturation capacity uses plaque stored at the start of the call. The code then checks for failure before computing the current day's biological changes. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L204)
 
-The failure test and transition are in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204).
+Daily HRU dispatch when operation year and unfrozen biozone temperature are met executes in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419) (for the hydraulic failure test and state transition, see [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md)):
 
 ```fortran
-    if(soil(j)%phys(bz_lyr)%ul.le.soil(j)%phys(bz_lyr)%fc) then
-      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%fc
-      sep(isep)%opt  = 2
-    endif
+        !! compute biozone processes in septic HRUs
+        !! if 1) current is septic hru and 2) soil temperature is above zero
+        isep = iseptic(j)
+        if (sep(isep)%opt /= 0. .and. time%yrc >= sep(isep)%yr) then
+          if (soil(j)%phys(i_sep(j))%tmp > 0.) call sep_biozone
+        endif
 ```
 
 | Term or result | Source-code value | Origin |

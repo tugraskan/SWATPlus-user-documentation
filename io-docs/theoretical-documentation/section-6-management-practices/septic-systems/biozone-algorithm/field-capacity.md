@@ -37,23 +37,13 @@ Normal soil initialization computes porosity `por` from soil bulk density. It in
 
 For an active system the routine updates `fc` from the stored `rbiom` increment and current `ul - fc` gap, then recomputes `ul` from original porosity, configured biozone thickness, and stored plaque. Both biomass and plaque are updated later in the routine, so their new values feed a later call. The biomass increment starts at zero and subsequently has a floor of $10^{-6}$ kg/ha. Positive density is required for the two divisions. The reader stores the supplied density directly and these calculations apply no density fallback. [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L42-L44) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L29-L37) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L43-L51) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L298-L306)
 
-The following excerpt comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L204).
+The field-capacity update comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L194) (for Eq. 4-7 saturated water content at lines 196–199 and failure transition at lines 201–204, see [Soil Moisture and Percolation](soil-moisture-and-percolation.md) and [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md)):
 
 ```fortran
-    !! Field capacity in the biozone Eq. 4-6  ! 
+    !! Field capacity in the biozone Eq. 4-6  !
       soil(j)%phys(bz_lyr)%fc = soil(j)%phys(bz_lyr)%fc + sep(isep)%fc1   &
         * (soil(j)%phys(bz_lyr)%ul - soil(j)%phys(bz_lyr)%fc) **          &
         sep(isep)%fc2 * rbiom(j) / (sep(isep)%bd * 10)
-
-    !! Saturated water content in the biozone - Eq. 4-7    
-    ! mm = mm - kg/ha / (kg/m^3 * 10)
-      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%por *                & 
-                          sep(isep)%thk-plqm(j) /(sep(isep)%bd*10.)
-
-    if(soil(j)%phys(bz_lyr)%ul.le.soil(j)%phys(bz_lyr)%fc) then
-      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%fc
-      sep(isep)%opt  = 2
-    endif
 ```
 
 The active update uses `por * thk` as its zero-plaque baseline. Normal soil initialization and septic reactivation use a baseline that subtracts the wilting-point fraction. For the same porosity and thickness with zero plaque, omitting that subtraction increases the active baseline by the wilting-point depth while `fc` and water storage use a reference above wilting point. This inconsistent storage reference is a suspected bug in the current SWAT+ source. [soil_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_module.f90#L47-L52) [soil_phys_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_phys_init.f90#L143-L152) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L139-L144) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L204)

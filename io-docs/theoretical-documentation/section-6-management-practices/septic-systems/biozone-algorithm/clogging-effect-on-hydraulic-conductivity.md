@@ -31,12 +31,12 @@ where $T_{\text{perc}}$ is the percolation travel time (h), $\theta_{\text{s}}$ 
 
 Water routing calculates `sol_k_sep` in the active biozone layer when gravity-drainable water exceeds $10^{-5}$ mm and the layer is above freezing. The raw ratio uses `st`, `fc`, and `ul`. The routine first floors conductivity at $10^{-6}$ mm/h and then caps it at the soil's saturated conductivity. The upper cap can take precedence if that soil conductivity is below the floor. These bounds follow the division, so they provide no zero-denominator guard for an active layer with `ul = fc`. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L103-L114) [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L51-L58) [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L89)
 
-The following excerpt comes from [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L102).
+The following excerpt comes from [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L89) (for the subsequent 2 h travel-time floor, storage-routing equation, and conductivity cap at lines 92–102, see [Soil Moisture and Percolation](soil-moisture-and-percolation.md)).
 
 ```fortran
       soil(j)%phys(ly1)%hk = (soil(j)%phys(ly1)%ul - soil(j)%phys(ly1)%fc) / soil(j)%phys(ly1)%k
 
-      !! septic changes 1/28/09 
+      !! septic changes 1/28/09
       if (ly1 == i_sep(j)) then
          if (sep(isep)%opt  == 1) then !active system
            sol_k_sep = soil(j)%phys(ly1)%k * (soil(j)%phys(ly1)%st - soil(j)%phys(ly1)%fc) /     &
@@ -44,24 +44,11 @@ The following excerpt comes from [swr_percmicro.f90](https://github.com/swat-mod
            sol_k_sep = Max(1.e-6, sol_k_sep)
            sol_k_sep = Min(soil(j)%phys(ly1)%k, sol_k_sep)
            soil(j)%phys(ly1)%hk = (soil(j)%phys(ly1)%hk - soil(j)%phys(ly1)%fc) / sol_k_sep
-         
+
          elseif (sep(isep)%opt  == 2) then !failing system
            soil(j)%phys(ly1)%hk = 1.e10
          endif
-      endif 
-      !!  septic changes 1/28/09
-      
-      soil(j)%phys(ly1)%hk = Max(2., soil(j)%phys(ly1)%hk)
-
-      !! compute seepage to the next layer
-      sepday = (soil(j)%phys(ly1)%st - soil(j)%phys(ly1)%fc) * (1. - Exp(-24. / soil(j)%phys(ly1)%hk))
-      sepday = Max(0., sepday)
-      
-      !! limit maximum seepage from biozone layer below potential perc amount
-      if(ly1 == i_sep(j).and.sep(isep)%opt ==1) then
-        sepday = min(sepday,sol_k_sep *24.)
-        bz_perc(j) = sepday
-      end if
+      endif
 ```
 
 **Suspected travel-time bug.** The initial `hk` is a travel time in hours. The active biozone branch subtracts field capacity in mm from that travel time, then divides by `sol_k_sep`. The quantities in the subtraction have incompatible units. A two-hour floor applies to the resulting `hk` before the exponential routing step. The active biozone also caps the calculated seepage at conductivity multiplied by 24 hours, before the later flow adjustments. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L102) [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L104-L117)

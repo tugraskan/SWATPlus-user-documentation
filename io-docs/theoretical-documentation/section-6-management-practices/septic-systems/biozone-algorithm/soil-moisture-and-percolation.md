@@ -89,48 +89,15 @@ As saturation capacity approaches field capacity, the space available for gravit
       sep_tsincefail = 0
 ```
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L117-L125)
+For the `sep_biozone` effluent inflow and percolation volume conversions (`qi`, `qin`, `qout`), see [Integration of Biozone Algorithm](../integration-of-biozone-algorithm/README.md). [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L359-L360) calls soil-water routing before the biozone update in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419). [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L127) adds water from the overlying layer, conditionally adds effluent, and deducts percolation, lateral flow, and any layer tile flow. A separate call handles evapotranspiration earlier in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L307-L307). Micropore routing requires more than `1.e-5` mm above field capacity and exits immediately for frozen layers, as shown in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L53-L58); following the biozone conductivity calculation owned in [Clogging Effect on Hydraulic Conductivity](clogging-effect-on-hydraulic-conductivity.md), lines 92–102 apply the 2 h floor, storage routing, and conductivity limit in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L92-L102):
 
 ```fortran
-    ! initial water volume
-    qi = (soil(j)%phys(bz_lyr)%st + soil(j)%ly(bz_lyr-1)%prk + qstemm(j)) *   &
-                                              bza * 10. !m3
-    ! STE volume
-    qin = qstemm(j) * bza * 10. ! m^3
-    ! leaching to septic layer
-    qout = bz_perc(j) * bza * 10. !m3/d
-    ! final volume
-    hvol = soil(j)%phys(bz_lyr)%st * bza * 10.
-```
-
-[hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L359-L360) calls soil-water routing before the biozone update in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419). [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L127) adds water from the overlying layer, conditionally adds effluent, and deducts percolation, lateral flow, and any layer tile flow. A separate call handles evapotranspiration earlier in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L307-L307). Micropore routing requires more than `1.e-5` mm above field capacity and exits immediately for frozen layers, as shown in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L53-L58).
-
-[swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L102)
-
-```fortran
-      soil(j)%phys(ly1)%hk = (soil(j)%phys(ly1)%ul - soil(j)%phys(ly1)%fc) / soil(j)%phys(ly1)%k
-
-      !! septic changes 1/28/09 
-      if (ly1 == i_sep(j)) then
-         if (sep(isep)%opt  == 1) then !active system
-           sol_k_sep = soil(j)%phys(ly1)%k * (soil(j)%phys(ly1)%st - soil(j)%phys(ly1)%fc) /     &
-                                              (soil(j)%phys(ly1)%ul - soil(j)%phys(ly1)%fc)
-           sol_k_sep = Max(1.e-6, sol_k_sep)
-           sol_k_sep = Min(soil(j)%phys(ly1)%k, sol_k_sep)
-           soil(j)%phys(ly1)%hk = (soil(j)%phys(ly1)%hk - soil(j)%phys(ly1)%fc) / sol_k_sep
-         
-         elseif (sep(isep)%opt  == 2) then !failing system
-           soil(j)%phys(ly1)%hk = 1.e10
-         endif
-      endif 
-      !!  septic changes 1/28/09
-      
       soil(j)%phys(ly1)%hk = Max(2., soil(j)%phys(ly1)%hk)
 
       !! compute seepage to the next layer
       sepday = (soil(j)%phys(ly1)%st - soil(j)%phys(ly1)%fc) * (1. - Exp(-24. / soil(j)%phys(ly1)%hk))
       sepday = Max(0., sepday)
-      
+
       !! limit maximum seepage from biozone layer below potential perc amount
       if(ly1 == i_sep(j).and.sep(isep)%opt ==1) then
         sepday = min(sepday,sol_k_sep *24.)
@@ -144,35 +111,16 @@ In the active branch, the travel-time expression subtracts field capacity (mm) f
 
 [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L135-L136) calls the general saturation-excess routine. [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L69) moves water above saturation upward and checks remaining soil storage. [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92) routes residual water to runoff without depressional storage. With storage, a weir test selects the outflow/runoff branch or adds the excess to ponded storage. This pathway can route ordinary soil water. The septic routine zeroes `qsrf` in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L107-L110) and has no dedicated septic overflow calculation.
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L204)
+[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199)
 
 ```fortran
-    !! Saturated water content in the biozone - Eq. 4-7    
+    !! Saturated water content in the biozone - Eq. 4-7
     ! mm = mm - kg/ha / (kg/m^3 * 10)
-      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%por *                & 
+      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%por *                &
                           sep(isep)%thk-plqm(j) /(sep(isep)%bd*10.)
-
-    if(soil(j)%phys(bz_lyr)%ul.le.soil(j)%phys(bz_lyr)%fc) then
-      soil(j)%phys(bz_lyr)%ul = soil(j)%phys(bz_lyr)%fc
-      sep(isep)%opt  = 2
-    endif
 ```
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) exits early for a system already failing and restores active operation and resets selected pools if the failure duration has elapsed. The failure counter increments only if already positive. Its initial and reset values are zero, and the transition to failing has no assignment to start it. A whole-tree search found no positive writer. This is a suspected recovery bug in the current SWAT+ source. A positive `t_fail` cannot be reached by this counter. A nonpositive threshold can be satisfied at zero.
-
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L140)
-
-```fortran
-    !! Failing system: STE saturates upper soil layers
-    if (sep(isep)%opt == 2) then
-      
-      ! increment the number of failing days
-      if(sep_tsincefail(j)>0) sep_tsincefail(j) = sep_tsincefail(j) + 1
-
-      ! convert the failing system into an active system if duration of failing ends
-      if (sep_tsincefail(j) >= sep(isep)%tfail) then
-         sep(isep)%opt  = 1
-```
+[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) exits early for a system already failing and restores active operation and resets selected pools if the failure duration has elapsed, and triggers failure at lines 201–204 (both blocks are owned in [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md)). The failure counter increments only if already positive. Its initial and reset values are zero, and the transition to failing has no assignment to start it. A whole-tree search found no positive writer. This is a suspected recovery bug in the current SWAT+ source. A positive `t_fail` cannot be reached by this counter. A nonpositive threshold can be satisfied at zero.
 
 #### Equation-to-code status
 

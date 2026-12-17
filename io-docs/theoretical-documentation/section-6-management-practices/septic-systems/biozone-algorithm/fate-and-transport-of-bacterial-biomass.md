@@ -49,26 +49,16 @@ On days when routing skips the active biozone calculation, the last stored perco
 
 The same sloughing term enters the plaque balance and the live biomass balance. The active update floors the net plaque change at zero, so sloughing can offset new accumulation but cannot deplete stored plaque through this balance. The reactivation branch resets the plaque pool to zero. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L152-L159) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L298-L306)
 
-The following excerpt comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L207-L224).
+For the respiration, mortality, and sloughing terms (`rrsp`, `rmort`, `rslg` at lines 207–214), see [Buildup of Live Bacterial Biomass](buildup-of-live-bacterial-biomass.md). Plaque accumulation from Eq. (5) comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224):
 
 ```fortran
-    !! Respiration rate(kg/ha)  Eq. 4-2   
-    rrsp = ctmp * sep(isep)%rsp * biom(j) 
-
-    !! Mortality rate(kg/ha) Eq. 4-3      
-    rmort = ctmp * sep(isep)%mrt * biom(j) 
-
-    !! Slough-off rate(kg/ha)      
-    rslg = sep(isep)%slg1 * bz_perc(j) ** sep(isep)%slg2 * biom(j) 
-            
-    
     !! Build up of plqm(kg/ha) Eq.4-5
     ! kg/ha (perday) = kg/ha + dimensionless * m^3/d * mg/l / (1000*ha)
-      rplqm = (rmort - rslg) + sep(isep)%plq * qin *                    &                    
-                       sepdb(sep(isep)%typ)%tssconcs / (1000. * bza)  
+      rplqm = (rmort - rslg) + sep(isep)%plq * qin *                    &
+                       sepdb(sep(isep)%typ)%tssconcs / (1000. * bza)
     rplqm = max(0.,rplqm)
 
-    !! Add build up to plqm  ! kg/ha = kg/ha + kg/ha 
+    !! Add build up to plqm  ! kg/ha = kg/ha + kg/ha
       plqm(j) = plqm(j) + rplqm
 ```
 

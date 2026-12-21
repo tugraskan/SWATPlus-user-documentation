@@ -27,7 +27,7 @@ where:
 
 Subsequent additions and losses change the depth again. Direct precipitation adds water without adding solute mass in this calculation. Irrigation is a separate addition and can also bring nitrate into storage.
 
-A 12 mm event on a 5 ha wetland HRU therefore adds 600 cubic metres and 0.012 m of mean depth before other fluxes, even when the calculated wetted area is smaller. See [Surface Area](surface-area.md) for that variable footprint and [Inflow](inflow.md) for the other additions.
+A 12 mm event on a 5 ha wetland HRU therefore adds 600 cubic meters and 0.012 m of mean depth before other fluxes, even when the calculated wetted area is smaller. See [Surface Area](surface-area.md) for that variable footprint and [Inflow](inflow.md) for the other additions.
 
 ### Source Code Implementation
 

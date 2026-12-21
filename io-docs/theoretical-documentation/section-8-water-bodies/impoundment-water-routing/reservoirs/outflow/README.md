@@ -9,7 +9,10 @@ Daily inflow and direct rain can supply the requested release along with carried
 - [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md) describes drawdown-day, combined drawdown-and-rate, and emergency spill actions.
 - [Broad-Crested Weir Outflow](broad-crested-weir.md) describes head-based weir discharge over daily hourly steps.
 - [Natural Lake Release](natural-lake-release.md) describes the power-law natural lake outflow formulation.
-- [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md) describes storage targets, irrigation and hydropower rules, and smoothing.
+- [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md) describes the inflow-augmented storage target rule.
+- [Hanasaki Irrigation and Non-Irrigation Rules](hanasaki-irrigation-and-non-irrigation-rules.md) describes the rolling-memory irrigation and non-irrigation release rules.
+- [Seasonal Hydropower Release](seasonal-hydropower-release.md) describes the seasonal and storage-limited turbine release rule.
+- [Rising and Receding Outflow Lag](outflow-smoothing-lag.md) describes exponential smoothing of rising and receding release requests.
 
 ### Source Code Implementation
 

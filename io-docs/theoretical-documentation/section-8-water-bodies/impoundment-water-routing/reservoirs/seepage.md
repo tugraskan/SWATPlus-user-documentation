@@ -6,13 +6,22 @@ $$
 V_{\text{pot}} = 240 K_{\text{res}} SA \qquad \text{8:1.1.8}
 $$
 
-where $V_{\text{pot}}$ is potential seepage volume over one day ($\text{m}^3$), $K_{\text{res}}$ is effective bed hydraulic conductivity ($\text{mm h}^{-1}$), and $SA$ is water surface area ($\text{ha}$). The factor of 240 combines 24 hours per day with 10 cubic metres per millimetre over one hectare.
+where:
+
+- $V_{\text{pot}}$ is potential seepage volume over one day ($\text{m}^3$).
+- $K_{\text{res}}$ is effective bed hydraulic conductivity ($\text{mm h}^{-1}$).
+- $SA$ is water surface area ($\text{ha}$).
+- $240$ combines 24 hours per day with 10 cubic meters per millimeter over one hectare.
 
 $$
 V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{8:1.1.9}
 $$
 
-where $V_{\text{seep}}$ is actual seepage over one day ($\text{m}^3$), $V_{\text{avail}}$ is water remaining after inflow, any withdrawals, rain, outflow, and evaporation ($\text{m}^3$), and $V_{\text{pot}}$ is potential daily seepage ($\text{m}^3$).
+where:
+
+- $V_{\text{seep}}$ is actual seepage over one day ($\text{m}^3$).
+- $V_{\text{avail}}$ is water remaining after inflow, any withdrawals, rain, outflow, and evaporation ($\text{m}^3$).
+- $V_{\text{pot}}$ is potential daily seepage ($\text{m}^3$).
 
 A spatial groundwater model can instead calculate lateral exchange across connected cells. Water moves toward lower hydraulic head. Net exchange is a loss when the reservoir supplies groundwater and a gain when groundwater supplies the reservoir.
 
@@ -24,7 +33,7 @@ A spatial groundwater model can instead calculate lateral exchange across connec
 | 8:1.1.9 Availability cap $V_{\text{seep}}$ | Direct. Positive net seepage is deducted and floored at zero storage after precipitation, outflow, and evaporation. |
 | Gridded groundwater exchange (`gwflow == 1`) | Optional cell-level exchange in `gwflow_reservoir` when `gw_res_flag == 1`, returning signed `res_wat_d%seep`. |
 
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175) evaluates equation 8:1.1.8 when `bsn_cc%gwflow == 0` and otherwise calls `gwflow_reservoir`:
+[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175) evaluates equation 8:1.1.8 when [`bsn_cc%gwflow`](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) `== 0` and otherwise calls `gwflow_reservoir`:
 
 ```fortran
         if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)
@@ -34,10 +43,9 @@ A spatial groundwater model can instead calculate lateral exchange across connec
         endif
 ```
 
-After precipitation, outflow, and evaporation, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L194-L199) deducts `seep` and caps positive seepage at remaining storage:
+After precipitation, outflow, and evaporation, [`res_control.f90#L195-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L195-L199) deducts `seep` and caps positive seepage at remaining storage:
 
 ```fortran
-        !! subtract seepage from reservoir storage
         res(jres)%flo = res(jres)%flo - res_wat_d(jres)%seep
         if (res(jres)%flo < 0.) then
           res_wat_d(jres)%seep = res_wat_d(jres)%seep + res(jres)%flo
@@ -45,10 +53,9 @@ After precipitation, outflow, and evaporation, [`res_control.f90`](https://githu
         end if
 ```
 
-When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L63-L67) computes Darcy exchange across each connected cell using configured reservoir-cell elevation `elev(k)` rather than reservoir stage (and multiplying by `res_thick` while dividing by `res_thick`, so bed thickness cancels):
+When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90#L64-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L64-L67) computes Darcy exchange across each connected cell (configured in [`rescell.gw`](../../../../introduction-1/gwflow/rescell.gw/README.md)) using cell elevation `elev(k)` rather than reservoir stage (and multiplying by `res_thick` while dividing by `res_thick`, so bed thickness cancels):
 
 ```fortran
-              !exchange volume (m3/day) using Darcy's Law
               head_diff = gw_resv_info(res_id)%elev(k) - gw_state(cell_id)%head
               res_K = gw_resv_info(res_id)%hydc(k)
               res_thick = gw_resv_info(res_id)%thck(k)
@@ -61,12 +68,10 @@ When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90`](https://gith
 | --- | --- | --- |
 | Potential seepage $V_{\text{pot}}$ | `res_wat_d(jres)%seep` on calculation | `240. * k * area_ha` (1D) or net `gwflow_reservoir` flux (m³) |
 | Bed hydraulic conductivity $K_{\text{res}}$ | `res_hyd(jres)%k` | [k](../../../../introduction-1/reservoirs/hydrology.res/k.md) (mm/h) |
-| Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) using [area_ps](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md) and [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md) (ha) |
+| Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) (ha) |
 | Conversion factor | `240.` | `24 h/d * 10 m³/(mm·ha)` |
 | Available storage $V_{\text{avail}}$ | `res(jres)%flo` before seepage | Storage after inflow, withdrawals, precipitation, outflow, and evaporation (m³) |
 | Actual seepage $V_{\text{seep}}$ | `res_wat_d(jres)%seep` after cap | Deducted volume floored at zero reservoir storage (m³) |
-| Gridded groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) (`0` = 1D seepage; `1` = `gwflow_reservoir`) |
-| Gridded reservoir cell properties | `gw_resv_info(res_id)%elev`, `%hydc`, `%thck` | [rescell.gw](../../../../introduction-1/gwflow/rescell.gw/README.md) |
 
 ### Changes from SWAT 2009
 

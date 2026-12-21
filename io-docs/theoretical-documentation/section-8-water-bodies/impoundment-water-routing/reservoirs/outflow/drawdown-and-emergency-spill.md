@@ -1,0 +1,114 @@
+# Drawdown and Emergency Spill Releases
+
+Drawdown rules release a fraction of storage above a reference level over a specified number of days, while emergency spill rules release excess volume above the emergency spillway. The equations below give the requested release for one daily action acting alone; the [outflow water balance](README.md) limits final release to available water.
+
+A drawdown rule releases a fraction of the water above a reference storage. The reference can be zero or a selected fraction of principal or emergency spillway storage. Increasing the drawdown time reduces the daily share.
+
+$$
+V_{\text{draw}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d}\right) \qquad \text{8:1.1.12}
+$$
+
+where:
+
+- $V_{\text{draw}}$ is requested daily release ($\text{m}^3$).
+- $V$ is storage after inflow and withdrawals but before rain ($\text{m}^3$).
+- $V_{\text{ref}}$ is reference storage ($\text{m}^3$).
+- $N_d$ is the positive drawdown time expressed as a number of days.
+
+A combined rule adds a fixed share of principal storage before applying the lower bound.
+
+$$
+V_{\text{draw+rate}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d} + \frac{P}{100} V_{\text{pr}}\right) \qquad \text{8:1.1.13}
+$$
+
+where:
+
+- $V_{\text{draw+rate}}$ is requested daily release ($\text{m}^3$).
+- $V$ is current storage ($\text{m}^3$).
+- $V_{\text{ref}}$ is nonnegative reference storage ($\text{m}^3$).
+- $N_d$ is the positive drawdown time expressed as a number of days.
+- $P$ is a daily percentage of principal storage (%).
+- $V_{\text{pr}}$ is principal spillway storage ($\text{m}^3$).
+
+The combined rule can use zero, a full spillway volume, or a reference derived from the storage band between the spillways.
+
+$$
+V_{\text{ref}} = \max\!\left(0, \begin{cases}
+V_{\text{pr}} + (V_{\text{em}} - V_{\text{pr}})x & \text{fraction above principal storage}\\
+(V_{\text{em}} - V_{\text{pr}})x & \text{scaled band}\\
+(V_{\text{em}} - V_{\text{pr}}) + x & \text{band shifted upward}\\
+(V_{\text{em}} - V_{\text{pr}}) - x & \text{band shifted downward}\\
+(V_{\text{em}} - V_{\text{pr}})/x & \text{divided band}
+\end{cases}\right) \qquad \text{8:1.1.14}
+$$
+
+where:
+
+- $V_{\text{ref}}$ is reference storage ($\text{m}^3$).
+- $V_{\text{pr}}$ is principal spillway storage ($\text{m}^3$).
+- $V_{\text{em}}$ is emergency spillway storage ($\text{m}^3$).
+- $x$ is the factor (dimensionless for scaling and division, $\text{m}^3$ for shifting, and nonzero for division).
+
+A separate emergency spill action requests the entire excess above emergency storage.
+
+$$
+V_{\text{spill}} = \max(0, V - V_{\text{em}}) \qquad \text{8:1.1.15}
+$$
+
+where:
+
+- $V_{\text{spill}}$ is requested daily spill ($\text{m}^3$).
+- $V$ is current storage ($\text{m}^3$).
+- $V_{\text{em}}$ is emergency spillway storage ($\text{m}^3$).
+
+### Source Code Implementation
+
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| 8:1.1.12 Drawdown ($V_{\text{draw}}$) | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`. |
+| 8:1.1.13–8:1.1.14 Combined drawdown and rate ($V_{\text{draw+rate}}$, $V_{\text{ref}}$) | Direct in `res_hydro` (`dyrt`, `dyrt1`); divides only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
+| 8:1.1.15 Emergency spill ($V_{\text{spill}}$) | Direct in `res_hydro` (`case ("ab_emer")`), without dividing by `nstep`. |
+
+[`res_hydro.f90#L120-L122`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L120-L122) releases all volume above emergency storage:
+
+```fortran
+            case ("ab_emer")
+              !! release all volume above emergency
+              if (wbody%flo > evol_m3) ht2%flo = ht2%flo + (wbody%flo - evol_m3)
+```
+
+[`res_hydro.f90#L124-L135`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L124-L135) computes `days` drawdown above `b_lo` (from `null`, `pvol`, or `evol` scaled by `const2`), divided by `const * nstep`:
+
+```fortran
+            case ("days")
+              !! release based on drawdown days
+              select case (dtbl_res(id)%act(iac)%file_pointer)
+                case ("null")
+                  b_lo = 0.
+                case ("pvol")
+                  b_lo = pvol_m3 * d_tbl%act(iac)%const2
+                case ("evol")
+                  b_lo = evol_m3 * d_tbl%act(iac)%const2
+              end select
+              ht2%flo = ht2%flo + (wbody%flo - b_lo) / d_tbl%act(iac)%const / nstep
+              ht2%flo = max(0.,ht2%flo)
+```
+
+Similarly, `dyrt` ([`res_hydro.f90#L139-L152`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L139-L152)) adds drawdown above full `null`/`pvol`/`evol` to `const2 * pvol_m3 / 100. / nstep` (without dividing the drawdown term by `nstep`), and `dyrt1` ([`res_hydro.f90#L154-L180`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L154-L180)) derives `b_lo` from hardcoded condition rows 5, 4, and 3 (`con1`, `con2`, `con3`) with operators `=`, `*`, `+`, `-`, and `/`.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Requested releases $V_{\text{draw}}, V_{\text{draw+rate}}, V_{\text{spill}}$ | `ht2%flo` increment | Computed in `res_hydro` per selected [option](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md) via [rel](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) (m³) |
+| Current storage $V$ | `wbody%flo` | Reservoir storage including inflow less withdrawals (m³) |
+| Principal and emergency storage $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es-1](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³) |
+| Reference storage $V_{\text{ref}}$ | `b_lo` | Built from `null`/`pvol`/`evol` ([file_pointer](../../../../../introduction-1/decision-tables/res_rel.dtl/file_pointer.md)) and `const2` (`days`) or condition rows 5/4/3 (`dyrt1`) |
+| Drawdown time $N_d$ | `d_tbl%act(iac)%const` | [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) (d) |
+| Secondary factor / rate $x, P$ | `d_tbl%act(iac)%const2` | [const2](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) (also `days` `b_lo` multiplier) |
+
+### Changes from SWAT 2009
+
+SWAT 2009's uncontrolled method (`IRESCO = 0`, Eqs. 8:1.1.9–8:1.1.12) released excess above emergency storage immediately and capped principal-spillway release at an average annual rate. SWAT+ separates emergency spill (`ab_emer`) from configurable drawdown actions (`days`, `dyrt`, `dyrt1`). See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Broad-Crested Weir Outflow](broad-crested-weir.md), and [Natural Lake Release](natural-lake-release.md).
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5, Eqs. 8:1.1.9–8:1.1.12. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=549)

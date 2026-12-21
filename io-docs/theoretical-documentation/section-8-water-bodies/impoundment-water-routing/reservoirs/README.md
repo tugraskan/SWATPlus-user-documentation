@@ -1,6 +1,6 @@
 # Reservoirs
 
-A reservoir is an impoundment in the channel network. Storing inflow during a flood and releasing it later can reduce the downstream peak and sustain flow after the flood recedes. The principal spillway generally marks the normal operating pool. The volume between the principal and emergency spillways provides additional storage during high flows.
+A reservoir is an impoundment in the channel network. No distinction is made between naturally-occurring and man-made structures. Storing inflow during a flood and releasing it later can reduce the downstream peak and sustain flow after the flood recedes. The principal spillway generally marks the normal operating pool. The volume between the principal and emergency spillways provides additional storage during high flows.
 
 ![Figure 8:1.1. Components of a reservoir with floodwater detention features (after Ward and Elliot, 1995).](../../../../.gitbook/assets/Picture1.png)
 
@@ -10,7 +10,7 @@ $$
 V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}} \qquad \text{8:1.1.1}
 $$
 
-where
+where:
 
 - $V$ is end-of-day storage ($\text{m}^3$).
 - $V_{\text{stored}}$ is beginning-of-day storage ($\text{m}^3$).
@@ -30,48 +30,14 @@ A separate withdrawal for water supply reduces the water available for release a
 
 **Classification: Direct daily water balance (8:1.1.1) assembled sequentially across inflow, allocation withdrawal, precipitation, release, evaporation, and seepage.**
 
-[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L89-L124) initializes water and surface area for reservoirs operational at the start of simulation. [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L69) gates operation by `iyres` and `mores`, adds incoming flow `ht1` to `res(jres)`, and invokes `wallo_control` when the reservoir is a water-allocation point of diversion ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)):
+[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L89-L124) initializes water and surface area for reservoirs operational at the start of simulation. Once operational ([`res_control.f90#L43-L44`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L44)), [`res_control.f90#L58-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L58-L59) adds incoming flow `ht1` to `res(jres)`, followed by an optional water-allocation withdrawal when the reservoir is a point of diversion ([`res_control.f90#L67-L69`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L67-L69), [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)):
 
 ```fortran
-      if (time%yrc > res_hyd(jres)%iyres .or. (time%mo >= res_hyd(jres)%mores   &
-                                   .and. time%yrc == res_hyd(jres)%iyres)) then
-        iob = res_ob(jres)%ob
-        iwst = ob(iob)%wst
-      
-        !! adjust precip and temperature for elevation using lapse rates
-        w = wst(iwst)%weat
-        if (bsn_cc%lapse == 1) call cli_lapse
-        wst(iwst)%weat = w
-      
-        !! set water body pointer to res
-        wbody => res(jres)
-        wbody_wb => res_wat_d(jres)
-        wbody_prm => res_prm(jres)
-      
         !! add incoming flow to reservoir
         res(jres) = res(jres) + ht1
-
-        dom          = time%day_mo
-        mon          = time%mo
-        end_of_mo    = time%end_mo
-        daily_inflow = ht1%flo
-
-        !! if channel is a POD, allocate water for users and adjust flow in channel accordingly
-        if (res_ob(jres)%wallo_pod > 0) then
-          call wallo_control (res_ob(jres)%wallo_pod)
-        end if
 ```
 
-Before operation starts, incoming flow passes downstream unchanged ([Reservoir Outflow](outflow/README.md)). Once operational, `res_control` updates rolling monthly inflow/demand history, evaluates release ([Outflow](outflow/README.md)), and applies sequential daily updates for [Precipitation](precipitation.md), [Evaporation](evaporation.md), [Seepage](seepage.md), and [Surface Area](surface-area.md). Finally, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L252-L257) records daily inflow/outflow and basin sediment deposition:
-
-```fortran
-        !! set inflow and outflow variables for reservoir_output
-        if (time%yrs > pco%nyskip) then
-          res_in_d(jres) = ht1
-          res_out_d(jres) = ht2
-          bsn_sedbud%res_dep_t = bsn_sedbud%res_dep_t + (res_in_d(jres)%sed - res_out_d(jres)%sed)
-        end if
-```
+Before operation starts, incoming flow passes downstream unchanged ([Reservoir Outflow](outflow/README.md)). Once operational, after evaluating release ([Outflow](outflow/README.md)) and daily rates ([`res_control.f90#L169-L175`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169-L175)), [`res_control.f90#L177-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L199) updates storage in priority order — adding [Precipitation](precipitation.md), then deducting and zero-capping [Outflow](outflow/README.md), [Evaporation](evaporation.md), and [Seepage](seepage.md) in sequence — before refreshing [Surface Area](surface-area.md) for the next day.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

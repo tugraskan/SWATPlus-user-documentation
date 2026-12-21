@@ -288,6 +288,8 @@ Leonard, R.A. and R.D. Wauchope. 1980. Chapter 5: The pesticide submodel. p. 88-
 
 Lewis, W.K. and W.G. Whitman. 1924. Principles of gas absorption. Ind. Eng. Chem. 16:1215-1220.
 
+Liebe, J., N. van de Giesen, and M. Andreini. 2005. Estimation of small reservoir storage capacities in a semi-arid environment: A case study in the Upper East Region of Ghana. _Physics and Chemistry of the Earth, Parts A/B/C_ 30(6–7):448–454. [DOI](https://doi.org/10.1016/j.pce.2005.06.011).
+
 Loehr, R.C. 1970. Drainage and pollution from beef cattle feedlots (Proceedings paper No. 7726). Journal of the Sanitary Engineers Division, American Society of Civil Engineers, 96 (SA6): 1295-1309.
 
 Love, B.J., M.D. Einheuser, and A.P. Nejadhashemi. 2011. Effects on aquatic and human health due to large scale bioenergy crop expansion. _Science of the Total Environment_ 409(17):3215–3229. [DOI](https://doi.org/10.1016/j.scitotenv.2011.05.007).

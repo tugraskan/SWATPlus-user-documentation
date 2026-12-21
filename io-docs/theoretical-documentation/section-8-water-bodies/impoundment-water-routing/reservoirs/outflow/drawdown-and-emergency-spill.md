@@ -5,7 +5,7 @@ Drawdown rules release a fraction of storage above a reference level over a spec
 A drawdown rule releases a fraction of the water above a reference storage. The reference can be zero or a selected fraction of principal or emergency spillway storage. Increasing the drawdown time reduces the daily share.
 
 $$
-V_{\text{draw}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d}\right) \qquad \text{8:1.1.12}
+V_{\text{draw}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d}\right) \qquad \text{8:1.1.15}
 $$
 
 where:
@@ -18,7 +18,7 @@ where:
 A combined rule adds a fixed share of principal storage before applying the lower bound.
 
 $$
-V_{\text{draw+rate}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d} + \frac{P}{100} V_{\text{pr}}\right) \qquad \text{8:1.1.13}
+V_{\text{draw+rate}} = \max\!\left(0, \frac{V - V_{\text{ref}}}{N_d} + \frac{P}{100} V_{\text{pr}}\right) \qquad \text{8:1.1.16}
 $$
 
 where:
@@ -39,7 +39,7 @@ V_{\text{pr}} + (V_{\text{em}} - V_{\text{pr}})x & \text{fraction above principa
 (V_{\text{em}} - V_{\text{pr}}) + x & \text{band shifted upward}\\
 (V_{\text{em}} - V_{\text{pr}}) - x & \text{band shifted downward}\\
 (V_{\text{em}} - V_{\text{pr}})/x & \text{divided band}
-\end{cases}\right) \qquad \text{8:1.1.14}
+\end{cases}\right) \qquad \text{8:1.1.17}
 $$
 
 where:
@@ -52,7 +52,7 @@ where:
 A separate emergency spill action requests the entire excess above emergency storage.
 
 $$
-V_{\text{spill}} = \max(0, V - V_{\text{em}}) \qquad \text{8:1.1.15}
+V_{\text{spill}} = \max(0, V - V_{\text{em}}) \qquad \text{8:1.1.18}
 $$
 
 where:
@@ -65,9 +65,9 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.12 Drawdown ($V_{\text{draw}}$) | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`. |
-| 8:1.1.13–8:1.1.14 Combined drawdown and rate ($V_{\text{draw+rate}}$, $V_{\text{ref}}$) | Direct in `res_hydro` (`dyrt`, `dyrt1`); divides only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
-| 8:1.1.15 Emergency spill ($V_{\text{spill}}$) | Direct in `res_hydro` (`case ("ab_emer")`), without dividing by `nstep`. |
+| 8:1.1.15 Drawdown ($V_{\text{draw}}$) | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`. |
+| 8:1.1.16–8:1.1.17 Combined drawdown and rate ($V_{\text{draw+rate}}$, $V_{\text{ref}}$) | Direct in `res_hydro` (`dyrt`, `dyrt1`); divides only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
+| 8:1.1.18 Emergency spill ($V_{\text{spill}}$) | Direct in `res_hydro` (`case ("ab_emer")`), without dividing by `nstep`. |
 
 [`res_hydro.f90#L120-L122`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L120-L122) releases all volume above emergency storage:
 

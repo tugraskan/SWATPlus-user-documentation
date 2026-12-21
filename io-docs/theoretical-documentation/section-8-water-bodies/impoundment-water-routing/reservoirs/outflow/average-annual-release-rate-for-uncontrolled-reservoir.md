@@ -5,7 +5,7 @@ Fixed-rate and inflow-based rules compute a requested daily release from a presc
 A fixed flow rate represents a constant average operating discharge. Its daily volume is the same each day the action applies.
 
 $$
-V_{\text{fixed}} = 86400 q_{\text{fixed}} \qquad \text{8:1.1.19}
+V_{\text{fixed}} = 86400 q_{\text{fixed}} \qquad \text{8:1.1.11}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 A fixed volume can instead be specified as a share of principal storage.
 
 $$
-V_{\text{percent}} = \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.20}
+V_{\text{percent}} = \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.12}
 $$
 
 where:
@@ -29,7 +29,7 @@ where:
 An inflow-based rule can add a signed offset to incoming volume and enforce a minimum release rate.
 
 $$
-V_{\text{offset}} = \max(V_{\text{in}} + 86400 q_{\text{adj}},\, 86400 q_{\min}) \qquad \text{8:1.1.21}
+V_{\text{offset}} = \max(V_{\text{in}} + 86400 q_{\text{adj}},\, 86400 q_{\min}) \qquad \text{8:1.1.13}
 $$
 
 where:
@@ -43,7 +43,7 @@ where:
 An inflow fraction lets the release follow changes in incoming volume directly.
 
 $$
-V_{\text{fraction}} = f V_{\text{in}} \qquad \text{8:1.1.22}
+V_{\text{fraction}} = f V_{\text{in}} \qquad \text{8:1.1.14}
 $$
 
 where:
@@ -56,10 +56,10 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.19 Fixed discharge ($V_{\text{fixed}}$) | Direct in `res_hydro` (`case ("rate")`), without dividing by `nstep`. |
-| 8:1.1.20 Percentage of principal volume ($V_{\text{percent}}$) | Direct in `res_hydro` (`case ("rate_pct")`), without dividing by `nstep`. |
-| 8:1.1.21 Inflow with offset and minimum ($V_{\text{offset}}$) | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`), contrary to the inline comment, without dividing by `nstep`. |
-| 8:1.1.22 Inflow fraction ($V_{\text{fraction}}$) | Direct in `res_hydro` (`case ("inflo_frac")`), without dividing by `nstep`. |
+| 8:1.1.11 Fixed discharge ($V_{\text{fixed}}$) | Direct in `res_hydro` (`case ("rate")`), without dividing by `nstep`. |
+| 8:1.1.12 Percentage of principal volume ($V_{\text{percent}}$) | Direct in `res_hydro` (`case ("rate_pct")`), without dividing by `nstep`. |
+| 8:1.1.13 Inflow with offset and minimum ($V_{\text{offset}}$) | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`), contrary to the inline comment, without dividing by `nstep`. |
+| 8:1.1.14 Inflow fraction ($V_{\text{fraction}}$) | Direct in `res_hydro` (`case ("inflo_frac")`), without dividing by `nstep`. |
 
 [`res_hydro.f90#L104-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L104-L118) evaluates all four actions inside the `nstep` loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)) without dividing by `nstep`:
 

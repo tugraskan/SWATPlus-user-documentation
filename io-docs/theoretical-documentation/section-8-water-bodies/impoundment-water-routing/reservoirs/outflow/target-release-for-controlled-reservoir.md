@@ -5,7 +5,7 @@ A controlled reservoir adjusts its release to meet an operating objective such a
 A target can be specified as a fraction of principal storage. Inflow supplements the release, while a storage deficit below the target reduces the request before it is floored at zero.
 
 $$
-V_{\text{target}} = f_{\text{target}} V_{\text{pr}} \qquad \text{8:1.1.24}
+V_{\text{target}} = f_{\text{target}} V_{\text{pr}} \qquad \text{8:1.1.23}
 $$
 
 where:
@@ -15,7 +15,7 @@ where:
 - $V_{\text{pr}}$ is principal spillway storage ($\text{m}^3$).
 
 $$
-V_{\text{request}} = \max(0,\, V_{\text{in}} + V - V_{\text{target}}) \qquad \text{8:1.1.25}
+V_{\text{request}} = \max(0,\, V_{\text{in}} + V - V_{\text{target}}) \qquad \text{8:1.1.24}
 $$
 
 where:
@@ -31,8 +31,8 @@ The inflow therefore contributes both to current storage and separately to the r
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.24 Target storage ($V_{\text{target}}$) | Direct in `res_hydro` (`case ("inflo_targ")`); reads `lim_const` from condition row `int(const)`. |
-| 8:1.1.25 Inflow-augmented release ($V_{\text{request}}$) | Direct in `res_hydro` (`case ("inflo_targ")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)). |
+| 8:1.1.23 Target storage ($V_{\text{target}}$) | Direct in `res_hydro` (`case ("inflo_targ")`); reads `lim_const` from condition row `int(const)`. |
+| 8:1.1.24 Inflow-augmented release ($V_{\text{request}}$) | Direct in `res_hydro` (`case ("inflo_targ")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)). |
 
 [`res_hydro.f90#L184-L188`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L184-L188) implements `inflo_targ` using condition row `int(const)` and `pvol_m3`:
 

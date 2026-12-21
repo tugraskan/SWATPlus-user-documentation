@@ -9,7 +9,7 @@ e^{-L_{\uparrow}} V_t^{\text{raw}} + (1 - e^{-L_{\uparrow}}) V_{t-1}^{\text{smoo
 V_t^{\text{raw}} > V_{t-1}^{\text{smooth}}\\
 e^{-L_{\downarrow}} V_t^{\text{raw}} + (1 - e^{-L_{\downarrow}}) V_{t-1}^{\text{smooth}}, &
 V_t^{\text{raw}} \le V_{t-1}^{\text{smooth}}
-\end{cases} \qquad \text{8:1.1.35}
+\end{cases} \qquad \text{8:1.1.34}
 $$
 
 where:

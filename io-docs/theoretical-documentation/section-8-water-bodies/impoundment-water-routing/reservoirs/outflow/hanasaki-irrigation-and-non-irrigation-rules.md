@@ -3,7 +3,7 @@
 Hanasaki et al. (2006) calculate a provisional monthly release from the reservoir's operating purpose, then adjust it for storage and recent inflow. The capacity ratio measures how much of a typical year's inflow the reservoir can hold.
 
 $$
-c = \frac{\max(V_{\text{pr}}, V_{\text{em}})}{T_y \bar I} \qquad \text{8:1.1.26}
+c = \frac{\max(V_{\text{pr}}, V_{\text{em}})}{T_y \bar I} \qquad \text{8:1.1.25}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 A storage coefficient reduces releases following low starting storage and increases them when starting storage is high.
 
 $$
-k_r = \frac{S_{\text{start}}}{a \max(V_{\text{pr}}, V_{\text{em}})} \qquad \text{8:1.1.27}
+k_r = \frac{S_{\text{start}}}{a \max(V_{\text{pr}}, V_{\text{em}})} \qquad \text{8:1.1.26}
 $$
 
 where:
@@ -31,7 +31,7 @@ where:
 For non-irrigation reservoirs, the provisional mean daily rate for the month is the long-term mean inflow.
 
 $$
-R_{\text{nonirr},m}^{(0)} = \bar I \qquad \text{8:1.1.28}
+R_{\text{nonirr},m}^{(0)} = \bar I \qquad \text{8:1.1.27}
 $$
 
 where:
@@ -47,7 +47,7 @@ R_{\text{irr},m}^{(0,\text{published})} =
 \begin{cases}
 \frac{\bar I}{2}\left(1 + \frac{D_m}{\bar D}\right), & \bar D \ge 0.5\bar I\\
 \bar I + D_m - \bar D, & \bar D < 0.5\bar I
-\end{cases} \qquad \text{8:1.1.29}
+\end{cases} \qquad \text{8:1.1.28}
 $$
 
 where:
@@ -64,7 +64,7 @@ R_{j,m} =
 \begin{cases}
 k_r R_{j,m}^{(0)}, & c \ge 0.5\\
 (2c)^2 k_r R_{j,m}^{(0)} + [1 - (2c)^2] I_m, & 0 \le c < 0.5
-\end{cases} \qquad \text{8:1.1.30}
+\end{cases} \qquad \text{8:1.1.29}
 $$
 
 where:
@@ -79,7 +79,7 @@ where:
 Because the release is expressed as a daily rate, multiplying by one day gives the daily volume (equivalently, dividing a constant-rate monthly total by the days in the month).
 
 $$
-V_{\text{day}} = R_{j,m} \Delta t = \frac{V_{j,m}}{N_m} \qquad \text{8:1.1.31}
+V_{\text{day}} = R_{j,m} \Delta t = \frac{V_{j,m}}{N_m} \qquad \text{8:1.1.30}
 $$
 
 where:
@@ -94,8 +94,8 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.26–8:1.1.28, 8:1.1.30–8:1.1.31 Non-irrigation rule (`nonirr-h06`) | Direct in `res_hydro`; overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`, and does not divide by `nstep`. |
-| 8:1.1.29 Irrigation rule (`irr-h06`) | Transformed in `res_hydro`: high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, uses `beta * I_mean` threshold, overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`/`d_mean`, and does not divide by `nstep`. |
+| 8:1.1.25–8:1.1.27, 8:1.1.29–8:1.1.30 Non-irrigation rule (`nonirr-h06`) | Direct in `res_hydro`; overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`, and does not divide by `nstep`. |
+| 8:1.1.28 Irrigation rule (`irr-h06`) | Transformed in `res_hydro`: high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, uses `beta * I_mean` threshold, overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`/`d_mean`, and does not divide by `nstep`. |
 
 [`res_initial.f90#L37-L55`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to `max(pvol, evol)` and zeroes the 60-month rolling history arrays. [`res_control.f90#L61-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L61-L124) updates the rolling histories at month end before release calculation, weighting all 60 entries equally (including initial zeros). For `nonirr-h06`, after refreshing `S_ini` on day 1 of the month ([`res_hydro.f90#L253-L275`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L275)), [`res_hydro.f90#L277-L287`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L277-L287) computes the fill coefficient and release:
 

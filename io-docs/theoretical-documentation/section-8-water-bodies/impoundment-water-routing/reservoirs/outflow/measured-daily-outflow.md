@@ -7,7 +7,7 @@ Prescribed daily, monthly, or annual release volumes $V_{\text{meas}}$ ($\text{m
 With the prescribed release acting alone and no lag, actual release is bounded by available water.
 
 $$
-V_{\text{out}} = \min\!\bigl(V_{\text{avail}},\,\max(0,V_{\text{meas}})\bigr) \qquad \text{8:1.1.11}
+V_{\text{out}} = \min\!\bigl(V_{\text{avail}},\,\max(0,V_{\text{meas}})\bigr) \qquad \text{8:1.1.10}
 $$
 
 where:

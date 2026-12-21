@@ -5,7 +5,7 @@ A broad-crested weir computes outflow from water depth above the weir crest. Onl
 Water depth is estimated from current storage and a fixed surface area.
 
 $$
-h_{\text{above}} = \max\!\left(0, \frac{V}{10000 SA} - h_{\text{crest}}\right) \qquad \text{8:1.1.16}
+h_{\text{above}} = \max\!\left(0, \frac{V}{10000 SA} - h_{\text{crest}}\right) \qquad \text{8:1.1.19}
 $$
 
 where:
@@ -19,7 +19,7 @@ where:
 Instantaneous weir discharge scales with head raised to an empirical exponent.
 
 $$
-q_{\text{weir}} = 0.45\,SA\, C_d W h_{\text{above}}^k \qquad \text{8:1.1.17}
+q_{\text{weir}} = 0.45\,SA\, C_d W h_{\text{above}}^k \qquad \text{8:1.1.20}
 $$
 
 where:
@@ -34,7 +34,7 @@ where:
 The daily calculation sums up to 24 hourly releases, updating water depth after each hourly deduction.
 
 $$
-V_{\text{hour}} = \min(3600 q_{\text{weir}},\, 10000 SA h_{\text{above}}) \qquad \text{8:1.1.18}
+V_{\text{hour}} = \min(3600 q_{\text{weir}},\, 10000 SA h_{\text{above}}) \qquad \text{8:1.1.21}
 $$
 
 where:
@@ -49,8 +49,8 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.16 Head above crest ($h_{\text{above}}$) | Direct in `res_hydro` (`case ("weir")`), but reads crest height from `wet_ob(jres)%weir_hgt` rather than `res_ob(ires)%weir_hgt`. |
-| 8:1.1.17–8:1.1.18 Weir discharge & hourly step ($q_{\text{weir}}$, $V_{\text{hour}}$) | Direct 24-hour loop on daily steps; subdaily `nstep > 1` overwrites `ht2%flo` with a single-step estimate and omits the `vol_above` cap. |
+| 8:1.1.19 Head above crest ($h_{\text{above}}$) | Direct in `res_hydro` (`case ("weir")`), but reads crest height from `wet_ob(jres)%weir_hgt` rather than `res_ob(ires)%weir_hgt`. |
+| 8:1.1.20–8:1.1.21 Weir discharge & hourly step ($q_{\text{weir}}$, $V_{\text{hour}}$) | Direct 24-hour loop on daily steps; subdaily `nstep > 1` overwrites `ht2%flo` with a single-step estimate and omits the `vol_above` cap. |
 
 [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_res_read.f90#L80-L88) resolves the named `weir.res` record, and [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L30-L35) sets `res_ob(ires)%weir_hgt`. However, [`res_hydro.f90#L192-L194`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L192-L194) computes head above crest using `wet_ob(jres)%weir_hgt`:
 

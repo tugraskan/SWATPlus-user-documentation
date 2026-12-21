@@ -5,7 +5,7 @@ Natural lake outflow increases nonlinearly with active storage above an inactive
 $$
 V_{\text{lake}} = \kappa \Delta t\,(V - V_0)
 \left(\frac{V - V_0}{V_{\text{pr}} - V_0}\right)^{1.5}
-\qquad (V \ge V_0,\ V_{\text{pr}} > V_0) \qquad \text{8:1.1.23}
+\qquad (V \ge V_0,\ V_{\text{pr}} > V_0) \qquad \text{8:1.1.22}
 $$
 
 where:

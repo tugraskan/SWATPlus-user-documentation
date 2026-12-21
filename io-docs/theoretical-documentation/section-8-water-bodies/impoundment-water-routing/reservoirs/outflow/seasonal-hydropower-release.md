@@ -3,7 +3,7 @@
 In a HYPE-style operating rule, turbine releases vary over an annual cycle. A periodic factor represents seasonal power demand, and a storage factor reduces production release as the reservoir approaches the turbine intake. A conceptual seasonal factor following Gharari et al. (2024, Appendix B) is:
 
 $$
-F_{\text{season}} = \max\!\left(0,\, 1 + A\sin\!\left(\frac{2\pi d + B}{365}\right)\right) \qquad \text{8:1.1.32}
+F_{\text{season}} = \max\!\left(0,\, 1 + A\sin\!\left(\frac{2\pi d + B}{365}\right)\right) \qquad \text{8:1.1.31}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 Production limits are represented with two storage thresholds set at 20% and 50% of principal capacity.
 
 $$
-F_{\text{storage}} = \min\!\left(1, \max\!\left(0, \frac{V - 0.20 V_{\text{pr}}}{0.50 V_{\text{pr}} - 0.20 V_{\text{pr}}}\right)\right) \qquad \text{8:1.1.33}
+F_{\text{storage}} = \min\!\left(1, \max\!\left(0, \frac{V - 0.20 V_{\text{pr}}}{0.50 V_{\text{pr}} - 0.20 V_{\text{pr}}}\right)\right) \qquad \text{8:1.1.32}
 $$
 
 where:
@@ -27,7 +27,7 @@ where:
 - $V_{\text{pr}}$ is principal spillway storage ($\text{m}^3$).
 
 $$
-V_{\text{power}} = F_{\text{storage}} F_{\text{season}} \bar I\,\Delta t \qquad \text{8:1.1.34}
+V_{\text{power}} = F_{\text{storage}} F_{\text{season}} \bar I\,\Delta t \qquad \text{8:1.1.33}
 $$
 
 where:
@@ -42,8 +42,8 @@ where:
 
 | Process / Equation | Relationship to current SWAT+ code |
 | --- | --- |
-| 8:1.1.32 Seasonal factor ($F_{\text{season}}$) | Transformed in `res_hydro` (`case ("hydrop")`): omits the `sin()` call, growing linearly with day of year before flooring at zero. |
-| 8:1.1.33–8:1.1.34 Storage factor & turbine release ($F_{\text{storage}}$, $V_{\text{power}}$) | Direct in `res_hydro` (`case ("hydrop")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)). |
+| 8:1.1.31 Seasonal factor ($F_{\text{season}}$) | Transformed in `res_hydro` (`case ("hydrop")`): omits the `sin()` call, growing linearly with day of year before flooring at zero. |
+| 8:1.1.32–8:1.1.33 Storage factor & turbine release ($F_{\text{storage}}$, $V_{\text{power}}$) | Direct in `res_hydro` (`case ("hydrop")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)). |
 
 The active SWAT+ seasonal factor omits the sine function:
 

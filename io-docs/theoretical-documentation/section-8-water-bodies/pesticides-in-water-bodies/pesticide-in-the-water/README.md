@@ -1,33 +1,18 @@
-# Pesticide In The Water
+# Pesticide in the Water
 
-Pesticide in a well-mixed water body is increased through addition of mass in inflow, resuspension and diffusion from the sediment layer. The amount of pesticide in a well-mixed water body is reduced through removal in outflow, degradation, volatilization, settling and diffusion into the underlying sediment.
+Pesticide in a well-mixed water body is increased through addition of mass in inflow, resuspension, diffusion from the sediment layer, and daughter-metabolite formation from parent pesticide degradation in the water column. The amount of pesticide in a well-mixed water body is reduced through removal in outflow, degradation, volatilization, settling, and diffusion into the underlying sediment.
 
-### Source Code Implementation
+- [Solid-Liquid Partitioning](solid-liquid-partitioning.md) describes how total water-column pesticide is partitioned between dissolved and particulate (sediment-sorbed) phases.
+- [Degradation](degradation.md) describes first-order pesticide decay and daughter-metabolite formation in the water column.
+- [Volatilization](volatilization.md) describes loss of dissolved pesticide from the water column to the atmosphere.
+- [Settling](settling.md) describes transport of particulate-bound pesticide from the water column to the benthic sediment layer.
+- [Outflow](outflow.md) describes export of dissolved and sorbed pesticide from the reservoir with released water.
 
-**Classification: Implemented with modifications (`res_pest` executes water-column partitioning, decay, daughter generation, volatilization, settling, resuspension, diffusion, and outflow sequentially over `tpest1` when `res(jres)%flo > 1.` m^3).**
+### Changes from SWAT 2009
 
-[res_pest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) declares the water-column state variables (`tpest1`, `fd1`, `fp1`, `depth`, `solpesto`, `sorpesto`, and `sedmass_watervol`) alongside benthic sediment variables (`tpest2`, `fd2`, `fp2`):
-
-[res_pest.f90#L16-L25](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L16-L25)
-
-```fortran
-      real :: tpest1 = 0.           !mg pst        |amount of pesticide in water
-      real :: tpest2 = 0.           !mg pst        |amount of pesticide in benthic sediment
-      real :: kd = 0.               !(mg/kg)/(mg/L) |koc * carbon
-      real :: fd1 = 0.              !              |frac of soluble pesticide in water column
-      real :: fd2 = 0.              !              |frac of sorbed pesticide in water column
-      real :: fp1 = 0.              !              |frac of soluble pesticide in benthic column
-      real :: fp2 = 0.              !              |frac of sorbed pesticide in benthic column
-      real :: depth = 0.            !              |average depth of reservoir
-      real :: solpesto = 0.         !mg pst        |soluble pesticide transported out of reservoir
-      real :: sorpesto = 0.         !mg pst        |sorbed pesticide transported out of reservoir
-```
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Water-column pool `tpest1` | Inflow + stored `res_water` | Updated sequentially across each flux in `res_pest` |
-| Mean reservoir depth | `depth` (`m`) | `res(jres)%flo / (res_wat_d(jres)%area_ha * 10000.)` |
+SWAT+ retains the Chapra (1997) water-column processes from SWAT 2009 §8:4.1 for all active basin pesticides when stored reservoir volume exceeds 1 cubic meter, adds daughter-metabolite formation during water-column degradation, and updates the water-column pesticide pool sequentially after each process rather than evaluating all daily fluxes from a single start-of-day mass. Process-specific differences—including partitioning calculations and outflow sequencing—are detailed on the individual process pages.
 
 ### Related literature
 
-- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=580)
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

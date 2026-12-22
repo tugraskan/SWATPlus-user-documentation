@@ -1,10 +1,16 @@
 # Heavy Metal Routing
 
-Heavy metals are trace pollutants whose dissolved and particulate forms can span multiple valence states. Because solubility and redox speciation depend on complex aquatic chemistry, simplified watershed-scale formulations treat heavy metals as conservative mass-balance tracers transported with water without simulating in-stream kinetic transformations.
+Heavy metals are trace pollutants that occur in dissolved and particulate forms, often in several valence states. Their solubility depends on the acidity, the oxygen status, and the other substances in the water. A full description of this chemistry needs more information than a watershed model usually has.
+
+SWAT 2009 therefore treated metals as conservative substances. The mass that entered a reach moved downstream with the water, and no reactions were simulated. SWAT+ keeps metals in its list of constituents, but does not route them through main channels.
 
 ### Source Code Implementation
 
-**Classification: Not implemented in routed main channels — constituent array allocated and passed through only on zero-length channels and delivery ratios.**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Metal routing in main channels | Not an equation | **Not implemented**. The channel controller does not pass metal loads downstream. [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L359-L368) |
+| Pass-through in very short channels | Not an equation | **Direct**. Channels of 0.001 km or shorter forward the incoming metal load. [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L405-L407) |
+| Metal names | Not an equation | **SWAT+ addition**. The names are read, but no metal database is linked. [constit_db_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/constit_db_read.f90#L48-L52) |
 
 [`constit_db_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/constit_db_read.f90#L48-L52) reads the simulated metal count and names from `constituents.cs`, while the database-lookup loop immediately below remains commented out ([`constit_db_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/constit_db_read.f90#L88-L95)):
 
@@ -43,17 +49,16 @@ Elsewhere in the network, [`command.f90`](https://github.com/swat-model/swatplus
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Simulated metal list | `cs_db%num_metals`, `cs_db%metals` | [constituents.cs](../../introduction-1/constituents/constituents.cs.md) |
-| Export-coefficient metal load | `exco_hmet(iexco_hmet)%hmet` | [exco_hmet.exc](../../introduction-1/point-sources-and-inlets/exco_hmet.exc/hmet_ihmet.md) |
-| Delivery-ratio metal multiplier | `dr_hmet(idr_hmet)%hmet` | [dr_hmet.del](../../introduction-1/routing-units/dr_hmet.del/hmet_ihmet.md) |
-| Channel metal storage pools | `ch_water(ich)%hmet`, `ch_benthic(ich)%hmet` | Allocated `0.` in `sd_channel_read`; initial lookup commented out |
-| Channel outflow metal load | `obcs(icmd)%hd(1)%hmet` | Forwarded verbatim only when `chl <= 1.e-3` km; omitted in `sd_channel_control3` |
-| Legacy metal output fields | `met1`, `met2`, `met3` | Unused fields in `channel_module` (`0.`) |
+| Simulated metals | `cs_db%num_metals`, `cs_db%metals` | [constituents.cs](../../introduction-1/constituents/constituents.cs.md) |
+| Export coefficient loads | `exco_hmet(iexco_hmet)%hmet` | [exco\_hmet.exc](../../introduction-1/point-sources-and-inlets/exco_hmet.exc/hmet_ihmet.md) |
+| Delivery ratios | `dr_hmet(idr_hmet)%hmet` | [dr\_hmet.del](../../introduction-1/routing-units/dr_hmet.del/hmet_ihmet.md) |
+| Channel storage | `ch_water(ich)%hmet`, `ch_benthic(ich)%hmet` | Allocated with zero values |
+| Channel outflow | `obcs(icmd)%hd(1)%hmet` | Set only for very short channels |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 described conservative heavy-metal routing across main channels with point-source metal inputs ([Neitsch et al., 2011, TR-406, Chapter 7:6](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=517)). In the pinned SWAT+ source, `%hmet` arrays are allocated on constituent hydrographs, export coefficients, and delivery ratios, but routed `chandeg` channels and `recall` objects do not transport heavy-metal loads.
+SWAT 2009 routed conservative metals from point sources through the channel network. SWAT+ sums and scales metal loads between spatial objects, but its main channels and point sources do not transport them.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, Chapter 7:6. [References](../references.md)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, chapter 7:6. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

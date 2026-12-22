@@ -2,38 +2,14 @@
 
 The phosphorus cycle is similar to the nitrogen cycle. The death of algae transforms algal phosphorus into organic phosphorus. Organic phosphorus is mineralized to soluble phosphorus which is available for uptake by algae. Organic phosphorus may also be removed from the stream by settling. This section summarizes the equations used to simulate the phosphorus cycle in the stream.
 
-### Source Code Implementation
+- [Organic Phosphorus](organic-phosphorus.md) covers mineralization and settling.
+- [Inorganic/Soluble Phosphorus](inorganic-soluble-phosphorus.md) covers benthic release and algal uptake.
 
-**Classification: Implemented with modifications (temperature factors `thrs2`, `thrs5`, `thbc4` match QUAL2E, `wq_semianalyt` bypasses organic P `sedp`, and soluble P `solp` is updated via an explicit-Euler step before any `qual2e == 1` override).**
+### Changes from SWAT 2009
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) defines the temperature adjustment factors for benthic soluble P release, organic P settling, and organic P mineralization:
-
-[ch_watqual4.f90#L38](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L38)
-
-```fortran
-      real :: thrs2 = 1.074
-```
-
-[ch_watqual4.f90#L41](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L41)
-
-```fortran
-      real :: thrs5 = 1.024
-```
-
-[ch_watqual4.f90#L45](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L45)
-
-```fortran
-      real :: thbc4 = 1.047
-```
-
-Unlike the nitrogen and organic phosphorus species (which return unchanged whenever `tday <= rt_delt`), soluble inorganic phosphorus `ht3%solp` uses an explicit-Euler formula weighted by `tday`. If `bsn_cc%qual2e == 1`, `sd_channel_control3` overwrites both `ht2%sedp` and `ht2%solp` from `ht1`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Benthic soluble P $\theta$ | `thrs2 = 1.074` | Hardcoded in `ch_watqual4` |
-| Organic P settling $\theta$ | `thrs5 = 1.024` | Hardcoded in `ch_watqual4` |
-| Organic P mineralization $\theta$ | `thbc4 = 1.047` | Hardcoded in `ch_watqual4` |
+SWAT+ keeps the QUAL2E balance for soluble phosphorus and applies it over the travel time of the reach. Its solver leaves organic phosphorus unchanged. A basin option can replace both results with a simplified exchange.
 
 ### Related literature
 
-- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:3.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- Brown, L.C. and T.O. Barnwell, Jr. 1987. The enhanced water quality models QUAL2E and QUAL2E-UNCAS documentation and user manual. EPA document EPA/600/3-87/007. USEPA, Athens, GA.

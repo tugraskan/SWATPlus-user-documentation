@@ -2,57 +2,120 @@
 
 A fertilizer or manure application adds nitrogen and phosphorus to a hydrologic response unit (HRU). Product composition determines the nutrient mass delivered. For soil applications, the placement fraction assigns part of the application to the surface layer in contact with runoff and the rest to the next model layer.
 
-$$F_{\ell} = \begin{cases}sF & \ell=1 \\ (1-s)F & \ell=2\end{cases}$$
+$$
+F_{\ell} = \begin{cases}s\,F & \ell=1 \\ (1-s)F & \ell=2\end{cases} \qquad \text{6:1.7.1}
+$$
 
-where $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha), $\ell$ is the layer index (1 for the surface, normally the top 10 mm, and 2 for the layer below), $s$ is the surface placement fraction (dimensionless), and $F$ is the total application (kg product/ha).
+where:
+
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $s$ is the surface placement fraction (dimensionless).
+- $F$ is the total application (kg product/ha).
+- $\ell$ is the layer index (1 for the surface, normally the top 10 mm, and 2 for the layer below).
 
 Mineral nitrogen enters as nitrate and ammonium. Mineral phosphorus enters the labile pool.
 
-$$N_{\text{nitrate}} = F_{\ell} f_{\text{min N}}(1-a) \qquad \text{6:1.7.1}$$
+$$
+N_{\text{nitrate}} = F_{\ell} f_{\text{min N}}(1-a) \qquad \text{6:1.7.2}
+$$
 
-where $N_{\text{nitrate}}$ is the nitrate addition (kg N/ha), $F_{\ell}$ is the layer application (kg product/ha), $f_{\text{min N}}$ is the mineral nitrogen mass fraction of the product, and $a$ is the ammonium fraction of mineral nitrogen. Both fractions are dimensionless.
+where:
 
-$$N_{\text{ammonium}} = F_{\ell} f_{\text{min N}}a \qquad \text{6:1.7.2}$$
+- $N_{\text{nitrate}}$ is the nitrate addition (kg N/ha).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $f_{\text{min N}}$ is the mineral nitrogen mass fraction of the product (dimensionless).
+- $a$ is the ammonium fraction of mineral nitrogen (dimensionless).
 
-where $N_{\text{ammonium}}$ is the ammonium addition (kg N/ha), $F_{\ell}$ is the layer application (kg product/ha), $f_{\text{min N}}$ is the mineral nitrogen mass fraction of the product, and $a$ is the ammonium fraction of mineral nitrogen. Both fractions are dimensionless.
+The rest of the mineral nitrogen is ammonium:
 
-$$P_{\text{labile}} = F_{\ell} f_{\text{min P}} \qquad \text{6:1.7.5}$$
+$$
+N_{\text{ammonium}} = F_{\ell} f_{\text{min N}}a \qquad \text{6:1.7.3}
+$$
 
-where $P_{\text{labile}}$ is the labile phosphorus addition (kg P/ha), $F_{\ell}$ is the layer application (kg product/ha), and $f_{\text{min P}}$ is the mineral phosphorus mass fraction of the product (dimensionless).
+where:
 
-For the static carbon formulation, the nominal fresh organic share replaces the historical half of the organic input in equations 6:1.7.3 and 6:1.7.6.
+- $N_{\text{ammonium}}$ is the ammonium addition (kg N/ha).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $f_{\text{min N}}$ is the mineral nitrogen mass fraction of the product (dimensionless).
+- $a$ is the ammonium fraction of mineral nitrogen (dimensionless).
 
-$$X_{\text{fresh}} = r F_{\ell} f_{\text{org},X}$$
+All mineral phosphorus is labile:
 
-where $X_{\text{fresh}}$ is the fresh organic addition (kg N/ha or kg P/ha), $r$ is the fresh organic fraction (dimensionless), $F_{\ell}$ is the layer application (kg product/ha), and $f_{\text{org},X}$ is the product's organic mass fraction of nutrient $X$ (dimensionless), with $X$ denoting N or P.
+$$
+P_{\text{labile}} = F_{\ell} f_{\text{min P}} \qquad \text{6:1.7.4}
+$$
 
-The complementary nominal humus allocation corresponds to equations 6:1.7.4 and 6:1.7.7. The receiving pools depend on the carbon model and on whether the operation uses the fertilizer or manure composition database.
+where:
 
-$$X_{\text{humus}} = (1-r) F_{\ell} f_{\text{org},X}$$
+- $P_{\text{labile}}$ is the labile phosphorus addition (kg P/ha).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $f_{\text{min P}}$ is the mineral phosphorus mass fraction of the product (dimensionless).
 
-where $X_{\text{humus}}$ is the nominal humus addition (kg N/ha or kg P/ha), $r$ is the fresh organic fraction (dimensionless), $F_{\ell}$ is the layer application (kg product/ha), and $f_{\text{org},X}$ is the product's organic mass fraction of nutrient $X$ (dimensionless), with $X$ denoting N or P.
+For the static carbon formulation, a set fraction of the organic input goes to the fresh organic pool:
+
+$$
+X_{\text{fresh}} = r F_{\ell} f_{\text{org},X} \qquad \text{6:1.7.5}
+$$
+
+where:
+
+- $X_{\text{fresh}}$ is the fresh organic addition (kg N/ha or kg P/ha).
+- $r$ is the fresh organic fraction (dimensionless).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $f_{\text{org},X}$ is the product's organic mass fraction of nutrient $X$ (dimensionless), with $X$ denoting N or P.
+
+The rest goes to humus. The receiving pools depend on the carbon model and on whether the product is a fertilizer or a manure.
+
+$$
+X_{\text{humus}} = (1-r) F_{\ell} f_{\text{org},X} \qquad \text{6:1.7.6}
+$$
+
+where:
+
+- $X_{\text{humus}}$ is the nominal humus addition (kg N/ha or kg P/ha).
+- $r$ is the fresh organic fraction (dimensionless).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $f_{\text{org},X}$ is the product's organic mass fraction of nutrient $X$ (dimensionless), with $X$ denoting N or P.
 
 A manure application also adds the water associated with its dry matter.
 
-$$W_{\ell} = k F_{\ell}\frac{w}{1-w}$$
+$$
+W_{\ell} = k F_{\ell}\frac{w}{1-w} \qquad \text{6:1.7.7}
+$$
 
-where $W_{\ell}$ is water depth added to layer $\ell$ (mm), $F_{\ell}$ is the dry-manure application to that layer (kg/ha), $w$ is the water mass fraction of wet manure (dimensionless, less than one), and $k$ is the water-depth conversion factor ($10^{-4}$ mm per kg/ha).
+where:
+
+- $W_{\ell}$ is water depth added to layer $\ell$ (mm).
+- $k$ is the water-depth conversion factor ($10^{-4}$ mm per kg/ha).
+- $F_{\ell}$ is the amount applied to layer $\ell$ (kg product/ha).
+- $w$ is the water mass fraction of wet manure (dimensionless, less than one).
 
 ### Source Code Implementation
+
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 6:1.7.1 Layer placement | $F_1 = s\,F$, $F_2 = (1-s)\,F$ | **Direct**. [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L73-L78) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L71-L82) use the surface fraction and its complement. |
+| 6:1.7.2 Nitrate addition | $N_{\text{nitrate}} = F_{\ell} f_{\text{min N}}(1-a)$ | **Direct**. Mineral additions use layer-specific application mass in [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L80-L86), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L84-L85) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L167-L171). |
+| 6:1.7.3 Ammonium addition | $N_{\text{ammonium}} = F_{\ell} f_{\text{min N}}a$ | **Direct**. Applied with nitrate in `pl_fert` and `pl_manure`. |
+| 6:1.7.4 Labile phosphorus addition | $P_{\text{labile}} = F_{\ell} f_{\text{min P}}$ | **Direct**. Applied in `pl_fert` and `pl_manure`. |
+| 6:1.7.5 Fresh organic addition | $X_{\text{fresh}} = r F_{\ell} f_{\text{org},X}$ | **Modified**. The historical 50:50 organic split is replaced by a configurable fraction and carbon-model-specific pools, with the assignment caveats above. [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L88-L131), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L87-L142) |
+| 6:1.7.6 Humus addition | $X_{\text{humus}} = (1-r) F_{\ell} f_{\text{org},X}$ | **Modified**. Same routines; the receiving humus pool differs by carbon option. |
+| 6:1.7.7 Water added with manure | $W_{\ell} = k F_{\ell}\frac{w}{1-w}$ | **Direct**. Converts dry rate to associated water and applies the layer share. [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L67-L82) |
+| SWAT-C litter fraction bounds | Not an equation | **Code-only safeguard**. Both routines bound their calculated metabolic fraction. [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L59-L70), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L119-L128) |
+| Manure salts and selenium/boron | Not an equation | **Modified**. Optional constituent loading uses the chemical placement method with the layer-index caveat above. [salt_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/salt_fert.f90#L28-L53), [cs_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cs_fert.f90#L27-L47) |
+| SWAT 2009 equations 6:1.7.8–6:1.7.14 | Not an equation | **Not implemented**. The historical bacterial cover and loading equations are absent from these fertilizer and manure operations. |
+| Standing-water and allocation paths | Not an equation | **Modified**. Wet routing depends on the caller, while manure allocation dispatches the soil fertilizer routine. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L375-L393), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L370-L385), [mallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L50-L64) |
+| Standalone continuous fertilizer | Not an equation | **Not implemented**. No corresponding schedule or decision-table operation at this revision. |
 
 [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L72) dispatches scheduled operations by calendar date or heat units. [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L107-L141) resolves the product and application method, and [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L375-L409) dispatches scheduled `fert` and `manu` operations. The corresponding decision-table actions are `fertilize` and `manure` in [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L385) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L399-L411). The surface fraction comes from the chemical application method. In the standard soil initialization, the first layer is 10 mm deep. When the first input horizon exceeds 19.5 mm, the second model layer extends to the original first horizon's bottom. The application code always uses modeled layers 1 and 2, including with custom layer depths. [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L69-L81), [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L95-L99).
 
 #### Inputs used in application
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Scheduled product, method, and rate | `op_data1`, `op_data2`, `op_data3` | Input ([op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
-| Decision-table product, method, and rate | `option`, `fp`, `const` | Input ([option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md)) |
-| Layer 1 placement fraction $s$ | `chemapp_db%surf_frac` | Input ([surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
-| Fertilizer nutrient fractions | `fertdb` (`fminn`, `fminp`, `fnh3n`, `forgn`, `forgp`) | Input ([fertilizer.frt](../../../introduction-1/databases/fertilizer.frt/README.md)) via [fert_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fert_parm_read.f90#L46-L49) |
-| Manure catalog and composition | `manure_db`, `manure_om` fractions and water | Input ([manure_db.frt](../../../introduction-1/databases/manure_db.frt/README.md), [manure_om.frt](../../../introduction-1/databases/manure_om.frt/README.md)) via [manure_db_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_db_read.f90#L46-L57), [manure_orgmin_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_orgmin_read.f90#L46-L50) |
-| Fresh organic partition coefficient $r$ | `rtof` | Input ([rtof](../../../introduction-1/carbon/carbon.bsn/rtof.md)) via [carbon_bsn_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/carbon_bsn_read.f90#L74) |
-| Salt and generic constituent fractions | `salt_fertilizer`, `fertilizer.frt_cs` ions and trace constituents | Input ([salt_fertilizer.frt](../../../introduction-1/databases/salt_fertilizer.frt/README.md), [fertilizer.frt_cs](../../../introduction-1/databases/fertilizer.frt_cs/README.md)) |
+- Scheduled product, method, and rate: `op_data1`, `op_data2`, `op_data3`. Input: [op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)
+- Decision-table product, method, and rate: `option`, `fp`, `const`. Input: [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md)
+- Fertilizer nutrient fractions: `fertdb` (`fminn`, `fminp`, `fnh3n`, `forgn`, `forgp`). Input: [fertilizer.frt](../../../introduction-1/databases/fertilizer.frt/README.md) via [fert_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fert_parm_read.f90#L46-L49)
+- Manure catalog and composition: `manure_db`, `manure_om` fractions and water. Input: [manure_db.frt](../../../introduction-1/databases/manure_db.frt/README.md), [manure_om.frt](../../../introduction-1/databases/manure_om.frt/README.md) via [manure_db_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_db_read.f90#L46-L57), [manure_orgmin_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/manure_orgmin_read.f90#L46-L50)
+- Salt and generic constituent fractions: `salt_fertilizer`, `fertilizer.frt_cs` ions and trace constituents. Input: [salt_fertilizer.frt](../../../introduction-1/databases/salt_fertilizer.frt/README.md), [fertilizer.frt_cs](../../../introduction-1/databases/fertilizer.frt_cs/README.md)
 
 #### Soil, standing water and manure allocation
 
@@ -78,19 +141,17 @@ Scheduled fertilizer routes to the standing-water branch whenever standing water
 
 The [manure allocation](../../../introduction-1/landuse-and-management/manure_allo.mnu/README.md) controller calls the soil fertilizer routine with the source's fertilizer database row. Its production update and storage test can access source index zero before the request sets the source and amount. This is a suspected bug in the allocation path. [mallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L25-L35), [mallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L50-L64).
 
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
+| Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Layer placement | Direct | [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L73-L78) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L71-L82) use the surface fraction and its complement. |
-| 6:1.7.1, 6:1.7.2, 6:1.7.5 | Direct | Mineral additions use layer-specific application mass in [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L80-L86), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L84-L85) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L167-L171). |
-| 6:1.7.3–6:1.7.4, 6:1.7.6–6:1.7.7 | Modified | The historical 50:50 organic split is replaced by a configurable fraction and carbon-model-specific pools, with the assignment caveats above. [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L88-L131), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L87-L142) |
-| Manure water addition | Direct | Converts dry rate to associated water and applies the layer share. [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L67-L82) |
-| SWAT-C litter fraction bounds | Code-only safeguard | Both routines bound their calculated metabolic fraction. [pl_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L59-L70), [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L119-L128) |
-| Manure salts and selenium/boron | Modified | Optional constituent loading uses the chemical placement method with the layer-index caveat above. [salt_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/salt_fert.f90#L28-L53), [cs_fert.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cs_fert.f90#L27-L47) |
-| 6:1.7.8–6:1.7.14 | Not implemented | The historical bacterial cover and loading equations are absent from these fertilizer and manure operations. |
-| Standing-water and allocation paths | Modified | Wet routing depends on the caller, while manure allocation dispatches the soil fertilizer routine. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L375-L393), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L370-L385), [mallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L50-L64) |
-| Standalone continuous fertilizer | Not implemented | No corresponding schedule or decision-table operation at this revision. |
+| Layer 1 placement fraction $s$ | `chemapp_db%surf_frac` | Input ([surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
+| Fresh organic partition coefficient $r$ | `rtof` | Input ([rtof](../../../introduction-1/carbon/carbon.bsn/rtof.md)) via [carbon_bsn_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/carbon_bsn_read.f90#L74) |
+| $F$, $F_{\ell}$ (kg/ha) | `frt_kg`, `fr_ly * frt_kg` | `fr_ly` is `surf_frac` for layer 1 and its complement for layer 2 |
+| $f_{\text{min N}}$, $f_{\text{min P}}$, $a$ | `fertdb(ifrt)%fminn`, `%fminp`, `%fnh3n` | [fertilizer.frt](../../../introduction-1/databases/fertilizer.frt/README.md) |
+| $f_{\text{org},X}$ | `fertdb(ifrt)%forgn`, `%forgp` | [fertilizer.frt](../../../introduction-1/databases/fertilizer.frt/README.md) |
+| $N_{\text{nitrate}}$, $N_{\text{ammonium}}$ (kg N/ha) | Added to `soil1(j)%mn(l)%no3`, `%nh4` | Layers 1 and 2 |
+| $P_{\text{labile}}$ (kg P/ha) | Added to `soil1(j)%mp(l)%lab` | Layers 1 and 2 |
+| $X_{\text{fresh}}$, $X_{\text{humus}}$ (kg/ha) | Residue and humus pool updates | See the pool description above |
+| $W_{\ell}$ (mm), $w$, $k$ | `fr_ly * liq_manure_mm`, `manure_om(ifrt)%frac_water`, `.0001` | [manure\_om.frt](../../../introduction-1/databases/manure_om.frt/README.md) |
 
 ### Changes from SWAT 2009
 
@@ -98,5 +159,4 @@ The mineral equations carry over to each receiving layer. The fixed organic spli
 
 ### Related literature
 
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, sections 6:1.7 and 6:1.9, pp. 362–365 and 368–369. The original report documents the numbered nutrient and bacteria equations and the continuous operation. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=389)
-- Implementation safeguard: The SWAT-C metabolic-fraction bounds follow the two application routines cited above.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.7 and §6:1.9, Eqs. 6:1.7.1–6:1.7.14 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

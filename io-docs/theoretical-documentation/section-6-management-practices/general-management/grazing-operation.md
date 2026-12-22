@@ -5,38 +5,62 @@ Grazing removes live above-ground plant biomass and returns manure to the soil s
 For an eligible event with positive standing biomass, the requested dry-matter intake determines the fraction removed from each plant's above-ground pools.
 
 $$
-f_{\text{eat}} = \min\!\left(1,\frac{I}{B}\right)
+f_{\text{eat}} = \min\!\left(1,\frac{I}{B}\right) \qquad \text{6:1.3.1}
 $$
 
-where $f_{\text{eat}}$ is the dimensionless intake fraction, $I$ is requested dry-matter intake for the event (kg/ha), and $B$ is above-ground biomass of the plant community before the event (kg/ha).
+where:
+
+- $f_{\text{eat}}$ is the dimensionless intake fraction.
+- $I$ is requested dry-matter intake for the event (kg/ha).
+- $B$ is above-ground biomass of the plant community before the event (kg/ha).
+
+Every plant loses the same fraction of its above-ground mass:
 
 $$
-X_{\text{after},i} = (1-f_{\text{eat}}) X_{\text{before},i}
+X_{\text{after},i} = (1-f_{\text{eat}}) X_{\text{before},i} \qquad \text{6:1.3.2}
 $$
 
-where $X_{\text{before},i}$ and $X_{\text{after},i}$ are the mass per hectare of an above-ground constituent of plant $i$ before and after intake (kg dry matter, C, N or P per hectare), and $f_{\text{eat}}$ is the dimensionless intake fraction.
+where:
+
+- $X_{\text{before},i}$ and $X_{\text{after},i}$ are the mass per hectare of an above-ground constituent of plant $i$ before and after intake (kg dry matter, C, N or P per hectare).
+- $f_{\text{eat}}$ is the dimensionless intake fraction.
 
 Manure supplies nutrients independently of the amount of plant material consumed. For each nutrient, the gross amount applied per event is the dry manure rate multiplied by the sum of its mineral and organic nutrient mass fractions.
 
 $$
-L_q = M(f_{\text{min},q}+f_{\text{org},q})
+L_q = M(f_{\text{min},q}+f_{\text{org},q}) \qquad \text{6:1.3.3}
 $$
 
-where $L_q$ is the gross input of nutrient $q$ (kg N or P per hectare), $M$ is dry manure applied (kg/ha), and $f_{\text{min},q}$ and $f_{\text{org},q}$ are its dimensionless mineral and organic mass fractions for that nutrient.
+where:
+
+- $L_q$ is the gross input of nutrient $q$ (kg N or P per hectare).
+- $M$ is dry manure applied (kg/ha).
+- $f_{\text{min},q}$ and $f_{\text{org},q}$ are its dimensionless mineral and organic mass fractions for that nutrient.
 
 ### Source Code Implementation
 
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 6:1.3.1 Fraction eaten | $f_{\text{eat}} = \min\!\left(1,\frac{I}{B}\right)$ | **Direct**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L40-L56) applies the capped fraction to each plant reached. |
+| 6:1.3.2 Above-ground mass after grazing | $X_{\text{after},i} = (1-f_{\text{eat}}) X_{\text{before},i}$ | **Direct**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L50-L56) applies the fraction to seed, leaf, and stem. |
+| 6:1.3.3 Manure nutrient load | $L_q = M(f_{\text{min},q}+f_{\text{org},q})$ | **Direct**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L89-L96) multiplies the selected composition's fractions by dry mass. |
+| Biomass eligibility | Not an equation | **Direct**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L35-L38) returns below the threshold and allows equality. |
+| Trampling transfers biomass to residue | Not an equation | **Not implemented**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L58-L68) sets the fraction to zero and makes no residue deposit. |
+| Leaf area and heat-unit setback | Not an equation | **Modified**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L70-L80) uses requested intake and biomass-dependent branches. |
+| Manure placement and composition | Not an equation | **Modified**. [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L67-L105) uses the first layer at unit surface fraction. The grazing lookup can bypass the composition crosswalk. |
+| Manure bacteria and salt | Not an equation | **Not implemented**. The grazing call in [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L89-L96) only invokes the organic/mineral manure routine. |
+| Near-zero plant cutoff | Not an equation | **Code-only safeguard**. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L40-L43) exits the plant loop, including later entries. |
+| Scheduled duration and single decision-table invocation | Not an equation | **Modified**. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L374-L385) advances by active day, while [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L776-L789) runs once per firing. |
+
 #### Inputs used by grazing
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Grazing operation record | `graze` lookup for schedule or decision table | Input ([name_graze](../../../introduction-1/management-practices/graze.ops/name_graze.md)) |
-| Requested intake and minimum biomass | `graze%eat`, `graze%bio_min` (kg/ha) | Input ([eat](../../../introduction-1/management-practices/graze.ops/eat.md), [bio_min](../../../introduction-1/management-practices/graze.ops/bio_min.md)) |
-| Trampling rate | `graze%tramp` (overwritten to `0.` at runtime) | Input ([tramp](../../../introduction-1/management-practices/graze.ops/tramp.md)) |
-| Manure rate and product link | `graze%manure`, `manure_db%name` | Input ([manure](../../../introduction-1/management-practices/graze.ops/manure.md), [fertnm](../../../introduction-1/databases/manure_db.frt/name.md)) |
-| Manure composition and carbon mode | `manure_om` fractions, `carbon` mode | Input ([manure_om.frt](../../../introduction-1/databases/manure_om.frt/README.md), [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md)) |
-| Scheduled grazing trigger and duration | `sched` start trigger, truncated integer `op_data3` days | Input ([management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
-| Decision-table grazing action | `act_typ` (`graze`), `option` (record name), `obj_num` | Input ([act_typ](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [obj_num](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md)) |
+- Grazing operation record: `graze` lookup for schedule or decision table. Input: [name_graze](../../../introduction-1/management-practices/graze.ops/name_graze.md)
+- Requested intake and minimum biomass: `graze%eat`, `graze%bio_min` (kg/ha). Input: [eat](../../../introduction-1/management-practices/graze.ops/eat.md), [bio_min](../../../introduction-1/management-practices/graze.ops/bio_min.md)
+- Trampling rate: `graze%tramp` (overwritten to `0.` at runtime). Input: [tramp](../../../introduction-1/management-practices/graze.ops/tramp.md)
+- Manure rate and product link: `graze%manure`, `manure_db%name`. Input: [manure](../../../introduction-1/management-practices/graze.ops/manure.md), [fertnm](../../../introduction-1/databases/manure_db.frt/name.md)
+- Manure composition and carbon mode: `manure_om` fractions, `carbon` mode. Input: [manure_om.frt](../../../introduction-1/databases/manure_om.frt/README.md), [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md)
+- Scheduled grazing trigger and duration: `sched` start trigger, truncated integer `op_data3` days. Input: [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)
+- Decision-table grazing action: `act_typ` (`graze`), `option` (record name), `obj_num`. Input: [act_typ](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [obj_num](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md)
 
 #### Scheduling, intake and manure
 
@@ -57,19 +81,15 @@ where $L_q$ is the gross input of nutrient $q$ (kg N or P per hectare), $M$ is d
 
 [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L89-L96) applies positive manure rates with a matched database row using a surface fraction of one. [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L67-L105) and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L109-L171) add water, mineral N and P and mode-dependent organic constituents to the first soil layer. Default soil initialization sets its depth to 10 mm in [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L69-L82). The grazing call chain contains no bacteria, pathogen or salt application. The separate manure decision action calls the additional salt and constituent routines in [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L406-L411). The gross loads are reported as grazing N and P, and [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L175-L182) also adds the same amounts to fertilizer totals. The duplicate reporting is tracked in the model-issues log.
 
-#### Equation-to-code status
-
-| Equation or behavior | Status | Pinned implementation |
+| Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Biomass eligibility | Direct | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L35-L38) returns below the threshold and allows equality. |
-| Intake fraction and remaining above-ground mass | Direct | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L40-L56) applies the capped fraction to each plant reached. |
-| Trampling transfers biomass to residue | Not implemented | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L58-L68) sets the fraction to zero and makes no residue deposit. |
-| Leaf area and heat-unit setback | Modified | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L70-L80) uses requested intake and biomass-dependent branches. |
-| Gross manure N and P | Direct | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L89-L96) multiplies the selected composition's fractions by dry mass. |
-| Manure placement and composition | Modified | [pl_manure.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L67-L105) uses the first layer at unit surface fraction. The grazing lookup can bypass the composition crosswalk. |
-| Manure bacteria and salt | Not implemented | The grazing call in [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L89-L96) only invokes the organic/mineral manure routine. |
-| Near-zero plant cutoff | Code-only safeguard | [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L40-L43) exits the plant loop, including later entries. |
-| Scheduled duration and single decision-table invocation | Modified | [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L374-L385) advances by active day, while [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L776-L789) runs once per firing. |
+| $f_{\text{eat}}$ | `eat_plant` | Local value in `pl_graze` |
+| $I$ (kg/ha) | `graze%eat` | [eat](../../../introduction-1/management-practices/graze.ops/eat.md) in `graze.ops` |
+| $B$ (kg/ha) | `pl_mass(j)%ab_gr_com%m` | Community above-ground mass |
+| $X_{\text{before},i}$, $X_{\text{after},i}$ (kg/ha) | `pl_mass(j)%seed(ipl)`, `%leaf(ipl)`, `%stem(ipl)` | Updated in place |
+| $L_q$ (kg/ha) | `grazn`, `grazp` | Output totals set in `pl_graze` |
+| $M$ (kg/ha) | `graze%manure` | [manure](../../../introduction-1/management-practices/graze.ops/manure.md) in `graze.ops` |
+| $f_{\text{min},q}$, $f_{\text{org},q}$ | `manure_om` mineral and organic fractions | [manure\_om.frt](../../../introduction-1/databases/manure_om.frt/README.md) |
 
 ### Changes from SWAT 2009
 
@@ -77,5 +97,4 @@ SWAT 2009 described scheduled grazing, conversion of trampled biomass to residue
 
 ### Related literature
 
-- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:1.3, pp. 358–359. The original report describes the grazing rules in prose and gives no numbered grazing equation. It is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=385)
-- Implementation safeguards: The near-zero plant cutoff, intake cap and values used by the leaf-area setback are documented from the pinned implementation. [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L40-L48) and [pl_graze.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_graze.f90#L70-L80)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

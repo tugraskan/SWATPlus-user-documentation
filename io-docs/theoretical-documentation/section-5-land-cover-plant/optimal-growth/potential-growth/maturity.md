@@ -6,33 +6,35 @@ In SWAT 2009 documentation, mature crops were described as ceasing all transpira
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (`pl_biomass_gro` `phuacc <= 1.` gate only halts biomass/nutrient uptake).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Maturity | $fr_{\text{PHU}} = 1.00$ | **Modified in `pl_biomass_gro`**: growth and nutrient uptake stop once `phuacc` exceeds `1.`; water uptake and organ partitioning continue |
 
-Inside [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L39), SWAT+ checks the physiological maturity gate `phuacc <= 1.` before calculating radiation-use efficiency, potential daily biomass, nitrogen and phosphorus uptake (`pl_nup`/`pl_pup`), and growth stresses:
+Inside [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L39-L48), SWAT+ checks the physiological maturity gate `phuacc <= 1.` before calculating radiation-use efficiency, potential daily biomass, nitrogen and phosphorus uptake (`pl_nup`/`pl_pup`), and growth stresses:
 
 ```fortran
         if (pcom(j)%plcur(ipl)%phuacc <= 1.) then
+
+          !! calculate optimal biomass
+          !! adjust radiation-use efficiency for CO2
+          if (bsn_prm%co2 > 350.) then
+            beadj = 100. * co2y(time%yrs) / (co2y(time%yrs) +        &
+                Exp(plcp(idp)%ruc1 - co2y(time%yrs) * plcp(idp)%ruc2))
+          else
+            beadj = pldb(idp)%bio_e
+          end if
 ```
 
 Because `pl_community` calls `pl_waterup` whenever `gro == "y"` and `pl_grow` calls `pl_root_gro`, `pl_leaf_gro`, `pl_leaf_senes`, `pl_seed_gro`, and `pl_partition` outside `pl_biomass_gro`, transpiration continues after `phuacc > 1.` whenever green leaf area index remains positive (`lai > 0`).
 
-Table 5:2-1: SWAT+ input variables that pertain to optimal plant growth.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $k_l$ | `pldb(idp)%ext_coef` | [ext\_co](../../../../introduction-1/databases/plants.plt/ext_co.md) in `plants.plt` |
-| $RUE_{\text{amb}}$ | `pldb(idp)%bio_e` | Baseline RUE in [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $CO_{2,\text{hi}}$ (ppmv), $RUE_{\text{hi}}$ | `pldb(idp)%co2hi`, `pldb(idp)%bioehi` | [co2\_hi](../../../../introduction-1/databases/plants.plt/co2_hi.md), [bm\_e\_hi](../../../../introduction-1/databases/plants.plt/bm_e_hi.md) in `plants.plt` |
-| $yr_{\text{fulldev}}$ (yr), $bio_{\text{fulldev}}$ (t/ha) | `pldb(idp)%mat_yrs`, `pldb(idp)%bmx_peren` | [yrs\_mat](../../../../introduction-1/databases/plants.plt/yrs_mat.md), [bm\_tree\_max](../../../../introduction-1/databases/plants.plt/bm_tree_max.md) in `plants.plt` |
-| $\Delta rue_{\text{dcl}}$ | `pldb(idp)%wavp` | [ru\_vpd](../../../../introduction-1/databases/plants.plt/ru_vpd.md) in `plants.plt` |
-| $fr_{\text{PHU},1}$, $fr_{\text{LAI},1}$, $fr_{\text{PHU},2}$, $fr_{\text{LAI},2}$ | `frgrw1`, `laimx1`, `frgrw2`, `laimx2` | [frac\_la1](../../../../introduction-1/databases/plants.plt/frac_la1.md), [frac\_lai2](../../../../introduction-1/databases/plants.plt/frac_lai2.md), [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $h_{c,\text{mx}}$ (m), $LAI_{\text{mx}}$, $fr_{\text{PHU,sen}}$ | `pldb(idp)%chtmx`, `%blai`, `%dlai` | Canopy geometry and senescence threshold in [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $z_{\text{root,mx}}$ (mm) | `soil(j)%zmx`, `pldb(idp)%rdmx` | [dp\_tot](../../../../introduction-1/soils/soils.sol/dp_tot.md) in `soils.sol` and [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-
-### Related literature
-
-Maturity threshold rules follow Neitsch et al. (2011).
+| $fr_{\text{PHU}}$ | `pcom(j)%plcur(ipl)%phuacc` | Accumulated in `pl_nut_demand`; see [Heat Units](../../growth-cycle/heat-units/README.md) |
 
 ### Changes from SWAT 2009
 
 SWAT+ checks `phuacc <= 1.` inside `pl_biomass_gro` (stopping daily biomass assimilation and `pl_nup`/`pl_pup` nutrient uptake), whereas `pl_waterup` in `pl_community` continues root water uptake until `lai` drops to zero or the crop is harvested/killed.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §5:2.1.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

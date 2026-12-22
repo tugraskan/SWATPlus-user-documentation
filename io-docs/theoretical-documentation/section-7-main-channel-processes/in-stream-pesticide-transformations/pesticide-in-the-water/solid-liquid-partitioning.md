@@ -2,27 +2,49 @@
 
 Pesticides in the stream water column partition dynamically between dissolved and sediment-sorbed phases as a function of the compound's partition coefficient ($K_d$) and the reach suspended sediment concentration ($conc_{\text{sed}}$):
 
-$$F_d = \frac{1}{1 + K_d \cdot conc_{\text{sed}}} \qquad \text{7:4.1.1}$$
+$$
+F_d = \frac{1}{1 + K_d \cdot conc_{\text{sed}}} \qquad \text{7:4.1.1}
+$$
 
-$$F_p = \frac{K_d \cdot conc_{\text{sed}}}{1 + K_d \cdot conc_{\text{sed}}} = 1 - F_d \qquad \text{7:4.1.2}$$
+where:
 
-where $F_d$ is fraction of total water-column pesticide in the dissolved phase ($0\text{--}1$), $F_p$ is fraction in the particulate phase ($0\text{--}1$), $K_d$ is the pesticide partition coefficient ($\text{m}^3/\text{g}$), and $conc_{\text{sed}}$ is suspended sediment concentration ($\text{g/m}^3$, equivalent to $\text{mg/L}$).
+- $F_d$ is fraction of total water-column pesticide in the dissolved phase ($0\text{--}1$).
+- $K_d$ is the pesticide partition coefficient ($\text{m}^3/\text{g}$).
+- $conc_{\text{sed}}$ is suspended sediment concentration ($\text{g/m}^3$).
 
-When $K_d$ is not measured directly, Chapra (1997) relates $K_d$ to the octanol-water partition coefficient $K_{ow}$, or estimates $K_{ow}$ from aqueous solubility $pst_{\text{sol}}$ ($\text{mg/L}$) and molecular weight $MW$ ($\text{g/mol}$):
+$$
+F_p = \frac{K_d \cdot conc_{\text{sed}}}{1 + K_d \cdot conc_{\text{sed}}} = 1 - F_d \qquad \text{7:4.1.2}
+$$
 
-$$K_d = 3.085 \times 10^{-8}\,K_{ow} \qquad \text{7:4.1.3}$$
+where:
 
-$$\log(K_{ow}) = 5.00 - 0.670\,\log\!\left(pst'_{\text{sol}}\right) \qquad \text{7:4.1.4}$$
+- $F_p$ is fraction in the particulate phase ($0\text{--}1$).
+- $K_d$ is the pesticide partition coefficient ($\text{m}^3/\text{g}$).
+- $conc_{\text{sed}}$ is suspended sediment concentration ($\text{g/m}^3$).
+- $F_d$ is fraction of total water-column pesticide in the dissolved phase ($0\text{--}1$).
 
-$$pst'_{\text{sol}} = \frac{pst_{\text{sol}}}{MW} \times 10^3 \qquad \text{7:4.1.5}$$
+Sorption to organic carbon controls the partition coefficient. SWAT+ therefore scales the organic-carbon partition coefficient of the compound by the organic carbon content of the channel sediment:
 
-where $pst'_{\text{sol}}$ is molar aqueous solubility ($\mu\text{mol/L}$).
+$$
+K_d = 10^{-6}\,K_{oc}\,\frac{orgC_{\text{ch}}}{100} \qquad \text{7:4.1.3}
+$$
 
-In SWAT+, Equations 7:4.1.3–7:4.1.5 are **not computed** at runtime: SWAT+ derives the linear sorption partition coefficient directly from the compound's organic-carbon partition coefficient ($K_{oc}$) and the channel bed organic carbon percentage ($\text{carbon}/100$), and applies a $10^{-6}$ unit conversion factor in the dissolved fraction so that $K_d$ ($\text{L/kg}$) $\times$ $conc_{\text{sed}}$ ($\text{mg/L}$) is dimensionless.
+where:
+
+- $K_d$ is the pesticide partition coefficient ($\text{m}^3/\text{g}$).
+- $K_{oc}$ is the organic-carbon partition coefficient of the compound (L/kg).
+- $orgC_{\text{ch}}$ is the organic carbon content of the channel sediment (%).
+
+The factor $10^{-6}$ converts liters per kilogram to cubic meters per gram. Where $K_{oc}$ is unknown, correlations with the octanol-water partition coefficient or with aqueous solubility can guide its choice (Chapra, 1997).
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (`ch_rtpest` computes `kd = koc * carbon / 100.` instead of `7:4.1.3`–`7:4.1.5` and corrects `kd * sedcon * 1.e-6` unit scaling).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 7:4.1.1 Dissolved fraction | $F_d = \frac{1}{1 + K_d \cdot conc_{\text{sed}}}$ | **Direct**. The unit factor is applied here. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L105) |
+| 7:4.1.2 Particulate fraction | $F_p = \frac{K_d \cdot conc_{\text{sed}}}{1 + K_d \cdot conc_{\text{sed}}} = 1 - F_d$ | **Direct**. Computed as the remainder. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L106) |
+| 7:4.1.3 Partition coefficient | $K_d = 10^{-6}\,K_{oc}\,\frac{orgC_{\text{ch}}}{100}$ | **Modified**. Computed from organic carbon. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L96-L97) |
+| Correlation with octanol-water partitioning | Not an equation | **Not implemented**. No partition coefficient is estimated from solubility or molecular weight. |
 
 Suspended sediment concentration (`sedcon`), organic-carbon partitioning `kd`, dissolved fraction `frsol` (Equation 7:4.1.1 with $10^{-6}$ scaling), and particulate fraction `frsrb` (Equation 7:4.1.2) execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L92-L106):
 
@@ -44,20 +66,19 @@ Suspended sediment concentration (`sedcon`), organic-carbon partitioning `kd`, d
           frsrb = 1. - frsol
 ```
 
-Table: SWAT+ water-column partitioning inputs in `ch_rtpest`.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Organic-carbon $K_{oc}$ ($\text{mL/g}$ = $\text{L/kg}$) | `pestdb(jpst)%koc` | Adsorption coefficient in [soil\_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md) (`pesticide.pes`) |
-| Channel bed organic carbon ($\%$) | `sd_ch(jrch)%carbon` | Organic carbon percentage in [carbon](../../../../introduction-1/channels/hyd-sed-lte.cha/carbon.md) (`hyd-sed-lte.cha`) |
-| Suspended sediment conc. ($\text{mg/L}$) | `sedcon = ht1%sed / wtrin * 1.e6` | Inflow sediment load over total reach water volume |
-| $F_d$, $F_p$ ($0\text{--}1$) | `frsol`, `frsrb = 1. - frsol` | Dimensionless aqueous fractions with `1.e-6` unit fix |
-
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling* (empirical $K_{ow}$–$K_d$ correlations, Equations 7:4.1.3–7:4.1.5).
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.1.1 (Equations 7:4.1.1–7:4.1.5).
+| Fractions $F_d$, $F_p$ | `frsol`, `frsrb` | Calculated |
+| Partition coefficient $K_d$ | `kd`, `kd * 1.e-6` | L/kg in the code; the unit factor enters with the sediment concentration |
+| Sediment concentration $conc_{\text{sed}}$ ($\text{g/m}^3$) | `sedcon` | Incoming sediment divided by the reach water volume |
+| Organic-carbon coefficient $K_{oc}$ (L/kg) | `pestdb(jpst)%koc` | [soil\_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md) in `pesticide.pes` |
+| Organic carbon $orgC_{\text{ch}}$ (%) | `sd_ch(jrch)%carbon` | [carbon](../../../../introduction-1/channels/hyd-sed-lte.cha/carbon.md) in `hyd-sed-lte.cha` |
 
 ### Changes from SWAT 2009
 
-SWAT+ computes linear $K_d$ from `pestdb%koc * sd_ch%carbon / 100.` (`pesticide.pes` and `hyd-sed-lte.cha`) instead of channel-specific `chpst_koc`, and fixes the legacy missing `1.e-6` unit conversion on `kd * sedcon`.
+SWAT 2009 read a partition coefficient for each reach and gave correlations with the octanol-water partition coefficient for estimating it (equations 7:4.1.3 to 7:4.1.5). SWAT+ calculates the coefficient from the organic-carbon coefficient of the compound and the carbon content of the channel.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:4.1.1, Eq. 7:4.1.1–7:4.1.5 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.

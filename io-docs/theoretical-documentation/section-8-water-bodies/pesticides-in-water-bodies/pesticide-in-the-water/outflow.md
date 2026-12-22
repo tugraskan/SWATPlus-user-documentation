@@ -4,7 +4,7 @@ Pesticide is exported from the reservoir water body with released outflow in bot
 
 The mass of dissolved pesticide removed via outflow is:
 
-$$pst_{\text{sol,o}} = Q \cdot \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.7}$$
+$$pst_{\text{sol,o}} = Q \cdot \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.9}$$
 
 where:
 
@@ -16,7 +16,7 @@ where:
 
 The mass of particulate pesticide removed via outflow is:
 
-$$pst_{\text{sorb,o}} = Q \cdot \frac{F_p \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.8}$$
+$$pst_{\text{sorb,o}} = Q \cdot \frac{F_p \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.10}$$
 
 where:
 
@@ -30,8 +30,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.1.7 Dissolved pesticide outflow | $pst_{\text{sol,o}} = Q \cdot (F_d \cdot pst_{\text{lkwtr}}) / V$ | **Implemented with pool cap and post-balance volume in `res_pest`** (`ht2%flo * fd1 * tpest1 / res(jres)%flo` capped at `tpest1`, using post-outflow/post-loss `res(jres)%flo`) |
-| 8:4.1.8 Particulate pesticide outflow | $pst_{\text{sorb,o}} = Q \cdot (F_p \cdot pst_{\text{lkwtr}}) / V$ | **Evaluated on `solpesto`-reduced `tpest1` in `res_pest`** (`#L178` deducts `solpesto` before `#L182` evaluates `sorpesto`, lowering `sorpesto` by $(1 - F_d \cdot Q / V)$ or zeroing it if `solpesto` hits the cap) |
+| 8:4.1.9 Dissolved pesticide outflow | $pst_{\text{sol,o}} = Q \cdot (F_d \cdot pst_{\text{lkwtr}}) / V$ | **Implemented with pool cap and post-balance volume in `res_pest`** (`ht2%flo * fd1 * tpest1 / res(jres)%flo` capped at `tpest1`, using post-outflow/post-loss `res(jres)%flo`) |
+| 8:4.1.10 Particulate pesticide outflow | $pst_{\text{sorb,o}} = Q \cdot (F_p \cdot pst_{\text{lkwtr}}) / V$ | **Evaluated on `solpesto`-reduced `tpest1` in `res_pest`** (`#L178` deducts `solpesto` before `#L182` evaluates `sorpesto`, lowering `sorpesto` by $(1 - F_d \cdot Q / V)$ or zeroing it if `solpesto` hits the cap) |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), dissolved and particulate outflow are evaluated at the end of the daily water-column process sequence using `ht2%flo / res(jres)%flo`, with `solpesto` deducted from `tpest1` before `sorpesto` is computed:
 
@@ -78,7 +78,7 @@ By source reading, four code-level behaviors and suspected defects govern reserv
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.1.5, former Equations 8:4.1.14–8:4.1.15, renumbered here to 8:4.1.7–8:4.1.8) evaluated dissolved and particulate outflow simultaneously from a single water-column pesticide mass (expressed as $\text{mg pst}$) and reservoir volume. SWAT+ subtracts `solpesto` from `tpest1` before computing `sorpesto`, uses post-water-balance end-of-day storage `res(jres)%flo` in the denominator while capping each export at remaining `tpest1`, zeroes residual water storage below `1.e-10` before routing `hcs2%pest = solpesto + sorpesto` downstream (in `kg`, though inline comments retain `mg pst`), passes incoming constituents straight through prior to `iyres`/`mores`, and skips `res_pest` when stored volume is `<= 1.` cubic meter.
+SWAT 2009 (§8:4.1.5, former Equations 8:4.1.14–8:4.1.15, renumbered here to 8:4.1.9–8:4.1.10) evaluated dissolved and particulate outflow simultaneously from a single water-column pesticide mass (expressed as $\text{mg pst}$) and reservoir volume. SWAT+ subtracts `solpesto` from `tpest1` before computing `sorpesto`, uses post-water-balance end-of-day storage `res(jres)%flo` in the denominator while capping each export at remaining `tpest1`, zeroes residual water storage below `1.e-10` before routing `hcs2%pest = solpesto + sorpesto` downstream (in `kg`, though inline comments retain `mg pst`), passes incoming constituents straight through prior to `iyres`/`mores`, and skips `res_pest` when stored volume is `<= 1.` cubic meter.
 
 ### Related literature
 

@@ -2,7 +2,7 @@
 
 Pesticide in the sediment layer is available for resuspension into the overlying water column:
 
-$$pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.10}$$
+$$pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.11}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 The volume of the active sediment layer is defined as:
 
-$$V_{\text{tot}} = SA \cdot D_{\text{sed}} \qquad \text{8:4.2.11}$$
+$$V_{\text{tot}} = SA \cdot D_{\text{sed}} \qquad \text{8:4.2.12}$$
 
 where:
 
@@ -28,10 +28,10 @@ Mass resuspended from sediment is added to the water layer.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.2.10 Benthic pesticide resuspension | $pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}}$ | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `aq_resus * tpest2 / ben_act_dep` capped at `tpest2`, moving mass to `tpest1`, and logging `resus` (`#L111-L121`) |
-| 8:4.2.11 Active sediment volume | $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ | **Canceled algebraically in `res_pest`** (not stored separately; only `ben_act_dep` enters `#L112`) |
+| 8:4.2.11 Benthic pesticide resuspension | $pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}}$ | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `aq_resus * tpest2 / ben_act_dep` capped at `tpest2`, moving mass to `tpest1`, and logging `resus` (`#L111-L121`) |
+| 8:4.2.12 Active sediment volume | $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ | **Canceled algebraically in `res_pest`** (not stored separately; only `ben_act_dep` enters `#L112`) |
 
-In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), substituting Equation 8:4.2.11 into Equation 8:4.2.10 cancels the surface area $SA$, leaving the daily fraction resuspended equal to the ratio of resuspension velocity to active sediment depth, capped at the available benthic mass `tpest2`:
+In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), substituting Equation 8:4.2.12 into Equation 8:4.2.11 cancels the surface area $SA$, leaving the daily fraction resuspended equal to the ratio of resuspension velocity to active sediment depth, capped at the available benthic mass `tpest2`:
 
 [res_pest.f90#L111-L121](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L111-L121)
 
@@ -60,14 +60,14 @@ By source reading, four code-level behaviors affect reservoir pesticide resuspen
 | --- | --- | --- |
 | $pst_{\text{rsp,wtr}}$ | `respst_d(jres)%pest(ipst)%resus` (`resuspst`, capped at `tpest2`) | Moved from `tpest2` to `tpest1` and logged in [`res_pest.f90#L112-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L112-L121) |
 | $v_r$ | `pestdb(ipest_db)%aq_resus` ($\text{m/day}$) | Input column [aq\_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) in `pesticide.pes` |
-| $SA$ | Canceled algebraically (`res_wat_d(jres)%area_ha * 10000.` cancels in $SA / V_{\text{tot}}$) | Eliminated upon substituting Equation 8:4.2.11 into Equation 8:4.2.10 in [`res_pest.f90#L112`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L112) |
+| $SA$ | Canceled algebraically (`res_wat_d(jres)%area_ha * 10000.` cancels in $SA / V_{\text{tot}}$) | Eliminated upon substituting Equation 8:4.2.12 into Equation 8:4.2.11 in [`res_pest.f90#L112`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L112) |
 | $pst_{\text{lksed}}$ | `tpest2` (after settling) | Initialized from `res_benthic(jres)%pest(ipst)` at [`res_pest.f90#L49`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L49) and incremented by settling at [`res_pest.f90#L99-L109`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L99-L109) |
 | $V_{\text{tot}}$ | Implicit `SA * pestdb(ipest_db)%ben_act_dep` (cancels $SA$) | Not stored separately; only active depth enters [`res_pest.f90#L112`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L112) |
 | $D_{\text{sed}}$ | `pestdb(ipest_db)%ben_act_dep` ($\text{m}$) | Input column [ben\_act\_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) in `pesticide.pes` |
 
 ### Changes from SWAT 2009
 
-SWAT+ retains Equations 8:4.2.10–8:4.2.11 (canceling $SA$ algebraically and capping daily resuspension at available benthic mass `tpest2`), moves the resuspension velocity and active sediment depth from per-reservoir `.lwq` inputs (`LKPST_RSP`, `LKSPST_ACT`) to the shared `pesticide.pes` database (`aq_resus`, `ben_act_dep`), and restricts execution to reservoirs with stored volume `> 1` cubic meter.
+SWAT+ retains Equations 8:4.2.11–8:4.2.12 (former SWAT 2009 Equations 8:4.2.10–8:4.2.11) (canceling $SA$ algebraically and capping daily resuspension at available benthic mass `tpest2`), moves the resuspension velocity and active sediment depth from per-reservoir `.lwq` inputs (`LKPST_RSP`, `LKSPST_ACT`) to the shared `pesticide.pes` database (`aq_resus`, `ben_act_dep`), and restricts execution to reservoirs with stored volume `> 1` cubic meter.
 
 ### Related literature
 

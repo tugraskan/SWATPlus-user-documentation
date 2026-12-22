@@ -25,7 +25,7 @@ Equations 8:4.1.1 and 8:4.1.2 hold for any consistent reciprocal unit pair whose
 
 SWAT+ computes the partition coefficient from the pesticide organic-carbon adsorption coefficient and the organic carbon percentage of suspended sediment:
 
-$$K_d = K_{\text{oc}} \cdot \frac{\text{OC}_{\text{sed}}}{100}$$
+$$K_d = K_{\text{oc}} \cdot \frac{\text{OC}_{\text{sed}}}{100} \qquad \text{8:4.1.3}$$
 
 where:
 
@@ -35,7 +35,7 @@ where:
 
 SWAT+ evaluates the suspended sediment mass per unit liquid water volume by subtracting the solid volume occupied by suspended sediment from the total stored reservoir volume:
 
-$$conc_{\text{sed}} = \frac{m_{\text{sed}}}{V - m_{\text{sed}} / \rho_s}$$
+$$conc_{\text{sed}} = \frac{m_{\text{sed}}}{V - m_{\text{sed}} / \rho_s} \qquad \text{8:4.1.4}$$
 
 where:
 
@@ -50,8 +50,8 @@ where:
 | --- | --- | --- |
 | 8:4.1.1 Dissolved pesticide fraction | $F_d = 1 / (1 + K_d \cdot conc_{\text{sed}})$ | **Upper-clamped in `res_pest`** (`fd1 = amin1 (1., fd1)`) using dynamic `kd` and sediment-volume-adjusted `sedmass_watervol` |
 | 8:4.1.2 Particulate pesticide fraction | $F_p = (K_d \cdot conc_{\text{sed}}) / (1 + K_d \cdot conc_{\text{sed}}) = 1 - F_d$ | **Exact complement in `res_pest`** (`fp1 = 1. - fd1`) |
-| Partition coefficient from organic carbon | $K_d = K_{\text{oc}} \cdot \text{OC}_{\text{sed}} / 100$ | **Active in `res_pest`** from `pestdb%koc` (`soil_ads`) and `res_sed%carbon` (`carbon`); replaces SWAT 2009 $K_{\text{ow}}$/solubility correlations |
-| Sediment-volume-adjusted concentration | $conc_{\text{sed}} = m_{\text{sed}} / (V - m_{\text{sed}} / \rho_s)$ | **Active in `res_pest`** (`sedmass_watervol` with $\rho_s = 2.65\;\text{metric tons/m}^3$); denominator has no zero/negative guard |
+| 8:4.1.3 Partition coefficient from organic carbon | $K_d = K_{\text{oc}} \cdot \text{OC}_{\text{sed}} / 100$ | **Active in `res_pest`** from `pestdb%koc` (`soil_ads`) and `res_sed%carbon` (`carbon`); replaces SWAT 2009 $K_{\text{ow}}$/solubility correlations |
+| 8:4.1.4 Sediment-volume-adjusted concentration | $conc_{\text{sed}} = m_{\text{sed}} / (V - m_{\text{sed}} / \rho_s)$ | **Active in `res_pest`** (`sedmass_watervol` with $\rho_s = 2.65\;\text{metric tons/m}^3$); denominator has no zero/negative guard |
 
 When stored reservoir volume exceeds 1 cubic meter ([res_pest.f90#L40](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L40)), [res_pest.f90#L53-L60](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L53-L60) computes the suspended-sediment-to-liquid-water ratio `sedmass_watervol`, partition coefficient `kd`, upper-clamped dissolved fraction `fd1`, and sorbed fraction `fp1`:
 

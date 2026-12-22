@@ -2,7 +2,7 @@
 
 A reservoir is an impoundment in the channel network. No distinction is made between naturally-occurring and man-made structures. Storing inflow during a flood and releasing it later can reduce the downstream peak and sustain flow after the flood recedes. The principal spillway generally marks the normal operating pool. The volume between the principal and emergency spillways provides additional storage during high flows.
 
-![Figure 8:1.1. Components of a reservoir with floodwater detention features (after Ward and Elliot, 1995).](../../../../.gitbook/assets/Picture1.png)
+![Figure 8:1-1: Components of a reservoir with floodwater detention features (after Ward and Elliot, 1995).](../../../../.gitbook/assets/Figure_8-1-1.svg)
 
 Conservation of water gives the daily balance for a reservoir without a separate water-supply withdrawal.
 

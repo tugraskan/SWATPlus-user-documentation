@@ -4,7 +4,7 @@ Pesticides in both the particulate and dissolved forms in the water column are s
 
 SWAT+ computes daily water-column pesticide degradation using exact first-order exponential decay over the one-day time step:
 
-$$pst_{\text{deg,wtr}} = pst_{\text{lkwtr}} \cdot \left(1 - \exp(-k_{p,\text{aq}})\right) \qquad \text{8:4.1.3}$$
+$$pst_{\text{deg,wtr}} = pst_{\text{lkwtr}} \cdot \left(1 - \exp(-k_{p,\text{aq}})\right) \qquad \text{8:4.1.5}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 The rate constant is related to the aqueous half-life:
 
-$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{8:4.1.4}$$
+$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{8:4.1.6}$$
 
 where:
 
@@ -25,8 +25,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.1.3 Exponential daily water decay | $pst_{\text{deg,wtr}} = pst_{\text{lkwtr}}\,(1 - \exp(-k_{p,\text{aq}}))$ | **Exact match in `res_pest`** (`pest_end = tpest1 * decay_a`, `react = pest_init - pest_end`, evaluated when `tpest1 > 1.e-12`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
-| 8:4.1.4 Rate constant from half-life | $k_{p,\text{aq}} = 0.693 / t_{1/2,\text{aq}}$ | **Precomputed inside `decay_a` in `pest_parm_read`** (`exp_w(-.693 / aq_hlife)` when `aq_hlife > 0.`, else `0.`; not recomputed if `pst_aq_hlife` is calibrated) |
+| 8:4.1.5 Exponential daily water decay | $pst_{\text{deg,wtr}} = pst_{\text{lkwtr}}\,(1 - \exp(-k_{p,\text{aq}}))$ | **Exact match in `res_pest`** (`pest_end = tpest1 * decay_a`, `react = pest_init - pest_end`, evaluated when `tpest1 > 1.e-12`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
+| 8:4.1.6 Rate constant from half-life | $k_{p,\text{aq}} = 0.693 / t_{1/2,\text{aq}}$ | **Precomputed inside `decay_a` in `pest_parm_read`** (`exp_w(-.693 / aq_hlife)` when `aq_hlife > 0.`, else `0.`; not recomputed if `pst_aq_hlife` is calibrated) |
 
 During database initialization, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90) precomputes the daily aqueous survival factor `pestcp(ip)%decay_a` from [aq\_hlife](../../../../introduction-1/databases/pesticide.pes/aq_hlife.md) (`pestdb(ip)%aq_hlife`) in `pesticide.pes`, setting `decay_a = 0.` (100% single-day removal) whenever `aq_hlife <= 0.`:
 
@@ -80,7 +80,7 @@ By source reading, five code-level behaviors and suspected defects affect water-
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.1.2, former Equations 8:4.1.6–8:4.1.7) used the linearized daily loss $k_{p,\text{aq}} \cdot pst_{\text{lkwtr}}$ from a per-reservoir `.lwq` reaction rate (`LKPST_REA`) and expressed pesticide masses as $\text{mg pst}$. SWAT+ replaces that linear step with exact daily exponential survival `exp_w(-.693 / aq_hlife)` read from the shared `pesticide.pes` database (`0.` survival when `aq_hlife <= 0.`), skips decay when `tpest1 <= 1.e-12`, omits temperature adjustment, carries pesticide mass in kilograms (`kg`), and adds a daughter-metabolite transfer loop (subject to the `res_pest` wiring defects noted above).
+SWAT 2009 (§8:4.1.2, former Equations 8:4.1.6–8:4.1.7, renumbered here to 8:4.1.5–8:4.1.6) used the linearized daily loss $k_{p,\text{aq}} \cdot pst_{\text{lkwtr}}$ from a per-reservoir `.lwq` reaction rate (`LKPST_REA`) and expressed pesticide masses as $\text{mg pst}$. SWAT+ replaces that linear step with exact daily exponential survival `exp_w(-.693 / aq_hlife)` read from the shared `pesticide.pes` database (`0.` survival when `aq_hlife <= 0.`), skips decay when `tpest1 <= 1.e-12`, omits temperature adjustment, carries pesticide mass in kilograms (`kg`), and adds a daughter-metabolite transfer loop (subject to the `res_pest` wiring defects noted above).
 
 ### Related literature
 

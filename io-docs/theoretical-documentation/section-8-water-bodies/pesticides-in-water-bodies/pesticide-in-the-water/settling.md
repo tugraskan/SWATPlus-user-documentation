@@ -4,7 +4,7 @@ Pesticide in the particulate phase may be removed from the water column by settl
 
 The mass of pesticide removed from the water due to settling is:
 
-$$pst_{\text{stl,wtr}} = v_s \cdot SA \cdot \frac{F_p \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.6}$$
+$$pst_{\text{stl,wtr}} = v_s \cdot SA \cdot \frac{F_p \cdot pst_{\text{lkwtr}}}{V} \qquad \text{8:4.1.8}$$
 
 where:
 
@@ -19,7 +19,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.1.6 Particulate pesticide settling | $pst_{\text{stl,wtr}} = v_s \cdot SA \cdot (F_p \cdot pst_{\text{lkwtr}}) / V$ | **Implemented with sequential update and total-pool cap in `res_pest`** (`aq_settle * fp1 * tpest1 / depth`, capped at post-degradation/post-volatilization `tpest1`, subtracted from `tpest1`, and added to benthic `tpest2`) |
+| 8:4.1.8 Particulate pesticide settling | $pst_{\text{stl,wtr}} = v_s \cdot SA \cdot (F_p \cdot pst_{\text{lkwtr}}) / V$ | **Implemented with sequential update and total-pool cap in `res_pest`** (`aq_settle * fp1 * tpest1 / depth`, capped at post-degradation/post-volatilization `tpest1`, subtracted from `tpest1`, and added to benthic `tpest2`) |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), settling executes immediately after water-column degradation and volatilization using `depth` from [`res_pest.f90#L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L52) (`SA / V = 1 / depth`), caps the flux against remaining `tpest1`, transfers the settled mass into benthic `tpest2`, and logs `respst_d(jres)%pest(ipst)%settle`:
 
@@ -58,7 +58,7 @@ By source reading, five code-level behaviors govern reservoir pesticide settling
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.1.4, former Equation 8:4.1.13, renumbered here to 8:4.1.6) obtained the settling velocity from per-reservoir `.lwq` inputs (`LKPST_STL`), evaluated settling from start-of-day water-column pesticide mass (expressed as $\text{mg pst}$), and treated water-column and benthic fluxes independently within the daily step. SWAT+ moves `aq_settle` to the shared `pesticide.pes` database (calibratable via `pst_aq_settle`), evaluates settling sequentially on post-degradation, post-volatilization `tpest1` (in `kg`, though inline comments retain `mg pst`), caps the loss at total remaining `tpest1` rather than only the particulate pool, and adds settled mass immediately to benthic `tpest2` prior to same-day benthic processes.
+SWAT 2009 (§8:4.1.4, former Equation 8:4.1.13, renumbered here to 8:4.1.8) obtained the settling velocity from per-reservoir `.lwq` inputs (`LKPST_STL`), evaluated settling from start-of-day water-column pesticide mass (expressed as $\text{mg pst}$), and treated water-column and benthic fluxes independently within the daily step. SWAT+ moves `aq_settle` to the shared `pesticide.pes` database (calibratable via `pst_aq_settle`), evaluates settling sequentially on post-degradation, post-volatilization `tpest1` (in `kg`, though inline comments retain `mg pst`), caps the loss at total remaining `tpest1` rather than only the particulate pool, and adds settled mass immediately to benthic `tpest2` prior to same-day benthic processes.
 
 ### Related literature
 

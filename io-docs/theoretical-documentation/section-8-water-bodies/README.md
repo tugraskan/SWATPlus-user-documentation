@@ -12,7 +12,7 @@ Impoundments change when water moves downstream and what it carries. As storage 
 - [Sediment in Water Bodies](sediment-in-water-bodies/README.md) describes the sediment budget, settling, and export.
 - [Nutrients in Water Bodies](nutrients-in-water-bodies/README.md) describes nitrogen and phosphorus retention and transformation.
 - [Pesticides in Water Bodies](pesticides-in-water-bodies/README.md) describes partitioning, degradation, and exchanges between water and bed sediment.
-- [Bacteria in Water Bodies](bacteria-in-water-bodies/README.md) describes bacterial decay in impoundments.
+- [Bacteria in Water Bodies](bacteria-in-water-bodies/README.md) documents historical water-body bacterial decay equations (currently unimplemented in SWAT+).
 
 ### Changes from SWAT 2009
 

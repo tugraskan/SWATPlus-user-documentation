@@ -21,7 +21,7 @@ where:
 
 In SWAT+, daily benthic pesticide degradation uses exact first-order exponential decay over the one-day time step:
 
-$$pst_{\text{deg,sed}} = pst_{\text{lksed}} \cdot \left(1 - \exp(-k_{p,\text{sed}})\right)$$
+$$pst_{\text{deg,sed}} = pst_{\text{lksed}} \cdot \left(1 - \exp(-k_{p,\text{sed}})\right) \qquad \text{8:4.2.10}$$
 
 where:
 
@@ -35,7 +35,7 @@ where:
 | --- | --- | --- |
 | 8:4.2.8 Linearized daily benthic decay | $pst_{\text{deg,sed}} = k_{p,\text{sed}}\,pst_{\text{lksed}}$ | **Replaced by exponential survival in `res_pest`** (evaluated when `tpest2 > 1.e-12`) |
 | 8:4.2.9 Rate constant from half-life | $k_{p,\text{sed}} = 0.693 / t_{1/2,\text{sed}}$ | **Precomputed inside `decay_b` in `pest_parm_read`** (`exp_w(-.693 / ben_hlife)` when `ben_hlife > 0.`, else `0.`; not recomputed if `pst_ben_hlife` is calibrated) |
-| Exponential daily benthic decay | $pst_{\text{deg,sed}} = pst_{\text{lksed}}\,(1 - \exp(-k_{p,\text{sed}}))$ | **Exact match in `res_pest`** (`pest_end = tpest2 * decay_b`, `react_bot = pest_init - pest_end`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
+| 8:4.2.10 Exponential daily benthic decay | $pst_{\text{deg,sed}} = pst_{\text{lksed}}\,(1 - \exp(-k_{p,\text{sed}}))$ | **Exact match in `res_pest`** (`pest_end = tpest2 * decay_b`, `react_bot = pest_init - pest_end`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
 
 During database initialization, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90) precomputes the daily benthic survival factor `pestcp(ip)%decay_b` from [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) (`pestdb(ip)%ben_hlife`) in `pesticide.pes`, setting `decay_b = 0.` (100% removal in one day) whenever `ben_hlife <= 0.`:
 

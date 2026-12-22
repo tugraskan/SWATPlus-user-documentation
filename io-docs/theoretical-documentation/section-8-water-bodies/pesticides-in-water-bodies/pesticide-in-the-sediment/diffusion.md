@@ -2,7 +2,7 @@
 
 Pesticide in the dissolved phase is available for diffusion, which transfers pesticide between the water and sediment layers. The direction of movement is controlled by the dissolved pesticide concentration, with pesticide moving from areas of higher dissolved concentration to areas of lower dissolved concentration. The amount of pesticide transferred between the water and sediment by diffusion is:
 
-$$pst_{\text{dif}} = \left| v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right| \qquad \text{8:4.2.12}$$
+$$pst_{\text{dif}} = \left| v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right| \qquad \text{8:4.2.13}$$
 
 where:
 
@@ -20,7 +20,7 @@ If $\frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} > \frac{F_d
 
 The diffusive mixing velocity $v_d$ can be estimated from an empirical formula based on sediment porosity and molecular weight (Chapra, 1997):
 
-$$v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3} \qquad \text{8:4.2.13}$$
+$$v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3} \qquad \text{8:4.2.14}$$
 
 where:
 
@@ -32,8 +32,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.2.12 Benthic–water diffusive exchange | $pst_{\text{dif}} = \left\lvert v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right\rvert$ | **Implemented in `res_pest`** as a signed gradient flux canceling $SA$ (`res_ob%aq_mix * (fd2 * tpest2 / ben_act_dep - fd1 * tpest1 / depth)` at `#L124-L125`), capped at the donor compartment (`tpest2` or `tpest1`), using overwritten constant `fd2` |
-| 8:4.2.13 Diffusive mixing velocity | $v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3}$ | **Significantly altered in `res_initial`** (`aq_mix = mol_wt * (1. - res_sed(ires)%bd / 2.65)` at `#L113`), omitting `69.35 / 365` and the `-2/3` exponent, indexing `res_sed` by `ires`, and staying `0.` for delayed reservoirs |
+| 8:4.2.13 Benthic–water diffusive exchange | $pst_{\text{dif}} = \left\lvert v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right\rvert$ | **Implemented in `res_pest`** as a signed gradient flux canceling $SA$ (`res_ob%aq_mix * (fd2 * tpest2 / ben_act_dep - fd1 * tpest1 / depth)` at `#L124-L125`), capped at the donor compartment (`tpest2` or `tpest1`), using overwritten constant `fd2` |
+| 8:4.2.14 Diffusive mixing velocity | $v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3}$ | **Significantly altered in `res_initial`** (`aq_mix = mol_wt * (1. - res_sed(ires)%bd / 2.65)` at `#L113`), omitting `69.35 / 365` and the `-2/3` exponent, indexing `res_sed` by `ires`, and staying `0.` for delayed reservoirs |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), diffusive exchange runs after settling and resuspension (`#L99-L121`), evaluates a signed gradient flux (`difus > 0.` transfers from sediment to water; `difus < 0.` transfers from water to sediment), caps transfer at the donor compartment mass, and records `respst_d(jres)%pest(ipst)%difus`:
 
@@ -105,7 +105,7 @@ By source reading, seven code-level behaviors and suspected defects govern reser
 
 ### Changes from SWAT 2009
 
-SWAT 2009 allowed diffusive mixing velocity to be entered directly in `.lwq` (`LKPST_MIX`) or estimated via Equation 8:4.2.13. SWAT+ computes `res_ob%aq_mix` during reservoir initialization from `pesticide.pes` `mol_wt` and `sediment.res` `bd` without the `69.35 / 365` factor or `-2/3` exponent, indexes `res_sed` by reservoir position `ires`, skips initialization for reservoirs with operational delays, uses signed `difus` in `res_pest` with donor-pool caps, and relies on the constant-overwritten benthic `fd2`.
+SWAT 2009 allowed diffusive mixing velocity to be entered directly in `.lwq` (`LKPST_MIX`) or estimated via Equation 8:4.2.14 (former SWAT 2009 Equation 8:4.2.13). SWAT+ computes `res_ob%aq_mix` during reservoir initialization from `pesticide.pes` `mol_wt` and `sediment.res` `bd` without the `69.35 / 365` factor or `-2/3` exponent, indexes `res_sed` by reservoir position `ires`, skips initialization for reservoirs with operational delays, uses signed `difus` in `res_pest` with donor-pool caps, and relies on the constant-overwritten benthic `fd2`.
 
 ### Related literature
 

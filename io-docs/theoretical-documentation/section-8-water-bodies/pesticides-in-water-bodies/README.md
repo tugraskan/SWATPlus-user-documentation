@@ -4,7 +4,7 @@ SWAT+ incorporates a simple mass balance developed by Chapra (1997) to model the
 
 SWAT+ defines reservoirs as well as local impoundments such as ponds, wetlands, and depressional areas, but water-body pesticide processes are simulated only in reservoirs once constructed and when stored water exceeds 1 cubic meter.
 
-![Figure 8:4-1: Pesticide mass balance for well-mixed water body with sediment layer (after Chapra, 1997).](../../../.gitbook/assets/Picture3.png)
+![Figure 8:4-1: Pesticide mass balance for a well-mixed reservoir water column and benthic sediment layer (after Chapra, 1997).](../../../.gitbook/assets/Figure_8-4-1.svg)
 
 - [Pesticide in the Water](pesticide-in-the-water/README.md) describes solid-liquid partitioning, degradation, volatilization, settling, and outflow in the reservoir water column.
 - [Pesticide in the Sediment](pesticide-in-the-sediment/README.md) describes solid-liquid partitioning, degradation, resuspension, diffusion, and burial in the benthic sediment layer.

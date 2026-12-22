@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#222">
+  <rect width="900" height="400" fill="#ffffff"/>
+
+  <!-- Emergency flood control (freeboard / peak surge zone) -->
+  <polygon points="88,118 554,118 540,158 122,158" fill="#eaf4fc"/>
+  <!-- Flood control pool (between principal and emergency spillways) -->
+  <polygon points="122,158 540,158 519,218 175,218" fill="#d9ebf7"/>
+  <!-- Normal operating pool (water supply, recreation, power) -->
+  <polygon points="175,218 519,218 497,282 260,282" fill="#b7daf2"/>
+  <!-- Sediment storage zone -->
+  <polygon points="260,282 497,282 485,315 315,315" fill="#d8c2a4" stroke="#8a6f4e" stroke-width="1.2"/>
+
+  <!-- Basin and valley terrain -->
+  <path d="M40,70 C85,95 140,195 260,282 Q290,305 315,315 L485,315 L745,322 L860,330 L860,358 L40,358 Z" fill="#efece4"/>
+  <path d="M40,70 C85,95 140,195 260,282 Q290,305 315,315 L485,315 L745,322 L860,330" fill="none" stroke="#555" stroke-width="2"/>
+
+  <!-- Pool surface lines -->
+  <line x1="88" y1="118" x2="554" y2="118" stroke="#6aa5cc" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="122" y1="158" x2="540" y2="158" stroke="#2c6f99" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <line x1="175" y1="218" x2="519" y2="218" stroke="#1f5a82" stroke-width="2"/>
+  <line x1="260" y1="282" x2="497" y2="282" stroke="#8a6f4e" stroke-width="1.3"/>
+
+  <!-- Water surface marker triangles -->
+  <polygon points="340,158 335,149 345,149" fill="none" stroke="#2c6f99" stroke-width="1.2"/>
+  <polygon points="340,218 335,209 345,209" fill="none" stroke="#1f5a82" stroke-width="1.2"/>
+
+  <!-- Embankment dam -->
+  <polygon points="485,315 565,86 625,86 745,322" fill="#9ec488" stroke="#4a6b39" stroke-width="2"/>
+
+  <!-- Emergency spillway conduit (upper dashed parallel lines) -->
+  <line x1="540" y1="158" x2="672" y2="178" stroke="#222" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <line x1="535" y1="172" x2="679" y2="192" stroke="#222" stroke-width="1.5" stroke-dasharray="7 5"/>
+
+  <!-- Principal spillway conduit (lower dashed parallel lines) -->
+  <line x1="519" y1="218" x2="725" y2="282" stroke="#222" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <line x1="514" y1="234" x2="733" y2="298" stroke="#222" stroke-width="1.5" stroke-dasharray="7 5"/>
+
+  <!-- Labels: pools and zones -->
+  <text x="340" y="142" text-anchor="middle" font-size="13" font-weight="bold" fill="#2c536d">Emergency flood control</text>
+  <text x="340" y="193" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f4e6e">Flood control</text>
+  <text x="345" y="248" text-anchor="middle" font-size="13" font-weight="bold" fill="#153c57">Water supply, recreation,</text>
+  <text x="345" y="264" text-anchor="middle" font-size="13" font-weight="bold" fill="#153c57">and power</text>
+  <text x="382" y="303" text-anchor="middle" font-size="12" font-weight="bold" fill="#5c472d">Sediment storage</text>
+
+  <!-- Labels: dam and spillways -->
+  <text x="595" y="72" text-anchor="middle" font-size="14" font-weight="bold">Embankment</text>
+  <text x="692" y="180" text-anchor="start" font-size="13" font-weight="bold">Emergency</text>
+  <text x="692" y="196" text-anchor="start" font-size="13" font-weight="bold">spillway</text>
+  <text x="744" y="286" text-anchor="start" font-size="13" font-weight="bold">Principal</text>
+  <text x="744" y="302" text-anchor="start" font-size="13" font-weight="bold">spillway</text>
+
+  <!-- Subtle level indicators on left -->
+  <text x="52" y="153" text-anchor="start" font-size="11" fill="#444">Emergency</text>
+  <text x="52" y="166" text-anchor="start" font-size="11" fill="#444">spillway level</text>
+  <line x1="114" y1="158" x2="122" y2="158" stroke="#666" stroke-width="1"/>
+
+  <text x="52" y="213" text-anchor="start" font-size="11" fill="#444">Principal</text>
+  <text x="52" y="226" text-anchor="start" font-size="11" fill="#444">spillway level</text>
+  <line x1="114" y1="218" x2="175" y2="218" stroke="#666" stroke-width="1" stroke-dasharray="3 2"/>
+
+  <!-- Caption -->
+  <text x="450" y="384" text-anchor="middle" fill="#666" font-size="11">Figure 8:1-1: Components of a reservoir with floodwater detention features (after Ward and Elliot, 1995).</text>
+</svg>

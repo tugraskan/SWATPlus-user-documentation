@@ -87,11 +87,11 @@ STYLE_CHECKS = (
 NUMBERING_CHECKS = ("numbering",)
 
 DECL_LINE_RE = re.compile(
-    r"^(?:type\b|end\s*type\b|real\b|integer\b|character\b|logical\b|use\b|implicit\b|namelist\b|subroutine\b|module\b)",
+    r"^(?:type\b|end\s*type\b|real\b|integer\b|character\b|logical\b|use\b|implicit\b|namelist\b|subroutine\b|module\b|allocate\b|deallocate\b)",
     re.I,
 )
 INLINE_WHERE_RE = re.compile(r"(?m)^where\s+\$")
-BRITISH_RE = re.compile(r"\b(?:milli|centi|kilo)?metres?\b|\blitres?\b|\btonnes?\b", re.I)
+BRITISH_RE = re.compile(r"\b(?:milli|centi|kilo)?metres?\b|\blitres?\b|\btonnes?\b|\bcancell(?:ed|ing)\b", re.I)
 EQ_TAG_RE = re.compile(r"\\qquad\s*\\text\{(\d+:\d+(?:\.\d+)*)\.(\d+)\}")
 
 TOP_SRC_HDR = re.compile(r"^#{2,3}\s+Source Code Implementation\b", re.M | re.I)

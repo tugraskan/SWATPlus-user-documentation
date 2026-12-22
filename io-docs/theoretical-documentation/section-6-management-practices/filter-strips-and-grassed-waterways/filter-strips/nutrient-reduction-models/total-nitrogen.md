@@ -3,16 +3,26 @@
 Nitrogen reaches a vegetative filter strip both dissolved in runoff and attached to sediment. The total nitrogen regression reflects experiments in which erosion and particulate nitrogen transport were important. The fit used 44 reported observations. Two trials from Magette et al. (1989) were excluded because nitrogen export increased, which the authors attributed to flushing of previously trapped fine particles.
 
 $$
-TN_R = 0.036 S_R^{1.69} \qquad \text{6:5.1.3}
+TN_R = 0.036 S_R^{1.69} \qquad \text{6:5.1.5}
 $$
 
-where $TN_R$ is predicted total nitrogen reduction (%) and $S_R$ is predicted [sediment reduction](../sediment-reduction-model.md) (%), entered on a 0–100 scale.
+where:
 
-The fit is evaluated separately for each treated segment using its bounded sediment reduction. The [drainage-area weighting](README.md) combines the two predictions and gives the bypass fraction zero removal. The resulting percentage reduces the sediment-associated organic nitrogen load. Dissolved [nitrate nitrogen](nitrate-nitrogen.md) has its own runoff-based regression.
+- $TN_R$ is predicted total nitrogen reduction (%).
+- $S_R$ is predicted [sediment reduction](../sediment-reduction-model.md) (%), entered on a 0–100 scale.
+
+The fit is evaluated separately for each treated segment using its bounded sediment reduction. The [drainage-area weighting](../vfs-model-structure.md) combines the two predictions and gives the bypass fraction zero removal. The resulting percentage reduces the sediment-associated organic nitrogen load. Dissolved [nitrate nitrogen](nitrate-nitrogen.md) has its own runoff-based regression.
 
 ![Figure 6:5-3. Measured and fitted nutrient reductions in vegetative filter strips.](../../../../../.gitbook/assets/new3.jpg)
 
 ### Source Code Implementation
+
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 6:5.1.5 Total nitrogen reduction | $TN_R = 0.036 S_R^{1.69}$ | **Direct**. The original coefficient and exponent are evaluated for each segment's bounded sediment reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185) |
+| Drainage-area weighting and organic nitrogen load scaling | Not an equation | **Direct**. Uses both treated drainage areas and total HRU area. The result scales the single organic nitrogen load. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L187-L188) |
+| Applying the total nitrogen fit to dissolved nitrate or combined total nitrogen | Not an equation | **Not implemented**. Surface nitrate uses its own regression and the code applies no combined total N reduction factor. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L176-L202) |
+| Runoff threshold and 0–100% organic nitrogen bounds | Not an equation | **Code-only safeguard**. Each organic nitrogen prediction is checked against both limits. With sediment reduction already bounded, the power law ranges from 0 to about 86.4%. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185) |
 
 The daily HRU controller calls the filter after surface lagging when `vfsi` is positive, and the filter processes days with `surfq(j) > 0.0001` mm. It evaluates the power law using the two 0–100% sediment reductions before weighting them through the nitrogen regression. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L130)
 
@@ -37,32 +47,20 @@ The weighted organic nitrogen reduction divides by total HRU area, so the channe
       sedorgn(j) = sedorgn(j) * (1. - orgn_remove / 100.)
 ```
 
-#### Input parameter mapping
+The strip record, its geometry, and the flow fractions are mapped in [VFS SWAT+ Model Structure](../vfs-model-structure.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Land-use strip record pointer | `vfs` lookup copied to HRU strip fields | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L46), [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122), [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24), [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55) |
-| Strip activation flag | `vfsi` (positive enables HRU call) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| Field-to-strip area ratio | `vfsratio` (`0` if nonpositive; capped at `300`) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L53-L61) |
-| Concentrated-flow drainage fraction | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
-| Channelized bypass fraction | `vfsch` (bounded `0–0.95`) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
-| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L109-L118) |
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| Total nitrogen fit, 6:5.1.3 | Direct | The original coefficient and exponent are evaluated for each segment's bounded sediment reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185) |
-| Drainage-area weighting and organic nitrogen load scaling | Direct | Uses both treated drainage areas and total HRU area. The result scales the single organic nitrogen load. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L187-L188) |
-| Applying 6:5.1.3 to dissolved nitrate or combined total nitrogen | Not implemented | Surface nitrate uses its own regression and the code applies no combined total N reduction factor. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L176-L202) |
-| Runoff threshold and 0–100% organic nitrogen bounds | Code-only safeguard | Each organic nitrogen prediction is checked against both limits. With sediment reduction already bounded, the power law ranges from 0 to about 86.4%. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185) |
+| $TN_R$ (%) | `remove1`, `remove2` | Limited to 0–100%; combined as `orgn_remove` |
+| $S_R$ (%) | `sed_remove1`, `sed_remove2` | See [Sediment Reduction Model](../sediment-reduction-model.md) |
 
 ### Changes from SWAT 2009
 
-The fit and its application to particulate nitrogen are retained. SWAT+ assigns the strip configuration through the land-use record and uses the fitted percentage to scale the organic nitrogen field that feeds the surface hydrograph. [SWAT 2009 theory, pp. 416 and 419–421](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443) [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) [hru_hyds.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L67-L71)
+The fit and its application to particulate nitrogen are retained. SWAT+ assigns the strip configuration through the land-use record and uses the fitted percentage to scale the organic nitrogen field that feeds the surface hydrograph. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) [hru_hyds.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L67-L71)
 
 ### Related literature
 
-- Neitsch et al. (2011) reproduces equation 6:5.1.3 and its particulate application. [SWAT 2009 theory, p. 416](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443)
-- White and Arnold (2009) developed the filter strip regressions. Harmel et al. (2006) provides context on particulate and dissolved nitrogen in agricultural runoff. Magette et al. (1989) supplied the trials omitted from the fit. [References](../../../../references.md)
-- Implementation safeguards: The daily runoff gate and explicit clamps on both organic nitrogen estimates are shown in the source. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L185)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:5.1.3, Eq. 6:5.1.3 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- White MJ and Arnold JG. 2009. Development of a simplistic vegetative filter strip model for sediment and nutrient retention at the field scale. _Hydrol. Process._ 23, 1602-1616.
+- Harmel D, Potter S, Ellis P, Reckhow K, Green C. 2006. Compilation of measured nutrient load data for agricultural land uses in the United States. _Journal of the American Water Resources Association_ 42(5): 1163-1178.
+- Magette WL, Brinsfield RB, Palmer RE, Wood JD. 1989. Nutrient and sediment removal by vegetative filter strips. _Transactions of the ASAE_ 32(2): 663-667.

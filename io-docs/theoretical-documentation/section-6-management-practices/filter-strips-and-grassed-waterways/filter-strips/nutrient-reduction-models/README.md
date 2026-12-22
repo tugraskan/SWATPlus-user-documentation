@@ -2,72 +2,14 @@
 
 Vegetative filter strips retain nutrients when sediment settles, when runoff infiltrates, and when nutrients are adsorbed onto vegetation, surface residues or soil. The regressions use field observations to estimate nutrient retention from either sediment or runoff reduction. Sediment reduction predicts retention of organic nitrogen and particulate phosphorus. Runoff reduction predicts retention of surface runoff nitrate and soluble phosphorus.
 
-The model evaluates each regression for the lightly loaded and concentrated segments. With uniform loading over the hydrologic response unit (HRU), each segment's share of the incoming load is proportional to its contributing drainage area. The channelized bypass contributes no removal.
-
-$$
-R_{\text{HRU}} = \frac{A_1 R_1 + A_2 R_2}{A_{\text{HRU}}}
-$$
-
-where:
-
-- $R_{\text{HRU}}$ is the HRU-wide reduction for the nutrient form (%).
-- $A_1$ and $A_2$ are the contributing drainage areas of the two treated segments (ha).
-- $R_1$ and $R_2$ are the predicted reductions for the nutrient form in those segments (%).
-- $A_{\text{HRU}}$ is the total HRU area including the drainage area of channelized bypass flow (ha).
-
-### Source Code Implementation
-
-The filter acts after surface lagging when the strip flag is positive and surface runoff exceeds 0.0001 mm. Top-layer conductivity and segment runoff depth drive the runoff regressions, and the sediment equation takes the bounded runoff reduction for each segment. The filter then applies separate reductions to the nutrient loads. It leaves runoff volume unchanged. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L598-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L130) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L231)
-
-Both segments' sediment reduction values feeding the organic N ([Total Nitrogen](total-nitrogen.md)) and particulate P ([Total Phosphorus](total-phosphorus.md)) regressions are first bounded and area-weighted in [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L124-L132):
-
-```fortran
-      sed_remove1 = 79.0 - 1.04 * vfs_sed1 + 0.213 * surq_remove1
-      if (sed_remove1 > 100.) sed_remove1 = 100.
-      if (sed_remove1 < 0.) sed_remove1 = 0.
-
-      sed_remove2 = 79.0 - 1.04 * vfs_sed2 + 0.213 * surq_remove2
-      if (sed_remove2 > 100.) sed_remove2 = 100.
-      if (sed_remove2 < 0.) sed_remove2 = 0.
-
-      sed_remove = (sed_remove1 * drain_vfs1 + sed_remove2 * drain_vfs2) / hru(j)%area_ha
-```
-
-For the particulate phosphorus multiplier and the soluble phosphorus segment-2 `remove21` vs. `remove2` carryover in `smp_filter`, see [Total Phosphorus](total-phosphorus.md) and [Soluble Phosphorus](soluble-phosphorus.md).
-
-**Suspected bug in the current SWAT+ source.** An enabled strip can retain a zero field-to-strip area ratio. The segment areas divide by that ratio and the resulting segment runoff depths feed the logarithms. The runoff-depth threshold checks HRU runoff only. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L61) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L118)
-
-#### Input parameter mapping
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Land-use strip record pointer | `vfs` lookup copied to HRU strip fields | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [scen_read_filtstrip.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/scen_read_filtstrip.f90#L38-L46), [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122), [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24), [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55) |
-| Strip activation flag | `vfsi` (positive enables HRU call) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| Field-to-strip area ratio | `vfsratio` (`0` if nonpositive; capped at `300`) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L53-L61) |
-| Concentrated-flow drainage fraction | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
-| Channelized bypass fraction | `vfsch` (bounded `0–0.95`) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
-| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L109-L118) |
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| [Total nitrogen fit, 6:5.1.3](total-nitrogen.md) | Direct | The power law is evaluated twice and the weighted removal scales organic nitrogen. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L188) |
-| [Nitrate nitrogen, 6:5.1.4](nitrate-nitrogen.md) | Direct | Both regressions use the local runoff reduction. The weighted percent scales surface runoff nitrate. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L202) |
-| [Particulate phosphorus, 6:5.1.5](total-phosphorus.md) | Modified | Both segments use 0.903 times sediment reduction. SWAT 2009 prints 0.90. The weighted percent scales organic P and active and stable mineral P. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L207-L218) |
-| [Soluble phosphorus, 6:5.1.6](soluble-phosphorus.md), segment 1 | Direct | Uses the segment 1 runoff reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224) |
-| Soluble phosphorus weighted reduction, segment 2 | Modified | The soluble regression result is computed but unused. The weighted reduction uses the particulate phosphorus result for segment 2. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L231) |
-| HRU area weighting and bypass | Direct | Each treated segment contributes its reduction times its drainage-area share. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L187-L188) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L201-L202) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L215-L218) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L230-L231) |
-| Runoff threshold and 0–100% segment caps | Code-only safeguard | The threshold gates treatment. The organic N, nitrate, particulate P and segment 1 soluble P predictions are bounded. The bounds in the segment 2 soluble P block act on the reused particulate value. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L231) |
-| Zero area ratio with the strip enabled | Modified | Setup permits zero and the area calculations then divide by it. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L61) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L103) |
-| Direct reduction of runoff volume by this filter | Not implemented | The runoff prediction drives constituent retention. The nutrient block updates the individual loads. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L109-L132) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L231) |
+The model evaluates each regression for the lightly loaded and concentrated segments. The two estimates are weighted by the drainage area of each segment, and the channelized bypass contributes no removal. [VFS SWAT+ Model Structure](../vfs-model-structure.md) gives the weighting equation.
 
 ### Changes from SWAT 2009
 
-The original regressions already applied the total nitrogen fit to particulate nitrogen and the total phosphorus fit to particulate phosphorus. SWAT+ retains that division, with separate surface runoff nitrate and soluble phosphorus calculations. The pinned code uses 0.903 for the particulate phosphorus slope and has the segment 2 soluble phosphorus assignment issue described above. [SWAT 2009 theory, pp. 416–419](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443)
+The original regressions already applied the total nitrogen fit to particulate nitrogen and the total phosphorus fit to particulate phosphorus. SWAT+ retains that division, with separate calculations for nitrate and soluble phosphorus in surface runoff.
 
 ### Related literature
 
-- Neitsch et al. (2011) reproduces the four nutrient regressions and describes the use of runoff reduction as a predictor. [SWAT 2009 theory, pp. 416–419 and 421](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=443)
-- White and Arnold (2009) developed the nutrient regressions for the field-scale filter strip. Barfield et al. (1998) provides background on nutrient retention mechanisms. [References](../../../../references.md)
-- Implementation safeguards: The minimum daily runoff threshold and the explicit nutrient percent bounds are shown in the pinned implementation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L179-L231)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:5.1.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- White MJ and Arnold JG. 2009. Development of a simplistic vegetative filter strip model for sediment and nutrient retention at the field scale. _Hydrol. Process._ 23, 1602-1616.
+- Barfield BJ, Blevins RL, Fogle AW, Madison CE, Inamdar S, Carey DI, Evangelou VP. 1998. Water quality impacts of natural filter strips in karst areas. _Transactions of the ASAE_ 41(2): 371-381.

@@ -2,13 +2,7 @@
 
 Impervious cover includes roofs, roads, and parking areas where little water infiltrates. The effect on runoff also depends on where the water goes. A parking lot draining to a storm inlet is directly connected. A roof draining onto a lawn is disconnected because some of its runoff can infiltrate before reaching a drain.
 
-Total impervious cover includes both groups. The remaining land area is pervious.
-
-$$
-f_{\text{perv}} = 1 - f_{\text{tot}}
-$$
-
-where $f_{\text{perv}}$ is the pervious fraction of the hydrologic response unit (HRU) and $f_{\text{tot}}$ is its total impervious fraction. Both are dimensionless fractions of the entire HRU.
+Total impervious cover includes both groups. The remaining land area is pervious, so the pervious fraction is one minus the total impervious fraction. Both are fractions of the entire hydrologic response unit (HRU).
 
 **Table 6:3-1.** Typical urban cover fractions from SWAT 2009. All entries are fractions of the entire urban area.
 
@@ -27,6 +21,13 @@ Solids can accumulate on paved surfaces between runoff events. Storm runoff mobi
 
 ### Source Code Implementation
 
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Pervious fraction | Not an equation | **Direct**. [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L100-L109) and [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L165-L172) use `1. - fimp` to weight pervious loads. |
+| Separate connected-impervious runoff | Not an equation | **Direct**. [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) and [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) weight the remainder by `1. - fcimp` and add connected-impervious runoff. |
+| Cover fractions in Table 6:3-1 | Not an equation | **Not implemented**. The example fractions describe the historical land-use classes. [urban_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/urban_parm_read.f90#L33-L44) reads project-specific values. |
+| Disconnected fraction as a separate runoff input | Not an equation | **Not implemented**. The record stores total and connected cover. [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) and [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) do not calculate a third runoff fraction. |
+
 [urban_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/urban_data_module.f90#L5-L9) defines total impervious cover as `fimp` and directly connected impervious cover as `fcimp`. The reader loads complete records by position without enforcing the physical constraint that directly connected cover is between zero and total impervious cover. [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L381-L388) matches the land-use record to the urban database by name.
 
 [urban_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/urban_parm_read.f90#L41-L44)
@@ -38,14 +39,7 @@ Solids can accumulate on paved surfaces between runoff events. Storm runoff mobi
          end do
 ```
 
-Daily surface runoff uses `fcimp` and its complement. The complement includes both pervious land and disconnected impervious cover. Daily loading uses `fimp` and its complement, which is the pervious fraction in the displayed equation.
-
-[urban_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/urban_data_module.f90#L7-L8)
-
-```fortran
-        real :: fimp = 0.05        !! fraction          |fraction of HRU area that is imp
-        real :: fcimp = 0.05       !! fraction          |fraction of HRU that is classified as directly connected imp
-```
+Daily surface runoff uses `fcimp` and its complement. The complement includes both pervious land and disconnected impervious cover. Daily loading uses `fimp` and its complement.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -54,17 +48,10 @@ Daily surface runoff uses `fcimp` and its complement. The complement includes bo
 | Connected impervious fraction | `urbdb(ulu)%fcimp` | [`frac_dc_imp`](../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in `urban.urb` (default `0.05`) |
 | Urban record lookup | `hru%luse%urb_lu` | [`urb_ro-1`](../../../introduction-1/landuse-and-management/landuse.lum/urb_ro-1.md) and [`name_urbdb`](../../../introduction-1/databases/urban.urb/name_urbdb.md) in `plant_init` |
 
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| Pervious fraction | Direct | [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L100-L109) and [hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L165-L172) use `1. - fimp` to weight pervious loads. |
-| Separate connected-impervious runoff | Direct | [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) and [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) weight the remainder by `1. - fcimp` and add connected-impervious runoff. |
-| Cover fractions in Table 6:3-1 | Not implemented | The example fractions describe the historical land-use classes. [urban_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/urban_parm_read.f90#L33-L44) reads project-specific values. |
-| Disconnected fraction as a separate runoff input | Not implemented | The record stores total and connected cover. [sq_daycn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_daycn.f90#L43-L55) and [sq_greenampt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_greenampt.f90#L142-L154) do not calculate a third runoff fraction. |
-
 ### Changes from SWAT 2009
 
 The cover definitions and historical example ranges still describe the physical setting. In SWAT+ the two fractions serve different purposes. Connected cover controls the runoff split, and total cover is used for urban loading. The [surface runoff page](surface-runoff-from-urban-areas.md) traces the treatment of disconnected cover.
 
 ### Related literature
 
-- Neitsch et al. (2011), SWAT 2009 theory, Table 6:3-1 and section 6:3.1, supplies the historical urban impervious ranges ([SWAT 2009 theory, p. 383](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=410); [shared references](../../references.md)).
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Table 6:3-1 and §6:3.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

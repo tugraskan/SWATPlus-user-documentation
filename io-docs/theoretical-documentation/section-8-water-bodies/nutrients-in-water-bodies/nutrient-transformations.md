@@ -1,43 +1,74 @@
 # Nutrient Transformations
 
-When calculating nutrient transformations in a water body, SWAT+ assumes the system is completely mixed. As nutrients enter the water body they are instantaneously distributed throughout the volume, ignoring lake stratification and intensification of phytoplankton in the epilimnion.
+When calculating nutrient transformations in a water body, SWAT+ assumes the system is completely mixed: incoming nutrients are instantaneously distributed throughout the stored water volume, ignoring thermal stratification and epilimnetic phytoplankton gradients. Nutrient transformations are limited to removal from the water column by settling, without modeling kinetic reactions among inorganic nitrogen pools (nitrate, nitrite, and ammonium).
 
-The initial mass of nitrogen or phosphorus on a given day is calculated by summing the incoming mass with the mass already present:
+Before settling is applied, SWAT+ computes the mixed concentration of each nutrient group from its stored mass and active water volume:
 
-$$M_{\text{initial}} = M_{\text{stored}} + M_{\text{flowin}} \qquad \text{8:3.1.1}$$
+$$
+c_p = \frac{1000\,M_p}{V} \qquad \text{8:3.1.1}
+$$
 
-where $M_{\text{initial}}$ is the initial mass of nutrient in the water body ($\text{kg}$), $M_{\text{stored}}$ is the mass at the end of the previous day ($\text{kg}$), and $M_{\text{flowin}}$ is the mass entering on the given day ($\text{kg}$). Similarly, initial water volume is:
+where:
 
-$$V_{\text{initial}} = V_{\text{stored}} + V_{\text{flowin}} \qquad \text{8:3.1.2}$$
+- $c_p$ is the pre-settling concentration of nutrient group $p$ ($\text{mg/L}$), evaluated separately for organic nitrogen, sediment-bound phosphorus, combined soluble inorganic nitrogen (nitrate, ammonium, and nitrite), and soluble phosphorus.
+- $M_p$ is the stored mass of nutrient group $p$ entering the settling calculation ($\text{kg}$).
+- $V$ is the active water volume in the water body ($\text{m}^3$).
+- $1000$ converts kilograms per cubic meter to milligrams per liter.
 
-where $V_{\text{initial}}$ is the initial volume of water ($\text{m}^3$), $V_{\text{stored}}$ is the stored volume from the end of the previous day ($\text{m}^3$), and $V_{\text{flowin}}$ is the incoming volume ($\text{m}^3$). Initial concentration is initial mass divided by initial volume.
+Settling occurs only when a pool's concentration exceeds its minimum settling threshold. SWAT+ computes a daily concentration-excess removal factor adjusted for daily mean air temperature:
 
-Nutrient transformations simulated in water bodies remove nutrients from the water column without modeling kinetic reactions among pools (such as $\text{NO}_{3}^- \iff \text{NO}_{2}^- \iff \text{NH}_{4}^+$). Settling losses can be conceptualized as a flux across the sediment-water interface (Figure 8:3-1; Chapra, 1997):
+$$
+f_{\text{stl},p} = (c_p - c_{\min,p})\,k_{20,p}\,\theta_p^{(T_{\text{ave}} - 20)} \qquad \text{8:3.1.2}
+$$
 
-![Figure 8:3-1: Settling losses calculated as flux of mass across the sediment-water interface.](../../../.gitbook/assets/Picture2.png)
+where:
 
-$$M_{\text{settling}} = v \cdot c \cdot A_s \cdot dt \qquad \text{8:3.1.3}$$
+- $f_{\text{stl},p}$ is the daily fractional removal factor for nutrient group $p$ (dimensionless).
+- $c_p$ is the pre-settling concentration of nutrient group $p$ ($\text{mg/L}$).
+- $c_{\min,p}$ is the minimum concentration threshold below which settling stops ($\text{mg/L}$), specified separately for nitrogen and phosphorus.
+- $k_{20,p}$ is the daily base removal rate at $20\,^\circ\text{C}$ ($\text{day}^{-1}$, converted from annual input by dividing by 365); organic nitrogen and sediment-bound phosphorus switch between a mid-year period rate and an off-season rate, whereas soluble nitrogen and soluble phosphorus each use a single year-round rate.
+- $\theta_p$ is the temperature adjustment coefficient (dimensionless), specified separately for nitrogen and phosphorus.
+- $T_{\text{ave}}$ is the daily mean air temperature ($^\circ\text{C}$).
 
-where $M_{\text{settling}}$ is the mass lost via settling on a day ($\text{kg}$), $v$ is the apparent settling velocity ($\text{m/day}$), $A_s$ is the sediment-water interface area ($\text{m}^2$), $c$ is the initial nutrient concentration ($\text{kg/m}^3$), and $dt$ is the time step ($1\text{ day}$).
+For particulate pools (organic nitrogen and sediment-bound phosphorus), the daily removal factor is applied directly to stored mass:
 
-Apparent settling velocities are entered in $\text{m/year}$ (Chapra, 1997; Panuska and Robertson, 1999; Higgins and Kim, 1981; Walker and Kiihner, 1978; Nürnberg, 1984). Typical phosphorus ranges from Panuska and Robertson (1999) are summarized in Table 8:3-1, and SWAT+ parameters allow two seasonal periods (a defined mid-year settling window vs. the remainder of the year). After losses are deducted, outflow nutrient mass equals the outflow water volume multiplied by the remaining concentration.
+$$
+M_{p,\text{after}} = M_p\,(1 - f_{\text{stl},p}) \qquad \text{8:3.1.3}
+$$
 
-Table 8:3-1: Recommended apparent settling velocity values for phosphorus (Panuska and Robertson, 1999).
+where:
 
-| Nutrient Dynamics | Range in settling velocity values ($\text{m/year}$) |
-| --- | --- |
-| Shallow water bodies with high net internal phosphorus flux | $v \le 0$ |
-| Water bodies with moderate net internal phosphorus flux | $1 < v < 5$ |
-| Water bodies with minimal net internal phosphorus flux | $5 < v < 16$ |
-| Water bodies with high net internal phosphorus removal | $v > 16$ |
+- $M_{p,\text{after}}$ is the post-settling mass of particulate pool $p$ ($\text{kg}$).
+- $M_p$ is the pre-settling mass of particulate pool $p$ ($\text{kg}$).
+- $f_{\text{stl},p}$ is the daily fractional removal factor for pool $p$ (dimensionless).
+
+For soluble pools (nitrate, ammonium, nitrite, and soluble phosphorus), the removal factor is scaled by a soluble settling fraction before updating stored mass:
+
+$$
+M_{p,\text{after}} = M_p\,(1 - \alpha_{\text{sol},p}\,f_{\text{stl},p}) \qquad \text{8:3.1.4}
+$$
+
+where:
+
+- $M_{p,\text{after}}$ is the post-settling mass of soluble pool $p$ ($\text{kg}$).
+- $M_p$ is the pre-settling mass of soluble pool $p$ ($\text{kg}$).
+- $\alpha_{\text{sol},p}$ is the soluble settling fraction (dimensionless, defaulting to 0.2).
+- $f_{\text{stl},p}$ is the daily fractional removal factor for the corresponding soluble nitrogen or soluble phosphorus group (dimensionless).
+
+After settling updates are applied, outflow nutrient masses are partitioned proportionally with outflow volume as described in [Total Balance](total-balance.md).
 
 ### Source Code Implementation
 
-**Classification: Significantly modified (`res_nutrient` replaces area-flux Equation 8:3.1.3 with an Ikenberry concentration-excess fractional loss clamped to `[0, 1]`, adds soluble N and P loss factors scaled by `soln_stl_fr`/`solp_stl_fr = 0.2`, and repurposes `chla_co` and `secchi_co` columns in `nutrients.res` as `nsolr` and `psolr`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 8:3.1.1 Mixed pool concentration | $c_p = 1000\,M_p / V$ | **Exact match in `res_nutrient`** using post-water-balance `wbody%flo` (skipped and zeroed when `wbody%flo < 1.e-6`; pool masses `< 1.e-30` snapped to `0.`) |
+| 8:3.1.2 Temperature-adjusted removal factor | $f_{\text{stl},p} = (c_p - c_{\min,p})\,k_{20,p}\,\theta_p^{(T_{\text{ave}} - 20)}$ | **Clamped to `[0., 1.]` in `res_nutrient`** via `Theta`; negative rates cannot generate internal nutrient release |
+| 8:3.1.3 Particulate nutrient settling | $M_{p,\text{after}} = M_p\,(1 - f_{\text{stl},p})$ | **Exact match in `res_nutrient`** for `wbody%orgn` and `wbody%sedp` |
+| 8:3.1.4 Soluble nutrient settling | $M_{p,\text{after}} = M_p\,(1 - \alpha_{\text{sol},p}\,f_{\text{stl},p})$ | **Exact match in `res_nutrient`** for `wbody%solp`, `wbody%no3`, `wbody%nh3`, and `wbody%no2` |
 
-In [res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90), seasonal settling rates (`nsetlr`, `psetlr`) are selected by comparing `time%mo` to `ires1` and `ires2`, soluble N and P loss rates (`nsolr`, `psolr`) are read from `wbody_prm%nut`, and daily fractional loss factors `nitrok`, `phosk`, `nitrosolk`, and `phossolk` are computed from `(conc - conc_min) * Theta(rate, theta, tave)`, clamped to `[0., 1.]`, and multiplied onto `solp`, `sedp`, `orgn`, `no3`, `nh3`, and `no2`:
+Before entering settling calculations, [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L35-L38) zeroes `wbody = resz` and returns whenever `wbody%flo < 1.e-6` m³, and [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L50-L56) snaps pool masses below `1.e-30` kg to `0.` to prevent denormal underflow. Because [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L214) calls `res_nutrient(iob)` after precipitation, outflow, evaporation, seepage, and surface-area updates (on both decision-table and `ctbl_*` branches), and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L75-L213) calls `res_nutrient(j)` after evaporation, rainfall, irrigation, seepage, and outflow deductions, `wbody%flo` represents post-water-balance storage in both callers. Note that [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L213) passes HRU index `j` rather than object index `icmd`, while `res_nutrient` reads `ob(iob)%wst` at line 77 for `tave`.
 
-[res_nutrient.f90#L58-L98](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L58-L98)
+Seasonal settling period boundaries are set by [`mid_start`](../../../introduction-1/reservoirs/nutrients.res/mid_start.md) (`ires1`) and [`mid_end`](../../../introduction-1/reservoirs/nutrients.res/mid_end.md) (`ires2`) in [`nutrients.res`](../../../introduction-1/reservoirs/nutrients.res/README.md). [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L58-L98) selects seasonal rates, evaluates concentrations and `[0., 1.]`-clamped removal factors, and updates all six nutrient pools:
 
 ```fortran
       !! if reservoir volume greater than 1 m^3, perform nutrient calculations
@@ -83,9 +114,13 @@ In [res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2
       wbody%no2 = wbody%no2 * (1. - nitrosolk * wbody_prm%soln_stl_fr)
 ```
 
-Because `nitrok` and `phosk` are clamped below at `0.`, entering negative apparent settling velocities cannot produce internal nutrient release in `res_nutrient`. Note also that [res_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_nut.f90) divides all six annual rate inputs by `365.` (`m/yr -> m/day`), while [res_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90) and [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90) assign fixed default soluble settling fractions `soln_stl_fr = 0.2` and `solp_stl_fr = 0.2`:
+Temperature adjustment is evaluated by [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17):
 
-[res_read_nut.f90#L64-L71](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_nut.f90#L64-L71)
+```fortran
+      theta = r20 * thk ** (tmp - 20.)
+```
+
+At input time, [`res_read_nut.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_nut.f90#L64-L71) divides all six annual rate inputs by `365.` (note that the `chla_co` and `secchi_co` columns in `nutrients.res` map to `nsolr` and `psolr`):
 
 ```fortran
       do ires = 1, imax
@@ -98,44 +133,26 @@ Because `nitrok` and `phosk` are clamped below at `0.`, entering negative appare
       end do
 ```
 
-[res_read.f90#L145-L146](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L145-L146)
-
-```fortran
-             res_prm(ires)%soln_stl_fr = 0.2
-             res_prm(ires)%solp_stl_fr = 0.2
-```
-
-[wet_initial.f90#L102-L103](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L102-L103)
-
-```fortran
-                  wet_prm(iihru)%soln_stl_fr = 0.2
-                  wet_prm(iihru)%solp_stl_fr = 0.2
-```
-
-Table 8:3-2 reconciles legacy `.pnd`/`.lwq` variable names against the current `nutrients.res` schema (`res_nut`) in SWAT+.
+Default soluble settling fractions `soln_stl_fr = 0.2` and `solp_stl_fr = 0.2` are assigned at initialization in [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L145-L146) and [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L102-L103). For reservoirs, [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L838-L842) allows calibrating `soln_stl_fr` and `solp_stl_fr`, and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L892-L914) allows calibrating `psetlr1`, `psetlr2`, `nsetlr1`, `nsetlr2`, `nsolr`, and `psolr` directly (without re-dividing by `365.`). Because `nitrok`, `phosk`, `nitrosolk`, and `phossolk` are clamped to `[0., 1.]`, negative rate inputs cannot produce internal nutrient release.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| `IPND1` / `IRES1` | `wbody_prm%nut%ires1` | [mid\_start](../../../introduction-1/reservoirs/nutrients.res/mid_start.md) in `nutrients.res` |
-| `IPND2` / `IRES2` | `wbody_prm%nut%ires2` | [mid\_end](../../../introduction-1/reservoirs/nutrients.res/mid_end.md) in `nutrients.res` |
-| `NSETL1` / `NSETLW1` / `NSETLR1` (`1/yr`) | `wbody_prm%nut%nsetlr1` (`/ 365.`) | [mid\_n\_stl](../../../introduction-1/reservoirs/nutrients.res/mid_n_stl.md) in `nutrients.res` |
-| `NSETL2` / `NSETLW2` / `NSETLR2` (`1/yr`) | `wbody_prm%nut%nsetlr2` (`/ 365.`) | [n\_stl](../../../introduction-1/reservoirs/nutrients.res/n_stl.md) in `nutrients.res` |
-| `PSETL1` / `PSETLW1` / `PSETLR1` (`1/yr`) | `wbody_prm%nut%psetlr1` (`/ 365.`) | [mid\_p\_stl](../../../introduction-1/reservoirs/nutrients.res/mid_p_stl.md) in `nutrients.res` |
-| `PSETL2` / `PSETLW2` / `PSETLR2` (`1/yr`) | `wbody_prm%nut%psetlr2` (`/ 365.`) | [p\_stl](../../../introduction-1/reservoirs/nutrients.res/p_stl.md) in `nutrients.res` |
-| `nsolr` (column `chla_co`, `1/yr`) | `wbody_prm%nut%nsolr` (`/ 365.`) | [chla\_co](../../../introduction-1/reservoirs/nutrients.res/chla_co.md) in `nutrients.res` |
-| `psolr` (column `secchi_co`, `1/yr`) | `wbody_prm%nut%psolr` (`/ 365.`) | [secchi\_co](../../../introduction-1/reservoirs/nutrients.res/secchi_co.md) in `nutrients.res` |
-| $\theta_N$, $\theta_P$ | `wbody_prm%nut%theta_n`, `theta_p` | [theta\_n](../../../introduction-1/reservoirs/nutrients.res/theta_n.md), [theta\_p](../../../introduction-1/reservoirs/nutrients.res/theta_p.md) in `nutrients.res` |
-| $c_{\text{min},N}$, $c_{\text{min},P}$ (`mg/L`) | `wbody_prm%nut%conc_nmin`, `conc_pmin` | [n\_min\_stl](../../../introduction-1/reservoirs/nutrients.res/n_min_stl.md), [p\_min\_stl](../../../introduction-1/reservoirs/nutrients.res/p_min_stl.md) in `nutrients.res` |
-| Soluble N/P loss fractions | `soln_stl_fr = 0.2`, `solp_stl_fr = 0.2` | Fixed in `res_read` and `wet_initial` |
-
-### Related literature
-
-- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
-- Higgins, J.M., and B.R. Kim. 1981. Phosphorus retention models for the Tennessee Valley Authority reservoirs. *Water Resour. Res.* 17:571-576.
-- Nürnberg, G.K. 1984. The prediction of internal phosphorus load in lakes with anoxic hypolimnia. *Limnol. Oceanogr.* 29:111-124.
-- Panuska, J.C., and D.M. Robertson. 1999. Estimating phosphorus concentration following alum treatment using apparent settling velocity. *Lake and Reserv. Manage.* 15:28-38.
-- Walker, W.W., and J. Kiihner. 1978. An empirical analysis of factors controlling eutrophication in midwestern impoundments.
+| Mixed pool concentration $c_p$ | `conc_n`, `conc_p`, `conc_soln`, `conc_solp` | `1000. * wbody%... / wbody%flo` in `res_nutrient` (mg/L) |
+| Pre-settling pool mass $M_p$ | `wbody%orgn`, `wbody%sedp`, `wbody%no3` + `wbody%nh3` + `wbody%no2`, `wbody%solp` | Stored nutrient mass at `res_nutrient` entry (kg) |
+| Active water volume $V$ | `wbody%flo` | Post-water-balance reservoir or wetland storage ($\text{m}^3$) |
+| Daily removal factor $f_{\text{stl},p}$ | `nitrok`, `phosk`, `nitrosolk`, `phossolk` | Clamped to `[0., 1.]` in `res_nutrient` (dimensionless) |
+| Minimum concentration threshold $c_{\min,p}$ | `wbody_prm%nut%conc_nmin`, `conc_pmin` | [`n_min_stl`](../../../introduction-1/reservoirs/nutrients.res/n_min_stl.md), [`p_min_stl`](../../../introduction-1/reservoirs/nutrients.res/p_min_stl.md) in `nutrients.res` (mg/L) |
+| Daily base rate $k_{20,p}$ | `nsetlr` (`nsetlr1`/`nsetlr2`), `psetlr` (`psetlr1`/`psetlr2`), `nsolr`, `psolr` | [`mid_n_stl`](../../../introduction-1/reservoirs/nutrients.res/mid_n_stl.md), [`n_stl`](../../../introduction-1/reservoirs/nutrients.res/n_stl.md), [`mid_p_stl`](../../../introduction-1/reservoirs/nutrients.res/mid_p_stl.md), [`p_stl`](../../../introduction-1/reservoirs/nutrients.res/p_stl.md), [`chla_co`](../../../introduction-1/reservoirs/nutrients.res/chla_co.md), [`secchi_co`](../../../introduction-1/reservoirs/nutrients.res/secchi_co.md) divided by `365.` in `res_read_nut` ($\text{day}^{-1}$) |
+| Temperature adjustment factor $\theta_p$ | `wbody_prm%nut%theta_n`, `theta_p` | [`theta_n`](../../../introduction-1/reservoirs/nutrients.res/theta_n.md), [`theta_p`](../../../introduction-1/reservoirs/nutrients.res/theta_p.md) in `nutrients.res` (dimensionless) |
+| Daily mean air temperature $T_{\text{ave}}$ | `wst(iwst)%weat%tave` | Weather station `iwst = ob(iob)%wst` ($^\circ\text{C}$) |
+| Post-settling pool mass $M_{p,\text{after}}$ | Updated `wbody%orgn`, `sedp`, `solp`, `no3`, `nh3`, `no2` | Reduced mass before outflow partitioning in `res_nutrient` (kg) |
+| Soluble settling fraction $\alpha_{\text{sol},p}$ | `wbody_prm%soln_stl_fr`, `wbody_prm%solp_stl_fr` | Default `0.2` in `res_read`/`wet_initial`; calibratable for reservoirs in `cal_parm_select` (dimensionless) |
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces the separate pond/wetland/reservoir nutrient routines and apparent settling velocity calculation ($v \cdot c \cdot A_s$) with unified `res_nutrient` concentration-excess fractional settling across organic and soluble N and P pools, repurposing `chla_co`/`secchi_co` columns in `nutrients.res` as soluble N and P loss rates (`nsolr`, `psolr`).
+SWAT 2009 simulated water-body nutrient settling via separate pond, wetland, and reservoir routines using an apparent settling velocity across the sediment-water interface ($M_{\text{settling}} = v \cdot c \cdot A_s \cdot dt$, formerly equation 8:3.1.3), where negative settling velocities could represent internal sediment release. SWAT+ replaces that area-flux model with a unified concentration-excess fractional loss formulation (`res_nutrient`) with minimum concentration thresholds (`conc_nmin`, `conc_pmin`), Arrhenius temperature adjustment (`theta_n`, `theta_p`), `[0, 1]` clamping (preventing internal release from negative rates), and soluble N and P loss factors scaled by `soln_stl_fr` and `solp_stl_fr` using the repurposed `chla_co` and `secchi_co` columns in `nutrients.res`.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.1, Eqs. 8:3.1.1–8:3.1.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=569)
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

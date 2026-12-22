@@ -6,41 +6,17 @@ Nutrient enrichment of moving waters and lakes is a normal result of soil weathe
 
 Excessive plant growth caused by accelerated eutrophication can lead to stagnation of the water. The stagnation is caused by an increased biological oxygen demand created by decaying plant remains. The result of this increased oxygen demand is a tendency toward anaerobic conditions and the inability of the water body to support fish and other aerobic organisms.
 
-Nitrogen, carbon and phosphorus are essential to the growth of aquatic biota. Due to the difficulty of controlling the exchange of nitrogen and carbon between the atmosphere and water and fixation of atmospheric nitrogen by some blue-green algae, attempts to mitigate eutrophication have focused on phosphorus inputs. In fresh-water systems, phosphorus is often the limiting element. By controlling phosphorus loading, accelerated eutrophication of lake waters can be reduced.
+Nitrogen, carbon, and phosphorus are essential to the growth of aquatic biota. Due to the difficulty of controlling the exchange of nitrogen and carbon between the atmosphere and water and fixation of atmospheric nitrogen by some blue-green algae, attempts to mitigate eutrophication have focused on phosphorus inputs. In freshwater systems, phosphorus is often the limiting element. By controlling phosphorus loading, accelerated eutrophication of lake waters can be reduced.
 
 In systems where phosphorus is the primary, controllable limiting nutrient of water body eutrophication, the amount of phosphorus present in the water body can be used to estimate the amount of eutrophication present in the water body.
 
-### Source Code Implementation
+- [Phosphorus/Chlorophyll a Correlations](phosphorus-chlorophyll-a-correlations.md) describes how SWAT+ handles chlorophyll-a relative to the legacy phosphorus–chlorophyll-a correlation.
 
-**Classification: Significantly modified (SWAT+ replaces trophic chlorophyll and Secchi-depth coefficients in `reservoir_nut_data` with soluble N and P settling loss rates `nsolr` and `psolr`, leaving Secchi-depth calculations unimplemented).**
+### Changes from SWAT 2009
 
-[reservoir_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90) declares `reservoir_nut_data` (`nutrients.res`) with soluble nutrient loss fields `nsolr` and `psolr` in place of legacy `chlar` and `seccir` eutrophication parameters:
-
-[reservoir_data_module.f90#L109-L123](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L109-L123)
-
-```fortran
-      type reservoir_nut_data
-        character(len=25) :: name = ""
-        integer :: ires1 = 0        !none       |beg of mid-year nutrient settling "season"
-        integer :: ires2 = 0        !none       |end of mid-year nutrient settling "season"
-        real :: nsetlr1 = 0.        !frac       |nit mass loss rate for mid-year period
-        real :: nsetlr2 = 0.        !frac       |nit mass loss rate for remainder of year
-        real :: psetlr1 = 0.        !frac       |phos mass loss rate for mid-year period
-        real :: psetlr2 = 0.        !frac       |phos mass loss rate for remainder of year
-        real :: nsolr = 1.          !none       |loss rate for souble n - no3, nh3, no2
-        real :: psolr = 1.          !none       |loss rate for soluble p
-        real :: theta_n = 1.        !none       |temperature adjustment for nitrogen loss (settling)
-        real :: theta_p = 1.        !none       |temperature adjustment for phosphorus loss (settling)
-        real :: conc_nmin = .1      !ppm        |minimum nitrogen concentration for settling
-        real :: conc_pmin = .01     !ppm        |minimum phosphorus concentration for settling
-      end type reservoir_nut_data
-```
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Trophic state parameters | Replaced by `nsolr`, `psolr` | `reservoir_nut_data` ([nutrients.res](../../../../introduction-1/reservoirs/nutrients.res/README.md)) |
-| Secchi-disk depth | Not implemented | Absent from `res_nutrient` and `reservoir_nut_data` |
+SWAT 2009 estimated water-body trophic state using empirical phosphorus–chlorophyll-a and chlorophyll-a–Secchi-depth correlations with reservoir-specific calibration multipliers. SWAT+ repurposes those nutrient input slots as soluble nitrogen and phosphorus loss rates, leaves the empirical chlorophyll-a correlation inactive in favor of a volume-scaled placeholder, and omits Secchi-disk depth calculations.
 
 ### Related literature
 
-- Merriam-Webster, Inc. 1996. *Merriam-Webster's Collegiate Dictionary*, 10th ed. Merriam-Webster, Inc., Springfield, MA.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=573)
+- Merriam-Webster, Inc. (1996). *Merriam-Webster's Collegiate Dictionary*, 10th ed. Merriam-Webster, Inc., Springfield, MA.

@@ -1,44 +1,18 @@
-# Nutrients In Water Bodies
+# Nutrients in Water Bodies
 
-SWAT+ incorporates a simple empirical model to predict the trophic status of water bodies. For detailed lake water quality studies, external distributed water quality models such as WASP are typically used.
+SWAT+ incorporates a simple empirical model to simulate nutrient loss and retention in water bodies. For detailed lake water quality studies, external distributed models such as WASP are typically used.
 
-SWAT+ defines four types of water bodies: ponds, wetlands, reservoirs, and depressional/impounded areas. Nutrient processes modeled in reservoirs, ponds, and wetlands share the same water-body nutrient balance, while depressional potholes outside wetland storage do not run separate water-body nutrient settling.
+Reservoirs and HRU wetland, pond, and paddy surface stores share the same completely mixed water-body nutrient model. Incoming nutrients are distributed instantaneously throughout the stored water volume, reduced by seasonal and temperature-adjusted settling, and exported proportionally with outflow.
 
-### Source Code Implementation
+- [Nutrient Transformations](nutrient-transformations.md) describes the completely mixed assumption, seasonal settling rates, and temperature-adjusted nutrient removal.
+- [Total Balance](total-balance.md) describes the daily water-body nutrient mass balance combining inflow, settling, and outflow.
+- [Eutrophication](eutrophication/README.md) describes how SWAT+ treats chlorophyll-a and water clarity relative to legacy trophic-state correlations.
 
-**Classification: Implemented with modifications (`res_control` and `wetland_control` share the unified `res_nutrient` subroutine using `wbody` and `wbody_prm`, though `wetland_control` passes HRU index `j` instead of object index `icmd` and omits `no2` and `chla` writeback).**
+### Changes from SWAT 2009
 
-In [res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90), active reservoirs call `res_nutrient(iob)` immediately after `res_sediment` using [nutrients.res](../../../introduction-1/reservoirs/nutrients.res/README.md) parameters:
-
-[res_control.f90#L213-L214](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L213-L214)
-
-```fortran
-        !! perform reservoir nutrient balance
-        call res_nutrient (iob)
-```
-
-In [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90), wetlands and paddies point `wbody` and `wbody_prm` to wetland storage and invoke the same `res_nutrient` routine using [nut](../../../introduction-1/wetlands/wetland.wet/nut.md) in `wetland.wet`, passing HRU index `j` (which `res_nutrient` reads via `ob(iob)%wst` rather than `icmd = ob` object index) and writing back `no3`, `nh3`, `orgn`, `sedp`, and `solp` (omitting `no2` and `chla`):
-
-[wetland_control.f90#L212-L219](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L212-L219)
-
-```fortran
-      !! perform reservoir nutrient balance
-      call res_nutrient (j)
-
-      wet(j)%no3 = wbody%no3
-      wet(j)%nh3 = wbody%nh3
-      wet(j)%orgn =wbody%orgn
-      wet(j)%sedp = wbody%sedp
-      wet(j)%solp = wbody%solp
-```
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Reservoir nutrient call | `call res_nutrient (iob)` | Dispatched in `res_control` |
-| Wetland nutrient call | `call res_nutrient (j)` | Dispatched in `wetland_control` (passes HRU index `j`; omits `no2`/`chla` copy) |
-| Reservoir nutrient input | `reservoir.res` -> `nutrients.res` | [nutrients.res](../../../introduction-1/reservoirs/nutrients.res/README.md) |
-| Wetland nutrient input | `wetland.wet` -> `nutrients.res` | [nut](../../../introduction-1/wetlands/wetland.wet/nut.md) in `wetland.wet` |
+SWAT 2009 defined identical nutrient routines for ponds, wetlands, and reservoirs (excluding potholes) using area-normalized apparent settling velocities and empirical phosphorus–chlorophyll-a and Secchi-depth correlations. SWAT+ shares a single nutrient routine between reservoirs and HRU wetland, pond, and paddy stores, replaces area-based settling with concentration-threshold and temperature-adjusted fractional removal, and leaves the legacy empirical chlorophyll-a and Secchi-depth correlations inactive.
 
 ### Related literature
 
-- Chapra, S.C. 1997. *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 8:3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=568)
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

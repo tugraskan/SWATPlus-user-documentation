@@ -33,8 +33,9 @@ When --strict is passed, also check:
 
 When --style is passed, also enforce:
 - inlineWhere: non-bulleted 'where $...$' lines outside fenced code blocks
-- britishSpelling: British unit spellings (millimetre(s), metre(s), litre(s)) outside code/URLs
+- britishSpelling: British unit spellings (millimetre(s), metre(s), litre(s), tonne(s)) outside code/URLs
 - suspiciousFortran: declaration-only or bare header Fortran blocks (type/use/real/integer/character/logical/implicit/namelist/subroutine/module)
+- sectionOrder: 'Related literature' heading placed before 'Changes from SWAT 2009'
 
 When --check-numbering is passed, also enforce:
 - numbering: display equation labels (\qquad \text{S:C.SC.N}) ordered by io-docs/SUMMARY.md must run strictly 1..K per prefix without gaps or duplicates
@@ -81,6 +82,7 @@ STYLE_CHECKS = (
     "inlineWhere",
     "britishSpelling",
     "suspiciousFortran",
+    "sectionOrder",
 )
 NUMBERING_CHECKS = ("numbering",)
 
@@ -89,10 +91,12 @@ DECL_LINE_RE = re.compile(
     re.I,
 )
 INLINE_WHERE_RE = re.compile(r"(?m)^where\s+\$")
-BRITISH_RE = re.compile(r"\b(?:milli|centi|kilo)?metres?\b|\blitres?\b", re.I)
+BRITISH_RE = re.compile(r"\b(?:milli|centi|kilo)?metres?\b|\blitres?\b|\btonnes?\b", re.I)
 EQ_TAG_RE = re.compile(r"\\qquad\s*\\text\{(\d+:\d+(?:\.\d+)*)\.(\d+)\}")
 
 TOP_SRC_HDR = re.compile(r"^#{2,3}\s+Source Code Implementation\b", re.M | re.I)
+CHANGES_HDR = re.compile(r"^#{2,3}\s+Changes from SWAT 2009\b", re.M | re.I)
+LIT_HDR = re.compile(r"^#{2,3}\s+Related literature\b", re.M | re.I)
 DISP_EQ_RE = re.compile(r"(?m)^\$\$(?:[^\n]*\$\$|\s*\n.*?\n\$\$)", flags=re.S)
 F90_FENCE_RE = re.compile(r"```fortran\r?\n(.*?)\r?\n```", flags=re.S | re.I)
 STALE_BIB_RE = re.compile(
@@ -375,6 +379,10 @@ def check_page(page, args, listed, cache, commit_cache=None):
                 reason = is_suspicious_fortran(m.group(1))
                 if reason:
                     yield "suspiciousFortran", f"block {bidx}: {reason}"
+        chg_m = CHANGES_HDR.search(no_code)
+        lit_m = LIT_HDR.search(no_code)
+        if chg_m and lit_m and lit_m.start() < chg_m.start():
+            yield "sectionOrder", "Related literature appears before Changes from SWAT 2009"
 
 
 def main():
@@ -403,7 +411,7 @@ def main():
     parser.add_argument(
         "--style",
         action="store_true",
-        help="enforce bulleted where: lists, American English unit spellings, and reject declaration-only/stub Fortran blocks",
+        help="enforce bulleted where: lists, American English unit spellings, section order, and reject declaration-only/stub Fortran blocks",
     )
     parser.add_argument(
         "--check-numbering",

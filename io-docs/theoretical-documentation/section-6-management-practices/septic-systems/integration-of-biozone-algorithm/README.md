@@ -1,20 +1,49 @@
 # Integration of Biozone Algorithm
 
-A septic hydrologic response unit (HRU) represents one on-site wastewater system or a group of systems with similar soil, land cover and slope. In the grouped representation, the systems share a modelled soil profile and a daily load. The model does not locate individual drainfields within the HRU.
+A septic hydrologic response unit (HRU) represents one on-site wastewater system or a group of systems with similar soil, land cover and slope. In the grouped representation, the systems share a modeled soil profile and a daily load. The model does not locate individual drainfields within the HRU.
 
 The biozone links septic tank effluent to the soil-water and nutrient balances. Its top is the drainfield discharge depth, and its base is that depth plus biozone thickness. In the conceptual water balance, effluent adds water directly to the biozone, and percolation carries water and dissolved constituents into deeper soil. Effluent chemistry is described by treatment-system type.
 
-Over a daily step, the effluent volume represented by a water depth over the receiving area is
+Over a daily step, the effluent depth applied over the receiving area corresponds to a volume:
 
 $$
-V_{\text{in}} = 10 A d_{\text{in}}
+V_{\text{in}} = 10 A d_{\text{in}} \qquad \text{6:4.2.1}
 $$
 
-where $V_{\text{in}}$ is daily effluent volume (m³), $A$ is the receiving area (ha), and $d_{\text{in}}$ is the effluent depth applied over that area during the day (mm). The factor of 10 converts mm over ha to m³.
+where:
+
+- $V_{\text{in}}$ is the daily effluent volume ($\text{m}^3$).
+- $A$ is the receiving area (ha).
+- $d_{\text{in}}$ is the effluent depth applied over that area during the day (mm).
+
+The factor of 10 converts mm over ha to m³.
+
+Effluent mixes with the water already in the biozone and with water draining from the layer above. This mixing volume sets the starting concentrations for the reactions in the biozone.
+
+$$
+V_{\text{mix}} = 10 A (\theta + I_{\text{above}} + d_{\text{in}}) \qquad \text{6:4.2.2}
+$$
+
+where:
+
+- $V_{\text{mix}}$ is the mixing volume ($\text{m}^3$).
+- $A$ is the receiving area (ha).
+- $\theta$ is the water stored in the biozone (mm).
+- $I_{\text{above}}$ is the percolation received from the layer above (mm).
+- $d_{\text{in}}$ is the effluent depth applied over that area during the day (mm).
 
 ### Source Code Implementation
 
-Land use resolves a septic record by name. During HRU initialization SWAT+ assigns the record before it builds the soil profile. The structural reader populates `sep`, and the separate effluent database reader populates `sepdb`. The active nutrient and solids terms use `sep(isep)%typ` as the numeric database index. It serves a different purpose from the operation flag `sep(isep)%opt`. There is no `isep_typ` state variable in this revision. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L106-L113) [proc_hru.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_hru.f90#L31-L39) [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L115-L116) [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L42-L45) [septic_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_parm_read.f90#L44-L50) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L175).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 6:4.2.1 Effluent volume | $V_{\text{in}} = 10 A d_{\text{in}}$ | **Direct**. `qin = qstemm(j) * bza * 10.` uses the full HRU area in ha. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L108) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L120-L123) |
+| 6:4.2.2 Mixing volume | $V_{\text{mix}} = 10 A (\theta + I_{\text{above}} + d_{\text{in}})$ | **Direct**. `qi` uses the storage after routing and the percolation recorded for the overlying layer. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L117-L119) |
+| HRU representation and effluent chemistry by system type | Not an equation | **Direct**. A land-use pointer associates the HRU with a structural septic record, which selects a chemistry record. [proc_hru.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_hru.f90#L31-L39) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L187) |
+| Biozone top and base in the soil profile | Not an equation | **Modified**. Layer adjustment uses existing bottoms, a 25.4 mm proximity rule and a distinct profile-limit branch. A usable biozone index and a lower layer are not guaranteed. [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L348) [layersplit.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/layersplit.f90#L25-L51) |
+| Generation and delivery of the daily effluent load | Not an equation | **Not implemented**. The hydrologic and constituent consumers exist, but the inflow remains zero. [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L96-L101) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L187) |
+| Downward routing of water and dissolved constituents | Not an equation | **Modified**. Soil routing passes percolation to deeper layers. The active biozone routine also makes explicit transfers of ammonium and labile phosphorus to the next layer. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L92-L127) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L259-L263) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L290-L293) |
+
+Land use resolves a septic record by name. During HRU initialization SWAT+ assigns the record before it builds the soil profile. The structural reader populates `sep`, and the separate effluent database reader populates `sepdb`. The active nutrient and solids terms use `sep(isep)%typ` as the numeric database index. It serves a different purpose from the operation flag `sep(isep)%opt`. There is no `isep_typ` state variable in the current SWAT+ source. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L106-L113) [proc_hru.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_hru.f90#L31-L39) [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L115-L116) [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L42-L45) [septic_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_parm_read.f90#L44-L50) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L175).
 
 #### Soil-layer placement
 
@@ -41,39 +70,43 @@ The splitter copies layer properties and updates the two split thicknesses. It c
 
 The soil-water loop adds `qstemm(j)` at the designated layer for an operating system with positive soil temperature. This addition occurs inside the water-routing batch loop. The biozone routine is called later in HRU processing and uses the HRU area for the volume conversion. Its own call gate also checks the start year. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L101) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L359-L360) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419).
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L120-L123)
+[`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L117-L125)
 
 ```fortran
+    ! initial water volume
+    qi = (soil(j)%phys(bz_lyr)%st + soil(j)%ly(bz_lyr-1)%prk + qstemm(j)) *   &
+                                              bza * 10. !m3
     ! STE volume
     qin = qstemm(j) * bza * 10. ! m^3
     ! leaching to septic layer
     qout = bz_perc(j) * bza * 10. !m3/d
+    ! final volume
+    hvol = soil(j)%phys(bz_lyr)%st * bza * 10.
 ```
 
 The only source assignments to `qstemm` initialize or reset it to zero. No calculation turns the parsed per-capita flow and resident count into a nonzero depth. This is a suspected missing inflow calculation. The active chemistry terms that multiply influent volume by concentration therefore receive no septic input through that path. The active routine still contains transformations of the existing biozone pools. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L5-L16) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L20-L29) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L189) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L238-L268).
 
+Inputs and state used on this page:
+
+- Land-use septic record link: `sep` (`iseptic(j)`). Input: [sep](../../../../introduction-1/landuse-and-management/landuse.lum/sep.md)
+- Biozone placement depths: `z`, `thk`, `soil%phys%d` (mm). Input: [dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md)
+- Operation flag and start year: `opt`, `yr` (setup checks `opt` only). Input: [operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)
+- Effluent chemistry index: `typ` (`sepdb` lookup). Input: [typ](../../../../introduction-1/structural-practices/septic.str/typ.md), [septic.sep](../../../../introduction-1/databases/septic.sep/README.md)
+- Per-capita flow and resident count: `q_rate`, `residents` (do not set `qstemm`). Input: [q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md), [residents](../../../../introduction-1/structural-practices/septic.str/residents.md)
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Land-use septic record link | `sep` (`iseptic(j)`) | Input ([sep](../../../../introduction-1/landuse-and-management/landuse.lum/sep.md)) |
-| Biozone placement depths | `z`, `thk`, `soil%phys%d` (mm) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md)) |
-| Operation flag and start year | `opt`, `yr` (setup checks `opt` only) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
-| Effluent chemistry index | `typ` (`sepdb` lookup) | Input ([typ](../../../../introduction-1/structural-practices/septic.str/typ.md), [septic.sep](../../../../introduction-1/databases/septic.sep/README.md)) |
-| Per-capita flow and resident count | `q_rate`, `residents` (do not set `qstemm`) | Input ([q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md), [residents](../../../../introduction-1/structural-practices/septic.str/residents.md)) |
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| HRU representation and effluent chemistry by system type | Direct | A land-use pointer associates the HRU with a structural septic record, which selects a chemistry record. [proc_hru.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_hru.f90#L31-L39) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L187) |
-| Biozone top and base in the soil profile | Modified | Layer adjustment uses existing bottoms, a 25.4 mm proximity rule and a distinct profile-limit branch. A usable biozone index and a lower layer are not guaranteed. [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L348) [layersplit.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/layersplit.f90#L25-L51) |
-| Effluent volume from depth and area | Direct | `qin = qstemm(j) * bza * 10.` uses the full HRU area in ha. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L108) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L120-L123) |
-| Generation and delivery of the daily effluent load | Not implemented | The hydrologic and constituent consumers exist, but the inflow remains zero. [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L96-L101) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L169-L187) |
-| Downward routing of water and dissolved constituents | Modified | Soil routing passes percolation to deeper layers. The active biozone routine also makes explicit transfers of ammonium and labile phosphorus to the next layer. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L92-L127) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L259-L263) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L290-L293) |
+| $V_{\text{in}}$, $V_{\text{mix}}$ ($\text{m}^3$) | `qin`, `qi` | Computed at the start of `sep_biozone` |
+| $A$ (ha) | `bza` | HRU area |
+| $d_{\text{in}}$ (mm) | `qstemm(j)` | Never assigned a nonzero value |
+| $\theta$ (mm) | `soil(j)%phys(bz_lyr)%st` | Water storage of the biozone layer |
+| $I_{\text{above}}$ (mm) | `soil(j)%ly(bz_lyr-1)%prk` | Percolation from the overlying layer |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 described septic HRUs generated through ArcSWAT and an effluent-characteristics lookup. SWAT+ configures the HRU through a land-use pointer, a structural practice record and a separate effluent database. The soil-water and chemistry hooks are present, but the pinned implementation cannot deliver effluent through them because its inflow stays at zero.
+SWAT 2009 described septic HRUs generated through ArcSWAT and an effluent-characteristics lookup. SWAT+ configures the HRU through a land-use pointer, a structural practice record and a separate effluent database. The soil-water and chemistry hooks are present, but the current code cannot deliver effluent through them because its inflow stays at zero.
 
 ### Related literature
 
-- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.2. The original SWAT integration description is prose. The depth-to-volume equation above is an unnumbered unit conversion. Listed in the [references](../../../references.md). [TR-406, pp. 402–403](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=429)
-- Neitsch et al. (2010), SWAT input/output documentation, is the historical input reference cited by §6:4.2. Listed in the [references](../../../references.md).
-- Implementation safeguards: The layer-boundary tolerance and minimum positive split depth are implementation choices.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:4.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documentation. Grassland, Soil and Water Research Service, Temple, TX.

@@ -22,7 +22,11 @@ Sunrise and sunset occur at equal times before and after solar noon, when the su
 
 $$\omega_s = \cos^{-1}[-\tan\delta \tan\phi] \qquad \text{1:1.1.4}$$
 
-where $\omega_s$ is the hour angle at sunrise and sunset ($\text{rad}$), $\delta$ is the solar declination ($\text{rad}$), and $\phi$ is the geographic latitude ($\text{rad}$).
+where:
+
+* $\omega_s$ is the hour angle at sunrise and sunset ($\text{rad}$),
+* $\delta$ is the solar declination ($\text{rad}$), and
+* $\phi$ is the geographic latitude ($\text{rad}$).
 
 The hour angle is $+\omega_s$ at sunrise and $-\omega_s$ at sunset. Allen et al. (2006, Eq. 8) and Allen (1996, Eq. 19a) give the same angle for sunset.
 
@@ -30,7 +34,11 @@ Total daylength, $T_{DL}$, is calculated as:
 
 $$T_{DL} = 2\omega_s/\omega \qquad \text{1:1.1.5}$$
 
-where $T_{DL}$ is the daylength ($\text{h}$), $\omega_s$ is the hour angle at sunrise and sunset ($\text{rad}$), and $\omega$ is the angular velocity of the earth's rotation ($\text{rad h}^{-1}$).
+where:
+
+* $T_{DL}$ is the daylength ($\text{h}$),
+* $\omega_s$ is the hour angle at sunrise and sunset ($\text{rad}$), and
+* $\omega$ is the angular velocity of the earth's rotation ($\text{rad h}^{-1}$).
 
 At latitudes above $66.5^\circ$ or below $-66.5^\circ$, the absolute value of $-\tan\delta\tan\phi$ can exceed 1, placing the sunrise and sunset equation outside its domain. When this happens, there is either no sunrise (winter) or no sunset (summer) and $T_{DL}$ must be assigned a value of 0 or 24 hours, respectively.
 
@@ -38,26 +46,31 @@ To determine the minimum daylength that will occur during the year, equation 1:1
 
 ### Source Code Implementation
 
-**Equation 1:1.1.3 — direct for sampled solar position.** [cli_clgen.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L113) evaluates the cosine of the zenith angle, not $\theta_z$ itself, once for each simulation step `ii`. It sets nonpositive values to zero. The sampled hour angle is `hr_angle`, and `time%dtm` is minutes per step. The constant 12.5 places the step midpoints around solar noon only for hourly steps (24 per day); for other step lengths the sampled angles are not centered on noon. These samples only feed the per-step radiation fractions described on [Hourly Solar Radiation](../solar-radiation/1-1.2.4-hourly-solar-radiation.md), which do not currently affect simulated results.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Cosine of solar zenith angle | 1:1.1.3 | Direct for sampled solar position (`cosrho(ii)`, clamped at `0.`) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L113) |
+| Sunrise/sunset hour angle | 1:1.1.4 | Direct with polar day/night branches (`h = 0.` or `3.1416`) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L89) |
+| Daily daylength | 1:1.1.5 | Transformed using rounded constant `7.6394` ($\approx 2 / \omega$) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L90) |
+| Minimum annual daylength | Code form | Computed at weather-generator initialization (`daylmn`) in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L131-L133) |
+
+For equation 1:1.1.3, [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L113) evaluates the cosine of the zenith angle, not $\theta_z$ itself, once for each simulation step `ii`. It sets nonpositive values to zero. The sampled hour angle is `hr_angle`, and `time%dtm` is minutes per step. The constant `12.5` places the step midpoints around solar noon only for hourly steps (24 per day); for other step lengths the sampled angles are not centered on noon. These samples only feed the per-step radiation fractions described on [Hourly Solar Radiation](../solar-radiation/1-1.2.4-hourly-solar-radiation.md), which do not currently affect simulated results.
 
 The routine first calculates the [latitude and declination terms](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L93):
 
 ```fortran
-ys = wgn_pms(iwgn)%latsin * Sin(sd)
-yc = wgn_pms(iwgn)%latcos * Cos(sd)
+      ys = wgn_pms(iwgn)%latsin * Sin(sd)
+      yc = wgn_pms(iwgn)%latcos * Cos(sd)
 ```
 
-Then the [Fortran time-step calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L109-L111) is:
+Then the [time-step calculation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L109-L111) is:
 
 ```fortran
-hr_angle = (12.5 - Real(ii)) * 0.2618 * time%dtm / 60.   !!0.2618 rad/hr
-cosrho(ii) = ys + yc * Cos(hr_angle)
-if (cosrho(ii) <= 0.) cosrho(ii) = 0.
+        hr_angle = (12.5 - Real(ii)) * 0.2618 * time%dtm / 60.   !!0.2618 rad/hr
+        cosrho(ii) = ys + yc * Cos(hr_angle)
+        if (cosrho(ii) <= 0.) cosrho(ii) = 0.
 ```
 
-**Equation 1:1.1.4 — direct with polar branches.** The routine stores the sunrise and sunset hour-angle magnitude $\omega_s$ as $h$.
-
-**Equation 1:1.1.5 — transformed.** The same routine calculates the hour angle and daylength as
+For equations 1:1.1.4 and 1:1.1.5, the same routine stores the sunrise and sunset hour-angle magnitude $\omega_s$ as `h` and calculates daylength as:
 
 $$x=-\frac{\texttt{latsin}\tan(\texttt{sd})}{\texttt{latcos}},\qquad
 h=\begin{cases}
@@ -94,7 +107,11 @@ SWAT+ also calculates a **minimum annual daylength** during weather-generator in
 
 $$u=0.4348|\tan\phi|,\qquad h_{min}=\begin{cases}\cos^{-1}(u),&u<1,\\0,&u\geq1,\end{cases}\qquad \mathrm{daylmn}=7.6394h_{min}$$
 
-where $u$ is $\tan(23.5^\circ)\,|\tan\phi|$ (dimensionless), $h_{min}$ is the sunset hour angle on the shortest day ($\text{rad}$), and $\mathrm{daylmn}$ is the minimum annual daylength ($\text{h}$).
+where:
+
+* $u$ is $\tan(23.5^\circ)\,|\tan\phi|$ (dimensionless),
+* $h_{\min}$ is the sunset hour angle on the shortest day ($\text{rad}$), and
+* $\mathrm{daylmn}$ is the minimum annual daylength ($\text{h}$).
 
 This is used in [plant dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29); it is separate from the daily `daylength` result. The coefficient 0.4348 approximates $\tan(23.5^\circ)$.
 
@@ -121,10 +138,11 @@ Here `x2` starts at zero earlier in the routine, so it stays zero when `x1` is a
 | Daylength $T_{DL}$ | `wst(iwst)%weat%daylength` | Calculated result |
 | Minimum annual daylength | `wgn_pms(iwgn)%daylmn` | Calculated at weather-generator initialization |
 
-### Related literature
-
-[Allen et al. (2006)](https://doi.org/10.1016/j.agrformet.2006.05.012), p. 57, give the same relationships for a horizontal surface. Their Eq. 4 is the cosine of the zenith angle in the form of Equation 1:1.1.3, with their hour angle in place of $\omega t$, and their Eq. 8 gives the angle at sunset as $\cos^{-1}(-\tan\delta\tan\phi)$, the angle $\omega_s$ above. Their hour angle is negative in the morning, the opposite of the sign convention used on this page. The constants and polar branches above describe this SWAT+ implementation.
-
 ### Changes from SWAT 2009
 
 The sunrise and sunset time equations are replaced by one equation for their hour-angle magnitude $\omega_s$. Daylength now uses this angle in equation 1:1.1.5. Figure 1:1-1 shows both the zenith angle and the sunrise and sunset hour angles.
+
+### Related literature
+
+* Allen, R. G., R. Trezza, and M. Tasumi. (2006). Analytical integrated functions for daily solar radiation on slopes. *Agricultural and Forest Meteorology*, 139(1–2), 55–73, p. 57, Eqs. 4 and 8. [DOI](https://doi.org/10.1016/j.agrformet.2006.05.012) (Eq. 4 gives $\cos\theta_z$ with the opposite sign convention—negative hour angle in the morning—and Eq. 8 gives $\omega_s = \cos^{-1}(-\tan\delta\tan\phi)$).
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:1.1, Eqs. 1:1.1.3–1:1.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

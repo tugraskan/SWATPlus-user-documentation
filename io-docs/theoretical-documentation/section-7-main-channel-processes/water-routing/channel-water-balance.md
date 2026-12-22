@@ -8,7 +8,7 @@ $$
 V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}} \qquad \text{7:1.7.1}
 $$
 
-where
+where:
 
 - $V_{\text{end}}$ is the combined channel and floodplain storage at the end of the day (m³).
 - $V_{\text{start}}$ is the combined storage at the beginning of the day (m³).
@@ -27,16 +27,23 @@ $$
 V_{\text{rain}} = P L W_{\text{bf}} \qquad \text{7:1.7.2}
 $$
 
-where $V_{\text{rain}}$ is direct channel rainfall (m³), $P$ is daily precipitation depth (mm), $L$ is reach length (km), and $W_{\text{bf}}$ is bankfull top width (m). The kilometre-to-metre and millimetre-to-metre conversions cancel.
+where:
+
+- $V_{\text{rain}}$ is direct precipitation on the channel (m³).
+- $P$ is daily precipitation depth (mm).
+- $L$ is reach length (km).
+- $W_{\text{bf}}$ is bankfull top width (m).
+
+The kilometer-to-meter and millimeter-to-meter conversions cancel.
 
 The rainfall and wetland exchanges associated with incoming flow are evaluated before the [routing step](muskingum-routing-method.md). After each routed release, water remaining above the bankfull storage volume is held on the [floodplain](floodplain-exchange.md). The day's [bed transmission loss](transmission-losses.md) is taken from the remaining main-channel water. [Evaporation](evaporation-losses.md) then draws from what is left in the main channel. Both losses are limited by the water available when they are applied.
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 7:1.7.1 Daily storage balance | Assembled sequentially across initialization, incoming transfers, overbank diversion, routing, and main-channel losses. |
-| 7:1.7.2 Direct rainfall $V_{\text{rain}}$ | Direct calculation added to the incoming hydrograph before routing. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 7:1.7.1 Daily storage balance | $V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}}$ | **Modified**. The terms are applied in sequence during initialization, transfers, overbank diversion, routing, and main-channel losses. [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L170) [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L225) |
+| 7:1.7.2 Direct rainfall | $V_{\text{rain}} = P L W_{\text{bf}}$ | **SWAT+ addition**. Added to the incoming hydrograph before routing when incoming flow exceeds $10^{-6}\ \text{m}^3$. [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106) |
 
 **Daily storage balance — assembled sequentially.** For reaches longer than 1 m, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) initializes storage from the fill fraction and partitions it at the bankfull volume; shorter reaches start empty. On each day, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L84) adds pending managed transfers to the incoming hydrograph:
 
@@ -96,4 +103,4 @@ The daily balance extends equation 7:1.8.1 of SWAT 2009 with direct rainfall, gr
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, section 7:1.8. The earlier reach balance and the treatment of routed outflow. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=469)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:1.8, Eq. 7:1.8.1 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

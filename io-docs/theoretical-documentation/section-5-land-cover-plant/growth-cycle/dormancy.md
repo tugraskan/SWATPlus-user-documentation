@@ -4,23 +4,57 @@ SWAT+ assumes perennials, herbaceous perennials, and temperature-driven cold-sea
 
 The threshold daylength governing entry into and exit from dormancy is:
 
-$$T_{DL,\text{thr}} = T_{DL,\text{mn}} + t_{\text{dorm}} \qquad \text{5:1.2.1}$$
+$$
+T_{DL,\text{thr}} = T_{DL,\text{mn}} + t_{\text{dorm}} \qquad \text{5:1.2.1}
+$$
 
-where $T_{DL,\text{thr}}$ is the threshold daylength ($\text{hr}$), $T_{DL,\text{mn}}$ is the minimum annual daylength at the HRU latitude ($\text{hr}$), and $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$). When daily daylength drops below $T_{DL,\text{thr}}$ in autumn, eligible plants enter dormancy; they resume active growth once daylength equals or exceeds $T_{DL,\text{thr}}$.
+where:
+
+- $T_{DL,\text{thr}}$ is the threshold daylength ($\text{hr}$).
+- $T_{DL,\text{mn}}$ is the minimum annual daylength at the HRU latitude ($\text{hr}$).
+- $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$).
+
+When daily daylength drops below $T_{DL,\text{thr}}$ in autumn, eligible plants enter dormancy; they resume active growth once daylength equals or exceeds $T_{DL,\text{thr}}$.
 
 By default, SWAT+ computes $t_{\text{dorm}}$ from positive watershed latitude $\phi$ (degrees):
 
-$$t_{\text{dorm}} = 1.0 \qquad \text{if } \phi > 40^{\circ}\text{ N or S} \qquad \text{5:1.2.2}$$
+$$
+t_{\text{dorm}} = 1.0 \qquad \text{if } \phi > 40^{\circ}\text{ N or S} \qquad \text{5:1.2.2}
+$$
 
-$$t_{\text{dorm}} = \frac{\phi - 20}{20} \qquad \text{if } 20^{\circ}\text{ N or S} \le \phi \le 40^{\circ}\text{ N or S} \qquad \text{5:1.2.3}$$
+where:
 
-$$t_{\text{dorm}} = -1.0 \qquad \text{if } \phi < 20^{\circ}\text{ N or S} \qquad \text{5:1.2.4}$$
+- $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$).
+- $\phi$ is the latitude of the watershed, taken as a positive value (degrees).
+
+$$
+t_{\text{dorm}} = \frac{\phi - 20}{20} \qquad \text{if } 20^{\circ}\text{ N or S} \le \phi \le 40^{\circ}\text{ N or S} \qquad \text{5:1.2.3}
+$$
+
+where:
+
+- $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$).
+- $\phi$ is the latitude of the watershed, taken as a positive value (degrees).
+
+$$
+t_{\text{dorm}} = -1.0 \qquad \text{if } \phi < 20^{\circ}\text{ N or S} \qquad \text{5:1.2.4}
+$$
+
+where:
+
+- $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$).
+- $\phi$ is the latitude of the watershed, taken as a positive value (degrees).
 
 Setting $t_{\text{dorm}} = -1.0$ below $20^{\circ}$ ensures that daylength never drops below $T_{DL,\text{mn}} + t_{\text{dorm}}$, disabling photoperiod dormancy in tropical latitudes. Users may also supply a positive basin-wide dormancy hour override.
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (`cli_initwgn` `-1.0` tropical threshold; `pl_dormant` life-form handling and `herb_perennial` mass discrepancy).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 5:1.2.1 Dormancy threshold daylength | $T_{DL,\text{thr}} = T_{DL,\text{mn}} + t_{\text{dorm}}$ | **Rearranged in `pl_dormant`**: compares `daylength - dormhr(j)` with `daylmn` |
+| 5:1.2.2 High-latitude dormancy threshold | $t_{\text{dorm}} = 1.0 \qquad \text{if } \phi > 40^{\circ}\text{ N or S}$ | **Exact match in `cli_initwgn`** (skipped when basin `dorm_hr >= 1.e-6`) |
+| 5:1.2.3 Mid-latitude dormancy threshold | $t_{\text{dorm}} = \frac{\phi - 20}{20} \qquad \text{if } 20^{\circ}\text{ N or S} \le \phi \le 40^{\circ}\text{ N or S}$ | **Exact match in `cli_initwgn`** |
+| 5:1.2.4 Tropical dormancy threshold | $t_{\text{dorm}} = -1.0 \qquad \text{if } \phi < 20^{\circ}\text{ N or S}$ | **Modified in `cli_initwgn`**: SWAT+ uses `-1.` where SWAT 2009 used `0.` |
 
 Default latitude dormancy threshold `wgn_pms(iwgn)%daylth` (or basin override `bsn_prm%dorm_hr >= 1.e-6`) is computed in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L136-L148):
 
@@ -124,25 +158,25 @@ Dormancy transitions for temperature-driven plants (`pldb(idp)%trig == "temp_gro
 
 By source reading, four runtime behaviors differ from SWAT 2009:
 
-- `perennial` dormancy transfers only `seed` biomass (`seed_drop`) to residue (`#L36-L43`) and caps winter LAI at `min(lai, alai_min)` (`#L49`) rather than applying a fixed 10% biomass drop or tree `bm_dieoff` fraction.
-- `herb_perennial` transfers 100% of `ab_gr` mass/C and 40% of N/P to surface residue and 60% of N/P to roots (`#L58-L71`), but never zeros `pl_mass(j)%ab_gr(ipl)` or subtracts it from `tot(ipl)` / `leaf` / `stem` / `seed`, duplicating biomass and nutrients on dormancy entry.
-- `cold_annual` enters dormancy only if `phuacc < 0.75` (`#L81`), while `cold_annual_tuber` has no dormancy check in `pl_dormant`.
+- `perennial` dormancy transfers only `seed` biomass (`seed_drop`) to residue ([`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L36-L43)) and caps winter LAI at `min(lai, alai_min)` ([`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L49)) rather than applying a fixed 10% biomass drop or tree `bm_dieoff` fraction.
+- `herb_perennial` transfers 100% of `ab_gr` mass/C and 40% of N/P to surface residue and 60% of N/P to roots ([`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L58-L71)), but never zeros `pl_mass(j)%ab_gr(ipl)` or subtracts it from `tot(ipl)` / `leaf` / `stem` / `seed`, duplicating biomass and nutrients on dormancy entry.
+- `cold_annual` enters dormancy only if `phuacc < 0.75` ([`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L81)), while `cold_annual_tuber` has no dormancy check in `pl_dormant`.
 - Moisture-driven plants (`trig == "moisture_gro"`) bypass `pl_dormant` completely in `pl_grow`.
 
-Table 5:1-2: SWAT+ input variables that pertain to dormancy.
+Other inputs and state used here: minimum dormant LAI, held in `pldb(idp)%alai_min` ([lai\_min](../../../introduction-1/databases/plants.plt/lai_min.md) in `plants.plt`); biomass die-off fraction, held in `pldb(idp)%bm_dieoff` ([bm\_dieoff](../../../introduction-1/databases/plants.plt/bm_dieoff.md) in `plants.plt` (used in `pl_mortality`, not `pl_dormant`)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $t_{\text{dorm}}$ (hr) | `dormhr(j)` (`wgn_pms%daylth` or `bsn_prm%dorm_hr`) | [dorm\_hr](../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md) in `parameters.bsn` or latitude curve in `cli_initwgn` |
 | $T_{DL,\text{mn}}$ (hr) | `wgn_pms(iwgn)%daylmn` | Minimum annual daylength in `cli_initwgn`; see [Section 1](../../section-1-climate/chapter-1-1-energy/sun-earth-relationships/solar-noon-sunrise-sunset-and-daylength.md) |
-| Minimum dormant LAI | `pldb(idp)%alai_min` | [lai\_min](../../../introduction-1/databases/plants.plt/lai_min.md) in `plants.plt` |
-| Biomass die-off fraction | `pldb(idp)%bm_dieoff` | [bm\_dieoff](../../../introduction-1/databases/plants.plt/bm_dieoff.md) in `plants.plt` (used in `pl_mortality`, not `pl_dormant`) |
-
-### Related literature
-
-Photoperiod dormancy relationships follow Neitsch et al. (2011).
+| $T_{DL,\text{thr}}$ (hr) | `wgn_pms(iwgn)%daylmn + dormhr(j)` (implicit) | Never stored; the comparison in `pl_dormant` is rearranged |
+| $\phi$ (degrees) | `Abs(wgn(iwgn)%lat)` | Weather-generator station latitude |
 
 ### Changes from SWAT 2009
 
 - Equation 5:1.2.4 sets `dl = -1.0` below $20^{\circ}$ latitude in `cli_initwgn` instead of `0.0`, and accepts basin override `bsn_prm%dorm_hr >= 1.e-6`.
 - `pl_dormant` executes only for `trig == "temp_gro"`, drops only `seed` for `perennial` (`min(lai, alai_min)`), splits `herb_perennial` above-ground N/P `60%/40%` without clearing `ab_gr`, and checks `phuacc < 0.75` for `cold_annual`.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §5:1.2, Eqs. 5:1.2.1–5:1.2.4 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

@@ -21,7 +21,7 @@ A decision table tests conditions such as soil water, plant growth status, calen
 | Positive, strict heat-unit threshold (unnumbered) | Not an equation | **Direct**. Dispatch when the selected accumulated fraction exceeds the threshold. |
 | Decision-table alternatives (structural) | Not an equation | **Modified**. Several conditions can control which actions run, including operations the historical model configured separately. |
 | Same-day calendar iteration cap | Not an equation | **Code-only safeguard**. Stops a wrapped schedule from repeatedly running the same group of entries. |
-| SWAT 2009 §6:1.9 continuous fertilizer | Not an equation | **Not implemented**. There is no `cfert` dispatch in the pinned SWAT+ source. |
+| SWAT 2009 §6:1.9 continuous fertilizer | Not an equation | **Not implemented**. There is no `cfert` dispatch in the current SWAT+ source. |
 
 The operation and schedule records are defined in [mgt_operations_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L160-L187). [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L27-L39) reads the timing columns and computes a day-of-year value. At runtime [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L61) compares month and day first and caps calendar dispatch at one pass through the schedule. [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L64-L79) then evaluates the current entry for thermal scheduling. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L622-L632) advances and wraps the operation pointer, with special handling for a year-skip entry.
 
@@ -54,7 +54,7 @@ Excerpt from [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5
 
 ### Changes from SWAT 2009
 
-The former continuous fertilizer operation (`cfert`) specified repeat applications at fixed intervals over a defined period. The pinned SWAT+ revision supports individual fertilizer and manure operations and decision-table rules for application timing. Several plant species can grow in one HRU.
+The former continuous fertilizer operation (`cfert`) specified repeat applications at fixed intervals over a defined period. The SWAT+ revision supports individual fertilizer and manure operations and decision-table rules for application timing. Several plant species can grow in one HRU.
 
 ### Related literature
 

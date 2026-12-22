@@ -118,7 +118,7 @@ On days with at least 2.54 mm of precipitation, wash-off moves a fraction of eac
 
 ### Changes from SWAT 2009
 
-The application method now supplies efficiency and soil placement. Foliage interception is distributed across plants, and the part reaching soil can be incorporated into the second layer. The original report uses an offset of 2 in 6:1.10.2, matching the pinned implementation.
+The application method now supplies efficiency and soil placement. Foliage interception is distributed across plants, and the part reaching soil can be incorporated into the second layer. The original report uses an offset of 2 in 6:1.10.2, matching the current code.
 
 ### Related literature
 

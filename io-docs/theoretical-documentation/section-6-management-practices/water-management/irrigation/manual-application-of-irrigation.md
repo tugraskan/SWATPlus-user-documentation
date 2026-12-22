@@ -92,7 +92,7 @@ Inputs and state used on this page:
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 theory manual §6:2.1.1 describes scheduling by date or heat units and explains the purpose of irrigation efficiency and the runoff ratio. SWAT+ keeps those concepts. The equations above describe the pinned scheduled calculation and carry no inherited equation numbers. Specifying irrigation for salt leaching changes the water available for drainage, but the manual event does not itself add salt from the irrigation operation record.
+The SWAT 2009 theory manual §6:2.1.1 describes scheduling by date or heat units and explains the purpose of irrigation efficiency and the runoff ratio. SWAT+ keeps those concepts. The equations above describe the scheduled calculation and carry no inherited equation numbers. Specifying irrigation for salt leaching changes the water available for drainage, but the manual event does not itself add salt from the irrigation operation record.
 
 ### Related literature
 

@@ -8,7 +8,7 @@ Dissolved pesticide above the solubility of the compound transfers from the wate
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Transfer above the solubility limit | Not an equation | **SWAT+ addition**. The limit is in grams and the pesticide mass is in milligrams (suspected bug). [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L201-L206) |
+| Transfer above the solubility limit | Not an equation | **SWAT+ addition**. The limit is in grams and the pesticide mass is in kilograms (suspected bug). [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L201-L206) |
 | Transfer at negligible flow | Not an equation | **SWAT+ addition**. Applies when the reach water volume is below $8.64\times10^{-5}\ \text{m}^3$. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L208-L212) |
 
 Following burial in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L201-L212), any dissolved water-column pesticide exceeding `solmax = pestdb(jpst)%solub * wtrin` precipitates into `sedpstmass`, and when reach flow (`wtrin / 86400.`) falls at or below `1.e-9` $\text{m}^3/\text{s}$, all remaining water-column pesticide moves into `sedpstmass`:
@@ -28,7 +28,7 @@ Following burial in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blo
         end if
 ```
 
-The solubility in mg/L times a volume in cubic meters gives grams, but the code compares the product with a mass in milligrams. This suspected bug makes the limit 1,000 times too low.
+The solubility in mg/L times a volume in cubic meters gives grams, but the code compares the product with a mass in kilograms. This suspected bug makes the limit 1,000 times too high, so the transfer to the bed rarely occurs.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

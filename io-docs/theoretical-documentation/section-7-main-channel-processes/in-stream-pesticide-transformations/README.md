@@ -33,7 +33,7 @@ With less inflow, the routine is not called. The outgoing mass is then zero, or 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Simulated pesticides | `cs_db%num_pests`, `cs_db%pest_num` | Names in `constituents.cs`, matched to [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md) |
-| Incoming and outgoing mass (mg) | `hcs1%pest(ipest)`, `hcs2%pest(ipest)` | Updated by the pesticide routine |
+| Incoming and outgoing mass (kg) | `hcs1%pest(ipest)`, `hcs2%pest(ipest)` | Updated by the pesticide routine |
 | Number of daughter compounds | `pestcp%num_metab` | [pest\_metabolite.pes](../../../introduction-1/databases/pest_metabolite.pes/README.md) |
 
 ### Changes from SWAT 2009

@@ -8,13 +8,13 @@ $$
 
 where:
 
-- $\Delta pst_{\text{rchwtr}}$ and $\Delta pst_{\text{rchsed}}$ are daily changes in pesticide mass in the water and sediment layers ($\text{mg pst}$).
-- $pst_{\text{in}}$ is incoming pesticide mass transported into the reach segment ($\text{mg pst}$).
-- $pst_{\text{o}}$ is the dissolved and particulate pesticide removed via outflow ($\text{mg pst}$).
-- $pst_{\text{deg,wtr}}$ and $pst_{\text{deg,sed}}$ are water and sediment degradation losses ($\text{mg pst}$).
-- $pst_{\text{vol,wtr}}$ is water-column volatilization loss ($\text{mg pst}$).
-- $pst_{\text{stl,wtr}}$ and $pst_{\text{rsp,wtr}}$ are settling and resuspension exchanges ($\text{mg pst}$).
-- $pst_{\text{dif}}$ is water-sediment dissolved diffusion transfer ($\text{mg pst}$).
+- $\Delta pst_{\text{rchwtr}}$ and $\Delta pst_{\text{rchsed}}$ are daily changes in pesticide mass in the water and sediment layers ($\text{kg}$).
+- $pst_{\text{in}}$ is incoming pesticide mass transported into the reach segment ($\text{kg}$).
+- $pst_{\text{o}}$ is the dissolved and particulate pesticide removed via outflow ($\text{kg}$).
+- $pst_{\text{deg,wtr}}$ and $pst_{\text{deg,sed}}$ are water and sediment degradation losses ($\text{kg}$).
+- $pst_{\text{vol,wtr}}$ is water-column volatilization loss ($\text{kg}$).
+- $pst_{\text{stl,wtr}}$ and $pst_{\text{rsp,wtr}}$ are settling and resuspension exchanges ($\text{kg}$).
+- $pst_{\text{dif}}$ is water-sediment dissolved diffusion transfer ($\text{kg}$).
 
 $$
 \Delta pst_{\text{rchsed}} = -pst_{\text{deg,sed}} + pst_{\text{stl,wtr}} - pst_{\text{rsp,wtr}} - pst_{\text{bur}} \pm pst_{\text{dif}} \qquad \text{7:4.3.2}
@@ -22,11 +22,11 @@ $$
 
 where:
 
-- $\Delta pst_{\text{rchwtr}}$ and $\Delta pst_{\text{rchsed}}$ are daily changes in pesticide mass in the water and sediment layers ($\text{mg pst}$).
-- $pst_{\text{deg,wtr}}$ and $pst_{\text{deg,sed}}$ are water and sediment degradation losses ($\text{mg pst}$).
-- $pst_{\text{stl,wtr}}$ and $pst_{\text{rsp,wtr}}$ are settling and resuspension exchanges ($\text{mg pst}$).
-- $pst_{\text{bur}}$ is permanent burial loss from active bed sediment ($\text{mg pst}$).
-- $pst_{\text{dif}}$ is water-sediment dissolved diffusion transfer ($\text{mg pst}$).
+- $\Delta pst_{\text{rchwtr}}$ and $\Delta pst_{\text{rchsed}}$ are daily changes in pesticide mass in the water and sediment layers ($\text{kg}$).
+- $pst_{\text{deg,wtr}}$ and $pst_{\text{deg,sed}}$ are water and sediment degradation losses ($\text{kg}$).
+- $pst_{\text{stl,wtr}}$ and $pst_{\text{rsp,wtr}}$ are settling and resuspension exchanges ($\text{kg}$).
+- $pst_{\text{bur}}$ is permanent burial loss from active bed sediment ($\text{kg}$).
+- $pst_{\text{dif}}$ is water-sediment dissolved diffusion transfer ($\text{kg}$).
 
 Daughter compounds formed from a parent add to the mass of the layer in which they form. The processes act one after another, so each loss is calculated from the mass left by the previous process.
 
@@ -75,17 +75,17 @@ After all transformation, transport, and benthic decay steps complete, post-proc
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Incoming mass $pst_{\text{in}}$ (mg) | `hcs1%pest(ipest)` | Incoming hydrograph of the reach |
-| Outflow $pst_{\text{o}}$ (mg) | `hcs2%pest(ipest)` | [Outflow](pesticide-in-the-water/outflow.md) |
-| Degradation $pst_{\text{deg,wtr}}$, $pst_{\text{deg,sed}}$ (mg) | `chpst%pest(ipest)%react`, `react_bot` | [Water](pesticide-in-the-water/degradation.md), [bed sediment](pesticide-in-the-sediment/degradation.md) |
-| Volatilization $pst_{\text{vol,wtr}}$ (mg) | `chpst%pest(ipest)%volat` | [Volatilization](pesticide-in-the-water/volatilization.md) |
-| Settling $pst_{\text{stl,wtr}}$, resuspension $pst_{\text{rsp,wtr}}$ (mg) | `chpst%pest(ipest)%settle`, `resus` | [Settling](pesticide-in-the-water/settling.md), [Resuspension](pesticide-in-the-sediment/resuspension.md) |
-| Diffusion $pst_{\text{dif}}$, burial $pst_{\text{bur}}$ (mg) | `chpst%pest(ipest)%difus`, `bury` | [Diffusion](pesticide-in-the-sediment/diffusion.md), [Burial](pesticide-in-the-sediment/burial.md) |
-| Changes $\Delta pst_{\text{rchwtr}}$, $\Delta pst_{\text{rchsed}}$ (mg) | Changes in `ch_water(jrch)%pest`, `ch_benthic(jrch)%pest` | Result of the sequence |
+| Incoming mass $pst_{\text{in}}$ (kg) | `hcs1%pest(ipest)` | Incoming hydrograph of the reach |
+| Outflow $pst_{\text{o}}$ (kg) | `hcs2%pest(ipest)` | [Outflow](pesticide-in-the-water/outflow.md) |
+| Degradation $pst_{\text{deg,wtr}}$, $pst_{\text{deg,sed}}$ (kg) | `chpst%pest(ipest)%react`, `react_bot` | [Water](pesticide-in-the-water/degradation.md), [bed sediment](pesticide-in-the-sediment/degradation.md) |
+| Volatilization $pst_{\text{vol,wtr}}$ (kg) | `chpst%pest(ipest)%volat` | [Volatilization](pesticide-in-the-water/volatilization.md) |
+| Settling $pst_{\text{stl,wtr}}$, resuspension $pst_{\text{rsp,wtr}}$ (kg) | `chpst%pest(ipest)%settle`, `resus` | [Settling](pesticide-in-the-water/settling.md), [Resuspension](pesticide-in-the-sediment/resuspension.md) |
+| Diffusion $pst_{\text{dif}}$, burial $pst_{\text{bur}}$ (kg) | `chpst%pest(ipest)%difus`, `bury` | [Diffusion](pesticide-in-the-sediment/diffusion.md), [Burial](pesticide-in-the-sediment/burial.md) |
+| Changes $\Delta pst_{\text{rchwtr}}$, $\Delta pst_{\text{rchsed}}$ (kg) | Changes in `ch_water(jrch)%pest`, `ch_benthic(jrch)%pest` | Result of the sequence |
 
 ### Changes from SWAT 2009
 
-SWAT+ keeps the two-layer balance. It combines dissolved and particulate outflow, adds daughter compounds, and sets a combined mass below $10^{-12}$ mg to zero.
+SWAT+ keeps the two-layer balance. It combines dissolved and particulate outflow, adds daughter compounds, and sets a combined mass below $10^{-12}$ kg to zero.
 
 ### Related literature
 

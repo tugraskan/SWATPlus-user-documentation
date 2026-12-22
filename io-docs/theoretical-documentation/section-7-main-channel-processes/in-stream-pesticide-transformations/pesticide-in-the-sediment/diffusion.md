@@ -8,11 +8,11 @@ $$
 
 where:
 
-- $pst_{\text{dif}}$ is pesticide mass transferred between water and sediment ($\text{mg pst}$).
+- $pst_{\text{dif}}$ is pesticide mass transferred between water and sediment ($\text{kg}$).
 - $v_d$ is the diffusive mixing velocity ($\text{m/day}$).
 - $depth$ is flow depth ($\text{m}$).
 - $F_{d,\text{sed}}$ and $F_d$ are dissolved fractions in sediment and water.
-- $pst_{\text{rchsed}}$ and $pst_{\text{rchwtr}}$ are bed sediment and water pesticide masses ($\text{mg pst}$).
+- $pst_{\text{rchsed}}$ and $pst_{\text{rchwtr}}$ are bed sediment and water pesticide masses ($\text{kg}$).
 - $TT$ is flow duration ($\text{days}$).
 
 Transfer proceeds from sediment to water when $F_{d,\text{sed}}\,pst_{\text{rchsed}} > F_d\,pst_{\text{rchwtr}}$ and from water to sediment otherwise.
@@ -70,14 +70,14 @@ Signed diffusive exchange (`difus`, positive from sediment to water and negative
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Exchanged mass $pst_{\text{dif}}$ (mg) | `chpst%pest(ipest)%difus` | Calculated with a sign |
+| Exchanged mass $pst_{\text{dif}}$ (kg) | `chpst%pest(ipest)%difus` | Calculated with a sign |
 | Mixing velocity $v_d$ (m/day) | `sd_ch(jrch)%aq_mix(ipest)` | Calculated at initialization |
 | Dissolved fraction $F_{d,\text{sed}}$ | `fd2` | [Solid-Liquid Partitioning](solid-liquid-partitioning.md) |
 | Dissolved fraction $F_d$ | `frsol` | [Solid-Liquid Partitioning](../pesticide-in-the-water/solid-liquid-partitioning.md) |
 | Porosity $\phi$ | `1. - sd_ch(ich)%ch_bd / 2.65` | [Solid-Liquid Partitioning](solid-liquid-partitioning.md) |
 | Molecular weight $MW$ (g/mol) | `pestdb(jpst)%mol_wt` | [mol\_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` |
-| Water-layer mass $pst_{\text{rchwtr}}$ (mg) | `chpstmass` | Current value after the preceding processes |
-| Bed-layer mass $pst_{\text{rchsed}}$ (mg) | `sedpstmass` | Current value after the preceding processes |
+| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
+| Bed-layer mass $pst_{\text{rchsed}}$ (kg) | `sedpstmass` | Current value after the preceding processes |
 | Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
 | Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
 

@@ -8,8 +8,8 @@ $$
 
 where:
 
-- $pst_{\text{o}}$ is the total pesticide mass in the outflow (mg).
-- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer after the other processes (mg).
+- $pst_{\text{o}}$ is the total pesticide mass in the outflow (kg).
+- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer after the other processes (kg).
 - $Q$ is the daily outflow volume ($\text{m}^3$).
 - $V_{\text{end}}$ is the water volume stored in the main channel at the end of the day ($\text{m}^3$).
 
@@ -33,8 +33,8 @@ Downstream pesticide export `hcs2%pest` and retained channel water storage `ch_w
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Outflow mass $pst_{\text{o}}$ (mg) | `hcs2%pest(ipest)` | Calculated |
-| Water-layer mass $pst_{\text{rchwtr}}$ (mg) | `chpstmass` | Current value after the preceding processes |
+| Outflow mass $pst_{\text{o}}$ (kg) | `hcs2%pest(ipest)` | Calculated |
+| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
 | Outflow volume $Q$ ($\text{m}^3$) | `ht2%flo` | Routed outflow of the day |
 | Storage $V_{\text{end}}$ ($\text{m}^3$) | `ch_stor(jrch)%flo` | Main-channel storage after routing |
 

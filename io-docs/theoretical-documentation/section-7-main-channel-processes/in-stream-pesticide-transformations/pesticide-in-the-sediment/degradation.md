@@ -8,8 +8,8 @@ $$
 
 where:
 
-- $pst_{\text{deg,sed}}$ is the pesticide mass removed from the bed layer by degradation in one day (mg).
-- $pst_{\text{rchsed}}$ is the pesticide mass in the bed layer before degradation (mg).
+- $pst_{\text{deg,sed}}$ is the pesticide mass removed from the bed layer by degradation in one day (kg).
+- $pst_{\text{rchsed}}$ is the pesticide mass in the bed layer before degradation (kg).
 - $t_{1/2,\text{sed}}$ is the half-life of the compound in the bed sediment (days).
 
 The optional temperature adjustment described for [degradation in the water](../pesticide-in-the-water/degradation.md) also applies here. Part of the degraded mass can form daughter compounds in the bed, in proportion to a formation fraction for bed sediment and the ratio of molecular weights.
@@ -54,8 +54,8 @@ Daily benthic degradation and parent-to-daughter metabolite accumulation in bed 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Half-life $t_{1/2,\text{sed}}$ (days) | `pestdb(jpst)%ben_hlife` | [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) in `pesticide.pes` |
-| Bed-layer mass $pst_{\text{rchsed}}$ (mg) | `sedpstmass` | Current value after the preceding processes |
-| Degraded mass $pst_{\text{deg,sed}}$ (mg) | `chpst%pest(ipest)%react_bot` | Calculated |
+| Bed-layer mass $pst_{\text{rchsed}}$ (kg) | `sedpstmass` | Current value after the preceding processes |
+| Degraded mass $pst_{\text{deg,sed}}$ (kg) | `chpst%pest(ipest)%react_bot` | Calculated |
 
 ### Changes from SWAT 2009
 

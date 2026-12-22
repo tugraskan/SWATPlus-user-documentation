@@ -8,11 +8,11 @@ $$
 
 where:
 
-- $pst_{\text{stl,wtr}}$ is pesticide mass removed from the water layer and added to benthic sediment by settling ($\text{mg pst}$).
+- $pst_{\text{stl,wtr}}$ is pesticide mass removed from the water layer and added to benthic sediment by settling ($\text{kg}$).
 - $v_s$ is the settling velocity ($\text{m/day}$).
 - $depth$ is the flow depth ($\text{m}$).
 - $F_p$ is the particulate fraction (0–1).
-- $pst_{\text{rchwtr}}$ is water-column pesticide mass ($\text{mg pst}$).
+- $pst_{\text{rchwtr}}$ is water-column pesticide mass ($\text{kg}$).
 - $TT$ is the travel time ($\text{days}$).
 
 Settled pesticide is deducted from water-column storage and added directly to benthic sediment storage.
@@ -40,9 +40,9 @@ Particulate pesticide settling (`settle`) and transfer from `chpstmass` to `sedp
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Settling velocity $v_s$ (m/day) | `pestdb(jpst)%aq_settle` | [aq\_settle](../../../../introduction-1/databases/pesticide.pes/aq_settle.md) in `pesticide.pes` |
-| Settled mass $pst_{\text{stl,wtr}}$ (mg) | `chpst%pest(ipest)%settle` | Calculated |
+| Settled mass $pst_{\text{stl,wtr}}$ (kg) | `chpst%pest(ipest)%settle` | Calculated |
 | Particulate fraction $F_p$ | `frsrb` | [Solid-Liquid Partitioning](solid-liquid-partitioning.md) |
-| Water-layer mass $pst_{\text{rchwtr}}$ (mg) | `chpstmass` | Current value after the preceding processes |
+| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
 | Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
 | Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
 

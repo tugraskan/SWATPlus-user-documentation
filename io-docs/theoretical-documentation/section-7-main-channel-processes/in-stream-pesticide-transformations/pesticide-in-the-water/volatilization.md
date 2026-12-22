@@ -8,11 +8,11 @@ $$
 
 where:
 
-- $pst_{\text{vol,wtr}}$ is the pesticide mass removed by volatilization (mg).
+- $pst_{\text{vol,wtr}}$ is the pesticide mass removed by volatilization (kg).
 - $v_v$ is the volatilization mass-transfer velocity (m/day).
 - $depth$ is the flow depth (m).
 - $F_d$ is the dissolved fraction of the pesticide in the water.
-- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer (mg).
+- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer (kg).
 - $TT$ is the travel time through the reach (days).
 
 The loss cannot exceed the dissolved mass in the water layer.
@@ -44,9 +44,9 @@ Dissolved-phase volatilization loss (`volat`) and dissolved-mass capping execute
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Transfer velocity $v_v$ (m/day) | `pestdb(jpst)%aq_volat` | [aq\_volat](../../../../introduction-1/databases/pesticide.pes/aq_volat.md) in `pesticide.pes` |
-| Volatilized mass $pst_{\text{vol,wtr}}$ (mg) | `chpst%pest(ipest)%volat` | Calculated |
+| Volatilized mass $pst_{\text{vol,wtr}}$ (kg) | `chpst%pest(ipest)%volat` | Calculated |
 | Dissolved fraction $F_d$ | `frsol` | [Solid-Liquid Partitioning](solid-liquid-partitioning.md) |
-| Water-layer mass $pst_{\text{rchwtr}}$ (mg) | `chpstmass` | Current value after the preceding processes |
+| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
 | Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
 | Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
 

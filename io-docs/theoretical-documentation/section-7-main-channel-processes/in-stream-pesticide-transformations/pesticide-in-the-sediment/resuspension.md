@@ -1,6 +1,6 @@
 # Resuspension
 
-Pesticide stored in the active benthic sediment layer can re-enter the overlying stream water column via sediment resuspension. Resuspension mass transfer scales benthic pesticide mass ($pst_{\text{rchsed}}$, in $\text{mg pst}$) by the resuspension velocity $v_r$ ($\text{m/day}$), flow travel time $TT$ ($\text{days}$), and channel flow depth $depth$ ($\text{m}$):
+Pesticide stored in the active benthic sediment layer can re-enter the overlying stream water column via sediment resuspension. Resuspension mass transfer scales benthic pesticide mass ($pst_{\text{rchsed}}$, in $\text{kg}$) by the resuspension velocity $v_r$ ($\text{m/day}$), flow travel time $TT$ ($\text{days}$), and channel flow depth $depth$ ($\text{m}$):
 
 $$
 pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT \qquad \text{7:4.2.4}
@@ -8,10 +8,10 @@ $$
 
 where:
 
-- $pst_{\text{rsp,wtr}}$ is pesticide mass removed from benthic sediment and added to the stream water column ($\text{mg pst}$).
+- $pst_{\text{rsp,wtr}}$ is pesticide mass removed from benthic sediment and added to the stream water column ($\text{kg}$).
 - $v_r$ is the resuspension velocity ($\text{m/day}$).
 - $depth$ is the flow depth ($\text{m}$).
-- $pst_{\text{rchsed}}$ is the pesticide mass in the bed layer ($\text{mg pst}$).
+- $pst_{\text{rchsed}}$ is the pesticide mass in the bed layer ($\text{kg}$).
 - $TT$ is the travel time ($\text{days}$).
 
  Resuspended mass is capped at available benthic pesticide storage.
@@ -39,8 +39,8 @@ Pesticide resuspension (`resus`), available bed mass capping, and addition to `c
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Resuspension velocity $v_r$ (m/day) | `pestdb(jpst)%aq_resus` | [aq\_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) in `pesticide.pes` |
-| Resuspended mass $pst_{\text{rsp,wtr}}$ (mg) | `chpst%pest(ipest)%resus` | Calculated |
-| Bed-layer mass $pst_{\text{rchsed}}$ (mg) | `sedpstmass` | Current value after the preceding processes |
+| Resuspended mass $pst_{\text{rsp,wtr}}$ (kg) | `chpst%pest(ipest)%resus` | Calculated |
+| Bed-layer mass $pst_{\text{rchsed}}$ (kg) | `sedpstmass` | Current value after the preceding processes |
 | Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
 | Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
 

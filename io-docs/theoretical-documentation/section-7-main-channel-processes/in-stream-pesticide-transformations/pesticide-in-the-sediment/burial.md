@@ -1,6 +1,6 @@
 # Burial
 
-Pesticide in the active benthic sediment layer can be permanently lost from the modeled stream system via deep burial beneath accreting sediment. Daily burial removal depends on burial velocity $v_b$ ($\text{m/day}$), active sediment layer thickness $D_{\text{sed}}$ ($\text{m}$), and current benthic pesticide mass $pst_{\text{rchsed}}$ ($\text{mg pst}$):
+Pesticide in the active benthic sediment layer can be permanently lost from the modeled stream system via deep burial beneath accreting sediment. Daily burial removal depends on burial velocity $v_b$ ($\text{m/day}$), active sediment layer thickness $D_{\text{sed}}$ ($\text{m}$), and current benthic pesticide mass $pst_{\text{rchsed}}$ ($\text{kg}$):
 
 $$
 pst_{\text{bur}} = \frac{v_b}{D_{\text{sed}}}\,pst_{\text{rchsed}} \qquad \text{7:4.2.7}
@@ -8,10 +8,10 @@ $$
 
 where:
 
-- $pst_{\text{bur}}$ is pesticide mass permanently buried per day ($\text{mg pst}$).
+- $pst_{\text{bur}}$ is pesticide mass permanently buried per day ($\text{kg}$).
 - $v_b$ is the burial velocity ($\text{m/day}$).
 - $D_{\text{sed}}$ is the thickness of the active sediment layer ($\text{m}$).
-- $pst_{\text{rchsed}}$ is the pesticide mass in the active layer ($\text{mg pst}$).
+- $pst_{\text{rchsed}}$ is the pesticide mass in the active layer ($\text{kg}$).
 
 The loss cannot exceed the pesticide mass in the active layer.
 
@@ -40,8 +40,8 @@ Because `ben_act_dep` is read from `pesticide.pes` without a `> 0.` guard here, 
 | --- | --- | --- |
 | Burial velocity $v_b$ (m/day) | `pestdb(jpst)%ben_bury` | [ben\_bury](../../../../introduction-1/databases/pesticide.pes/ben_bury.md) in `pesticide.pes` |
 | Layer thickness $D_{\text{sed}}$ (m) | `pestdb(jpst)%ben_act_dep` | [ben\_act\_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) in `pesticide.pes` |
-| Bed-layer mass $pst_{\text{rchsed}}$ (mg) | `sedpstmass` | Current value after the preceding processes |
-| Buried mass $pst_{\text{bur}}$ (mg) | `chpst%pest(ipest)%bury` | Calculated |
+| Bed-layer mass $pst_{\text{rchsed}}$ (kg) | `sedpstmass` | Current value after the preceding processes |
+| Buried mass $pst_{\text{bur}}$ (kg) | `chpst%pest(ipest)%bury` | Calculated |
 
 ### Changes from SWAT 2009
 

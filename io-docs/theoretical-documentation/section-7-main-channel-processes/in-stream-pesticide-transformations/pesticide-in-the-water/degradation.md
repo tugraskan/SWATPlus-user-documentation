@@ -8,8 +8,8 @@ $$
 
 where:
 
-- $pst_{\text{deg,wtr}}$ is the pesticide mass removed from the water by degradation (mg).
-- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer before degradation (mg).
+- $pst_{\text{deg,wtr}}$ is the pesticide mass removed from the water by degradation (kg).
+- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer before degradation (kg).
 - $t_{1/2,\text{aq}}$ is the half-life of the compound in water (days).
 - $TT$ is the travel time through the reach (days).
 
@@ -23,11 +23,11 @@ $$
 
 where:
 
-- $pst_{\text{met,wtr}}$ is the daughter mass formed in the water (mg).
+- $pst_{\text{met,wtr}}$ is the daughter mass formed in the water (kg).
 - $f_{\text{met,aq}}$ is the formation fraction in water (dimensionless).
 - $MW_{\text{d}}$ is the molecular weight of the daughter (g/mol).
 - $MW_{\text{p}}$ is the molecular weight of the parent (g/mol).
-- $pst_{\text{deg,wtr}}$ is the pesticide mass removed from the water by degradation (mg).
+- $pst_{\text{deg,wtr}}$ is the pesticide mass removed from the water by degradation (kg).
 
 ### Source Code Implementation
 
@@ -71,9 +71,9 @@ The code has no check for a parent molecular weight of zero or for a daughter th
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Half-life $t_{1/2,\text{aq}}$ (days) | `pestdb(jpst)%aq_hlife` | [aq\_hlife](../../../../introduction-1/databases/pesticide.pes/aq_hlife.md) in `pesticide.pes` |
-| Water-layer mass $pst_{\text{rchwtr}}$ (mg) | `chpstmass` | Current value after the preceding processes |
-| Degraded mass $pst_{\text{deg,wtr}}$ (mg) | `chpst%pest(ipest)%react` | Calculated |
-| Daughter mass $pst_{\text{met,wtr}}$ (mg) | `metab_aq` | Calculated |
+| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
+| Degraded mass $pst_{\text{deg,wtr}}$ (kg) | `chpst%pest(ipest)%react` | Calculated |
+| Daughter mass $pst_{\text{met,wtr}}$ (kg) | `metab_aq` | Calculated |
 | Formation fraction $f_{\text{met,aq}}$ | `pestcp(jpst)%daughter(imeta)%aq_fr` | [aq\_fr](../../../../introduction-1/databases/pest_metabolite.pes/aq_fr.md) in `pest_metabolite.pes` |
 | Molecular weights $MW_{\text{d}}$, $MW_{\text{p}}$ (g/mol) | `pestdb(ipdb)%mol_wt`, `pestdb(jpst)%mol_wt` | [mol\_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` |
 | Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |

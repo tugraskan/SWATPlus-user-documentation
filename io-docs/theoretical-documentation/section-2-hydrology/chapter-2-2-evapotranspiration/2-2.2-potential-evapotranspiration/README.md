@@ -19,18 +19,22 @@ See **Source Code Implementation** below for the PET method selector, HRU scalin
 
 After the `select case` block, [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280) multiplies the HRU potential evapotranspiration by the HRU PET coefficient `pet_co`:
 
-$$E_o = c_{\text{pet}} \cdot E_{o,\text{base}}$$                                                                                                                  2:2.2.S1
+$$E_o = c_{\text{pet}} \cdot E_{o,\text{base}} \qquad \text{2:2.2.S1}$$
 
-where $E_o$ (`pet_day`) is the adjusted HRU potential evapotranspiration (`mm d^-1`), $c_{\text{pet}}$ (`hru(j)%hyd%pet_co`) is the dimensionless PET multiplier from [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md), and $E_{o,\text{base}}$ is the method-specific PET before scaling (`mm d^-1`).
+where:
+
+* $E_o$ (`pet_day`) is the adjusted HRU potential evapotranspiration (`mm d^-1`),
+* $c_{\text{pet}}$ (`hru(j)%hyd%pet_co`) is the dimensionless PET multiplier from [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md), and
+* $E_{o,\text{base}}$ is the method-specific PET before scaling (`mm d^-1`).
 
 During HRU initialization in [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81), `pet_co` values below `1.e-6` are set to `1.`, and values in `[1.e-6, 0.01)` are divided by `0.0023` for compatibility with legacy `harg_pet` coefficient inputs.
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| PET method dispatch | [`et_pot.f90#L118-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L118-L278) selects Priestley–Taylor (`0`), Penman–Monteith (`1`), Hargreaves (`2`), or station PET (`3`) via `bsn_cc%pet`. |
-| 2:2.2.S1 | Direct ([`et_pot.f90#L278-L280`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280)), scaling `pet_day` after `select case` using `pet_co` initialized in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81). |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| PET method dispatch | — | [`et_pot.f90#L118-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L118-L278) selects Priestley–Taylor (`0`), Penman–Monteith (`1`), Hargreaves (`2`), or station PET (`3`) via `bsn_cc%pet`. |
+| HRU PET multiplier scaling | 2:2.2.S1 | Direct ([`et_pot.f90#L278-L280`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280)), scaling `pet_day` after `select case` using `pet_co` initialized in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81). |
 
-Post-selection HRU PET scaling in [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280):
+Post-selection HRU PET scaling in [`et_pot.f90#L278-L280`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L278-L280):
 
 ```fortran
       end select
@@ -38,7 +42,7 @@ Post-selection HRU PET scaling in [`et_pot.f90`](https://github.com/swat-model/s
       pet_day = hru(j)%hyd%pet_co * pet_day
 ```
 
-Legacy `harg_pet` compatibility scaling during HRU initialization in [`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81):
+Legacy `harg_pet` compatibility scaling during HRU initialization in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81):
 
 ```fortran
         hru(ihru)%hyd%pet_co = hyd_db(ihyd_db)%pet_co
@@ -54,12 +58,22 @@ Legacy `harg_pet` compatibility scaling during HRU initialization in [`topohyd_i
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| PET method selector | `bsn_cc%pet` | [`pet` in `codes.bsn`](../../../../introduction-1/basin-1/codes.bsn/pet.md) |
 | $c_{\text{pet}}$ | `hru(j)%hyd%pet_co` | [`harg_pet` (`pet_co`) in `hydrology.hyd`](../../../../introduction-1/hydrology/hydrology.hyd/harg_pet.md) (initialized in [`topohyd_init.f90#L73-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L73-L81)) |
 | $E_{o,\text{base}}$ | `pet_day` (before `#L280`) | Unscaled method-specific PET (`mm d^-1`, computed in the selected [`et_pot.f90#L118-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L118-L278) branch) |
 | $E_o$ | `pet_day` (after `#L280`) | Calculated HRU potential evapotranspiration (`mm d^-1`) |
 
+### Changes from SWAT 2009
+
+SWAT+ adds an HRU-level PET multiplier (`pet_co`) applied uniformly across all PET methods (`2:2.2.S1`) with automatic compatibility rescaling (`< 0.01 -> pet_co / 0.0023`) for legacy Hargreaves inputs.
+
 ### Related literature
 
-* Thornthwaite (1948), Penman (1956), Jensen et al. (1990), Monteith (1965), Allen (1986), Allen et al. (1989), Priestley and Taylor (1972), Hargreaves et al. (1985) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
-* `pet_co` initialization thresholds (`< 1.e-6 -> 1.`, `< 0.01 -> / 0.0023`) — *Code-only safeguard*.
+* Allen, R. G. (1986). A Penman for all seasons. *Journal of Irrigation and Drainage Engineering*, 112(4), 348–368.
+* Allen, R. G., M. E. Jensen, J. L. Wright, and R. D. Burman. (1989). Operational estimates of reference evapotranspiration. *Agronomy Journal*, 81(4), 650–662. [DOI](https://doi.org/10.2134/agronj1989.00021962008100040019x)
+* Hargreaves, G. L., G. H. Hargreaves, and J. P. Riley. (1985). Agricultural benefits for Senegal River Basin. *Journal of Irrigation and Drainage Engineering*, 111(2), 113–124. [DOI](https://doi.org/10.1061/%28ASCE%290733-9437%281985%29111%3A2%28113%29)
+* Jensen, M. E., R. D. Burman, and R. G. Allen (eds.). (1990). *Evapotranspiration and Irrigation Water Requirements*. ASCE Manuals and Reports on Engineering Practice No. 70, ASCE, New York.
+* Monteith, J. L. (1965). Evaporation and the environment. *Symposia of the Society for Experimental Biology*, 19, 205–234.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Penman, H. L. (1956). Evaporation: An introductory survey. *Netherlands Journal of Agricultural Science*, 4, 7–29.
+* Priestley, C. H. B., and R. J. Taylor. (1972). On the assessment of surface heat flux and evaporation using large-scale parameters. *Monthly Weather Review*, 100(2), 81–92. [DOI](https://doi.org/10.1175/1520-0493%281972%29100%3C0081%3AOTAOSH%3E2.3.CO%3B2)
+* Thornthwaite, C. W. (1948). An approach toward a rational classification of climate. *Geographical Review*, 38(1), 55–94.

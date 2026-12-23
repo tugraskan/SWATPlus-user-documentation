@@ -21,4 +21,4 @@ From source reading, the current solar radiation routine replaces its generated 
 
 ### Related literature
 
-* **Inherited from SWAT 2009:** Richardson (1981), Richardson and Wright (1984), and Matalas (1967), cited in [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf).
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:3.4 (citing Matalas, 1967; Richardson, 1981; Richardson and Wright, 1984). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

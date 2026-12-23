@@ -32,7 +32,7 @@ In the main spatial-object loop of [`command.f90`](https://github.com/swat-model
               icmd = icmd + 1
             enddo
             icmd = icmd - 1
-            
+
           case ("aqu")   ! aquifer
             if (ob(icmd)%dfn_tot == 0) then   !1-D use old bf recession
               call aqu_1d_control

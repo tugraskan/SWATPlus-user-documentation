@@ -36,7 +36,7 @@ In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce545661
       iaqdb = ob(icmd)%props
       iwst = ob(icmd)%wst
       stor_init = aqu_d(iaq)%stor
-      
+
       ob(icmd)%hd(1) = hz
       ob(icmd)%hd(2) = hz
       if (cs_db%num_tot > 0) then
@@ -66,3 +66,7 @@ From there, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/4
 ### Changes from SWAT 2009
 
 SWAT 2009 formulated `2:4.2.1` specifically for a fixed subbasin shallow aquifer after subtracting deep-aquifer percolation from recharge upfront (`w_rchrg,sh = w_rchrg - w_deep`). SWAT+ applies `2:4.2.1` uniformly to every modular `aqu` object, adding total recharge `rchrg` to storage first and deducting deeper seepage `seep` sequentially after pumping and baseflow.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:4.2, Eq. 2:4.2.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

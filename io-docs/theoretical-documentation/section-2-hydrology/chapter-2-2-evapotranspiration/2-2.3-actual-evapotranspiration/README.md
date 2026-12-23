@@ -30,20 +30,20 @@ In [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6
 5. Evaporate from soil layers down to `esd = 500 mm` when `wet(j)%flo < 1e-6` ([`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L203-L259)), record combined surface/soil evaporation `es_day = max(0., es_max - esleft)` (`#L262`), and recompute total HRU soil water `soil(j)%sw` (`#L265-L269`).
 6. Partition `ep_max` among community plants in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L66-L73) and extract actual transpiration `ep_day` in [`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L93-L232).
 
-From [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L85) (daily remaining-demand initialization):
+From [`et_act.f90#L84-L85`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L85) (daily remaining-demand initialization):
 
 ```fortran
       j = ihru
       pet = pet_day
 ```
 
-From [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L110) (post-canopy demand threshold):
+From [`et_act.f90#L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L110) (post-canopy demand threshold):
 
 ```fortran
       if (pet > 1.0e-6) then
 ```
 
-From [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L265-L269) (post-evaporation profile soil water update):
+From [`et_act.f90#L265-L269`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L265-L269) (post-evaporation profile soil water update):
 
 ```fortran
       !! update total soil water content
@@ -65,7 +65,11 @@ Finally, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce545
 | Updated profile soil water | `soil(j)%sw` | Sum of `soil(j)%phys(ly)%st` over all `soil(j)%nly` layers (`mm H2O`) |
 | Daily HRU actual ET | `etday` | Summed as `ep_day + es_day + canev` in [`hru_control.f90#L503`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L503) (`mm H2O`) |
 
+### Changes from SWAT 2009
+
+SWAT+ moves actual ET partitioning into [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L270), inserts wetland and paddy standing-water evaporation between snow sublimation (`w%tave > 0.`) and soil-layer evaporation (`wet(j)%flo < 1e-6`), gates downstream actual ET steps on `pet > 1.0e-6`, and adds plant-community transpiration partitioning in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L66-L73) and [`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L93-L232), and adds a linear-SW path for `hru-lte` units.
+
 ### Related literature
 
-* Ritchie (1972) — *Inherited from SWAT 2009* (cited in the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)).
-* Sequential snow/wetland/soil partitioning and `pet > 1.0e-6` guard in [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L110) — *Code-only safeguard*.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:2.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Ritchie, J. T. (1972). A model for predicting evaporation from a row crop with incomplete cover. *Water Resources Research*, 8(5), 1204–1213. [DOI](https://doi.org/10.1029/WR008i005p01204)

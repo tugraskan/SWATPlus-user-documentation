@@ -57,7 +57,7 @@ These state variables control the cycle:
 
 - **Number of plants**, `pcom(j)%npl`: set from the HRU's plant community ([plant.ini](../../../introduction-1/landuse-and-management/plant.ini/README.md)) in `plant_init`.
 - **Growing status**, `pcom(j)%plcur(ipl)%gro`: starts from [lc\_status](../../../introduction-1/landuse-and-management/plant.ini/lc_status.md). Planting operations set it to `"y"` and kill operations set it to `"n"`. The monsoon rules for moisture-triggered plants can also set it to `"y"`.
-- **Dormant status**, `pcom(j)%plcur(ipl)%idorm`: the starting value comes from the daylength on the first simulation day in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124). `pl_dormant` then changes it, and planting, kill, and monsoon rules reset it to `"n"`.
+- **Dormant status**, `pcom(j)%plcur(ipl)%idorm`: the starting value comes from the daylength on the first simulation day in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124). `pl_dormant` then changes it. Kill operations and the monsoon rules reset it to `"n"`, and so does planting, which acts only on a plant that is not already growing.
 - **Phenology trigger**, `pldb(idp)%trig`: `"temp_gro"` or `"moisture_gro"`; see [Plant Types](plant-types.md).
 - **Heat-unit fractions**, `phuacc` for the plant and `phubase(j)` for the base-zero index: see [Heat Units](heat-units/README.md) and [Heat Unit Scheduling](heat-units/heat-unit-scheduling.md).
 

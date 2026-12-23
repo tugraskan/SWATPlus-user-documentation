@@ -36,7 +36,7 @@ Once planting initiates crop growth, heat unit scheduling switches from normaliz
 | April 24 | Tandem disk | 564 |  | 0.14 |  |
 | April 30 | Tandem disk | 607 |  | 0.15 |  |
 | May 7 | Field cultivator | 696 |  | 0.17 |  |
-| May 15 | Plant corn | 826 | 0 | 0.20 |  |
+| May 15 | Plant corn | 826 | 0 | 0.20 | 0.00 |
 | June 3 | Row cultivator | 1136 | 165 |  | 0.11 |
 | June 17 | Row cultivator | 1217 | 343 |  | 0.24 |
 | October 15 | Harvest and kill | 3728 | 1686 |  | 1.16 |

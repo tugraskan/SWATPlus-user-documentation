@@ -1,6 +1,6 @@
 # Dormancy
 
-SWAT+ assumes perennials, herbaceous perennials, and temperature-driven cold-season annuals enter dormancy when daylength approaches the minimum annual daylength at the HRU's latitude. While dormant, plants cease biomass growth, nutrient uptake, leaf expansion, and root growth.
+SWAT+ assumes perennials, herbaceous perennials, and temperature-driven cold-season annuals enter dormancy when daylength approaches the minimum annual daylength at the latitude of the weather station assigned to the HRU. While dormant, plants cease biomass growth, nutrient uptake, leaf expansion, and root growth.
 
 The threshold daylength governing entry into and exit from dormancy is:
 
@@ -11,7 +11,7 @@ $$
 where:
 
 - $T_{DL,\text{thr}}$ is the threshold daylength ($\text{h}$).
-- $T_{DL,\text{mn}}$ is the minimum annual daylength at the HRU latitude ($\text{h}$).
+- $T_{DL,\text{mn}}$ is the minimum annual daylength at the weather station's latitude ($\text{h}$).
 - $t_{\text{dorm}}$ is the dormancy threshold, the margin added to the minimum daylength ($\text{h}$).
 
 When daily daylength drops below $T_{DL,\text{thr}}$ in autumn, eligible plants enter dormancy; they resume active growth once daylength equals or exceeds $T_{DL,\text{thr}}$.
@@ -169,7 +169,7 @@ From source reading, the code behaves as follows:
 - `cold_annual` plants enter dormancy only if `phuacc < 0.75` ([line 81](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L81)). `cold_annual_tuber` has no dormancy check in `pl_dormant`.
 - When dormancy ends, the heat-unit fraction `phuacc` is reset to zero for perennials, herbaceous perennials, and cold annuals ([lines 92–103](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L92-L103)).
 - Moisture-driven plants (`trig == "moisture_gro"`) bypass `pl_dormant` completely in `pl_grow`.
-- On the first simulation day, [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124) applies the daylength test to every growing plant without checking its type or trigger. A plant type that `pl_dormant` does not release, such as `warm_annual` or `cold_annual_tuber`, stays dormant until a kill operation resets it.
+- On the first simulation day, [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124) applies the daylength test to every growing plant without checking its type or trigger. A plant type that `pl_dormant` does not release, such as `warm_annual` or `cold_annual_tuber`, stays dormant until a kill operation resets it. A planting operation cannot release it, because planting skips a plant that is already growing ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L94-L98)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

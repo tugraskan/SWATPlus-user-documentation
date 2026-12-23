@@ -18,20 +18,19 @@ In SWAT+, peak runoff rate is calculated per HRU rather than at the legacy subba
 * **[2:1.3.1 Time of Concentration](2-1.3.1-time-of-concentration/README.md):** Overland and tributary-channel travel times summed to $t_{\text{conc}}$.
 * **[2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md):** Two methods for estimating peak runoff rate from daily HRU surface runoff depth $Q_{\text{day}}$ and $t_{\text{conc}}$:
   1. **NRCS dimensionless unit hydrograph (default):** Computes peak runoff directly from HRU area, $Q_{\text{day}}$, $t_{\text{conc}}$, and a peak rate factor. The same NRCS expression is also used when ponded wetlands flush.
-  2. **Half-hour rainfall intensity / modified rational method:** Uses the fraction of daily rainfall occurring within the time of concentration ($\alpha_{tc}$, equation 2:S1.9) in the modified rational formula (2:1.3.20).
+  2. **Half-hour rainfall intensity / modified rational method:** Uses the fraction of daily rainfall occurring within the time of concentration ($\alpha_{tc}$, equation 2:S1.9) in the modified rational formula (equation 2:1.3.15).
 
 See **Source Code Implementation** below for active subroutines, code switches, input mappings, and parameter defaults.
 
 ### Source Code Implementation
 
-| Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 2:1.3.1 | Conceptual origin only; SWAT+ does not evaluate the general rational formula directly, dispatching instead to [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L42-L54) (see [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md)). |
-| 2:1.3.15–2:1.3.18 | Not computed separately; under `sed_det = 1`, `C * R_day` cancels analytically to `qday` (`surfq(j)`), and `altc` is evaluated without enforcing `tconc(j) / 24`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Rational peak runoff formula | 2:1.3.1 | Conceptual origin only; SWAT+ does not evaluate the general rational formula directly, dispatching instead to [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L42-L54) (see [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md)). |
 
 Whenever `qday > 1.e-6` mm, [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L64-L67) dispatches to [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L42-L54) before HRU surface runoff lag ([`sq_surfst.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_surfst.f90#L45-L69) runs later in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L635)), so `qday` equals unlagged `surfq(j)` when peak runoff is computed:
 
-[`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L64-L67)
+[`surface.f90#L64-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L64-L67)
 
 ```fortran
       if (qday > 1.e-6) then
@@ -40,39 +39,21 @@ Whenever `qday > 1.e-6` mm, [`surface.f90`](https://github.com/swat-model/swatpl
       end if
 ```
 
-Rather than scaling a subbasin channel length by `HRU_FR`, [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L56-L68) estimates each HRU's tributary channel length directly from HRU area. The peak rate method is selected by [sed\_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) in `codes.bsn`: `sed_det = 0` (default) applies the NRCS dimensionless unit hydrograph with `prf` ([adj\_pkrt\_sed](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt_sed.md) in `parameters.bsn`), which is also used when ponded wetlands flush in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L230) regardless of `sed_det`; `sed_det = 1` applies the half-hour rainfall intensity / modified rational method. See [2:1.3.1 Time of Concentration](2-1.3.1-time-of-concentration/README.md) and [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md) for the active equations and code excerpts.
+Rather than scaling a subbasin channel length by `HRU_FR`, [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L56-L68) estimates each HRU's tributary channel length directly from HRU area. The peak rate method is selected by [sed\_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) (`bsn_cc%sed_det`) in `codes.bsn`: `sed_det = 0` (default) applies the NRCS dimensionless unit hydrograph with `prf` ([adj\_pkrt\_sed](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt_sed.md) in `parameters.bsn`), which is also used when ponded wetlands flush in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L230) regardless of `sed_det`; `sed_det = 1` applies the half-hour rainfall intensity / modified rational method. See [2:1.3.1 Time of Concentration](2-1.3.1-time-of-concentration/README.md) and [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md) for the active equations and code excerpts.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Peak runoff rate ($q_{\text{peak}}$) | `qp_cms` | Computed in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L42-L54) (see [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md)) |
-| Peak rate method switch (`0` NRCS UH, `1` rational) | `bsn_cc%sed_det` | [sed\_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) in `codes.bsn` |
-| Contributing drainage area ($\text{Area}$) | `hru(j)%km` (and `hru(j)%area_ha`) | [area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con` (`hru%km = area_ha / 100`) |
-| Unit conversion factor ($3.6$) | `3.6` | Built-in constant in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L48) |
-| HRU time of concentration ($t_{\text{conc}}$) | `tconc(j)` | Calculated in [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L56-L68) ([2:1.3.1](2-1.3.1-time-of-concentration/README.md)) |
-| Daily HRU surface runoff before lag ($Q_{\text{day}}$, $Q_{\text{surf}}$) | `qday` (`surfq(j)`) | Calculated in [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L45-L62) |
-| Runoff coefficient ($C$), daily rainfall ($R_{\text{day}}$), rainfall intensity ($i$), storm rainfall ($R_{tc}$) | Not computed separately | Under `sed_det = 1`, `C * R_day` cancels analytically to `qday` and `altc * qday / tconc(j)` replaces `C * i` in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L48) |
-| Rainfall fraction during $t_{\text{conc}}$ ($\alpha_{tc}$) | `altc` | Computed in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L46) without enforcing $\alpha_{tc,\min} = t_{\text{conc}}/24$ |
+| $q_{\text{peak}}$ | `qp_cms` | Computed in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L42-L54) (see [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md)) |
+| $C$, $i$ | Not computed separately | Under `sed_det = 1`, `C * R_day` cancels analytically to `qday`, and `altc * qday / tconc(j)` replaces `C * i` in [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L48) |
+| $\text{Area}$ | `hru(j)%km` (and `hru(j)%area_ha`) | [area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con` (`hru%km = area_ha / 100`) |
 
-### Earlier SWAT method
+### Changes from SWAT 2009
 
-Earlier SWAT documentation included standalone sections for **Runoff Coefficient** (`2:1.3.15`) and **Rainfall Intensity** (`2:1.3.16`–`2:1.3.19`):
-
-$$C = \frac{Q_{\text{surf}}}{R_{\text{day}}} \qquad \text{2:1.3.15}$$
-
-$$i = \frac{R_{tc}}{t_{\text{conc}}}, \qquad R_{tc} = \alpha_{tc}\,R_{\text{day}}, \qquad \alpha_{tc,\min} = \frac{t_{\text{conc}}}{24} \qquad \text{2:1.3.16–2:1.3.18}$$
-
-where:
-- $C$ is the runoff coefficient (dimensionless)
-- $Q_{\text{surf}}$ is surface runoff (mm H2O)
-- $R_{\text{day}}$ is daily rainfall (mm H2O)
-- $i$ is rainfall intensity (mm/hr)
-- $R_{tc}$ is rainfall during $t_{\text{conc}}$ (mm H2O)
-- $\alpha_{tc}$ is the fraction of daily rain during $t_{\text{conc}}$
-- $\alpha_{tc,\min}$ is the theoretical lower bound on $\alpha_{tc}$
-- $t_{\text{conc}}$ is the time of concentration (hr)
-
-Those standalone quantities are **not computed separately in this version of SWAT+**. The default option (`sed_det = 0`) does not use the rational formula at all. Under `sed_det = 1`, `C * R_day` cancels analytically to $Q_{\text{day}}$, so [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L48) evaluates $\alpha_{tc}$ directly from the half-hour rainfall fraction (`2:S1.9`) without enforcing the theoretical lower bound $\alpha_{tc} \ge t_{\text{conc}}/24$ (`2:1.3.18`).
+SWAT+ moves peak runoff estimation from the subbasin scale to individual HRUs and retires SWAT 2009's standalone **Runoff Coefficient** ($C = Q_{\text{surf}} / R_{\text{day}}$, historical Eq. `2:1.3.15`) and **Rainfall Intensity** ($i = R_{tc} / t_{\text{conc}}$, $R_{tc} = \alpha_{tc}\,R_{\text{day}}$, $\alpha_{tc,\min} = t_{\text{conc}} / 24$, historical Eqs. `2:1.3.16`–`2:1.3.19`). The default option (`sed_det = 0`) uses the NRCS peak rate factor instead of the rational formula. Under `sed_det = 1`, `C * R_day` cancels analytically to $Q_{\text{day}}$, so [`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L48) evaluates $\alpha_{tc}$ directly from the half-hour rainfall fraction (`2:S1.9`) without enforcing $\alpha_{tc} \ge t_{\text{conc}}/24$.
 
 ### Related literature
 
-- **Inherited from SWAT 2009:** Williams (1995), Hershfield (1961), Soil Conservation Service (SCS, 1972), and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) describe the rational formula origin and the historical runoff-coefficient and rainfall-intensity derivations.
+* Hershfield, D. M. (1961). *Rainfall Frequency Atlas of the United States for Durations from 30 Minutes to 24 Hours and Return Periods from 1 to 100 Years*. U.S. Weather Bureau Technical Paper No. 40.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:1.3, Eq. 2:1.3.1 and §§2:1.3.2–2:1.3.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Soil Conservation Service (SCS). (1972). *National Engineering Handbook*, Section 4: Hydrology, Chapters 4–10. U.S. Department of Agriculture.
+* Williams, J. R. (1995). Chapter 25: The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology*, pp. 909–1000. Water Resources Publications, Highlands Ranch, CO.

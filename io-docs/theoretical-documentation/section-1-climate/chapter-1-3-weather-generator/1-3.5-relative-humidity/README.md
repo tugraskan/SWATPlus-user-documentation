@@ -20,4 +20,4 @@ Stations with measured records also use the generator for missing days; see [1:3
 
 ### Related literature
 
-* **Inherited from SWAT 2009:** Sharpley and Williams (1990), cited in [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) for the EPIC/WXGEN triangular relative humidity generator.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:3.5 (citing Sharpley and Williams, 1990). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

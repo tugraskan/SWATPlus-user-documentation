@@ -38,11 +38,11 @@ Inside [`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456
       else
         sepday = inflpcp + ht1%flo / (hru(j)%area_ha * 10.)
       endif
-      
+
       !hru(j)%water_seep = 0.
 
-      !! calculate crack flow 
-      if (bsn_cc%crk == 1) then 
+      !! calculate crack flow
+      if (bsn_cc%crk == 1) then
         call swr_percmacro
         sepday = sepday - sepcrktot
       endif

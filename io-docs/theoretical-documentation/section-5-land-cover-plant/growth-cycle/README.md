@@ -6,9 +6,14 @@ This chapter reviews the SWAT+ plant-type classifications, daily heat unit and b
 
 ### Source Code Implementation
 
-**Classification: Direct community-loop dispatch (`pl_grow`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Heat units and nutrient demand | See [Heat Units](heat-units/README.md) | `pl_grow` first calls `pl_nut_demand`, which adds the day's heat units and computes nutrient demand. |
+| Dormancy | See [Dormancy](dormancy.md) | `pl_dormant` runs each day for growing plants with the temperature trigger. |
+| Daily growth and senescence | See [Chapter 5:2](../optimal-growth/README.md) and [Chapter 5:3](../actual-growth/README.md) | Six routines run in a fixed order for each growing, non-dormant plant. |
+| Annual mortality | None on this page | `pl_mortality` runs for every plant on the last simulated day of the year. |
 
-Each day during HRU land-phase simulation, `hru_control` invokes [`pl_grow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_grow.f90#L27-L59) after computing nutrient demands in `pl_nut_demand`. Inside the loop over every plant `ipl = 1, pcom(j)%npl`, `pl_grow` checks temperature-triggered dormancy in `pl_dormant`, simulates growth and senescence processes when the plant is active (`gro == "y"`) and non-dormant (`idorm == "n"`), and triggers year-end biomass mortality on December 31 (`time%end_yr == 1`):
+`hru_control` calls `pl_grow` each day during the HRU land phase. `pl_grow` calls `pl_nut_demand` once ([line 22](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_grow.f90#L22)) and then loops over every plant, `ipl = 1, pcom(j)%npl`. For each plant it checks temperature-triggered dormancy, simulates growth and senescence when the plant is active (`gro == "y"`) and not dormant (`idorm == "n"`), and checks year-end mortality (`time%end_yr == 1`, December 31 in a full year). The loop is in [`pl_grow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_grow.f90#L27-L59):
 
 ```fortran
       do ipl = 1, pcom(j)%npl
@@ -46,21 +51,20 @@ Each day during HRU land-phase simulation, `hru_control` invokes [`pl_grow.f90`]
       end do    ! loop for number of plants
 ```
 
-Notice in `pl_grow` that `pl_dormant` is only called when `pldb(idp)%trig == "temp_gro"`, while `pl_mortality` executes on the final day of every year for every plant in the community regardless of plant type or dormancy.
+`pl_dormant` is called only when `pldb(idp)%trig == "temp_gro"`. `pl_mortality` is called for every plant in the community regardless of plant type or dormancy, but it removes biomass only when above-ground biomass exceeds the plant's [maximum biomass](../../../introduction-1/databases/plants.plt/bm_tree_max.md) ([`pl_mortality.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_mortality.f90#L24-L25)).
 
-Table 5:1-0: SWAT+ routines and state flags controlling the HRU plant growth cycle.
+These state variables control the cycle:
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Plant community count | `pcom(j)%npl` | HRU plant community initialized in `plant_init` |
-| Growing & dormant status flags | `pcom(j)%plcur(ipl)%gro`, `%idorm` | Initialized in `plant_init`, toggled by `mgt_sched`/`pl_dormant` |
-| Phenology trigger mode | `pldb(idp)%trig` | `"temp_gro"` or `"moisture_gro"`; see [Plant Types](plant-types.md) |
-| Potential & base-zero heat fractions | `phuacc`, `phubase(j)` | See [Heat Units](heat-units/README.md) and [Heat Unit Scheduling](heat-units/heat-unit-scheduling.md) |
-
-### Related literature
-
-The SWAT+ thermal-time phenology and dormancy framework follows Neitsch et al. (2011) with multi-plant community extensions described in [Chapter 5:2](../optimal-growth/README.md) and [Chapter 6:1](../../section-6-management-practices/general-management/README.md).
+- **Number of plants**, `pcom(j)%npl`: set from the HRU's plant community ([plant.ini](../../../introduction-1/landuse-and-management/plant.ini/README.md)) in `plant_init`.
+- **Growing status**, `pcom(j)%plcur(ipl)%gro`: starts from [lc\_status](../../../introduction-1/landuse-and-management/plant.ini/lc_status.md). Planting operations set it to `"y"` and kill operations set it to `"n"`. The monsoon rules for moisture-triggered plants can also set it to `"y"`.
+- **Dormant status**, `pcom(j)%plcur(ipl)%idorm`: the starting value comes from the daylength on the first simulation day in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124). `pl_dormant` then changes it, and planting, kill, and monsoon rules reset it to `"n"`.
+- **Phenology trigger**, `pldb(idp)%trig`: `"temp_gro"` or `"moisture_gro"`; see [Plant Types](plant-types.md).
+- **Heat-unit fractions**, `phuacc` for the plant and `phubase(j)` for the base-zero index: see [Heat Units](heat-units/README.md) and [Heat Unit Scheduling](heat-units/heat-unit-scheduling.md).
 
 ### Changes from SWAT 2009
 
 SWAT+ replaces SWAT 2009's single-land-cover HRU state with a multi-plant loop (`pcom(j)%npl`) inside `pl_grow`, splits phenology triggers (`trig`) from plant life-form categories (`typ`), and isolates annual mortality (`pl_mortality`) from daily biomass accumulation.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Chapter 5:1 describes the growth cycle. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=330)

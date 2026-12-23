@@ -4,25 +4,65 @@ SWAT+ assumes perennials, herbaceous perennials, and temperature-driven cold-sea
 
 The threshold daylength governing entry into and exit from dormancy is:
 
-$$T_{DL,\text{thr}} = T_{DL,\text{mn}} + t_{\text{dorm}} \qquad \text{5:1.2.1}$$
+$$
+T_{DL,\text{thr}} = T_{DL,\text{mn}} + t_{\text{dorm}} \qquad \text{5:1.2.1}
+$$
 
-where $T_{DL,\text{thr}}$ is the threshold daylength ($\text{hr}$), $T_{DL,\text{mn}}$ is the minimum annual daylength at the HRU latitude ($\text{hr}$), and $t_{\text{dorm}}$ is the dormancy daylength threshold ($\text{hr}$). When daily daylength drops below $T_{DL,\text{thr}}$ in autumn, eligible plants enter dormancy; they resume active growth once daylength equals or exceeds $T_{DL,\text{thr}}$.
+where:
 
-By default, SWAT+ computes $t_{\text{dorm}}$ from positive watershed latitude $\phi$ (degrees):
+- $T_{DL,\text{thr}}$ is the threshold daylength ($\text{h}$).
+- $T_{DL,\text{mn}}$ is the minimum annual daylength at the HRU latitude ($\text{h}$).
+- $t_{\text{dorm}}$ is the dormancy threshold, the margin added to the minimum daylength ($\text{h}$).
 
-$$t_{\text{dorm}} = 1.0 \qquad \text{if } \phi > 40^{\circ}\text{ N or S} \qquad \text{5:1.2.2}$$
+When daily daylength drops below $T_{DL,\text{thr}}$ in autumn, eligible plants enter dormancy; they resume active growth once daylength equals or exceeds $T_{DL,\text{thr}}$.
 
-$$t_{\text{dorm}} = \frac{\phi - 20}{20} \qquad \text{if } 20^{\circ}\text{ N or S} \le \phi \le 40^{\circ}\text{ N or S} \qquad \text{5:1.2.3}$$
+By default, the dormancy threshold depends on latitude. Poleward of $40^{\circ}$ it is one hour:
 
-$$t_{\text{dorm}} = -1.0 \qquad \text{if } \phi < 20^{\circ}\text{ N or S} \qquad \text{5:1.2.4}$$
+$$
+t_{\text{dorm}} = 1.0 \qquad \text{if } \phi > 40^{\circ}\text{ N or S} \qquad \text{5:1.2.2}
+$$
 
-Setting $t_{\text{dorm}} = -1.0$ below $20^{\circ}$ ensures that daylength never drops below $T_{DL,\text{mn}} + t_{\text{dorm}}$, disabling photoperiod dormancy in tropical latitudes. Users may also supply a positive basin-wide dormancy hour override.
+where:
+
+- $t_{\text{dorm}}$ is the dormancy threshold ($\text{h}$).
+- $\phi$ is the latitude expressed as a positive value (degrees).
+
+Between $20^{\circ}$ and $40^{\circ}$ it increases linearly from zero to one hour:
+
+$$
+t_{\text{dorm}} = \frac{\phi - 20}{20} \qquad \text{if } 20^{\circ}\text{ N or S} \le \phi \le 40^{\circ}\text{ N or S} \qquad \text{5:1.2.3}
+$$
+
+where:
+
+- $t_{\text{dorm}}$ is the dormancy threshold ($\text{h}$).
+- $\phi$ is the latitude expressed as a positive value (degrees).
+
+Closer to the equator it is negative:
+
+$$
+t_{\text{dorm}} = -1.0 \qquad \text{if } \phi < 20^{\circ}\text{ N or S} \qquad \text{5:1.2.4}
+$$
+
+where:
+
+- $t_{\text{dorm}}$ is the dormancy threshold ($\text{h}$).
+- $\phi$ is the latitude expressed as a positive value (degrees).
+
+Setting $t_{\text{dorm}} = -1.0$ below $20^{\circ}$ ensures that daylength never drops below $T_{DL,\text{mn}} + t_{\text{dorm}}$, disabling photoperiod dormancy in tropical latitudes. Users may also supply a positive basin-wide threshold, which replaces the latitude-based value everywhere, including the tropics.
+
+The response at the start of dormancy depends on the plant's life form. Perennials drop their seed and fruit to the surface residue, and their leaf area index is limited to a species-specific winter minimum. In herbaceous perennials the above-ground growth dies back, and part of its nitrogen and phosphorus moves to the roots. Cold-season annuals keep their biomass, and they go dormant only if they have accumulated less than 75% of the heat units needed for maturity.
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (`cli_initwgn` `-1.0` tropical threshold; `pl_dormant` life-form handling and `herb_perennial` mass discrepancy).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Threshold daylength | 5:1.2.1 | Rearranged in `pl_dormant`, which compares `daylength - dormhr(j)` with `daylmn`. |
+| Dormancy threshold above $40^{\circ}$ | 5:1.2.2 | Direct in `cli_initwgn`, unless the basin override is set. |
+| Dormancy threshold from $20^{\circ}$ to $40^{\circ}$ | 5:1.2.3 | Direct in `cli_initwgn`, unless the basin override is set. |
+| Dormancy threshold below $20^{\circ}$ | 5:1.2.4 | Direct in `cli_initwgn`, unless the basin override is set. SWAT 2009 used `0.` instead of `-1.`. |
 
-Default latitude dormancy threshold `wgn_pms(iwgn)%daylth` (or basin override `bsn_prm%dorm_hr >= 1.e-6`) is computed in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L136-L148):
+The threshold `wgn_pms(iwgn)%daylth` is set once, when the weather generator is initialized. A basin value `bsn_prm%dorm_hr` of `1.e-6` or more replaces the latitude rule. The calculation is in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L136-L148):
 
 ```fortran
       if (bsn_prm%dorm_hr < 1.e-6) then
@@ -40,7 +80,7 @@ Default latitude dormancy threshold `wgn_pms(iwgn)%daylth` (or basin override `b
       wgn_pms(iwgn)%daylth = dl
 ```
 
-Dormancy transitions for temperature-driven plants (`pldb(idp)%trig == "temp_gro"` in `pl_grow`) are evaluated daily in [`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29-L105):
+[`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L106) then copies the threshold to `dormhr(j)` for each HRU. Dormancy transitions for temperature-driven plants (`pldb(idp)%trig == "temp_gro"` in `pl_grow`) are evaluated daily in [`pl_dormant.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L29-L105):
 
 ```fortran
       if (pcom(j)%plcur(ipl)%idorm == "n" .and. wst(iwst)%weat%daylength - dormhr(j) < wgn_pms(iwgn)%daylmn) then
@@ -122,27 +162,28 @@ Dormancy transitions for temperature-driven plants (`pldb(idp)%trig == "temp_gro
       end if    ! end of dormant period
 ```
 
-By source reading, four runtime behaviors differ from SWAT 2009:
+From source reading, the code behaves as follows:
 
-- `perennial` dormancy transfers only `seed` biomass (`seed_drop`) to residue (`#L36-L43`) and caps winter LAI at `min(lai, alai_min)` (`#L49`) rather than applying a fixed 10% biomass drop or tree `bm_dieoff` fraction.
-- `herb_perennial` transfers 100% of `ab_gr` mass/C and 40% of N/P to surface residue and 60% of N/P to roots (`#L58-L71`), but never zeros `pl_mass(j)%ab_gr(ipl)` or subtracts it from `tot(ipl)` / `leaf` / `stem` / `seed`, duplicating biomass and nutrients on dormancy entry.
-- `cold_annual` enters dormancy only if `phuacc < 0.75` (`#L81`), while `cold_annual_tuber` has no dormancy check in `pl_dormant`.
+- `perennial` plants transfer only `seed` biomass (`seed_drop`) to residue at dormancy ([lines 36–43](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L36-L43)), and winter LAI is capped at [lai\_min](../../../introduction-1/databases/plants.plt/lai_min.md), `pldb(idp)%alai_min` ([line 49](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L49)). Trees belong to this category. The input [bm\_dieoff](../../../introduction-1/databases/plants.plt/bm_dieoff.md), `pldb(idp)%bm_dieoff`, is not used here; it applies only to year-end mortality in `pl_mortality`.
+- `herb_perennial` plants transfer 100% of above-ground mass and carbon and 40% of above-ground nitrogen and phosphorus to surface residue, and 60% of the nitrogen and phosphorus to roots ([lines 58–71](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L58-L71)). The routine never clears `ab_gr` or subtracts it from `tot`, `leaf`, `stem`, or `seed`, so the biomass and nutrients are duplicated on dormancy entry.
+- `cold_annual` plants enter dormancy only if `phuacc < 0.75` ([line 81](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L81)). `cold_annual_tuber` has no dormancy check in `pl_dormant`.
+- When dormancy ends, the heat-unit fraction `phuacc` is reset to zero for perennials, herbaceous perennials, and cold annuals ([lines 92–103](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L92-L103)).
 - Moisture-driven plants (`trig == "moisture_gro"`) bypass `pl_dormant` completely in `pl_grow`.
-
-Table 5:1-2: SWAT+ input variables that pertain to dormancy.
+- On the first simulation day, [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124) applies the daylength test to every growing plant without checking its type or trigger. A plant type that `pl_dormant` does not release, such as `warm_annual` or `cold_annual_tuber`, stays dormant until a kill operation resets it.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $t_{\text{dorm}}$ (hr) | `dormhr(j)` (`wgn_pms%daylth` or `bsn_prm%dorm_hr`) | [dorm\_hr](../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md) in `parameters.bsn` or latitude curve in `cli_initwgn` |
-| $T_{DL,\text{mn}}$ (hr) | `wgn_pms(iwgn)%daylmn` | Minimum annual daylength in `cli_initwgn`; see [Section 1](../../section-1-climate/chapter-1-1-energy/sun-earth-relationships/solar-noon-sunrise-sunset-and-daylength.md) |
-| Minimum dormant LAI | `pldb(idp)%alai_min` | [lai\_min](../../../introduction-1/databases/plants.plt/lai_min.md) in `plants.plt` |
-| Biomass die-off fraction | `pldb(idp)%bm_dieoff` | [bm\_dieoff](../../../introduction-1/databases/plants.plt/bm_dieoff.md) in `plants.plt` (used in `pl_mortality`, not `pl_dormant`) |
-
-### Related literature
-
-Photoperiod dormancy relationships follow Neitsch et al. (2011).
+| $T_{DL,\text{thr}}$ (h) | `wgn_pms(iwgn)%daylmn + dormhr(j)` | Not stored; the comparison in `pl_dormant` is rearranged |
+| $T_{DL,\text{mn}}$ (h) | `wgn_pms(iwgn)%daylmn` | Minimum annual daylength from `cli_initwgn`; see [Section 1](../../section-1-climate/chapter-1-1-energy/sun-earth-relationships/solar-noon-sunrise-sunset-and-daylength.md) |
+| $t_{\text{dorm}}$ (h) | `dormhr(j)`, copied from `wgn_pms(iwgn)%daylth` | [dorm\_hr](../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md) in `parameters.bsn`, or the latitude rule in `cli_initwgn` |
+| $\phi$ (degrees) | `Abs(wgn(iwgn)%lat)` | Weather-generator station [latitude](../../../introduction-1/climate/weather-wgn.cli/latitude.md) in `weather-wgn.cli` |
 
 ### Changes from SWAT 2009
 
-- Equation 5:1.2.4 sets `dl = -1.0` below $20^{\circ}$ latitude in `cli_initwgn` instead of `0.0`, and accepts basin override `bsn_prm%dorm_hr >= 1.e-6`.
-- `pl_dormant` executes only for `trig == "temp_gro"`, drops only `seed` for `perennial` (`min(lai, alai_min)`), splits `herb_perennial` above-ground N/P `60%/40%` without clearing `ab_gr`, and checks `phuacc < 0.75` for `cold_annual`.
+- Equation 5:1.2.4 gives $-1.0$ below $20^{\circ}$ latitude instead of $0.0$, and the basin input `dorm_hr` can override the latitude rule.
+- SWAT 2009 converted 10% of perennial biomass, or a tree-specific fraction, to residue at the start of dormancy. SWAT+ drops only the seed of perennials and trees.
+- SWAT+ adds the herbaceous perennial response and limits dormancy to plants with the temperature trigger.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 5:1.2, equations 5:1.2.1–5:1.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=336)

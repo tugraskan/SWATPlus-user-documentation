@@ -4,39 +4,82 @@
 
 Contour farming follows the slope contours, strip cropping alternates strips of crops and protective cover, and terraces intercept runoff across a hillslope. SWAT+ can represent these practices through the support-practice factor in the Modified Universal Soil Loss Equation (MUSLE). The factor expresses soil loss under the practice relative to soil loss under up-and-down-slope cultivation, with the other erosion factors held fixed. A smaller factor reduces the sediment yield calculated by MUSLE.
 
-SWAT+ can estimate the factor for contouring, strip cropping, and terraces from the slope of the HRU. [Support Practice Factor](../../section-4-erosion/sediment/musle/support-practice-factor.md) gives these relationships, and [MUSLE](../../section-4-erosion/sediment/musle/README.md) shows how the factor enters the sediment yield calculation.
+The decision-table slope relationships for contouring, strip cropping and terraces are:
+
+$$
+P_{\mathrm{contour}}=2.7s+0.26,\qquad
+P_{\mathrm{strip}}=f_{\mathrm{strip}}(2.32s+0.36),\qquad
+P_{\mathrm{terrace}}=f_{\mathrm{terrace}}(1.4s+0.13)
+$$
+
+where:
+
+- $P_{\mathrm{contour}}$, $P_{\mathrm{strip}}$ and $P_{\mathrm{terrace}}$ are dimensionless support-practice factors for the respective practices.
+- $s$ is HRU slope as rise over run (m/m, for example 0.05 for 5%).
+- $f_{\mathrm{strip}}$ is a dimensionless multiplier of 0.5 for the pasture option and 1 otherwise.
+- $f_{\mathrm{terrace}}$ is a dimensionless multiplier of 2 for the sod-outlet option and 1 otherwise.
+
+The erosion calculation uses a composite factor that includes soil erodibility, topography, surface rock fragments and the chosen support practice.
+
+$$
+F_{\mathrm{erosion}}=11.8\,\exp(-0.053r)\,K\,P\,LS
+$$
+
+where:
+
+- $F_{\mathrm{erosion}}$ is the composite MUSLE coefficient in the model's runoff-energy unit convention, before multiplication by the dimensionless cover factor.
+- $r$ is the topsoil rock-fragment content entered as a percentage by mass (percentage points). The coefficient 0.053 is per percentage point.
+- $K$ is topsoil erodibility in the SWAT USLE convention ($\mathrm{t\,m^2\,h}/(\mathrm{m^3\,t\,cm})$).
+- $P$ is the dimensionless support-practice factor.
+- $LS$ is the dimensionless slope-length and steepness factor. The empirical coefficient 11.8 uses the model's runoff-energy unit convention.
 
 Surface residue protects the soil from erosion. Conservation tillage can retain more cover by limiting mechanical mixing or using an implement that mixes less residue into the soil. Filter strips and grassed waterways act on water and sediment after runoff generation. A user-defined BMP applies a further [fixed load reduction](bmp-efficiencies.md). Burning changes surface cover and can change runoff potential through the curve number.
 
 ## Drainage and impoundment
 
-A tile drain can flow when the shallow water table rises above the drain. Raising the effective drain elevation makes the drain shallower and requires a higher water table before flow begins. [Tile Drainage](../../section-2-hydrology/chapter-2-3-soil-water/2-3.6-tile-drainage.md) gives the equations for the basic option and for the DRAINMOD-based option, which also uses drain spacing and hydraulic properties. A separate [lag](../../section-2-hydrology/chapter-2-3-soil-water/2-3.5-lateral-flow/2-3.5.1-lateral-flow-lag.md) governs how quickly tile water and nitrate leave storage.
+A tile drain can flow when the shallow water table rises above the drain. Raising the effective drain elevation makes the drain shallower and requires a higher water table before flow begins. For the basic drainage option, potential drainage scales with excess soil water and the head above the tile.
+
+$$
+Q_{\mathrm{tile}}=\min\!\left[Q_{\mathrm{cap}},\,
+(SW-FC)\frac{H-H_{\mathrm{tile}}}{H}\,f_{\mathrm{drain}}\right],
+\qquad H>H_{\mathrm{tile}},\quad SW>FC
+$$
+
+where:
+
+- $Q_{\mathrm{tile}}$ is the unlagged basic tile flow in mm over one day, before the available-water check.
+- $Q_{\mathrm{cap}}$ is the drainage coefficient expressed as a maximum depth in mm over one day.
+- $SW$ and $FC$ are current profile water and profile field capacity (mm).
+- $H$ and $H_{\mathrm{tile}}$ are water-table and drain heights above the soil-profile bottom (mm).
+- $f_{\mathrm{drain}}$ is the dimensionless fraction of the resulting drainable water released in a day.
+
+$$
+f_{\mathrm{drain}}=
+\begin{cases}
+1, & T<1\,\mathrm{h},\\
+1-\exp(-24\,\mathrm{h}/T), & T\geq 1\,\mathrm{h}.
+\end{cases}
+$$
+
+where $f_{\mathrm{drain}}$ is the dimensionless drainage fraction, $T$ is the time to drain to field capacity (h), and 24 h is the daily time step. The alternative DRAINMOD-based method uses drain spacing and hydraulic properties in the flux calculation.
+
+A separate lag governs how quickly tile water and nitrate leave storage. When a drain layer is assigned, the daily release fraction for a positive lag above the model's minimum is:
+
+$$
+f_{\mathrm{lag}}=1-\exp(-24\,\mathrm{h}/\tau)
+$$
+
+where $f_{\mathrm{lag}}$ is the dimensionless fraction of stored tile water or nitrate released that day, and $\tau$ is the tile travel lag (h).
 
 Drainage water management changes the effective depth to influence the water-table threshold. Flow diversion to a saturated buffer changes where drainage water goes. Surface impoundment acts above the soil profile, holding water in an HRU wetland or paddy.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Named support factor and maximum slope length at setup | Not an equation | **Modified**. [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L379) uses the named factor but ignores the computed capped length. |
-| Direct decision-table update and three slope relationships | Not an equation | **SWAT+ addition**. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1132) assigns the factor from the constant or practice relationship and applies the special multipliers. |
-| Composite MUSLE factor | Not an equation | **Direct**. [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80) sets it and [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses it. |
-| Filter-strip setup and grassed-waterway actions | Not an equation | **SWAT+ addition**. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L104) sets the parameters. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1183-L1233) handles runtime actions with the lookup issue described below. |
-| Named fixed BMP, septic installation and wetland toggles | Not an equation | **SWAT+ addition**. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1235-L1249), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1162-L1176) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L909-L935) dispatch these actions, with the limitations described below. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L939-L953) updates the outlet height. |
-| Tillage mixing and burn operations | Not an equation | **Direct**. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L430-L448) and [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L466-L475) dispatch the shared calculations. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1263-L1282) contains the repeated-burn issue. |
-| SWAT 2009 dedicated residue-target operation | Not an equation | **Not implemented**. The scheduled and decision-table tillage branches dispatch mixing by implement. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L430-L448) |
-| Basic tile flow and daily drainage fraction | Not an equation | **Modified**. [swr_origtile.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_origtile.f90#L19-L31) applies the SWAT 2009 head and time relationship with a short-time branch and discharge cap. |
-| DRAINMOD-based flux and tile-spacing controls | Not an equation | **Modified**. [swr_drains.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_drains.f90#L136-L152) and [swr_drains.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_drains.f90#L187-L207) use geometric and spacing terms. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L27-L29) copies the selected record and [cal_parm_select.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L247-L249) can adjust spacing. |
-| Tile lag fraction and export | Not an equation | **Direct**. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L45-L49) computes the exponential factor and [swr_substor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_substor.f90#L61-L73) applies it to tile water and nitrate. |
-| Valid drain layer, lag threshold and drainage guards | Not an equation | **Code-only safeguard**. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L30-L49) checks depth and lag. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L144-L153), [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L180-L196) and [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L199-L217) gate drainage and limit withdrawal. |
-| Scheduled and decision-table depth control | Not an equation | **SWAT+ addition**. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L490-L506) recomputes the layer, while [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L892-L906) leaves it stale. |
-| Tile diversion to a saturated buffer | Not an equation | **SWAT+ addition**. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L861-L889) selects the amount and [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L637-L652) applies the downstream adjustment. |
-
 #### Support-practice parameters and actions
 
 [cons_prac_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cons_prac_read.f90#L36-L47) reads the named practice records. [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L88-L95) resolves the name to a row and [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L379) assigns that row's support factor (for the `plant_init` slope-length snippet, see [Topographic Factor](../../section-4-erosion/sediment/musle/topographic-factor.md)). The default row has `pfac = 1.0` in [landuse_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_data_module.f90#L52-L53). The initialization computes a capped `sl_len`, then uses the uncapped topographic length in the slope-length factor (unused cap).
 
-The `p_factor` action takes the new factor directly from `const`. `contour`, `stripcrop` and `terrace` use the slope relationships in Section 4 and leave the slope-length factor and runoff curve number as they were. The special multipliers require the exact `file_pointer` strings `pasture` and `sod_outlet`. These branches apply no bounds to the resulting support factor. They update the same composite factor as [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80), which [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses for sediment yield (for the `actions` USLE update snippet, see [Support Practice Factor](../../section-4-erosion/sediment/musle/support-practice-factor.md)). See [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1083), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1086-L1098), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1101-L1115) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1118-L1132).
+The `p_factor` action takes the new factor directly from `const`. `contour`, `stripcrop` and `terrace` use the equations above and leave the slope-length factor and runoff curve number as they were. The special multipliers require the exact `file_pointer` strings `pasture` and `sod_outlet`. These branches apply no bounds to the resulting support factor. They update the same composite factor as [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80), which [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses for sediment yield (for the `actions` USLE update snippet, see [Support Practice Factor](../../section-4-erosion/sediment/musle/support-practice-factor.md)). See [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1083), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1086-L1098), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1101-L1115) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1118-L1132).
 
 #### Structural setup, tillage and burning
 
@@ -95,27 +138,47 @@ The scheduled `dwm` operation sets effective depth from `op_data3`, which [read_
 
 The `tileflo_control` action sets saturated-buffer inflow from the tile flow available at that point. `flo_mm` and `max_mm` take the smaller of current flow and the constant, whereas `min_mm` takes the larger value and can exceed available flow. `all_flo` passes current flow, `zero_flo` passes zero and `frac` multiplies current flow by the constant. The HRU controller applies the receiving-area and source-fraction calculations after the action. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L861-L889) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L637-L652)
 
+#### Symbol and parameter mapping
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Practice factors | `hru(j)%lumv%usle_p` | [`usle_p`](../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) via [`cons_prac`](../../../introduction-1/landuse-and-management/landuse.lum/cons_prac.md) (plus `actions` / [`slp_len_max`](../../../introduction-1/landuse-and-management/cons_practice.lum/slp_len_max.md)) |
-| Practice multipliers | `0.5` (`pasture`), `2.` (`sod_outlet`), else `1.` | Decision-table [`fp`](../../../introduction-1/decision-tables/lum.dtl/fp.md) on `stripcrop` / `terrace` actions |
-| Slope | `hru(j)%topo%slope`, `hru(j)%lumv%usle_ls` | [`slp`](../../../introduction-1/hydrology/topography.hyd/slp.md) and [`slp_len`](../../../introduction-1/hydrology/topography.hyd/slp_len.md) |
-| Composite MUSLE coeff | `hru(j)%lumv%usle_mult`, `ly%usle_k`, `phys(1)%rock` | Computed from [`rock`](../../../introduction-1/soils/soils.sol/rock.md), `usle_k`, `usle_p`, `usle_ls` |
-| Tile flow & capacity | `qtile`, `sdr(isdr)%drain` | [`drain`](../../../introduction-1/structural-practices/tiledrain.str/drain.md) via [`tile`](../../../introduction-1/landuse-and-management/landuse.lum/tile.md) under [`tiledrain`](../../../introduction-1/basin-1/codes.bsn/tiledrain.md) (mm/d) |
-| Profile water & FC | `soil(j)%sw`, `soil(j)%sumfc` | Profile water storage and field capacity (mm) |
-| Water-table & drain heights | `wt_shall`, `zmx - sdr_dep` | [`dp`](../../../introduction-1/structural-practices/tiledrain.str/dp.md) (`mgt%op3` / `tiledep_control`; mm) |
-| Drainage fraction & time | `1 - exp(-24 / t_fc)`, `sdr%t_fc` | [`t_fc`](../../../introduction-1/structural-practices/tiledrain.str/t_fc.md) in `tiledrain.str` (h) |
-| Tile lag fraction & time | `hru(j)%lumv%tile_ttime`, `sdr%lag` | [`lag`](../../../introduction-1/structural-practices/tiledrain.str/lag.md) in `tiledrain.str` (h; `0.` when `<= 0.01`) |
+| Practice factors $P, P_{\text{contour}}, P_{\text{strip}}, P_{\text{terrace}}$ | `hru(j)%lumv%usle_p` | [`usle_p`](../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) via [`cons_prac`](../../../introduction-1/landuse-and-management/landuse.lum/cons_prac.md) (plus `actions` / [`slp_len_max`](../../../introduction-1/landuse-and-management/cons_practice.lum/slp_len_max.md)) |
+| Practice multipliers $f_{\text{strip}}, f_{\text{terrace}}$ | `0.5` (`pasture`), `2.` (`sod_outlet`), else `1.` | Decision-table [`fp`](../../../introduction-1/decision-tables/lum.dtl/fp.md) on `stripcrop` / `terrace` actions |
+| Slope $s$ & LS factor $LS$ | `hru(j)%topo%slope`, `hru(j)%lumv%usle_ls` | [`slp`](../../../introduction-1/hydrology/topography.hyd/slp.md) and [`slp_len`](../../../introduction-1/hydrology/topography.hyd/slp_len.md) |
+| Composite MUSLE coeff $F_{\text{erosion}}, K, r$ | `hru(j)%lumv%usle_mult`, `ly%usle_k`, `phys(1)%rock` | Computed from [`rock`](../../../introduction-1/soils/soils.sol/rock.md), `usle_k`, `usle_p`, `usle_ls` |
+| Tile flow & capacity $Q_{\text{tile}}, Q_{\text{cap}}$ | `qtile`, `sdr(isdr)%drain` | [`drain`](../../../introduction-1/structural-practices/tiledrain.str/drain.md) via [`tile`](../../../introduction-1/landuse-and-management/landuse.lum/tile.md) under [`tiledrain`](../../../introduction-1/basin-1/codes.bsn/tiledrain.md) (mm/d) |
+| Profile water & FC $SW, FC$ | `soil(j)%sw`, `soil(j)%sumfc` | Profile water storage and field capacity (mm) |
+| Water-table & drain heights $H, H_{\text{tile}}$ | `wt_shall`, `zmx - sdr_dep` | [`dp`](../../../introduction-1/structural-practices/tiledrain.str/dp.md) (`mgt%op3` / `tiledep_control`; mm) |
+| Drainage fraction & time $f_{\text{drain}}, T$ | `1 - exp(-24 / t_fc)`, `sdr%t_fc` | [`t_fc`](../../../introduction-1/structural-practices/tiledrain.str/t_fc.md) in `tiledrain.str` (h) |
+| Tile lag fraction & time $f_{\text{lag}}, \tau$ | `hru(j)%lumv%tile_ttime`, `sdr%lag` | [`lag`](../../../introduction-1/structural-practices/tiledrain.str/lag.md) in `tiledrain.str` (h; `0.` when `<= 0.01`) |
 | Decision-table, schedule & structure records | `act_typ`, `const`, `const2`, `op_data3`, `dist`, `mix_eff`, `mix_dp` | [`act_typ`](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [`const`](../../../introduction-1/decision-tables/lum.dtl/const.md), [`const2`](../../../introduction-1/decision-tables/lum.dtl/const2.md), [`management.sch`](../../../introduction-1/landuse-and-management/management.sch/README.md), [`op_data3`](../../../introduction-1/landuse-and-management/management.sch/op_data3.md), [`dist`](../../../introduction-1/structural-practices/tiledrain.str/dist.md), [`mix_eff`](../../../introduction-1/databases/tillage.til/mix_eff.md), [`mix_dp`](../../../introduction-1/databases/tillage.til/mix_dp.md), [`fire.ops`](../../../introduction-1/management-practices/fire.ops/README.md), [`filterstrip.str`](../../../introduction-1/structural-practices/filterstrip.str/README.md), [`grassedww.str`](../../../introduction-1/structural-practices/grassedww.str/README.md), [`bmpuser.str`](../../../introduction-1/structural-practices/bmpuser.str/README.md), [`septic.str`](../../../introduction-1/structural-practices/septic.str/README.md), [`wetland.wet`](../../../introduction-1/wetlands/wetland.wet/README.md) |
+
+#### Equation-to-code status
+
+| Equation or rule | Status | Pinned implementation |
+| --- | --- | --- |
+| Named support factor and maximum slope length at setup | Modified | [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L372-L379) uses the named factor but ignores the computed capped length. |
+| Direct decision-table update and three slope relationships | SWAT+ addition | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1070-L1132) assigns the factor from the constant or practice relationship and applies the special multipliers. |
+| Composite MUSLE factor | Direct | [hydro_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L77-L80) sets it and [ero_ysed.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L55) uses it. |
+| Filter-strip setup and grassed-waterway actions | SWAT+ addition | [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L104) sets the parameters. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1183-L1233) handles runtime actions with the lookup issue described above. |
+| Named fixed BMP, septic installation and wetland toggles | SWAT+ addition | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1235-L1249), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1162-L1176) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L909-L935) dispatch these actions, with the limitations described above. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L939-L953) updates the outlet height. |
+| Tillage mixing and burn operations | Direct | [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L430-L448) and [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L466-L475) dispatch the shared calculations. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1263-L1282) contains the repeated-burn issue. |
+| SWAT 2009 dedicated residue-target operation | Not implemented | The scheduled and decision-table tillage branches dispatch mixing by implement. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L430-L448) |
+| Basic tile flow and daily drainage fraction | Modified | [swr_origtile.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_origtile.f90#L19-L31) applies the SWAT 2009 head and time relationship with a short-time branch and discharge cap. |
+| DRAINMOD-based flux and tile-spacing controls | Modified | [swr_drains.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_drains.f90#L136-L152) and [swr_drains.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_drains.f90#L187-L207) use geometric and spacing terms. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L27-L29) copies the selected record and [cal_parm_select.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L247-L249) can adjust spacing. |
+| Tile lag fraction and export | Direct | [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L45-L49) computes the exponential factor and [swr_substor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_substor.f90#L61-L73) applies it to tile water and nitrate. |
+| Valid drain layer, lag threshold and drainage guards | Code-only safeguard | [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L30-L49) checks depth and lag. [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L144-L153), [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L180-L196) and [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L199-L217) gate drainage and limit withdrawal. |
+| Scheduled and decision-table depth control | SWAT+ addition | [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L490-L506) recomputes the layer, while [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L892-L906) leaves it stale. |
+| Tile diversion to a saturated buffer | SWAT+ addition | [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L861-L889) selects the amount and [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L637-L652) applies the downstream adjustment. |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 theory tabulated support factors and slope-length limits for contouring, strip cropping and terraces. SWAT+ can initialize the factor from a named practice and change it through decision-table actions that use explicit slope relationships. The basic drainage option retains the SWAT 2009 head and drainage-time formulation with extra flow limits, and layer-selection, lag threshold, and filter-strip bounds serve as implementation safeguards. Tile setup now uses a named structural record that can be replaced during simulation.
+SWAT 2009 theory tabulated support factors and slope-length limits for contouring, strip cropping and terraces. SWAT+ can initialize the factor from a named practice and change it through decision-table actions that use explicit slope relationships. The basic drainage option retains the SWAT 2009 head and drainage-time formulation with extra flow limits, and layer-selection, lag threshold, and filter-strip bounds serve as implementation safeguards. Tile setup now uses a named structural record that can be replaced during simulation. See [SWAT 2009 theory, section 4:1.1.3](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=282) and [section 6:2.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=404).
 
-SWAT 2009 also described a scheduled residue target that reduced mixing to preserve surface cover. The SWAT+ tillage actions here use the selected implement's mixing depth and efficiency (SWAT 2009 Input/Output File Documentation, section 33.2.9).
+SWAT 2009 also described a scheduled residue target that reduced mixing to preserve surface cover. The SWAT+ tillage actions here use the selected implement's mixing depth and efficiency. See [SWAT 2009 Input/Output File Documentation, chapter 33, section 33.2.9](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=13).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1.3 and §6:2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R., 2010. Soil and Water Assessment Tool Input/Output File Documentation. Grassland, Soil and Water Research Service, Temple, TX.
-- Wischmeier, W.H., and D.D. Smith. 1978. Predicting rainfall losses: A guide to conservation planning. USDA Agricultural Handbook No. 537. U.S. Gov. Print. Office, Washington, D. C.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, defines the support factor and documents basic tile drainage ([support practices, pp. 257–259](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=282); [basic tile flow, p. 377](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=404); see [theory bibliography](../../references.md)).
+- Neitsch et al., *SWAT 2009 Input/Output File Documentation*, describes the historical residue management operation ([Chapter 33, section 33.2.9](https://swat.tamu.edu/media/69398/ch33_input_ops.pdf#page=13); see [theory bibliography](../../references.md)).
+- Wischmeier and Smith (1978), *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*, is cited by SWAT 2009 for tabulated support factors ([Attribution in SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=282); see [theory bibliography](../../references.md)).

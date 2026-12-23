@@ -6,187 +6,59 @@ Canopy height and leaf area index (LAI) regulate light interception, aerodynamic
 
 ![](../../../../.gitbook/assets/og2.jpg)
 
-### Optimal Leaf Area Curve and Canopy Height
+## Optimal Leaf Area Curve and Canopy Height
 
 During early growth, canopy development follows a logistic optimal leaf area curve:
 
-$$
-fr_{\text{LAImx}} = \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(\ell_1 - \ell_2\,fr_{\text{PHU}})} \qquad \text{5:2.1.10}
-$$
+$$fr_{\text{LAImx}} = \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(\ell_1 - \ell_2\,fr_{\text{PHU}})} \qquad \text{5:2.1.10}$$
 
-where:
+where $fr_{\text{LAImx}}$ is the fraction of maximum leaf area index reached at accumulated heat unit fraction $fr_{\text{PHU}}$, and $\ell_1$, $\ell_2$ are shape coefficients. The accumulated heat unit fraction by day $d$ is:
 
-- $fr_{\text{LAImx}}$ is the fraction of the maximum leaf area index reached at a given fraction of potential heat units (dimensionless).
-- $fr_{\text{PHU}}$ is the fraction of potential heat units accumulated by the plant on a given day (dimensionless).
-- $\ell_1$ is the first shape coefficient (dimensionless).
-- $\ell_2$ is the second shape coefficient (dimensionless).
+$$fr_{\text{PHU}} = \frac{\sum_{i=1}^{d} HU_i}{PHU} \qquad \text{5:2.1.11}$$
 
-The accumulated heat unit fraction by day $d$ is:
+where $HU_i$ is daily heat units and $PHU$ is potential heat units to maturity. Shape coefficients $\ell_1$ and $\ell_2$ are solved from two user points $(fr_{\text{LAI},1}, fr_{\text{PHU},1})$ and $(fr_{\text{LAI},2}, fr_{\text{PHU},2})$:
 
-$$
-fr_{\text{PHU}} = \frac{\sum_{i=1}^{d} HU_i}{PHU} \qquad \text{5:2.1.11}
-$$
+$$\ell_1 = \ln\!\left[\frac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] + \ell_2\,fr_{\text{PHU},1} \qquad \text{5:2.1.12}$$
 
-where:
+$$\ell_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},2}}{fr_{\text{LAI},2}} - fr_{\text{PHU},2}\right]}{fr_{\text{PHU},2} - fr_{\text{PHU},1}} \qquad \text{5:2.1.13}$$
 
-- $fr_{\text{PHU}}$ is the fraction of potential heat units accumulated by the plant on a given day (dimensionless).
-- $HU_i$ is the number of heat units accumulated on day $i$ (heat units).
-- $PHU$ is the potential heat units to maturity (heat units).
+Daily canopy height $h_c$ ($\text{m}$) increases with the square root of $fr_{\text{LAImx}}$ from maximum canopy height $h_{c,\text{mx}}$ ($\text{m}$):
 
-The shape coefficients are solved from two known points on the curve:
+$$h_c = h_{c,\text{mx}}\,\sqrt{fr_{\text{LAImx}}} \qquad \text{5:2.1.14}$$
 
-$$
-\ell_1 = \ln\!\left[\frac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] + \ell_2\,fr_{\text{PHU},1} \qquad \text{5:2.1.12}
-$$
+In legacy SWAT 2009, woody tree stands scaled canopy height linearly with stand age $yr_{\text{cur}} / yr_{\text{fulldev}}$:
 
-where:
+$$h_c = h_{c,\text{mx}}\,\left(\frac{yr_{\text{cur}}}{yr_{\text{fulldev}}}\right) \qquad \text{5:2.1.15}$$
 
-- $\ell_1$ is the first shape coefficient (dimensionless).
-- $fr_{\text{PHU},1}$ is the heat unit fraction at the first point on the curve (dimensionless).
-- $fr_{\text{LAI},1}$ is the fraction of maximum leaf area index at the first point (dimensionless).
-- $\ell_2$ is the second shape coefficient (dimensionless).
+In SWAT+, perennials and trees evaluate Equation 5:2.1.14 using the perennial heat unit fraction $fr_{\text{PHU,p}}$.
 
-$$
-\ell_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},2}}{fr_{\text{LAI},2}} - fr_{\text{PHU},2}\right]}{fr_{\text{PHU},2} - fr_{\text{PHU},1}} \qquad \text{5:2.1.13}
-$$
+## Leaf Area Expansion
 
-where:
+Prior to the senescence threshold ($fr_{\text{PHU}} < fr_{\text{PHU,sen}}$), daily potential LAI added for annuals is:
 
-- $\ell_2$ is the second shape coefficient (dimensionless).
-- $fr_{\text{PHU},1}$ is the heat unit fraction at the first point on the curve (dimensionless).
-- $fr_{\text{LAI},1}$ is the fraction of maximum leaf area index at the first point (dimensionless).
-- $fr_{\text{PHU},2}$ is the heat unit fraction at the second point on the curve (dimensionless).
-- $fr_{\text{LAI},2}$ is the fraction of maximum leaf area index at the second point (dimensionless).
+$$\Delta LAI_i = \left(fr_{\text{LAImx},i} - fr_{\text{LAImx},i-1}\right)\,LAI_{\text{mx}}\,\left(1 - \exp\!\left[5\left(LAI_{i-1} - LAI_{\text{mx}}\right)\right]\right) \qquad \text{5:2.1.16}$$
 
-Canopy height increases with the square root of the leaf area fraction:
+while in SWAT+ perennials scale maximum seasonal leaf area by stand maturity using an empirical power-law exponent:
 
-$$
-h_c = h_{c,\text{mx}}\,\sqrt{fr_{\text{LAImx}}} \qquad \text{5:2.1.14}
-$$
+$$LAI_{\text{mx,yr}} = LAI_{\text{mx}}\,10^{\,\lambda\,\log_{10}\left(yr_{\text{cur}}/yr_{\text{fulldev}}\right)} \qquad \text{5:2.1.17}$$
 
-where:
+replacing the linear age multiplier $(yr_{\text{cur}}/yr_{\text{fulldev}})LAI_{\text{mx}}$ of SWAT 2009 inside Equation 5:2.1.16, with daily LAI updated as:
 
-- $h_c$ is the canopy height on a given day (m).
-- $h_{c,\text{mx}}$ is the maximum canopy height of the plant (m).
-- $fr_{\text{LAImx}}$ is the fraction of the maximum leaf area index reached at a given fraction of potential heat units (dimensionless).
+$$LAI_i = LAI_{i-1} + \Delta LAI_i \qquad \text{5:2.1.18}$$
 
-Annual plants use the heat unit fraction accumulated since planting. Perennials and trees use a separate fraction that accumulates over all the years to maturity, so a young stand stays short.
+where $LAI_i$ is current LAI, $LAI_{\text{mx}}$ is potential maximum LAI (Watson, 1947), $yr_{\text{cur}}$ is stand age ($\text{years}$), $yr_{\text{fulldev}}$ is years to maturity, and $\lambda$ is the tree LAI curve exponent. Actual LAI expansion is further scaled by the square root of water stress in SWAT+.
 
-### Leaf Area Expansion
+## Leaf Senescence
 
-Prior to the senescence threshold ($fr_{\text{PHU}} < fr_{\text{PHU,sen}}$), the potential leaf area added on a day is:
+Once accumulated heat units exceed $fr_{\text{PHU,sen}}$, leaf senescence exceeds leaf growth. For annual crops ($fr_{\text{PHU,sen}} < fr_{\text{PHU}} < 1$), SWAT+ generalizes the SWAT 2009 linear decline (Equations 5:2.1.19–5:2.1.20) with exponent $r_{\text{sen}}$:
 
-$$
-\Delta LAI_i = \left(fr_{\text{LAImx},i} - fr_{\text{LAImx},i-1}\right)\,LAI_{\text{mx}}\,\left(1 - \exp\!\left[5\left(LAI_{i-1} - LAI_{\text{mx}}\right)\right]\right) \qquad \text{5:2.1.15}
-$$
+$$LAI = LAI_{\text{dphu}}\,\left(\frac{1 - fr_{\text{PHU}}}{1 - fr_{\text{PHU,dphu}}}\right)^{r_{\text{sen}}} \qquad \text{5:2.1.19}$$
 
-where:
-
-- $\Delta LAI_i$ is the potential leaf area index added on day $i$ (dimensionless).
-- $fr_{\text{LAImx},i}$ is the fraction of maximum leaf area index on day $i$ (dimensionless).
-- $fr_{\text{LAImx},i-1}$ is the fraction of maximum leaf area index on day $i-1$ (dimensionless).
-- $LAI_{\text{mx}}$ is the potential maximum leaf area index of the plant (dimensionless).
-- $LAI_{i-1}$ is the leaf area index on day $i-1$ (dimensionless).
-
-For annuals, the maximum leaf area is the potential maximum for the crop. For perennials, SWAT+ replaces $LAI_{\text{mx}}$ in this equation with a maximum that rises with stand age:
-
-$$
-LAI_{\text{mx,yr}} = LAI_{\text{mx}}\,10^{\,\lambda\,\log_{10}\left(yr_{\text{cur}}/yr_{\text{fulldev}}\right)} \qquad \text{5:2.1.16}
-$$
-
-where:
-
-- $LAI_{\text{mx,yr}}$ is the maximum leaf area index of a perennial at its current age (dimensionless).
-- $LAI_{\text{mx}}$ is the potential maximum leaf area index of the plant (dimensionless).
-- $\lambda$ is the exponent of the tree leaf area curve (dimensionless).
-- $yr_{\text{cur}}$ is the age of the stand (years).
-- $yr_{\text{fulldev}}$ is the number of years to full development (years).
-
-Leaf area index is then updated as:
-
-$$
-LAI_i = LAI_{i-1} + \Delta LAI_i \qquad \text{5:2.1.17}
-$$
-
-where:
-
-- $LAI_i$ is the leaf area index on day $i$ (dimensionless).
-- $LAI_{i-1}$ is the leaf area index on day $i-1$ (dimensionless).
-- $\Delta LAI_i$ is the potential leaf area index added on day $i$ (dimensionless).
-
-Leaf area index is defined as the area of green leaf per unit area of land (Watson, 1947). Water stress reduces the potential increment; see [Actual Growth](../../actual-growth/actual-growth/README.md).
-
-### Leaf Senescence
-
-Once accumulated heat units exceed $fr_{\text{PHU,sen}}$, leaf senescence exceeds leaf growth. For annual crops ($fr_{\text{PHU,sen}} < fr_{\text{PHU}} < 1$), leaf area falls from its last active-growth value to zero at maturity:
-
-$$
-LAI = LAI_{\text{dphu}}\,\left(\frac{1 - fr_{\text{PHU}}}{1 - fr_{\text{PHU,dphu}}}\right)^{r_{\text{sen}}} \qquad \text{5:2.1.18}
-$$
-
-where:
-
-- $LAI$ is the leaf area index on a given day (dimensionless).
-- $LAI_{\text{dphu}}$ is the leaf area index on the last day of active leaf growth (dimensionless).
-- $fr_{\text{PHU}}$ is the fraction of potential heat units accumulated by the plant on a given day (dimensionless).
-- $fr_{\text{PHU,dphu}}$ is the heat unit fraction on the last day of active leaf growth (dimensionless).
-- $r_{\text{sen}}$ is the exponent of the senescence curve (dimensionless).
-
-Temperature-driven perennials drop their leaves linearly over a 15-day period:
-
-$$
-LAI = LAI_{\text{min}} + \left(LAI_{\text{dphu}} - LAI_{\text{min}}\right)\left(1 - \frac{d_{\text{sen}}}{15}\right) \qquad \text{5:2.1.19}
-$$
-
-where:
-
-- $LAI$ is the leaf area index on a given day (dimensionless).
-- $LAI_{\text{min}}$ is the minimum leaf area index of the plant during dormancy (dimensionless).
-- $LAI_{\text{dphu}}$ is the leaf area index on the last day of active leaf growth (dimensionless).
-- $d_{\text{sen}}$ is the number of days since senescence began (days).
-
-Moisture-driven perennials lose leaf area continuously. The turnover period shortens as the climate dries, following the ratio of precipitation to potential evapotranspiration:
-
-$$
-\tau_{\text{leaf}} = \tau_{\text{mx}} + \left(\tau_{\text{mn}} - \tau_{\text{mx}}\right)\exp\!\left(10\,\frac{P}{PET} - 6\right) \qquad \text{when } \frac{P}{PET} < 0.5 \qquad \text{5:2.1.20}
-$$
-
-where:
-
-- $\tau_{\text{leaf}}$ is the leaf turnover period (months).
-- $\tau_{\text{mx}}$ is the turnover period under maximum stress (months).
-- $\tau_{\text{mn}}$ is the turnover period under minimum stress (months).
-- $P$ is the running total of precipitation (mm).
-- $PET$ is the running total of potential evapotranspiration (mm).
-
-When $P/PET$ is 0.5 or more, the turnover period equals $\tau_{\text{mn}}$. The daily loss of leaf area is:
-
-$$
-LAI_i = LAI_{i-1} - \frac{1}{30\,\tau_{\text{leaf}}} \qquad \text{5:2.1.21}
-$$
-
-where:
-
-- $LAI_i$ is the leaf area index on day $i$ (dimensionless).
-- $LAI_{i-1}$ is the leaf area index on day $i-1$ (dimensionless).
-- $\tau_{\text{leaf}}$ is the leaf turnover period (months).
+where $LAI_{\text{dphu}}$ and $fr_{\text{PHU,dphu}}$ are the LAI and heat unit fraction recorded on the last day of active leaf growth. For temperature-driven perennials, LAI declines linearly over a 15-day senescence window toward $LAI_{\text{min}}$; for moisture-driven perennials, leaf turnover responds exponentially to the long-term $P/PET$ aridity ratio bounded by minimum and maximum monthly leaf turnover periods.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 5:2.1.10 Optimal leaf area curve | $fr_{\text{LAImx}} = \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(\ell_1 - \ell_2\,fr_{\text{PHU}})}$ | **Exact match in `pl_leaf_gro`** with the exponent held at or above `-16.` to avoid underflow; evaluated once with `phuacc` and once with `phuacc_p` |
-| 5:2.1.11 Accumulated heat unit fraction | $fr_{\text{PHU}} = \frac{\sum_{i=1}^{d} HU_i}{PHU}$ | **Accumulated daily in `pl_nut_demand`** as `phuacc` |
-| 5:2.1.12 First shape coefficient | $\ell_1 = \ln\!\left[\frac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] + \ell_2\,fr_{\text{PHU},1}$ | **Exact match in `ascrv`**, called by `plantparm_init` |
-| 5:2.1.13 Second shape coefficient | $\ell_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},2}}{fr_{\text{LAI},2}} - fr_{\text{PHU},2}\right]}{fr_{\text{PHU},2} - fr_{\text{PHU},1}}$ | **Exact match in `ascrv`**, called by `plantparm_init` |
-| 5:2.1.14 Canopy height | $h_c = h_{c,\text{mx}}\,\sqrt{fr_{\text{LAImx}}}$ | **Extended in `pl_leaf_gro`**: annuals use `f`; perennials use `f_p` |
-| 5:2.1.15 Potential leaf area increment | $\Delta LAI_i = \left(fr_{\text{LAImx},i} - fr_{\text{LAImx},i-1}\right)\,LAI_{\text{mx}}\,\left(1 - \exp\!\left[5\left(LAI_{i-1} - LAI_{\text{mx}}\right)\right]\right)$ | **Modified in `pl_leaf_gro`**: also multiplied by `Sqrt(strsw)` and a community height weight |
-| 5:2.1.16 Age-limited maximum leaf area | $LAI_{\text{mx,yr}} = LAI_{\text{mx}}\,10^{\,\lambda\,\log_{10}\left(yr_{\text{cur}}/yr_{\text{fulldev}}\right)}$ | **Added in `pl_leaf_gro`** for perennials; limited to `lai_pot` |
-| 5:2.1.17 Leaf area update | $LAI_i = LAI_{i-1} + \Delta LAI_i$ | **Exact match in `pl_leaf_gro`**, limited to `laimax` |
-| 5:2.1.18 Annual leaf senescence | $LAI = LAI_{\text{dphu}}\,\left(\frac{1 - fr_{\text{PHU}}}{1 - fr_{\text{PHU,dphu}}}\right)^{r_{\text{sen}}}$ | **Generalized in `pl_leaf_senes`**: exponent `dlai_rate` added |
-| 5:2.1.19 Temperature-driven perennial leaf drop | $LAI = LAI_{\text{min}} + \left(LAI_{\text{dphu}} - LAI_{\text{min}}\right)\left(1 - \frac{d_{\text{sen}}}{15}\right)$ | **Added in `pl_leaf_senes`** for `trig == "temp_gro"` |
-| 5:2.1.20 Moisture-driven leaf turnover period | $\tau_{\text{leaf}} = \tau_{\text{mx}} + \left(\tau_{\text{mn}} - \tau_{\text{mx}}\right)\exp\!\left(10\,\frac{P}{PET} - 6\right) \qquad \text{when } \frac{P}{PET} < 0.5$ | **Added in `pl_leaf_senes`** for `trig == "moisture_gro"`; held between `leaf_tov_max` and `leaf_tov_min` |
-| 5:2.1.21 Moisture-driven leaf area loss | $LAI_i = LAI_{i-1} - \frac{1}{30\,\tau_{\text{leaf}}}$ | **Added in `pl_leaf_senes`**; leaf area is not allowed below `alai_min` |
+**Classification: Modified implementation (`pl_leaf_gro` tree exponent & competition bug; `pl_leaf_senes` multi-mode senescence & translocation bug).**
 
 Shape coefficients `leaf1` and `leaf2` (Equations 5:2.1.12–5:2.1.13) are fitted during initialization in [`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L50-L51):
 
@@ -387,39 +259,25 @@ Moisture-driven perennial leaf turnover (`trig == "moisture_gro"`) and surface r
 
 By source reading, three implementation defects appear across `pl_leaf_gro` and `pl_leaf_senes`:
 
-- `pl_leaf_gro` hardcodes `leaf_frac = 0.03` for all perennials ([line 137](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L137)) instead of reading [`lmf_mat`](../../../../introduction-1/databases/plants.plt/lmf_mat.md), and sums `pcom(j)%plg(ipl)%lai * pcom(j)%plg(jpl)%cht` with `ipl` rather than `jpl` on `%lai` ([line 146](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L146)).
-- Temperature-driven perennial senescence in [`pl_leaf_senes.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L69) evaluates `leaf_drop%c = pcom(j)%plcur(ipl)%leaf_tov * pl_mass(j)%leaf(ipl)%c` where `leaf_tov` stays `0.` under `temp_gro` (`leaf_drop%m` uses `lai_drop`).
-- Both perennial senescence paths ([lines 72–75](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L72-L75) and [lines 115–118](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L115-L118)) translocate `0.6` of the entire remaining `pl_mass(j)%leaf(ipl)%n` and `%p` pools into `stem` on every senescence day rather than `0.6` of the dropped fraction.
+- `pl_leaf_gro` (`#L137`, `#L146`) hardcodes `leaf_frac = 0.03` for all perennials instead of reading `lmf_mat`, and sums `pcom(j)%plg(ipl)%lai * pcom(j)%plg(jpl)%cht` (using loop invariant `ipl` rather than `jpl` for `%lai`).
+- Temperature-driven perennial senescence in `pl_leaf_senes` (`#L69`) evaluates `leaf_drop%c = pcom(j)%plcur(ipl)%leaf_tov * pl_mass(j)%leaf(ipl)%c` where `leaf_tov` stays `0.` under `temp_gro` (`leaf_drop%m` uses `lai_drop`).
+- Both perennial senescence paths (`#L72-L75` and `#L115-L118`) translocate `0.6` of the entire remaining `pl_mass(j)%leaf(ipl)%n` and `%p` pools into `stem` on every senescence day rather than `0.6` of the dropped fraction.
+
+Table: SWAT+ input variables that pertain to canopy cover and height.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $fr_{\text{PHU},1}$, $fr_{\text{PHU},2}$ | `pldb(idp)%frgrw1`, `pldb(idp)%frgrw2` | Development fractions in [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
 | $fr_{\text{LAI},1}$, $fr_{\text{LAI},2}$ | `pldb(idp)%laimx1`, `pldb(idp)%laimx2` | [frac\_la1](../../../../introduction-1/databases/plants.plt/frac_la1.md), [frac\_lai2](../../../../introduction-1/databases/plants.plt/frac_lai2.md) in `plants.plt` |
 | $h_{c,\text{mx}}$ (m), $LAI_{\text{mx}}$ | `pldb(idp)%chtmx`, `pldb(idp)%blai` | Canopy height and max LAI in [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $LAI_{\text{min}}$ | `pldb(idp)%alai_min` | [lai\_min](../../../../introduction-1/databases/plants.plt/lai_min.md) in `plants.plt` |
-| $\tau_{\text{mn}}$, $\tau_{\text{mx}}$ (months) | `pldb(idp)%leaf_tov_min`, `pldb(idp)%leaf_tov_max` | [leaf\_tov\_min](../../../../introduction-1/databases/plants.plt/leaf_tov_min.md), [leaf\_tov\_max](../../../../introduction-1/databases/plants.plt/leaf_tov_max.md) in `plants.plt` |
-| $yr_{\text{cur}}$, $yr_{\text{fulldev}}$ (years) | `pcom(j)%plcur(ipl)%curyr_mat`, `pldb(idp)%mat_yrs` | Stand age advanced at year end; [yrs\_mat](../../../../introduction-1/databases/plants.plt/yrs_mat.md) in `plants.plt` |
-| $\ell_1$, $\ell_2$ | `plcp(ic)%leaf1`, `plcp(ic)%leaf2` | Fitted by `ascrv` in `plantparm_init` |
-| $fr_{\text{PHU}}$ | `pcom(j)%plcur(ipl)%phuacc`, `phuacc_p` | Annual and perennial heat unit fractions; see [Heat Units](../../growth-cycle/heat-units/README.md) |
-| $HU_i$, $PHU$ | `w%tave - pldb(idp)%t_base`, `phumat` | See [Heat Units](../../growth-cycle/heat-units/README.md) |
-| $fr_{\text{LAImx}}$, $fr_{\text{LAImx},i}$, $fr_{\text{LAImx},i-1}$ | `f`, `f_p`, `pcom(j)%plg(ipl)%laimxfr` | Current and stored leaf area fractions in `pl_leaf_gro` |
-| $h_c$ (m) | `pcom(j)%plg(ipl)%cht` | Updated daily in `pl_leaf_gro` |
-| $\Delta LAI_i$, $LAI$, $LAI_i$, $LAI_{i-1}$ | `deltalai`, `pcom(j)%plg(ipl)%lai` | Updated in `pl_leaf_gro` and `pl_leaf_senes` |
-| $LAI_{\text{mx,yr}}$ | `laimax` | Local value in `pl_leaf_gro` |
-| $\lambda$, $r_{\text{sen}}$ | `pldb(idp)%laixco_tree`, `pldb(idp)%dlai_rate` | [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $LAI_{\text{dphu}}$, $fr_{\text{PHU,dphu}}$ | `pcom(j)%plg(ipl)%olai`, `%dphu` | Stored on each day of active leaf growth |
-| $d_{\text{sen}}$ (days) | `pcom(j)%plg(ipl)%d_senes` | Senescence day counter |
-| $\tau_{\text{leaf}}$ (months) | `leaf_tov_mon` | Converted to the daily rate `leaf_tov` |
-| $P$, $PET$ (mm) | `wgn_pms(iwgn)%precip_sum`, `%pet_sum` | Running weather totals; their ratio is `ppet` |
-
-### Changes from SWAT 2009
-
-- Canopy height of trees no longer scales linearly with stand age (SWAT 2009 equation 5:2.1.15, $h_c = h_{c,\text{mx}}\,yr_{\text{cur}}/yr_{\text{fulldev}}$). Perennials use the same square-root curve as annuals, driven by the multi-year fraction `phuacc_p`.
-- The age limit on tree leaf area is a power function with exponent `laixco_tree` instead of the linear ratio $yr_{\text{cur}}/yr_{\text{fulldev}}$.
-- Leaf area growth is scaled by the square root of the water stress factor alone.
-- Annual senescence gains the exponent `dlai_rate`, and perennials gain the 15-day and aridity-driven leaf drop, which feed surface residue and carbon pools.
+| $LAI_{\text{min}}$, leaf turnover bounds (mo) | `pldb(idp)%alai_min`, `%leaf_tov_min`, `%leaf_tov_max` | [lai\_min](../../../../introduction-1/databases/plants.plt/lai_min.md), [leaf\_tov\_min](../../../../introduction-1/databases/plants.plt/leaf_tov_min.md), [leaf\_tov\_max](../../../../introduction-1/databases/plants.plt/leaf_tov_max.md) in `plants.plt` |
+| Mature leaf fraction, years to maturity | `pldb(idp)%lmf_mat`, `pldb(idp)%mat_yrs` | [lmf\_mat](../../../../introduction-1/databases/plants.plt/lmf_mat.md), [yrs\_mat](../../../../introduction-1/databases/plants.plt/yrs_mat.md) in `plants.plt` |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §5:2.1.2, Eqs. 5:2.1.10–5:2.1.20 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Watson, D.J. 1947. Comparative physiological studies on the growth of field crops. 1. Variation in net assimilation rate and leaf area index between species and varieties and within and between years. Ann. Bot. N.S. 11:41-76.
+Leaf area index definition and optimal canopy development curves follow Watson (1947) and Neitsch et al. (2011).
+
+### Changes from SWAT 2009
+
+- Computes canopy height via `chtmx * sqrt(f_p)` for perennials (`5:2.1.14`–`5:2.1.15` unified), scales `deltalai` by `sqrt(strsw)` and `laimax` by `10 ** (log10(curyr_mat/mat_yrs) * laixco_tree)`, and clamps `leaf1 - leaf2 * phuacc >= -16.0`.
+- Generalizes annual senescence with `rto ** dlai_rate` and introduces 15-day (`temp_gro`) and aridity-driven (`moisture_gro`) perennial leaf drop into surface residue and carbon balance pools.

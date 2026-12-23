@@ -1,31 +1,47 @@
 # Fate and Transport of Bacterial Biomass
 
-Respiration and mortality remove a fraction of the live biomass in the biozone each day. Mortality also supplies material for plaque, the residue that accumulates in the pore space. Water moving through the biozone can also detach material and carry it toward the soil below. The equations for respiration, mortality, and sloughing are given in [Buildup of Live Bacterial Biomass](buildup-of-live-bacterial-biomass.md).
-
-Plaque gains mass from mortality and from solids in septic tank effluent. Sloughing removes plaque. The daily balance is:
+Respiration and mortality remove a fraction of the live biomass in the biozone each day. Mortality also supplies material for plaque, the residue that accumulates in the pore space.
 
 $$
-\Delta P = R_{\text{mort}} - R_{\text{slough}} + \frac{\sigma V_{\text{in}} C_{\text{TSS}}}{1000 A} \qquad \text{6:4.1.5}
+R_{\text{resp}} = \gamma B \qquad \text{(2)}
+$$
+
+where $R_{\text{resp}}$ is the daily respiration loss (kg/ha), $\gamma$ is the dimensionless respiration coefficient for a daily step, and $B$ is live biomass before the daily update (kg/ha).
+
+$$
+R_{\text{mort}} = \phi B \qquad \text{(3)}
+$$
+
+where $R_{\text{mort}}$ is the daily mortality loss (kg/ha), $\phi$ is the dimensionless mortality coefficient for a daily step, and $B$ is live biomass before the daily update (kg/ha).
+
+Water moving through the biozone can detach material and carry it toward the soil below. The historical model estimates this sloughing loss as a power of pore velocity.
+
+$$
+R_{\text{slough}} = \eta v_{\text{p}}^{\delta} \qquad \text{(4)}
+$$
+
+where $R_{\text{slough}}$ is the daily sloughing loss (kg/ha), $\eta$ is the fitted coefficient in kg/ha per (mm/day) raised to $\delta$, $v_{\text{p}}$ is biozone pore velocity (mm/day), and $\delta$ is the dimensionless exponent.
+
+Plaque gains mass from mortality and from solids in septic tank effluent. Sloughing removes plaque. Written as a balance over one day, the historical equation is
+
+$$
+\Delta P = R_{\text{mort}}
++ \frac{\sigma \sum_i V_{\text{eff},i} C_{\text{solids},i}}{1000 A_{\text{d}}}
+- R_{\text{slough}}
+\qquad \text{(5)}
 $$
 
 where:
 
 - $\Delta P$ is the daily change in plaque (kg/ha).
-- $R_{\text{mort}}$ and $R_{\text{slough}}$ are the daily mortality gain and sloughing loss (kg/ha).
-- $\sigma$ is the fraction of incoming solids that contributes to plaque (dimensionless).
-- $V_{\text{in}}$ is the daily effluent volume ($\text{m}^3$).
-- $C_{\text{TSS}}$ is the total suspended solids concentration of the effluent (mg/L).
-- $A$ is the receiving area (ha).
-
-The divisor 1000 converts the product of volume and concentration from grams to kilograms. Stored plaque does not decrease through this balance. When sloughing exceeds the gains, the daily change is zero.
+- $R_{\text{mort}}$ and $R_{\text{slough}}$ are the daily mortality gain and sloughing loss, respectively (kg/ha).
+- $\sigma$ is the dimensionless fraction of incoming solids contributing to plaque.
+- $i$ indexes the septic systems contributing effluent during the day.
+- $V_{\text{eff},i}$ is the daily effluent volume from system $i$ (m³).
+- $C_{\text{solids},i}$ is its total solids concentration (mg/L).
+- $A_{\text{d}}$ is the drainfield area (ha). The factor of 1000 converts the volume–concentration product from grams to kilograms.
 
 ### Source Code Implementation
-
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 6:4.1.5 Plaque balance | $\Delta P = R_{\text{mort}} - R_{\text{slough}} + \frac{\sigma V_{\text{in}} C_{\text{TSS}}}{1000 A}$ | **Modified**. Uses HRU area, one effluent record's suspended solids, and the modified sloughing term. The zero inflow makes the solids term inactive. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L109) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L120-L123) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224) |
-| Nonnegative daily plaque increment | Not an equation | **Code-only safeguard**. Floors the increment at zero before adding it to stored plaque. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L219-L224) |
-| Continuous temperature correction described by Jeong et al. (2011) | Not an equation | **Not implemented**. The temperature expression is commented out. The separate above-freezing call gate is active. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L112-L115) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419) |
 
 The active balance uses the live biomass pool `biom` and the plaque pool `plqm`. The temperature multiplier `ctmp` is fixed at one. Sloughing uses the percolation depth saved by the active biozone routing branch. Routing records `bz_perc` before subsequent flow adjustments, and successive passes through the layer overwrite that value. The biology routine runs after water routing, once the operating year has been reached and the biozone is above freezing. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L112-L115) [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L98-L117) [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L92) [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L126-L133) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L359-L360) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419)
 
@@ -33,7 +49,7 @@ On days when routing skips the active biozone calculation, the last stored perco
 
 The same sloughing term enters the plaque balance and the live biomass balance. The active update floors the net plaque change at zero, so sloughing can offset new accumulation but cannot deplete stored plaque through this balance. The reactivation branch resets the plaque pool to zero. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L152-L159) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L298-L306)
 
-For the respiration, mortality, and sloughing terms (`rrsp`, `rmort`, `rslg` at lines 207–214), see [Buildup of Live Bacterial Biomass](buildup-of-live-bacterial-biomass.md). Plaque accumulation comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224):
+For the respiration, mortality, and sloughing terms (`rrsp`, `rmort`, `rslg` at lines 207–214), see [Buildup of Live Bacterial Biomass](buildup-of-live-bacterial-biomass.md). Plaque accumulation from Eq. (5) comes from [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224):
 
 ```fortran
     !! Build up of plqm(kg/ha) Eq.4-5
@@ -46,29 +62,35 @@ For the respiration, mortality, and sloughing terms (`rrsp`, `rmort`, `rslg` at 
       plqm(j) = plqm(j) + rplqm
 ```
 
-The effluent solids term uses the selected database record's total suspended solids concentration and the HRU area. The inflow volume comes from `qstemm`. A source search found only zero initialization and reset assignments for `qstemm`, leaving the effluent solids term at zero in the current SWAT+ source. This is a suspected bug in the current SWAT+ source. [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L5-L9) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L109) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L118-L123) [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L43-L51)
+The effluent solids term uses the selected database record's total suspended solids concentration and the HRU area. The inflow volume comes from `qstemm`. A pinned-source search found only zero initialization and reset assignments for `qstemm`, leaving the effluent solids term at zero in this revision. This is a suspected bug in the current SWAT+ source. [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L5-L9) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L109) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L118-L123) [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L43-L51)
 
 The system coefficients and effluent concentrations are read into separate records. [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L42-L44) [septic_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_parm_read.f90#L44-L49)
 
-Inputs and state used on this page:
-
-- Operation flag and start year: `opt`, `yr`. Input: [operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Plaque conversion and suspended solids $\sigma$ | `plq`, `tssconcs` (from `typ`) | Input ([tds_conv](../../../../introduction-1/structural-practices/septic.str/tds_conv.md), [tss](../../../../introduction-1/databases/septic.sep/tss.md), [typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
-| Change in plaque $\Delta P$ (kg/ha) | `rplqm` | Added to `plqm(j)` after the zero floor |
-| $R_{\text{mort}}$, $R_{\text{slough}}$ (kg/ha) | `rmort`, `rslg` | See [Buildup of Live Bacterial Biomass](buildup-of-live-bacterial-biomass.md) |
-| $V_{\text{in}}$ ($\text{m}^3$) | `qin` | Stays at zero because `qstemm` is never assigned a nonzero value |
-| $C_{\text{TSS}}$ (mg/L) | `sepdb(sep(isep)%typ)%tssconcs` | [tss](../../../../introduction-1/databases/septic.sep/tss.md) in `septic.sep` |
-| $A$ (ha) | `bza` | HRU area |
+| Respiration and mortality rates | `rsp` ($\gamma$), `mrt` ($\phi$) | Input ([resp](../../../../introduction-1/structural-practices/septic.str/resp.md), [mort](../../../../introduction-1/structural-practices/septic.str/mort.md)) |
+| Sloughing parameters | `slg1` ($\eta$), `slg2` ($\delta$) | Input ([slough1](../../../../introduction-1/structural-practices/septic.str/slough1.md), [slough2](../../../../introduction-1/structural-practices/septic.str/slough2.md)) |
+| Plaque conversion and suspended solids | `plq` ($\sigma$), `tssconcs` (from `typ`) | Input ([tds_conv](../../../../introduction-1/structural-practices/septic.str/tds_conv.md), [tss](../../../../introduction-1/databases/septic.sep/tss.md), [typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
+| Receiving area and effluent inflow | HRU area `bza`, parsed `q_rate` (`qstemm` zero) | Input ([area](../../../../introduction-1/structural-practices/septic.str/area.md), [q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md)) |
+| Operation flag and start year | `opt`, `yr` | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
+
+#### Equation-to-code status
+
+| Equation or behavior | Status | SWAT+ implementation |
+| --- | --- | --- |
+| Respiration and mortality, Eqs. (2) and (3) | Direct | The daily coefficients multiply live biomass, with the temperature multiplier fixed at one. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L112-L115) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L207-L211) |
+| Pore-velocity sloughing, Eq. (4) | Modified | Uses the stored percolation depth in place of pore velocity and multiplies the result by live biomass. A day without an active routing update can reuse the stored depth. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L213-L214) [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L98-L102) |
+| Plaque balance, Eq. (5) | Modified | Uses HRU area, one effluent record's suspended solids, and the modified sloughing term. The zero inflow makes the solids term inactive. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L104-L109) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L120-L123) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L217-L224) |
+| Nonnegative daily plaque increment | Code-only safeguard | Floors the increment at zero before adding it to stored plaque. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L219-L224) |
+| Continuous temperature correction described by Jeong et al. (2011), their Eq. (2) | Not implemented | The temperature expression is commented out. The separate above-freezing call gate is active. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L112-L115) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 sums the solids load over the contributing systems and uses total solids and the drainfield area. SWAT+ uses one effluent volume, suspended solids, and the HRU area. SWAT 2009 permits a net plaque loss when sloughing exceeds the gains, while SWAT+ floors the daily change at zero.
+SWAT+ uses percolation depth and live biomass for sloughing, and HRU area and suspended solids for the effluent contribution to plaque. Equation (5) above expresses the historical balance in daily masses. The original permits a net plaque loss when sloughing exceeds the gains. The pinned implementation floors that daily change. [TR-406, pp. 396–397](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=423)
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:4.1.2–6:4.1.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Siegrist, R.L. et al., 2005. Quantifying Site-Scale Processes and Watershed-Scale Cumulative Effects of Decentralized Wastewater Systems. Project No. WU-HT-00-27. Prepared for the National Decentralized Water Resources Capacity Development Project, Washington University, St. Louis, MO, by the Colorado School of Mines.
-- Jeong, J., C. Santhi, J.G. Arnold, R. Srinivasan, S. Pradhan, and K. Flynn. 2011. Development of algorithms for modeling onsite wastewater systems within SWAT. _Transactions of the ASABE_ 54(5):1693–1704. [PDF](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf).
+- Neitsch et al. (2011), SWAT 2009 Eqs. (2)–(5), is listed in the [theory references](../../../references.md). [TR-406, pp. 396–397](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=423)
+- Siegrist et al. (2005), Eqs. 4-2 through 4-5, is listed in the [theory references](../../../references.md). Its earlier respiration and mortality equations scale biomass by pore volume. [Project WU-HT-00-27, p. 4-4](https://decentralizedwater.waterrf.org/documents/WU-HT-00-27/WUHT0027_Composite.pdf#page=86)
+- Jeong et al. (2011), Eqs. (1)–(3), gives the SWAT biomass balance, temperature correction, and plaque balance. [Transactions of the ASABE, pp. 1694–1695](https://ssl.tamu.edu/media/49883/jaehak-biozone-paper.pdf#page=3)
+- Implementation safeguard: The zero floor on daily plaque accumulation comes from the pinned source. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L219-L224)

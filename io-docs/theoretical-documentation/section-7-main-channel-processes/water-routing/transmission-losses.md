@@ -26,27 +26,23 @@ where:
 - $W_{\text{bf}}$ is the bankfull top width ($\text{m}$).
 - $\Delta t$ is the daily contact duration ($24\text{ h}$).
 
-The length conversion from kilometers to meters cancels the infiltration-depth conversion from millimeters to meters. Available water then limits the actual loss.
+The length conversion from kilometres to metres cancels the infiltration-depth conversion from millimetres to metres. Available water then limits the actual loss.
 
 $$
 V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{7:1.5.2}
 $$
 
-where:
-
-- $V_{\text{seep}}$ is the actual transmission loss over one day ($\text{m}^3$).
-- $V_{\text{avail}}$ is the water remaining in the main channel after outflow routing ($\text{m}^3$).
-- $V_{\text{pot}}$ is the potential transmission loss over one day ($\text{m}^3$).
+where $V_{\text{seep}}$ is the actual transmission loss over one day ($\text{m}^3$), $V_{\text{avail}}$ is the water remaining in the main channel after outflow routing ($\text{m}^3$), and $V_{\text{pot}}$ is the potential daily loss ($\text{m}^3$).
 
 The cap lets the channel empty before the full potential loss is met. Seepage removes the same fraction of the water, suspended sediment and dissolved mass held in the main channel. [Evaporation](evaporation-losses.md) acts on the water that remains.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 7:1.5.1 Potential loss | $V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t$ | **Modified**. Uses a full day and the bankfull width. A preceding line based on the wetted perimeter is overwritten. [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L197-L198) |
-| 7:1.5.2 Loss limited by available water | $V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}})$ | **Direct**. Applied to main-channel storage above $10^{-6}\ \text{m}^3$. [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L201) |
-| Gridded groundwater switch | Not an equation | **SWAT+ addition**. The switch affects reporting only. The storage deduction still happens, but the reported seepage is zero. [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L203-L208) |
+| Process / Equation | Relationship to current SWAT+ code |
+| --- | --- |
+| 7:1.5.1 Potential loss $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
+| 7:1.5.2 Availability cap $V_{\text{seep}}$ | Direct. Limits the loss to main-channel storage. |
+| Gridded groundwater switch | Reporting only. The storage deduction still happens, but the reported seepage is zeroed. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies the loss after the routing loop and only when main-channel storage exceeds 1.e-6 m³. A preceding line based on the wetted perimeter is immediately overwritten by the bankfull-width line, so the perimeter never enters the result. The loss is capped at available storage, and the whole storage hydrograph (water, sediment and dissolved constituents) is scaled by the remaining fraction.
 
@@ -98,14 +94,10 @@ Channel initialization copies the reach properties from the channel input into t
         sd_ch(i)%chl = sd_chd(idb)%chl
         sd_ch(i)%chn = sd_chd(idb)%chn
         if (sd_ch(i)%chn < .01) sd_ch(i)%chn = .01
-        sd_ch(i)%chk = sd_chd(idb)%chk
+        sd_ch(i)%chk = sd_chd(idb)%chk      
 ```
 
 The routine has no check that the conductivity is positive, so a zero value gives no loss and a negative value would add water to the channel through a negative loss.
-
-Inputs and state used on this page:
-
-- Gridded groundwater switch: `bsn_cc%gwflow`. [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md); a nonzero value zeroes the reported seepage
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -116,13 +108,27 @@ Inputs and state used on this page:
 | Available water $V_{\text{avail}}$ | `ch_stor(jrch)%flo` | Main-channel storage after routing (m³) |
 | Potential loss $V_{\text{pot}}$ | `trans_loss` before `Min` | Calculated (m³) |
 | Actual loss $V_{\text{seep}}$ | `trans_loss` after `Min` | Calculated (m³); reported as `ch_wat_d(ich)%seep` |
+| Gridded groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md); a nonzero value zeroes the reported seepage |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 multiplied the conductivity by the flow travel time, the wetted perimeter, and the reach length (equation 7:1.5.1). The wetted perimeter measures contact with the bed and submerged banks. The SWAT+ potential loss uses a full day and the fixed bankfull width. Flow conditions still affect how much water remains available for the deduction at the end of routing.
+The SWAT 2009 theory used flow travel time and the wetted perimeter, which measures contact with the bed and submerged banks. [Neitsch et al. (2011), §7:1.5](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=466)
+
+$$
+V_{\text{2009}} = K_{\text{ch}} T P_{\text{ch}} L
+$$
+
+where:
+
+- $V_{\text{2009}}$ is the SWAT 2009 transmission loss ($\text{m}^3$).
+- $K_{\text{ch}}$ is the effective hydraulic conductivity of the channel alluvium ($\text{mm h}^{-1}$).
+- $T$ is flow travel time ($\text{h}$).
+- $P_{\text{ch}}$ is the wetted perimeter ($\text{m}$).
+- $L$ is reach length ($\text{km}$).
+
+The SWAT+ potential loss uses a full day and the fixed bankfull width. Flow conditions still affect how much water remains available for the deduction at the end of routing.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:1.5, Eq. 7:1.5.1 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Lane, L.J. 1982. Distributed model for small semi-arid watersheds. J. Hydraulic Eng., ASCE, 108(HY10):1114-1131.
-- Lane, L.J. 1983. Chapter 19: Transmission Losses. p.19-1–19-21. _In_ Soil Conservation Service. National engineering handbook, section 4: hydrology. U.S. Government Printing Office, Washington, D.C.
+- Lane (1982) describes how infiltration in ephemeral alluvial channels affects water yield in small semiarid watersheds. [Distributed Model for Small Semiarid Watersheds](https://www.tucson.ars.ag.gov/unit/publications/PDFfiles/383.pdf)
+- Lane (1983), chapter 19 of the Soil Conservation Service National Engineering Handbook, provides procedures for estimating transmission losses and is the source of the bed-material conductivity examples in Table 7:1-4. [References](../../references.md)

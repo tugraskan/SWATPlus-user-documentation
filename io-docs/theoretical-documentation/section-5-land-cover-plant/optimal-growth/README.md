@@ -6,11 +6,52 @@ In SWAT+, an HRU hosts a community of one or more plant species. Daily community
 
 This chapter reviews [Potential Growth](potential-growth/README.md), [Water Uptake by Plants](water-uptake-by-plants/README.md), [Nutrient Uptake by Plants](nutrient-uptake-by-plants/README.md), and [Crop Yield](crop-yield.md).
 
-### Changes from SWAT 2009
+### Source Code Implementation
 
-SWAT 2009 computed potential growth for one land cover per HRU. SWAT+ sums leaf area and organ masses over the plant community each day, shares potential transpiration among the plants in proportion to leaf area, and then grows each plant separately.
+**Classification: Direct community aggregation (`pl_community`).**
+
+Prior to running daily growth in `pl_grow`, [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L61-L65) computes the summed community leaf area index `lai_sum` (followed by maximum plant water demand allocation at lines 66–73, owned in [Transpiration](../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md)):
+
+```fortran
+      !! calc total lai for plant community
+      pcom(j)%lai_sum = 0.
+      do ipl = 1, pcom(j)%npl
+        pcom(j)%lai_sum = pcom(j)%lai_sum + pcom(j)%plg(ipl)%lai
+      end do
+```
+
+Community organ biomass totals (`tot_com`, `ab_gr_com`, `leaf_com`, `stem_com`, `seed_com`, `root_com`) are then accumulated across all species in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L75-L89):
+
+```fortran
+      !! sum total masses for plant community
+      pl_mass(j)%tot_com = orgz
+      pl_mass(j)%ab_gr_com = orgz
+      pl_mass(j)%leaf_com = orgz
+      pl_mass(j)%stem_com = orgz
+      pl_mass(j)%seed_com = orgz
+      pl_mass(j)%root_com = orgz
+      do ipl = 1, pcom(j)%npl
+        pl_mass(j)%tot_com = pl_mass(j)%tot_com + pl_mass(j)%tot(ipl)
+        pl_mass(j)%ab_gr_com = pl_mass(j)%ab_gr_com + pl_mass(j)%ab_gr(ipl)
+        pl_mass(j)%leaf_com = pl_mass(j)%leaf_com + pl_mass(j)%leaf(ipl)
+        pl_mass(j)%stem_com = pl_mass(j)%stem_com + pl_mass(j)%stem(ipl)
+        pl_mass(j)%seed_com = pl_mass(j)%seed_com + pl_mass(j)%seed(ipl)
+        pl_mass(j)%root_com = pl_mass(j)%root_com + pl_mass(j)%root(ipl)
+      end do
+```
+
+Table 5:2-0: SWAT+ community state variables aggregated in `pl_community`.
+
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| Summed community LAI | `pcom(j)%lai_sum` | Aggregated across `pcom(j)%npl` in `pl_community` |
+| Community plant organ masses (kg/ha) | `pl_mass(j)%tot_com`, `%ab_gr_com`, `%leaf_com`, `%stem_com`, `%seed_com`, `%root_com` | Summed daily across active HRU species in `pl_community` |
+| Potential plant water demand allocation | `epmax(ipl)` | See [Transpiration](../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md) |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 5:2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Monteith, J.L. 1977. Climate and the efficiency of crop production in Britian. Phil. Trans. Res. Soc. London Ser. B 281:277-329.
+Potential growth and community radiation-use principles follow Monteith (1977) and Neitsch et al. (2011).
+
+### Changes from SWAT 2009
+
+SWAT+ aggregates multi-species community leaf area, canopy height, and organ masses in `pl_community` prior to daily potential and actual plant growth calculations.

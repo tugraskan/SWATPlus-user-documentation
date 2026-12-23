@@ -11,12 +11,6 @@ The daily calculation estimates the flood peak from incoming water and uses a ra
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Channel dispatch | Not an equation | **SWAT+ addition**. Reaches of 0.001 km or shorter pass the incoming hydrograph through. [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L381) |
-| Order of sediment processes | Not an equation | **SWAT+ addition**. Exchanges act on the incoming load before water routing. [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L81-L82) |
-| Stream-power transport capacity | Not an equation | **Not implemented**. No active calculation limits the load by transport capacity. |
-
 [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L374-L381) dispatches to the degradation-reach controller when channel length exceeds 0.001 km. At or below that length the incoming hydrograph passes through.
 
 ```fortran
@@ -33,9 +27,9 @@ The daily calculation estimates the flood peak from incoming water and uses a ra
 The controller [records the incoming load](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L153-L157). [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) then runs the sediment–nutrient exchanges and routes the adjusted hydrograph with the Muskingum or variable-storage method.
 
 ```fortran
-      !! compute flood plain deposition and channel erosion
+      !! compute flood plain deposition and channel erosion   
       call sd_channel_sediment3
-
+        
       !! call Muskingum and variable storage coefficient flood routing method
       call ch_rtmusk
 ```
@@ -47,19 +41,18 @@ The controller [records the incoming load](https://github.com/swat-model/swatplu
       if (ht1%flo > 1.e-6) then
 ```
 
-[sd_channel_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L275-L289) matches both names against `hydc`. The sediment–nutrient index [defaults to 1](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L132-L143) and stays there if no record name matches. [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L116) copies the selected values into the reach.
+| Input record | How SWAT+ uses it |
+| --- | --- |
+| [channel-lte.cha](../../../introduction-1/channels/channel-lte.cha/README.md) | The [cha_hyd](../../../introduction-1/channels/channel-lte.cha/cha_hyd.md) name selects both records below. |
+| [hyd-sed-lte.cha](../../../introduction-1/channels/hyd-sed-lte.cha/README.md) | Supplies geometry, the bankfull discharge multiplier, sinuosity, clay content, bulk density and median bed grain size. |
+| [sed_nut.cha](../../../introduction-1/channels/sed_nut.cha/README.md) | Supplies peak-flow scaling, nutrient enrichment ratios, the fresh-bank deposition fraction and the exponent for potential bed incision. |
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Hydraulic and sediment record names | `hydc` | [channel-lte.cha](../../../introduction-1/channels/channel-lte.cha/README.md); the [cha\_hyd](../../../introduction-1/channels/channel-lte.cha/cha_hyd.md) name selects both records |
-| Geometry, bankfull discharge multiplier, sinuosity, clay content, bulk density, and bed grain size | `sd_ch(ich)` | [hyd-sed-lte.cha](../../../introduction-1/channels/hyd-sed-lte.cha/README.md) |
-| Peak-flow scaling, enrichment ratios, redeposition fraction, and bed-erosion exponent | `sd_ch(ich)` | [sed\_nut.cha](../../../introduction-1/channels/sed_nut.cha/README.md) |
+[sd_channel_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_read.f90#L275-L289) matches both names against `hydc`. The sediment–nutrient index [defaults to 1](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L132-L143) and stays there if no record name matches. [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L116) copies the selected values into the reach.
 
 ### Changes from SWAT 2009
 
-SWAT 2009's default method used a simplified Bagnold transport-capacity equation to calculate net deposition or re-entrainment in the main channel. Its alternative methods added separate bank, bed, and floodplain processes. The SWAT+ degradation reach calculates floodplain trapping and fresh bank erosion ahead of water routing, with bed incision tracked separately from downstream transport.
+SWAT 2009's default method used a simplified Bagnold transport-capacity equation to calculate net deposition or re-entrainment in the main channel. Its alternative methods added separate bank, bed, and floodplain processes. The SWAT+ degradation reach calculates floodplain trapping and fresh bank erosion ahead of water routing, with bed incision tracked separately from downstream transport. [SWAT 2009 theoretical documentation, §7:2.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=475)
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Bagnold, R.A. 1977. Bed load transport by natural rivers. Water Resources Res. 13(2):303-312. [DOI](https://doi.org/10.1029/WR013i002p00303).
+- Bagnold, R. A. (1977). *Bed load transport by natural rivers*. Water Resources Research, 13(2), 303–312. Background for the historical stream-power approach. [Publisher](https://doi.org/10.1029/WR013i002p00303)

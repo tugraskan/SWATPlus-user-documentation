@@ -1,26 +1,14 @@
 # Resuspension
 
-Pesticide stored in the active benthic sediment layer can re-enter the overlying stream water column via sediment resuspension. Resuspension mass transfer scales benthic pesticide mass ($pst_{\text{rchsed}}$, in $\text{kg}$) by the resuspension velocity $v_r$ ($\text{m/day}$), flow travel time $TT$ ($\text{days}$), and channel flow depth $depth$ ($\text{m}$):
+Pesticide stored in the active benthic sediment layer can re-enter the overlying stream water column via sediment resuspension. Resuspension mass transfer scales benthic pesticide mass ($pst_{\text{rchsed}}$, in $\text{mg pst}$) by the resuspension velocity $v_r$ ($\text{m/day}$), flow travel time $TT$ ($\text{days}$), and channel flow depth $depth$ ($\text{m}$):
 
-$$
-pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT \qquad \text{7:4.2.4}
-$$
+$$pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT \qquad \text{7:4.2.10}$$
 
-where:
-
-- $pst_{\text{rsp,wtr}}$ is pesticide mass removed from benthic sediment and added to the stream water column ($\text{kg}$).
-- $v_r$ is the resuspension velocity ($\text{m/day}$).
-- $depth$ is the flow depth ($\text{m}$).
-- $pst_{\text{rchsed}}$ is the pesticide mass in the bed layer ($\text{kg}$).
-- $TT$ is the travel time ($\text{days}$).
-
- Resuspended mass is capped at available benthic pesticide storage.
+where $pst_{\text{rsp,wtr}}$ is pesticide mass removed from benthic sediment and added to the stream water column ($\text{mg pst}$). Resuspended mass is capped at available benthic pesticide storage so bed pools never become negative.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 7:4.2.4 Resuspension | $pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT$ | **Direct**. Limited to the bed mass and added to the water layer. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L162-L170) |
+**Classification: Direct implementation (`ch_rtpest` reads `aq_resus` from `pesticide.pes`, caps at `sedpstmass`, and transfers resuspended mass to `chpstmass`).**
 
 Pesticide resuspension (`resus`), available bed mass capping, and addition to `chpstmass` execute after settling in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L162-L170):
 
@@ -36,19 +24,19 @@ Pesticide resuspension (`resus`), available bed mass capping, and addition to `c
           chpstmass = chpstmass + chpst%pest(ipest)%resus
 ```
 
+Table: SWAT+ benthic pesticide resuspension inputs in `ch_rtpest`.
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Resuspension velocity $v_r$ (m/day) | `pestdb(jpst)%aq_resus` | [aq\_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) in `pesticide.pes` |
-| Resuspended mass $pst_{\text{rsp,wtr}}$ (kg) | `chpst%pest(ipest)%resus` | Calculated |
-| Bed-layer mass $pst_{\text{rchsed}}$ (kg) | `sedpstmass` | Current value after the preceding processes |
-| Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
-| Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
-
-### Changes from SWAT 2009
-
-SWAT+ keeps the resuspension equation. It reads the velocity for each compound instead of each reach.
+| $v_r$ ($\text{m/day}$) | `pestdb(jpst)%aq_resus` | Resuspension velocity in [aq\_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) (`pesticide.pes`) |
+| $TT$, $depth$ | `tday`, `depth` | Flow duration ($\text{d}$) and channel depth ($\text{m}$) |
+| $pst_{\text{rsp,wtr}}$ ($\text{mg}$) | `chpst%pest(ipest)%resus` | Deducted from `sedpstmass` and added to `chpstmass` |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:4.2.3, Eq. 7:4.2.10 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.
+- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.3 (Equation 7:4.2.10).
+
+### Changes from SWAT 2009
+
+SWAT+ shifts the resuspension velocity from per-reach `.swq` (`chpst_rsp`) into per-compound `pesticide.pes` (`aq_resus`), keeping Equation 7:4.2.10 unchanged.

@@ -1,40 +1,32 @@
 # Solid-Liquid Partitioning
 
-Pesticide in the active bed layer partitions between pore water and sediment particles, as it does in the [water layer](../pesticide-in-the-water/solid-liquid-partitioning.md). The solids are much more concentrated in the bed, so a larger share of the pesticide is sorbed.
+Like the overlying water column, pesticide in the active benthic sediment layer partitions between dissolved pore water and sediment-sorbed solids. The effective bulk solid concentration $conc^*_{\text{sed}}$ ($\text{g/m}^3$), liquid porosity $\phi$, solid volume fraction $1 - \phi$, and particle density $\rho_s$ ($\text{g/m}^3$) are defined from sediment mass $M_{\text{sed}}$ ($\text{g}$) and layer water/solid/total volumes ($V_{\text{wtr}}$, $V_{\text{sed}}$, $V_{\text{tot}}$ in $\text{m}^3$):
 
-The porosity is the share of the bed volume that is filled with water. It follows from the dry bulk density and the density of the sediment particles:
+$$conc^*_{\text{sed}} = \frac{M_{\text{sed}}}{V_{\text{tot}}} \qquad \text{7:4.2.1}$$
 
-$$
-\phi = 1 - \frac{\rho_b}{\rho_s} \qquad \text{7:4.2.1}
-$$
+$$\phi = \frac{V_{\text{wtr}}}{V_{\text{tot}}} \qquad \text{7:4.2.2}$$
 
-where:
+$$1 - \phi = \frac{V_{\text{sed}}}{V_{\text{tot}}} \qquad \text{7:4.2.3}$$
 
-- $\phi$ is the porosity of the bed sediment (dimensionless).
-- $\rho_b$ is the dry bulk density of the bed ($\text{g/cm}^3$).
-- $\rho_s$ is the particle density ($2.65\ \text{g/cm}^3$).
+$$\rho_s = \frac{M_{\text{sed}}}{V_{\text{sed}}} \qquad \text{7:4.2.4}$$
 
-In a unit volume of bed, the pore water holds the dissolved pesticide and the particles hold the sorbed pesticide. The dissolved fraction is therefore:
+Combining Equations 7:4.2.1–7:4.2.4 gives $conc^*_{\text{sed}} = \left(1 - \phi\right)\rho_s$ (Equation 7:4.2.5):
 
-$$
-F_{d,\text{sed}} = \frac{\phi}{\phi + K_d\,\rho_b} \qquad \text{7:4.2.2}
-$$
+$$conc^*_{\text{sed}} = \left(1 - \phi\right)\,\rho_s \qquad \text{7:4.2.5}$$
 
-where:
+For reference defaults $\phi = 0.5$ and $\rho_s = 2.6 \times 10^6\,\text{g/m}^3$, $conc^*_{\text{sed}} = 1.3 \times 10^6\,\text{g/m}^3$. The dissolved and particulate fractions in benthic sediment ($F_{d,\text{sed}}$, $F_{p,\text{sed}}$) are:
 
-- $F_{d,\text{sed}}$ is the fraction of the bed pesticide that is dissolved in pore water.
-- $\phi$ is the porosity of the bed sediment (dimensionless).
-- $K_d$ is the pesticide partition coefficient ($\text{cm}^3/\text{g}$).
-- $\rho_b$ is the dry bulk density of the bed ($\text{g/cm}^3$).
+$$F_{d,\text{sed}} = \frac{1}{\phi + \left(1 - \phi\right)\rho_s\,K_d} \qquad \text{7:4.2.6}$$
 
-The remaining fraction is sorbed to the particles. The dissolved fraction drives the [diffusive exchange](diffusion.md) with the water layer.
+$$F_{p,\text{sed}} = 1 - F_{d,\text{sed}} \qquad \text{7:4.2.7}$$
+
+where $K_d$ is the pesticide partition coefficient shared with the water column.
+
+In SWAT+, porosity $\phi$ is computed dynamically from channel bed bulk density assuming particle density $2.65\,\text{g/cm}^3$, and the benthic pore-water dissolved fraction is evaluated as $\phi / (\phi + K_d\,\rho_b)$ with consistent bulk-volume units so that $\phi$ appears in the numerator rather than $1$ as written in legacy Equation 7:4.2.6.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 7:4.2.1 Bed porosity | $\phi = 1 - \frac{\rho_b}{\rho_s}$ | **Modified**. Computed from the bulk density of the channel. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L111) |
-| 7:4.2.2 Dissolved fraction in the bed | $F_{d,\text{sed}} = \frac{\phi}{\phi + K_d\,\rho_b}$ | **Modified**. The porosity appears in the numerator. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L113) |
+**Classification: Corrected formulation (`ch_rtpest` computes `por = 1. - ch_bd / 2.65` and bulk-volume pore-water fraction `fd2 = por / (por + kd * ch_bd)`).**
 
 Benthic porosity and pore-water fraction (`fd2`, corresponding to $F_{d,\text{sed}}$ with $\phi$ in the numerator) execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L108-L113):
 
@@ -47,19 +39,19 @@ Benthic porosity and pore-water fraction (`fd2`, corresponding to $F_{d,\text{se
           fd2 = por / (por + kd * sd_ch(jrch)%ch_bd)         !! CORRECTED
 ```
 
+Table: SWAT+ benthic sediment partitioning inputs in `ch_rtpest`.
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Porosity $\phi$ | `por` | Calculated |
-| Bulk density $\rho_b$ ($\text{g/cm}^3$) | `sd_ch(jrch)%ch_bd` | [dry\_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) in `hyd-sed-lte.cha` |
-| Particle density $\rho_s$ ($\text{g/cm}^3$) | `2.65` | Built-in constant |
-| Dissolved fraction $F_{d,\text{sed}}$ | `fd2` | Calculated |
-| Partition coefficient $K_d$ ($\text{cm}^3/\text{g}$) | `kd` | Same value as in the water layer |
-
-### Changes from SWAT 2009
-
-SWAT 2009 derived the bed concentration of solids from volumes and masses and suggested a porosity of 0.5. Its dissolved fraction had 1 in the numerator (equation 7:4.2.6). SWAT+ calculates the porosity from the bulk density and places the porosity in the numerator, so the result is a fraction of the total mass.
+| Bed dry bulk density $\rho_b$ ($\text{g/cm}^3$) | `sd_ch(jrch)%ch_bd` | Dry bulk density in [dry\_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) (`hyd-sed-lte.cha`) |
+| Sediment porosity $\phi$ ($0\text{--}1$) | `por = 1. - ch_bd / 2.65` | Derived assuming particle density $2.65\,\text{g/cm}^3$ |
+| Pore-water dissolved fraction | `fd2 = por / (por + kd * ch_bd)` | Corrects bulk-volume scaling of `7:4.2.6` for diffusion |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:4.2.1, Eq. 7:4.2.1–7:4.2.7 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.
+- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
+- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.1 (Equations 7:4.2.1–7:4.2.7).
+
+### Changes from SWAT 2009
+
+SWAT+ computes benthic porosity dynamically from `sd_ch%ch_bd` instead of a constant `0.5`, and replaces the legacy `fd2 = 1. / (por + kd)` formula with dimensionally consistent `por / (por + kd * ch_bd)`.

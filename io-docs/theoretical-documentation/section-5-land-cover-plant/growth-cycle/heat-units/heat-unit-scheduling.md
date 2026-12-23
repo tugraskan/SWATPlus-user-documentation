@@ -10,26 +10,13 @@ For an actively growing crop, operation heat unit fractions divide heat units ac
 
 When no plant is growing in the HRU—prior to planting or following kill operations—SWAT+ tracks a climate-only base-zero thermal index ($T_{\text{base}} = 0\,^{\circ}\text{C}$):
 
-$$
-HU_0 = \overline{T}_{\text{av}} \qquad \text{when } \overline{T}_{\text{av}} > 0\,^{\circ}\text{C} \qquad \text{5:1.1.3}
-$$
+$$HU_0 = \overline{T}_{\text{av}} \qquad \text{when } \overline{T}_{\text{av}} > 0\,^{\circ}\text{C} \qquad \text{5:1.1.3}$$
 
-where:
+where $HU_0$ is the base-zero heat units accumulated on a given day ($\text{heat units}$) and $\overline{T}_{\text{av}}$ is the mean daily air temperature ($^{\circ}\text{C}$). Total annual base-zero potential heat units are summed over the year:
 
-- $HU_0$ is the number of base-zero heat units accumulated on a given day (heat units).
-- $\overline{T}_{\text{av}}$ is the mean daily air temperature ($^{\circ}\text{C}$).
+$$PHU_0 = \sum_{d=1}^{365} HU_0 \qquad \text{5:1.1.4}$$
 
-Total annual base-zero potential heat units are summed over the year:
-
-$$
-PHU_0 = \sum_{d=1}^{365} HU_0 \qquad \text{5:1.1.4}
-$$
-
-where:
-
-- $PHU_0$ is the annual total of base-zero heat units (heat units), estimated from long-term monthly weather-generator data.
-- $d$ is the day of the year.
-- $HU_0$ is the number of base-zero heat units accumulated on a given day (heat units).
+where $PHU_0$ is the annual base-zero potential heat units ($\text{heat units}$), estimated automatically from long-term monthly weather-generator data.
 
 ![](../../../../.gitbook/assets/gc3.jpg)
 
@@ -39,10 +26,7 @@ Once planting initiates crop growth, heat unit scheduling switches from normaliz
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 5:1.1.3 Daily base-zero heat units | $HU_0 = \overline{T}_{\text{av}} \qquad \text{when } \overline{T}_{\text{av}} > 0\,^{\circ}\text{C}$ | **Normalized in `hru_control` and `climate_control`**: positive `tave` is divided by `phutot` as it is accumulated |
-| 5:1.1.4 Annual base-zero heat units | $PHU_0 = \sum_{d=1}^{365} HU_0$ | **Monthly approximation in `cli_initwgn`**: positive monthly mean temperature times days per month, summed over 12 months |
+**Classification: Direct implementation (`cli_initwgn` base-zero normals; `climate_control` & `mgt_operatn` scheduling).**
 
 Long-term annual base-zero heat units `wgn_pms(iwgn)%phutot` (Equation 5:1.1.4) are summed from monthly mean temperatures and days per month in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L176):
 
@@ -85,18 +69,20 @@ During daily management dispatch, `mgt_operatn` selects either `phubase(j)` (`gr
         end do
 ```
 
-Other inputs and state used here: daily base-zero fraction, held in `phubase(j)`, `wst%weat%phubase0` (accumulated in `hru_control` / `climate_control`; used by `mgt_operatn` and decision tables (`conditions`)); operation heat unit fraction, held in `mgt%husc` (management schedule trigger; see [Chapter 6:1](../../../section-6-management-practices/general-management/README.md)); plant heat unit fraction, held in `pcom(j)%plcur(ipl)%phuacc` (see [Heat Units](README.md)).
+Table 5:1-1: SWAT+ input variables that pertain to heat unit scheduling.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
+| $T_{\text{base}}$ ($^{\circ}\text{C}$) | `pldb(idp)%t_base` | [tmp\_base](../../../../introduction-1/databases/plants.plt/tmp_base.md) in `plants.plt` |
 | $PHU_0$ (heat units) | `wgn_pms(iwgn)%phutot` | Long-term mean base-zero annual sum in `cli_initwgn` |
-| $HU_0$, $\overline{T}_{\text{av}}$ | `w%tave`, `wst(iwst)%weat%tave` when positive | Daily mean air temperature ($^{\circ}\text{C}$); see [Section 1](../../../section-1-climate/chapter-1-1-energy/README.md) |
+| Daily base-zero fraction | `phubase(j)`, `wst%weat%phubase0` | Accumulated in `hru_control` / `climate_control`; used by `mgt_operatn` and decision tables (`conditions`) |
+| Operation heat unit fraction | `mgt%husc` | Management schedule trigger; see [Chapter 6:1](../../../section-6-management-practices/general-management/README.md) |
+| Plant heat unit fraction | `pcom(j)%plcur(ipl)%phuacc` | See [Heat Units](README.md) |
+
+### Related literature
+
+Cross and Zuber (1972) demonstrated thermal-unit scheduling across crop growth stages, adapted into SWAT management scheduling in Neitsch et al. (2011).
 
 ### Changes from SWAT 2009
 
 SWAT+ moves operation heat-unit evaluation into `mgt_operatn` (complemented by `lum.dtl` decision tables reading `phubase0` or `phuacc`), maintains station-level `phubase0` alongside HRU `phubase(j)`, and derives default `phumat` from weather-generator normals in `plant_init`.
-
-### Related literature
-
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §5:1.1, Eqs. 5:1.1.3–5:1.1.4 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Cross, H.Z. and M.S. Zuber. 1972. Prediction of flowering dates in maize based on different methods of estimating thermal units. Agronomy Journal 64:351-355.

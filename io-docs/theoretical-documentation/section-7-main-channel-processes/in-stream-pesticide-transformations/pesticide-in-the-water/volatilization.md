@@ -2,29 +2,23 @@
 
 Dissolved pesticide in the stream water column can volatilize across the air-water interface. Daily volatilization loss scales the dissolved mass ($F_d\,pst_{\text{rchwtr}}$) by the volatilization mass-transfer velocity $v_v$ ($\text{m/day}$), flow depth $depth$ ($\text{m}$), and flow travel time $TT$ ($\text{days}$):
 
-$$
-pst_{\text{vol,wtr}} = \frac{v_v}{depth}\,F_d\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.6}
-$$
+$$pst_{\text{vol,wtr}} = \frac{v_v}{depth}\,F_d\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.8}$$
 
-where:
+Using Whitman's two-film resistance theory (Whitman, 1923; Lewis and Whitman, 1924; Chapra, 1997), $v_v$ depends on liquid-film and gas-film transfer velocities ($K_l$, $K_g$, in $\text{m/day}$), Henry's constant $H_e$ ($\text{atm}\cdot\text{m}^3/\text{mol}$), universal gas constant $R$ ($8.206 \times 10^{-5}\,\text{atm}\cdot\text{m}^3/(\text{K}\cdot\text{mol})$), and absolute temperature $T_K$ ($\text{K}$):
 
-- $pst_{\text{vol,wtr}}$ is the pesticide mass removed by volatilization (kg).
-- $v_v$ is the volatilization mass-transfer velocity (m/day).
-- $depth$ is the flow depth (m).
-- $F_d$ is the dissolved fraction of the pesticide in the water.
-- $pst_{\text{rchwtr}}$ is the pesticide mass in the water layer (kg).
-- $TT$ is the travel time through the reach (days).
+$$v_v = K_l\,\frac{H_e}{H_e + R\,T_K\,\left(K_l / K_g\right)} \qquad \text{7:4.1.9}$$
 
-The loss cannot exceed the dissolved mass in the water layer.
+In surface-renewal theory (Higbie, 1935; Danckwerts, 1951; O'Connor and Dobbins, 1958; Chapra, 1997), phase transfer velocities depend on molecular diffusivities ($D_l$, $D_g$, in $\text{m}^2/\text{day}$) and surface renewal rates ($r_l$, $r_g$, in $1/\text{day}$), with liquid renewal proportional to velocity $v_c$ ($\text{m/s}$) over depth:
 
-The transfer velocity combines the resistance of a liquid film and a gas film at the water surface (Whitman, 1923; Lewis and Whitman, 1924). Compounds with a high Henry's constant leave the water easily, and the liquid film controls their transfer. For compounds with a low Henry's constant, the gas film controls it. Turbulence renews both films and increases the transfer (Higbie, 1935; Danckwerts, 1951; O'Connor and Dobbins, 1958). SWAT+ takes the combined velocity as an input for each compound.
+$$K_l = \sqrt{r_l\,D_l}, \qquad K_g = \sqrt{r_g\,D_g} \qquad \text{7:4.1.10}$$
+
+$$r_l = \frac{86400\,v_c}{depth} \qquad \text{7:4.1.11}$$
+
+In SWAT+, Equations 7:4.1.9–7:4.1.11 are **not computed** at runtime: users supply $v_v$ directly per pesticide in the pesticide database, and daily volatilization (Equation 7:4.1.8) is capped at the available dissolved mass ($F_d\,pst_{\text{rchwtr}}$).
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 7:4.1.6 Volatilization loss | $pst_{\text{vol,wtr}} = \frac{v_v}{depth}\,F_d\,pst_{\text{rchwtr}}\,TT$ | **Direct**. Limited to the dissolved mass that remains after degradation. [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L143-L150) |
-| Transfer velocity from film theory | Not an equation | **Not implemented**. The velocity is an input. |
+**Classification: Direct Equation 7:4.1.8 (`ch_rtpest` reads `aq_volat` from `pesticide.pes`; two-film Equations `7:4.1.9`–`7:4.1.11` are user-prescribed).**
 
 Dissolved-phase volatilization loss (`volat`) and dissolved-mass capping execute after water-column degradation in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L143-L150):
 
@@ -39,27 +33,22 @@ Dissolved-phase volatilization loss (`volat`) and dissolved-mass capping execute
           end if
 ```
 
-`chpstmass` already reflects prior aqueous degradation (`#L120-L141`) when `volat` is evaluated, and `depth` comes from `rcurv_interp_flo` in `sd_channel_control3`.
+Notice `chpstmass` already reflects prior aqueous degradation (`#L120-L141`) when `volat` is evaluated, and `depth` comes from `rcurv_interp_flo` in `sd_channel_control3`.
+
+Table: SWAT+ volatilization inputs in `ch_rtpest`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Transfer velocity $v_v$ (m/day) | `pestdb(jpst)%aq_volat` | [aq\_volat](../../../../introduction-1/databases/pesticide.pes/aq_volat.md) in `pesticide.pes` |
-| Volatilized mass $pst_{\text{vol,wtr}}$ (kg) | `chpst%pest(ipest)%volat` | Calculated |
-| Dissolved fraction $F_d$ | `frsol` | [Solid-Liquid Partitioning](solid-liquid-partitioning.md) |
-| Water-layer mass $pst_{\text{rchwtr}}$ (kg) | `chpstmass` | Current value after the preceding processes |
-| Travel time $TT$ (days) | `tday` | Rating-curve travel time, at most one day |
-| Flow depth $depth$ (m) | `depth` | Rating curve, at least 0.01 m |
-
-### Changes from SWAT 2009
-
-SWAT+ keeps the volatilization equation and reads the transfer velocity for each compound. SWAT 2009 read it for each reach and gave film-theory equations for estimating it (equations 7:4.1.9 to 7:4.1.11).
+| $v_v$ ($\text{m/day}$) | `pestdb(jpst)%aq_volat` | Aqueous volatilization coefficient in [aq\_volat](../../../../introduction-1/databases/pesticide.pes/aq_volat.md) (`pesticide.pes`) |
+| $F_d$, $TT$ | `frsol`, `tday` | Dissolved fraction and travel duration ($\text{days}$) in `ch_rtpest` |
+| $depth$ ($\text{m}$) | `depth` | Channel flow depth from `rcurv_interp_flo` |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §7:4.1.3, Eq. 7:4.1.8–7:4.1.11 (SWAT 2009 numbering). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Whitman, W.G. 1923. The two-film theory of gas adsorption. Chem. Metallurg. Eng. 29:146-148.
-- Lewis, W.K. and W.G. Whitman. 1924. Principles of gas absorption. Ind. Eng. Chem. 16:1215-1220.
-- Higbie, R. 1935. The rate of adsorption of a pure gas into a still liquid during short periods of exposure. Trans. Amer. Inst. Chem. Engin. 31:365-389.
-- Danckwerts, P.V. 1951. Significance of liquid-film coefficients in gas absorption. Ind. Eng. Chem. 43:1460-1467.
-- O’Connor, D.J. and W.E. Dobbins. 1958. Mechanism of reaeration in natural streams. Trans. ASCE. 123:641-684.
-- Chapra, S.C. 1997. Surface water-quality modeling. McGraw-Hill, Boston.
+- Whitman, W.G. (1923); Lewis, W.K. and W.G. Whitman (1924) (two-film transfer model, Equation 7:4.1.9).
+- Higbie, R. (1935); Danckwerts, P.V. (1951); O'Connor, D.J. and W.E. Dobbins (1958) (surface renewal theory, Equations 7:4.1.10–7:4.1.11).
+- Chapra, S.C. (1997), *Surface Water-Quality Modeling*; Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.1.3 (Equations 7:4.1.8–7:4.1.11).
+
+### Changes from SWAT 2009
+
+SWAT+ reads the volatilization velocity $v_v$ per compound from `pesticide.pes` (`aq_volat`) rather than a per-reach `.swq` input (`chpst_vol`) and caps volatilization at post-degradation dissolved mass `frsol * chpstmass`.

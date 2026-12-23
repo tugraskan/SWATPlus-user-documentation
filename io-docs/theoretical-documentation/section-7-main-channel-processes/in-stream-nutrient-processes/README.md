@@ -2,41 +2,15 @@
 
 Parameters which affect water quality and can be considered pollution indicators include nutrients, total solids, biological oxygen demand, nitrates, and microorganisms (Loehr, 1970; Paine, 1973). Parameters of secondary importance include odor, taste, and turbidity (Azevedo and Stout, 1974).
 
-SWAT+ describes the interactions among algae, nitrogen, phosphorus, carbonaceous oxygen demand, and dissolved oxygen with relationships from the QUAL2E model (Brown and Barnwell, 1987). The pages in this chapter follow that source.
-
-- [Algae](algae/README.md) covers chlorophyll *a*, growth, respiration, and settling.
-- [Nitrogen Cycle](nitrogen-cycle/README.md) covers organic nitrogen, ammonium, nitrite, and nitrate.
-- [Phosphorus Cycle](phosphorus-cycle/README.md) covers organic and soluble phosphorus.
-- [Carbonaceous Biological Oxygen Demand](carbonaceous-biological-oxygen-demand.md) and [Oxygen](oxygen/README.md) cover oxygen consumption and supply.
-
-### Simplified exchange between soluble and particulate forms
-
-A basin option replaces the QUAL2E results for nitrogen and phosphorus with a first-order exchange. Soluble nutrients move into the particulate form as water travels through the reach. The exchange approaches the incoming particulate load as the travel time increases.
-
-$$
-M_{\text{ex}} = M_{\text{part}}\left[1 - \exp\left(-k_{\text{part}}\,TT\right)\right] \qquad \text{7:3.6.1}
-$$
-
-where:
-
-- $M_{\text{ex}}$ is the nutrient mass that moves from the soluble to the particulate form (kg).
-- $M_{\text{part}}$ is the incoming particulate nutrient mass (kg).
-- $k_{\text{part}}$ is the exchange rate coefficient (1/h).
-- $TT$ is the reach travel time (h).
-
-The exchange cannot exceed the incoming soluble mass. The same mass is subtracted from the soluble load and added to the particulate load. The calculation is applied to organic nitrogen with nitrate, and to sediment-bound phosphorus with soluble phosphorus.
+The SWAT+ in-stream water quality algorithms incorporate constituent interactions and relationships used in the QUAL2E model (Brown and Barnwell, 1987). The documentation provided in this chapter has been taken from Brown and Barnwell (1987). Modeling of in-stream nutrient transformations is controlled at the basin and channel level: SWAT+ always evaluates the QUAL2E stream water quality routine during channel routing when flow is present, and an optional simplified inorganic-to-organic nitrogen and phosphorus partitioning override can be enabled in the basin configuration.
 
 ### Source Code Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 7:3.6.1 Simplified exchange | $M_{\text{ex}} = M_{\text{part}}\left[1 - \exp\left(-k_{\text{part}}\,TT\right)\right]$ | **SWAT+ addition**. Active when the basin option equals 1. The exchange is computed from the particulate mass and moves mass out of the soluble form. [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L205-L220) |
-| QUAL2E solution method | Not an equation | **Modified**. The semi-analytical solver returns its input when the residence time is at most one day. That condition always holds, so most reactions have no effect. [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) [wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90#L45-L46) |
-| Conversion between mass and concentration | Not an equation | **Direct**. Concentrations are formed from the incoming load and converted back after the reactions. [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L90-L106) [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L332-L341) |
+**Classification: Significantly modified (unconditional `ch_watqual4` execution replaces the legacy `IWQ` switch; semi-analytic helpers `wq_semianalyt` and `wq_k2m` are bypassed because `tday <= rt_delt`, leaving explicit-Euler `solp` and optional `qual2e == 1` N/P overrides as the active transformation paths).**
 
-The controller calls the QUAL2E routine for every reach with flow. There is no basin switch that turns it off. When `bsn_cc%qual2e == 1`, the controller then replaces the outgoing organic nitrogen, nitrate, sediment-bound phosphorus, and soluble phosphorus.
+Channel routing in [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90) unconditionally calls `ch_watqual4` (there is no `iwq` disable switch in SWAT+), and when `bsn_cc%qual2e == 1` ([qual2e](../../../introduction-1/basin-1/codes.bsn/qual2e.md) in `codes.bsn`) immediately overwrites `ht2%orgn`, `ht2%no3`, `ht2%sedp`, and `ht2%solp` with a simplified exponential partitioning calculation around inflow loads `ht1` using channel parameters `n_sol_part` and `p_sol_part`:
 
-[sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L202-L220)
+[sd_channel_control3.f90#L202-L220](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L202-L220)
 
 ```fortran
         !! compute channel water quality
@@ -62,7 +36,7 @@ The controller calls the QUAL2E routine for every reach with flow. There is no b
 
 At entry, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes flow duration `tday = amin1(1., rcurv%ttime / 24.0)` against fixed `rt_delt = 1.` and converts incoming constituent masses `ht1` (kg) to concentrations `ht3` (mg/L) via `1000. * ht1 / ht1%flo`:
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L90-L106)
+[ch_watqual4.f90#L90-L106](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L90-L106)
 
 ```fortran
       jrch = isdch
@@ -86,7 +60,7 @@ At entry, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456
 
 After constituent calculations complete, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) converts `ht3` back to outflow masses `ht2` (kg) when `ht1%flo > 1.e-6` and `rchdep > 0.`, or zeros `ht2` and channel storage `ch_stor(jrch)` in the no-flow branch:
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L332-L346)
+[ch_watqual4.f90#L332-L346](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L332-L346)
 
 ```fortran
         !! convert back from concentration to mass for routing
@@ -106,9 +80,9 @@ After constituent calculations complete, [ch_watqual4.f90](https://github.com/sw
       endif
 ```
 
-Note that both [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90) and [wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90) return early whenever reach residence time satisfies `tres <= tdel`:
+By source reading, note that both [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90) and [wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90) return early whenever reach residence time satisfies `tres <= tdel`:
 
-[wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L45-L58)
+[wq_semianalyt.f90#L45-L58](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L45-L58)
 
 ```fortran
     !! if time of residence in reach is less than or eq to timestep, tres is too
@@ -127,7 +101,7 @@ Note that both [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/4
       end if
 ```
 
-[wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90#L43-L55)
+[wq_k2m.f90#L43-L55](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90#L43-L55)
 
 ```fortran
     !! t1 (tres) too small (or zero) relative to t2 (tdel) -- the divisions by t1
@@ -149,19 +123,18 @@ Because `tday` is capped at `1.` and `rt_delt = 1.`, the condition `tday <= rt_d
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Exchanged mass $M_{\text{ex}}$ (kg) | `ch_trans%orgn`, `ch_trans%sedp` | Limited to the incoming soluble mass |
-| Particulate mass $M_{\text{part}}$ (kg) | `ht1%orgn`, `ht1%sedp` | Incoming hydrograph of the reach |
-| Rate $k_{\text{part}}$ (1/h) | `sd_ch(ich)%n_sol_part`, `sd_ch(ich)%p_sol_part` | [sed\_nut.cha](../../../introduction-1/channels/sed_nut.cha/README.md) |
-| Travel time $TT$ (h) | `rcurv%ttime` | Rating curve at the mean daily inflow rate |
-
-### Changes from SWAT 2009
-
-SWAT 2009 let the user turn the in-stream nutrient calculations on or off. SWAT+ always runs them when the reach has flow, and it adds the simplified exchange as a basin option. SWAT 2009 applied each reaction as a rate times the travel time. SWAT+ replaced that step with a semi-analytical solver for all constituents except soluble phosphorus. Because the travel time is capped at the length of the solver step, the solver returns its input. Soluble phosphorus, benthic ammonium release, and the concentration limits are the only active changes in the QUAL2E routine.
+| Flow duration $t_{\text{day}}$ (d) | `tday = amin1(1., rcurv%ttime / 24.0)` | Capped at `1.` d vs. `rt_delt = 1.` in `ch_watqual4` |
+| Concentration conversion (`mg/L`) | `1000. * ht1%<comp> / ht1%flo` | Incoming mass-to-concentration in `ch_watqual4` |
+| Semi-analytic solver bypass | `tres <= tdel` returns `cint` (`0.` from `wq_k2m`) | Guard triggered by `tday <= rt_delt` in `wq_semianalyt` and `wq_k2m` |
+| Simplified N/P override | Applied when `bsn_cc%qual2e == 1` | [qual2e](../../../introduction-1/basin-1/codes.bsn/qual2e.md) in `sd_channel_control3` |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, chapter 7:3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Brown, L.C. and T.O. Barnwell, Jr. 1987. The enhanced water quality models QUAL2E and QUAL2E-UNCAS documentation and user manual. EPA document EPA/600/3-87/007. USEPA, Athens, GA.
-- Azevedo, J., and P.R. Stout. 1974. Farm animal manures: An overview of their role in the agricultural environment (Service Manual no. 44). University of California, Agricultural Experiment Station Extension.
-- Loehr, R.C. 1970. Drainage and pollution from beef cattle feedlots (Proceedings paper No. 7726). Journal of the Sanitary Engineers Division, American Society of Civil Engineers, 96 (SA6): 1295-1309.
-- Paine, M.D. 1973. Confined animals and public environment (Great Plains Beef Cattle Feeding Handbook, GPE-7000/EC-72-246). Lincoln: University of Nebraska, College of Agriculture, Cooperative Extension Service.
+- Azevedo, J., and P.R. Stout. 1974. Farm animal manures: An overview of their role in the agricultural environment.
+- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+- Loehr, R.C. 1970. Drainage and pollution from beef cattle feedlots.
+- Paine, M.D. 1973. Confined animals and public environment.
+
+### Changes from SWAT 2009
+
+SWAT+ removes the binary legacy `IWQ` on/off switch—`ch_watqual4` always runs when flow exceeds `1.e-6 m^3/d`—and adds a `qual2e == 1` override in `sd_channel_control3`. Replacing explicit Euler time-stepping with `wq_semianalyt` and `wq_k2m` introduced an active `tday <= rt_delt` guard (`tday <= 1.`) that bypasses nearly all reaction kinetics except explicit-Euler `solp` and concentration bounds.

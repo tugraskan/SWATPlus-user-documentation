@@ -11,25 +11,14 @@ LAI_{0} =
 \begin{cases}
 \min(LAI_{\text{init}}, LAI_{\text{max}}), & \text{if initially growing},\\
 0, & \text{otherwise}.
-\end{cases} \qquad \text{6:1.1.1}
+\end{cases}
 $$
 
-where:
-
-- $LAI_{0}$ is the leaf area index at community initialization ($\text{m}^2/\text{m}^2$).
-- $LAI_{\text{init}}$ is the leaf area index supplied for the initial stand ($\text{m}^2/\text{m}^2$).
-- $LAI_{\text{max}}$ is the maximum leaf area index of the species ($\text{m}^2/\text{m}^2$).
+where $LAI_{0}$ is the leaf area index at community initialization, $LAI_{\text{init}}$ is the value supplied for the initial stand, and $LAI_{\text{max}}$ is the species maximum used for this cap. All three are ratios of leaf area to ground area ($\text{m}^2/\text{m}^2$).
 
 A transplant can enter the growing season with accumulated heat units and existing biomass. Curve number changes are separate management operations.
 
 ### Source Code Implementation
-
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| 6:1.1.1 Initial leaf area index | Smaller of $LAI_{\text{init}}$ and $LAI_{\text{max}}$ if growing, otherwise 0 | **Direct**. The cap applies at community initialization. |
-| SWAT 2009 §6:1.1 growing-cover check (structural) | Not an equation | **Modified**. Planting checks the selected crop's status within the existing community. |
-| SWAT 2009 §6:1.1 heat units entered at planting (structural) | Not an equation | **Modified**. The maturity requirement is prepared during community initialization. Seeded scheduled planting resets thermal progress. |
-| SWAT 2009 §6:1.1 prescribed transplant LAI and planting-time curve number (structural) | Not an equation | **Not implemented**. The transplant provides biomass and thermal progress. Current LAI is not assigned directly, and curve number changes have separate operations. |
 
 #### Community and season initialization
 
@@ -63,20 +52,21 @@ Excerpt from [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce54
 
 For `plnt_com = null`, [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L143-L146) permits an unmatched community and [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L64-L68) leaves the HRU with zero plants and skips array allocation. The crop-matching loops have no members to plant. However, the scheduled timing code accesses a plant slot in [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L64-L75) without checking for a community. A scheduled operation can therefore fail even when its calendar trigger has already been processed. Generic management-output logging for some other decision-table actions also accesses missing plant arrays, as in [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L767-L769). Both paths are tracked in [Model issues](../../../../MODEL_ISSUES.md).
 
-Inputs and state used on this page:
-
-- Plant community and crop slots: `plnt_com`, `plnt_name`. Input: [plnt_com](../../../introduction-1/landuse-and-management/landuse.lum/plnt_com.md), [plnt_name](../../../introduction-1/landuse-and-management/plant.ini/plnt_name.md)
-- Initial community state: `igro`, `phu_init`, `bioms`, `lai_init`. Input: [lc_status](../../../introduction-1/landuse-and-management/plant.ini/lc_status.md), [phu_init](../../../introduction-1/landuse-and-management/plant.ini/phu_init.md), [bm_init](../../../introduction-1/landuse-and-management/plant.ini/bm_init.md), [lai_init](../../../introduction-1/landuse-and-management/plant.ini/lai_init.md)
-- Species thermal and canopy traits: Plant database (`phumat`, `blai`, temperatures). Input: [plants.plt](../../../introduction-1/databases/plants.plt/README.md)
-- Scheduled planting data: `op_data1` (crop), `op_data2` (transplant), `op_data3` (lookup gate). Input: [op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)
-- Decision-table planting parameters: `option` (crop), `fp` (transplant), `const2` (unread limit). Input: [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md)
-- Transplant state parameters: `phuacc`, `bioms`, `pop`, `lai` (`lai` unused in routine). Input: [phuacc](../../../introduction-1/landuse-and-management/transplant.ops/phuacc.md), [bioms](../../../introduction-1/landuse-and-management/transplant.ops/bioms.md), [pop](../../../introduction-1/landuse-and-management/transplant.ops/pop.md), [lai](../../../introduction-1/landuse-and-management/transplant.ops/lai.md)
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $LAI_{0}$ | `pcom(j)%plg(ipl)%lai` | Set in `plant_init` |
-| $LAI_{\text{init}}$ | `pcomdb(icom)%pl(ipl)%lai` | [lai\_init](../../../introduction-1/landuse-and-management/plant.ini/lai_init.md) in `plant.ini` |
-| $LAI_{\text{max}}$ | `pldb(idp)%blai` | [plants.plt](../../../introduction-1/databases/plants.plt/README.md) |
+| Plant community and crop slots | `plnt_com`, `plnt_name` | Input ([plnt_com](../../../introduction-1/landuse-and-management/landuse.lum/plnt_com.md), [plnt_name](../../../introduction-1/landuse-and-management/plant.ini/plnt_name.md)) |
+| Initial community state | `igro`, `phu_init`, `bioms`, `lai_init` | Input ([lc_status](../../../introduction-1/landuse-and-management/plant.ini/lc_status.md), [phu_init](../../../introduction-1/landuse-and-management/plant.ini/phu_init.md), [bm_init](../../../introduction-1/landuse-and-management/plant.ini/bm_init.md), [lai_init](../../../introduction-1/landuse-and-management/plant.ini/lai_init.md)) |
+| Species thermal and canopy traits | Plant database (`phumat`, `blai`, temperatures) | Input ([plants.plt](../../../introduction-1/databases/plants.plt/README.md)) |
+| Scheduled planting data | `op_data1` (crop), `op_data2` (transplant), `op_data3` (lookup gate) | Input ([op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
+| Decision-table planting parameters | `option` (crop), `fp` (transplant), `const2` (unread limit) | Input ([option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md)) |
+| Transplant state parameters | `phuacc`, `bioms`, `pop`, `lai` (`lai` unused in routine) | Input ([phuacc](../../../introduction-1/landuse-and-management/transplant.ops/phuacc.md), [bioms](../../../introduction-1/landuse-and-management/transplant.ops/bioms.md), [pop](../../../introduction-1/landuse-and-management/transplant.ops/pop.md), [lai](../../../introduction-1/landuse-and-management/transplant.ops/lai.md)) |
+
+| Equation or structural rule | Status | Implementation |
+| --- | --- | --- |
+| Initial community LAI cap (unnumbered) | Direct | The cap applies at community initialization. |
+| SWAT 2009 §6:1.1 growing-cover check (structural) | Modified | Planting checks the selected crop's status within the existing community. |
+| SWAT 2009 §6:1.1 heat units entered at planting (structural) | Modified | The maturity requirement is prepared during community initialization. Seeded scheduled planting resets thermal progress. |
+| SWAT 2009 §6:1.1 prescribed transplant LAI and planting-time curve number (structural) | Not implemented | The transplant provides biomass and thermal progress. Current LAI is not assigned directly, and curve number changes have separate operations. |
 
 ### Changes from SWAT 2009
 
@@ -84,5 +74,5 @@ SWAT 2009 described a planting event for an HRU without growing cover and allowe
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-- Arnold, J.G., K. Bieger, M.J. White, R. Srinivasan, J.D. Dunbar, and P.M. Allen. 2018. Use of decision tables to simulate management in SWAT+. _Water_ 10(6):713. [doi:10.3390/w10060713](https://doi.org/10.3390/w10060713).
+- Neitsch et al. (2011), the historical planting and management operation in §6:1.1 and thermal-time concepts in Chapter 5:1. [References](../../references.md) / [TR-406, §6:1.1](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=383)
+- Arnold et al. (2018), primary SWAT+ research on condition-action rules for management. [Use of decision tables to simulate management in SWAT+](https://doi.org/10.3390/w10060713)

@@ -32,4 +32,4 @@ The main program later computes the elevation lapse offsets for all spatial obje
 
 ### Related literature
 
-* **Code-only safeguard:** Per-object `cli_lapse` and `co2_yr.dat` reader architecture in [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L17-L35) and [`co2_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/co2_read.f90#L39-L104).
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

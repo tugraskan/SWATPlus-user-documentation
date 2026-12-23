@@ -50,6 +50,11 @@ During HRU setup, [`proc_hru.f90`](https://github.com/swat-model/swatplus/blob/4
       end do
 ```
 
+### Changes from SWAT 2009
+
+SWAT+ replaces legacy HRU urban flags (`IURBAN`, `URBLU`) with `landuse.lum` pointers to `urban.urb` and stores $CN_2$ values by hydrologic group (`A`–`D`) in `cntable.lum`.
+
 ### Related literature
 
-- **Inherited from SWAT 2009:** Soil Conservation Service (SCS) Engineering Division (1986) and the [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) provide reference $CN_2$ tables 2:1-1 through 2:1-3.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:1.1.1, Tables 2:1-1 to 2:1-3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Soil Conservation Service (SCS) Engineering Division. (1986). *Urban Hydrology for Small Watersheds*. Technical Release No. 55 (TR-55). U.S. Department of Agriculture.

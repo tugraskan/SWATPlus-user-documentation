@@ -28,6 +28,8 @@ In SWAT+, atmospheric nitrogen deposition is specified per atmospheric depositio
 
 Each simulation day, [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L216) invokes [`cli_atmodep_time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_atmodep_time_control.f90#L8-L36) to initialize and advance the period index `atmodep_cont%ts` for `"yr"` and `"mo"` records:
 
+[`cli_atmodep_time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_atmodep_time_control.f90#L8-L36)
+
 ```fortran
       if (atmodep_cont%num_sta > 0) then
         if (atmodep_cont%first == 1) then
@@ -69,5 +71,8 @@ Because index clamping (`amin0`) is commented out, `atmodep_cont%ts` continues i
 
 ### Related literature
 
-* Neitsch et al. (2011), Section 3:1.5, summarize wet and dry atmospheric nitrogen deposition processes and U.S. monitoring networks (NADP/NTN and CASTNET).
-* Galarneau et al. (2006), Lamb and Van Bowersox (2000), NADP/NTN (1995, 2000), and CASTNET (2007) provide monitoring network background cited in this overview.
+* Clean Air Status and Trends Network (CASTNET). (2007). *CASTNET Factsheet*. U.S. Environmental Protection Agency. [PDF](http://www.epa.gov/castnet/docs/CASTNET_factsheet_2007.pdf)
+* Galarneau, E., T. F. Bidleman, and P. Blanchard. (2006). Seasonality and interspecies differences in particle/gas partitioning of PAHs observed by the Integrated Atmospheric Deposition Network (IADN). *Atmospheric Environment*, 40, 182–197.
+* Lamb, D., and V. Bowersox. (2000). The National Atmospheric Deposition Program: An overview. *Atmospheric Environment*, 34, 1661–1663.
+* NADP/NTN. (1995 and 2000). *National Atmospheric Deposition Program / National Trends Network*. [NADP](http://nadp.sws.uiuc.edu)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

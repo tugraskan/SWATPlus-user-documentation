@@ -16,9 +16,16 @@ Transport of pathogens in surface runoff and with sediment, and their delivery t
 
 ### Source Code Implementation
 
-**Classification: Modified.** This page owns only the daily dispatch of the pathogen routines for one HRU. The three routines run only when the number of simulated pathogens is positive; that number is read from the constituent list ([num\_paths](../../../introduction-1/constituents/constituents.cs/num_paths.md) in [constituents.cs](../../../introduction-1/constituents/constituents.cs.md)). Pathogen parameters come from [pathogens.pth](../../../introduction-1/databases/pathogens.pth/README.md) and initial amounts from [path\_hru.ini](../../../introduction-1/initialization/path_hru.ini/README.md). The equations and code of the three routines are owned by the pages linked above.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Daily HRU pathogen dispatch | — | Active dispatch. Executes percolation leaching (`path_ls_swrouting`), runoff/sediment transport (`path_ls_runoff`), and foliar wash-off plus die-off/re-growth (`path_ls_process`) once per HRU day when `cs_db%num_paths > 0`. |
+| Surface-layer leaching | — | Delegated to [Leaching](leaching.md) (`path_ls_swrouting`, called first). |
+| Runoff and sediment transport | — | Delegated to [Bacteria Transport](../../section-4-erosion/bacteria-transport/README.md) (`path_ls_runoff`, called second). |
+| Wash-off, die-off, and re-growth | — | Delegated to [Wash-off](wash-off.md) and [Die-off and re-growth](bacteria-die-off-re-growth.md) (`path_ls_process`, called last). |
 
-[hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L582-L587)
+This overview page owns no numbered equations. The daily pathogen dispatch executes only when the number of simulated pathogens (`cs_db%num_paths`, read from [`num\_paths`](../../../introduction-1/constituents/constituents.cs/num_paths.md) in [`constituents.cs`](../../../introduction-1/constituents/constituents.cs.md)) is positive; pathogen properties are read from [`pathogens.pth`](../../../introduction-1/databases/pathogens.pth/README.md) and initial amounts from [`path\_hru.ini`](../../../introduction-1/initialization/path_hru.ini/README.md). Within [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L582-L587), the three routines run in sequence:
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L582-L587)
 
 ```fortran
         !! compute pathogen transport
@@ -29,19 +36,20 @@ Transport of pathogens in surface runoff and with sediment, and their delivery t
         end if
 ```
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Number of pathogens simulated | `cs_db%num_paths` | [num\_paths](../../../introduction-1/constituents/constituents.cs/num_paths.md) |
-| Percolation from the surface layer | `path_ls_swrouting` (called first) | Owned by [Leaching](leaching.md) |
-| Runoff and sediment transport | `path_ls_runoff` (called second) | Owned by [Bacteria Transport](../../section-4-erosion/bacteria-transport/README.md) |
-| Wash-off, die-off and re-growth | `path_ls_process` (called last) | Owned by [Wash-off](wash-off.md) and [Die-off and re-growth](bacteria-die-off-re-growth.md) |
-
-Within one day the order is therefore percolation, then runoff and sediment loss, then wash-off followed by die-off and re-growth. Pathogen amounts are not reduced by die-off before they leave with runoff or percolation on the same day.
-
-### Related literature
-
-Fecal indicator bacteria and their limits as pathogen surrogates are discussed in the references cited above; the first-order die-off and temperature-adjustment concepts are given on the [die-off and re-growth](bacteria-die-off-re-growth.md) page.
+Within one day the order is percolation, then runoff and sediment loss, and finally wash-off followed by die-off and re-growth; pathogen amounts are not reduced by die-off before leaving with runoff or percolation on the same day. Individual process equations are owned by [Leaching](leaching.md), [Wash-off](wash-off.md), [Die-off and re-growth](bacteria-die-off-re-growth.md), and Section 4 ([Bacteria Transport](../../section-4-erosion/bacteria-transport/README.md)).
 
 ### Changes from SWAT 2009
 
-SWAT 2009 tracked exactly two bacteria populations, a persistent and a less persistent one, each split into foliage, soil solution and sorbed pools. SWAT+ replaces this fixed pair with a user-defined list of pathogens: each pathogen carries one amount on every plant (foliage) and one amount in the surface soil layer, and its parameters are drawn from a pathogen database. Because the soil pool is a single amount per pathogen, SWAT+ has no separate solution and sorbed pools in the die-off step. Instead, the partitioning between dissolved and sediment-attached bacteria is applied only when bacteria leave the surface layer with runoff and sediment.
+* SWAT 2009 tracked two fixed bacteria populations (persistent and less persistent), each split into foliage, soil solution, and sorbed pools. SWAT+ replaces this fixed pair with a user-defined list of pathogens, each carrying one pool per plant on foliage and one pool in the surface soil layer, with parameters drawn from a pathogen database.
+* Because soil pathogens are tracked as a single surface-layer pool per pathogen, SWAT+ has no separate solution and sorbed pools in the die-off step; solution–sorbed partitioning is applied only during surface runoff and sediment transport.
+
+### Related literature
+
+* Baudart, J., J. Grabulos, J.-P. Barusseau, and P. Lebaron. (2000). *Salmonella* spp. and fecal coliform loads in coastal waters from a point vs. nonpoint source of pollution. *Journal of Environmental Quality*, 29(1), 241–250.
+* Field, R., M. Borst, M. Stinson, C. Fan, J. Perdek, D. Sullivan, and T. O'Connor. (1996). *Risk Management Research Plan for Wet Weather Flows*. EPA/600/R-96/140, U.S. Environmental Protection Agency, Cincinnati, OH.
+* Hunter, C., J. Perkins, J. Tranter, and P. Hardwick. (2000). Fecal bacteria in the waters of an upland area in Derbyshire, England: The influence of agricultural land use. *Journal of Environmental Quality*, 29(4), 1253–1261.
+* Moore, J. A., J. D. Smyth, E. S. Baker, and J. R. Miner. (1988). *Evaluating coliform concentrations in runoff from various animal waste management systems*. Special Report 817, Department of Agricultural Engineering, Oregon State University, Corvallis, OR.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Pasquarell, G. C., and D. G. Boyer. (1995). Agricultural impacts on bacterial water quality in karst groundwater. *Journal of Environmental Quality*, 24(5), 959–969.
+* Stoddard, C. S., M. S. Coyne, and J. H. Grove. (1998). Fecal bacteria survival and infiltration through a shallow agricultural soil: Timing and tillage effects. *Journal of Environmental Quality*, 27(6), 1516–1523.
+* Walker, S. E., S. Mostaghimi, T. A. Dillaha, and F. E. Woeste. (1990). Modeling animal waste management practices: Impacts on bacteria levels in runoff from agricultural lands. *Transactions of the ASAE*, 33(3), 807–817.

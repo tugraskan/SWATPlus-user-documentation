@@ -6,33 +6,54 @@ For a pathogen pool, the amount on day $i$ is calculated from the amount on the 
 
 $$N_{i} = N_{i-1}\exp\left(-\mu_{net}\right) - N_{min}$$
 
-where $N_{i}$ is the amount of pathogen in the pool on day $i$ (cfu/m$^2$), $N_{i-1}$ is the amount on day $i-1$ (cfu/m$^2$), $\mu_{net}$ is the overall rate constant for die-off/re-growth (1/day), and $N_{min}$ is the minimum daily loss (cfu/m$^2$). A positive $\mu_{net}$ gives net die-off and a negative $\mu_{net}$ gives net re-growth.
+where:
 
-The overall rate constant is the difference between the die-off and growth rate constants defined by the user at 20°C:
+* $N_{i}$ is the amount of pathogen in the pool on day $i$ ($\text{cfu/m}^{2}$)
+* $N_{i-1}$ is the amount of pathogen in the pool on day $i-1$ ($\text{cfu/m}^{2}$)
+* $\mu_{net}$ is the overall rate constant for die-off/re-growth (1/day)
+* $N_{min}$ is the minimum daily loss ($\text{cfu/m}^{2}$)
+
+A positive $\mu_{net}$ gives net die-off and a negative $\mu_{net}$ gives net re-growth.
+
+The overall rate constant is the difference between the die-off and growth rate constants defined by the user at 20 °C:
 
 $$\mu_{net,20} = \mu_{die,20} - \mu_{gro,20}$$
 
-where $\mu_{net,20}$ is the overall rate constant at 20°C (1/day), $\mu_{die,20}$ is the die-off rate constant at 20°C (1/day), and $\mu_{gro,20}$ is the re-growth rate constant at 20°C (1/day).
+where:
+
+* $\mu_{net,20}$ is the overall rate constant at 20 °C (1/day)
+* $\mu_{die,20}$ is the die-off rate constant at 20 °C (1/day)
+* $\mu_{gro,20}$ is the re-growth rate constant at 20 °C (1/day)
 
 The impact of temperature on die-off and re-growth is accounted for with the equation proposed by Mancini (1978):
 
 $$\mu_{net} = \mu_{net,20}\,\theta^{\,T_{av}-20}$$
 
-where $\mu_{net}$ is the overall rate constant at the current temperature (1/day), $\theta$ is the temperature adjustment factor for die-off/re-growth, and $T_{av}$ is the mean daily air temperature (°C).
+where:
+
+* $\mu_{net}$ is the overall rate constant at the current temperature (1/day)
+* $\theta$ is the temperature adjustment factor for die-off/re-growth (dimensionless)
+* $T_{av}$ is the mean daily air temperature (°C)
 
 ### Source Code Implementation
 
-**Classification: Modified.** The die-off and re-growth steps of the daily pathogen routine are owned by this page; the foliage wash-off lines of the same routine are owned by [Wash-off](wash-off.md), and the dispatch of the routine is owned by the [Bacteria overview](README.md). The routine loops over the pathogens and, for each, first applies the foliage step to every plant in the HRU and then the soil step to the first soil layer. The temperature adjustment is the function in [theta.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17), which is documented there as equation III-52 of QUAL2E:
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Temperature-adjusted rate constant | $\mu_{net}$ (unnumbered) | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
+| Foliar pathogen die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`. |
+| Surface-soil die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
 
-[theta.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17)
+This page owns the die-off and re-growth steps of `path_ls_process` and the temperature helper `theta`; foliar wash-off lines in the same loop are owned by [Wash-off](wash-off.md), and daily dispatch is owned by the [Bacteria overview](README.md). The temperature adjustment in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) implements QUAL2E equation III-52:
+
+[`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17)
 
 ```fortran
       theta = r20 * thk ** (tmp - 20.)
 ```
 
-Foliage die-off and re-growth, applied to each plant of the HRU after wash-off:
+Foliage die-off and re-growth are applied to each plant in the HRU immediately after wash-off:
 
-[path_ls_process.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L49-L57)
+[`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L49-L57)
 
 ```fortran
         !! compute pathogen die-off and re-growth on foilage
@@ -46,9 +67,9 @@ Foliage die-off and re-growth, applied to each plant of the HRU after wash-off:
         bacdiegroplt_out = bacdiegroplt_out + (pl_ini - cs_pl(j)%pl_on(ipl)%path(ipath))
 ```
 
-Surface soil layer die-off and re-growth, and the daily net balance term:
+Surface soil layer die-off and re-growth follow, and the combined daily foliage-plus-soil change is stored in `hpath_bal(j)%path(ipath)%die_off` (positive for net die-off, negative for net re-growth):
 
-[path_ls_process.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L60-L70)
+[`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L60-L70)
 
 ```fortran
         !! compute pathogen die-off and re-growth in surface soil layer
@@ -66,30 +87,33 @@ Surface soil layer die-off and re-growth, and the daily net balance term:
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $N_{i-1}$, foliage | `cs_pl(j)%pl_on(ipl)%path(ipath)` before the step | Initial value from [plt](../../../introduction-1/initialization/path_hru.ini/plt.md) in path\_hru.ini; updated daily |
-| $N_{i-1}$, soil | `cs_soil(j)%ly(1)%path(ipath)` before the step | Initial value from [soil](../../../introduction-1/initialization/path_hru.ini/soil.md) in path\_hru.ini; updated daily |
-| $\mu_{die,20}$, foliage | `path_db(ipath_db)%do_plnt` | [do\_plnt](../../../introduction-1/databases/pathogens.pth/do_plnt.md) |
-| $\mu_{gro,20}$, foliage | `path_db(ipath_db)%gr_plnt` | [gr\_plnt](../../../introduction-1/databases/pathogens.pth/gr_plnt.md) |
-| $\mu_{die,20}$, soil | `path_db(ipath_db)%do_soln` | [do\_soln](../../../introduction-1/databases/pathogens.pth/do_soln.md) |
-| $\mu_{gro,20}$, soil | `path_db(ipath_db)%gr_soln` | [gr\_soln](../../../introduction-1/databases/pathogens.pth/gr_soln.md) |
-| $\mu_{net,20}$ | `pl_die_gro`, `sol_die_gro` | Die-off minus growth, as above |
-| $\theta$ | `path_db(ipath_db)%t_adj` | [t\_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) |
-| $T_{av}$ | `w%tave` | Daily mean air temperature from the weather generator or weather input |
-| $N_{min}$ | `path_db(ipath_db)%conc_min` | [conc\_min](../../../introduction-1/databases/pathogens.pth/conc_min.md) |
-| $\mu_{net}$ | `Theta(rate, t_adj, tave)` | $r_{20}\,\theta^{T-20}$ from the function above |
-| Net die-off for the day | `hpath_bal(j)%path(ipath)%die_off` | Sum of the foliage and soil decreases; negative means a net increase |
+| $N_{i-1}$, $N_{i}$ (foliage) | `cs_pl(j)%pl_on(ipl)%path(ipath)` before and after update | Foliar pool ($\text{cfu/m}^{2}$); `pathogen_init` writes [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) only to `hpath_bal%plant` |
+| $N_{i-1}$, $N_{i}$ (soil) | `cs_soil(j)%ly(1)%path(ipath)` before and after update | Surface soil pool ($\text{cfu/m}^{2}$); initialized from [`soil`](../../../introduction-1/initialization/path_hru.ini/soil.md) in `path_hru.ini` |
+| $\mu_{die,20}$, foliage | `path_db(ipath_db)%do_plnt` | Input: [`do\_plnt`](../../../introduction-1/databases/pathogens.pth/do_plnt.md) in `pathogens.pth` |
+| $\mu_{gro,20}$, foliage | `path_db(ipath_db)%gr_plnt` | Input: [`gr\_plnt`](../../../introduction-1/databases/pathogens.pth/gr_plnt.md) in `pathogens.pth` |
+| $\mu_{die,20}$, soil | `path_db(ipath_db)%do_soln` | Input: [`do\_soln`](../../../introduction-1/databases/pathogens.pth/do_soln.md) in `pathogens.pth` |
+| $\mu_{gro,20}$, soil | `path_db(ipath_db)%gr_soln` | Input: [`gr\_soln`](../../../introduction-1/databases/pathogens.pth/gr_soln.md) in `pathogens.pth` |
+| $\mu_{net,20}$ | `pl_die_gro`, `sol_die_gro` | Difference `do_plnt - gr_plnt` and `do_soln - gr_soln` (`1/day`) |
+| $\theta$ | `path_db(ipath_db)%t_adj` | Input: [`t\_adj`](../../../introduction-1/databases/pathogens.pth/t_adj.md) in `pathogens.pth` |
+| $T_{av}$ | `w%tave` | Daily mean air temperature from weather input or generator (`deg C`) |
+| $N_{min}$ | `path_db(ipath_db)%conc_min` | Input: [`conc\_min`](../../../introduction-1/databases/pathogens.pth/conc_min.md) in `pathogens.pth` |
+| $\mu_{net}$ | `Theta(rate, t_adj, tave)` | Computed as $r_{20}\,\theta^{T-20}$ in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) (`1/day`) |
 
-The following differences from the theory above apply in SWAT+ at this commit.
+The following behaviors follow from source reading at this commit:
 
-* The die-off result is not allowed to fall below the minimum: the minimum loss is subtracted, any negative value is set to zero, and a value below the minimum is then reset to the minimum. The pool therefore never ends the day below the minimum value, and a pool that was zero or below the minimum ends the day at the minimum, which the balance term records as an increase. With a minimum of zero this has no effect.
-* Both steps use the air temperature, not the soil temperature, and the same temperature factor for die-off and re-growth. Growth and die-off rates enter only as their difference. If the temperature factor is left at its default of zero, the power in the temperature function is undefined or infinite for temperatures below 20°C, so a positive value is needed for a meaningful result.
-* The soil step applies only to the first soil layer; amounts that have moved deeper are not decayed. The sorbed die-off and growth rates and the detection threshold in the pathogen database are not used by this routine.
-* The pathogen database row is chosen with an index taken from the soil-plant initialization of the HRU, which is the position of the named set in path\_hru.ini. The same row is used for every pathogen in the loop, so the pathogen counter selects only the pool, not the parameters. The index therefore refers to a different list from the one the database rows are read into, so a model with more than one pathogen, or with different list lengths, may use unintended parameters.
-
-### Related literature
-
-Reddy et al. (1981), Crane and Moore (1986), Moore et al. (1989) and Mancini (1978) are the sources of the first-order die-off equation and the temperature adjustment; the same temperature form is used for other first-order rate constants in SWAT+.
+* After subtracting `conc_min` and clamping at `0.`, any pool below `conc_min` is reset up to `conc_min`, so a zero pool is raised to `conc_min` and recorded as negative `die_off` when `conc_min > 0.`.
+* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`. Because `t_adj` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), leaving `t_adj = 0.` evaluates `0 ** (w%tave - 20.)`, which is undefined or infinite when `w%tave <= 20.` °C.
+* Soil die-off applies only to layer 1; `do_sorb`, `gr_sorb`, and `det_thrshd` in `pathogens.pth` are not used here.
+* `ipath_db` is resolved from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every pathogen in the `ipath` loop reuses the same `path_db` parameter row.
 
 ### Changes from SWAT 2009
 
-The six SWAT 2009 pools (persistent and less persistent bacteria on foliage, in soil solution and sorbed to soil, equations 3:4.2.1 to 3:4.2.18) are replaced by one foliage pool per plant and one surface-soil pool for each pathogen. The single set of equations above applies to each pool; the separate solution and sorbed rate constants of SWAT 2009 are not used. The temperature adjustment uses mean daily air temperature in both versions. Because the changed equations have no fixed SWAT 2009 numbers in SWAT+, they are left unnumbered here.
+* The six SWAT 2009 pools (persistent and less persistent bacteria on foliage, in soil solution, and sorbed to soil; equations `3:4.2.1` to `3:4.2.18`) are replaced by one foliage pool per plant and one surface-soil pool per simulated pathogen, omitting separate solution and sorbed die-off/growth constants.
+
+### Related literature
+
+* Crane, S. R., and J. A. Moore. (1986). Modeling enteric bacterial die-off: A review. *Water, Air, and Soil Pollution*, 27(3–4), 411–439.
+* Mancini, J. L. (1978). Numerical estimates of coliform mortality rates under various conditions. *Journal of the Water Pollution Control Federation*, 50(11), 2477–2484.
+* Moore, J. A., J. D. Smyth, E. S. Baker, J. R. Miner, and D. C. Moffitt. (1989). Modeling bacteria movement in livestock manure systems. *Transactions of the ASAE*, 32(3), 1049–1053.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.2, Eqs. 3:4.2.1–3:4.2.18. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Reddy, K. R., R. Khaleel, and M. R. Overcash. (1981). Behavior and transport of microbial pathogens and indicator organisms in soils treated with organic wastes. *Journal of Environmental Quality*, 10(3), 255–266.

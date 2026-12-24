@@ -19,13 +19,19 @@ The particle-size parameter $M$ is calculated:
 
 $$M = (m_{silt} + m_{vfs})\,(100 - m_c) \qquad \text{4:1.1.3}$$
 
-where $m_{silt}$ is the percent silt content (0.002–0.05 mm diameter particles), $m_{vfs}$ is the percent very fine sand content (0.05–0.10 mm diameter particles), and $m_c$ is the percent clay content (< 0.002 mm diameter particles).
+where:
+* $M$ is the particle-size parameter (dimensionless),
+* $m_{silt}$ is the percent silt content (0.002–0.05 mm diameter particles, %),
+* $m_{vfs}$ is the percent very fine sand content (0.05–0.10 mm diameter particles, %),
+* $m_c$ is the percent clay content (< 0.002 mm diameter particles, %).
 
 The percent organic matter content $OM$ of a layer can be estimated from organic carbon:
 
 $$OM = 1.72\,orgC \qquad \text{4:1.1.4}$$
 
-where $orgC$ is the percent organic carbon content of the layer (%).
+where:
+* $OM$ is the percent organic matter content of the layer (%),
+* $orgC$ is the percent organic carbon content of the layer (%).
 
 Soil structure refers to the aggregation of primary soil particles into compound particles separated from adjoining aggregates by surfaces of weakness. USDA Soil Survey terminology classifies structure by shape/type and size class:
 
@@ -64,37 +70,71 @@ Williams (1995) proposed an alternative equation based solely on soil texture an
 
 $$K_{USLE} = f_{csand}\,f_{cl-si}\,f_{orgc}\,f_{hisand} \qquad \text{4:1.1.5}$$
 
-where $f_{csand}$ lowers erodibility for high coarse-sand soils, $f_{cl-si}$ lowers erodibility for high clay-to-silt ratios, $f_{orgc}$ reduces erodibility for high organic carbon soils, and $f_{hisand}$ reduces erodibility for extremely high sand soils:
+where:
+* $K_{USLE}$ is the soil erodibility factor ($0.013\text{ metric ton m}^{2}\text{ hr/(m}^{3}\text{ metric ton cm)}$),
+* $f_{csand}$ is the coarse-sand factor lowering erodibility for high coarse-sand soils (dimensionless),
+* $f_{cl-si}$ is the clay-to-silt factor lowering erodibility for soils with high clay-to-silt ratios (dimensionless),
+* $f_{orgc}$ is the organic carbon factor reducing erodibility for high organic carbon soils (dimensionless),
+* $f_{hisand}$ is the high-sand factor reducing erodibility for extremely high sand soils (dimensionless).
+
+The four texture and carbon factors are defined as:
 
 $$f_{csand} = 0.2 + 0.3\exp\!\left[-0.256\,m_s\left(1 - \frac{m_{silt}}{100}\right)\right] \qquad \text{4:1.1.6}$$
 
+where:
+* $f_{csand}$ is the coarse-sand erodibility factor (dimensionless),
+* $m_s$ is the percent sand content (0.05–2.00 mm particles, %),
+* $m_{silt}$ is the percent silt content (0.002–0.05 mm particles, %).
+
 $$f_{cl-si} = \left(\frac{m_{silt}}{m_c + m_{silt}}\right)^{0.3} \qquad \text{4:1.1.7}$$
+
+where:
+* $f_{cl-si}$ is the clay-to-silt erodibility factor (dimensionless),
+* $m_{silt}$ is the percent silt content (0.002–0.05 mm particles, %),
+* $m_c$ is the percent clay content (< 0.002 mm diameter particles, %).
 
 $$f_{orgc} = 1 - \frac{0.25\,orgC}{orgC + \exp(3.72 - 2.95\,orgC)} \qquad \text{4:1.1.8}$$
 
+where:
+* $f_{orgc}$ is the organic carbon erodibility factor (dimensionless),
+* $orgC$ is the percent organic carbon content of the layer (%).
+
 $$f_{hisand} = 1 - \frac{0.7\left(1 - \dfrac{m_s}{100}\right)}{\left(1 - \dfrac{m_s}{100}\right) + \exp\!\left[-5.51 + 22.9\left(1 - \dfrac{m_s}{100}\right)\right]} \qquad \text{4:1.1.9}$$
 
-where $m_s$ is the percent sand content (0.05–2.00 mm particles), $m_{silt}$ is the percent silt content (0.002–0.05 mm particles), $m_c$ is the percent clay content (< 0.002 mm particles), and $orgC$ is the percent organic carbon content of the layer (%).
+where:
+* $f_{hisand}$ is the high-sand erodibility factor (dimensionless),
+* $m_s$ is the percent sand content (0.05–2.00 mm particles, %).
 
 ### Source Code Implementation
 
-**Classification: Input-supplied parameter.** SWAT+ does not compute Equations 4:1.1.2 to 4:1.1.9 internally during simulation; instead, users supply $K_{USLE}$ directly per soil layer in the soils input file (equations above are background guidance for estimating input values).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Soil erodibility factor ($K_{USLE}$) | 4:1.1.2–4:1.1.9 | Input-supplied parameter. SWAT+ reads `usle_k` directly per soil layer rather than computing Equations 4:1.1.2–4:1.1.9 during simulation. |
 
-Soil layer $K_{USLE}$ values (`soildb(isol)%ly(j)%usle_k`) default to `0.2` in the soil layer data type ([`soil_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_data_module.f90#L57)), are read from `soils.sol` in `soil_db_read` (documented in [Soil Profile Initialization](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.0-soil-profile-initialization.md)), initialized into the HRU soil profile in `soils_init`, and multiplied into `hru(j)%lumv%usle_mult` via layer 1 (`soil(j)%ly(1)%usle_k`):
+Soil layer $K_{USLE}$ values (`soildb(isol)%ly(j)%usle_k`) default to `0.2` in [`soil_data_module.f90#L57`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_data_module.f90#L57), are read from `soils.sol` in [`soil_db_read.f90#L74`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_db_read.f90#L74), are copied to the HRU profile in [`soils_init.f90#L91`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L91) (documented in [Soil Profile Initialization](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.0-soil-profile-initialization.md)), and enter the HRU composite MUSLE multiplier via surface layer 1 (`soil(j)%ly(1)%usle_k`) in [`hydro_init.f90#L78-L80`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80):
+
+[`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80)
 
 ```fortran
-        real :: usle_k = 0.2        !!                |USLE equation soil erodibility (K) factor
+      rock = Exp(-.053 * soil(j)%phys(1)%rock)
+      hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
+                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
 ```
+
+Sub-daily overland erosion also reads `soil(j)%ly(1)%usle_k` directly in [`ero_ovrsed.f90#L197`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ovrsed.f90#L197), and hard calibration of `usle_k` recomputes `hru(ielem)%lumv%usle_mult` in [`cal_parm_select.f90#L330-L335`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L330-L335) (whereas soft calibration in [`calsoft_sed.f90#L158`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/calsoft_sed.f90#L158) references `soil(iihru)%usle_k` rather than layer 1).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $K_{USLE}$ | `soil(j)%ly(1)%usle_k` (from `soildb(isol)%ly(j)%usle_k`) | [usle\_k](../../../../introduction-1/soils/soils.sol/usle_k.md) in `soils.sol` (struct default `0.2`) |
-| Equations 4:1.1.2–4:1.1.9 | Not computed in SWAT+ | Offline estimation guidance only (Wischmeier et al., 1971; Williams, 1995) |
-
-### Related literature
-
-Wischmeier and Smith (1978) and Wischmeier et al. (1971) defined the standard USLE nomograph and equation for $K_{USLE}$, while Williams (1995) formulated the texture-and-carbon estimation equations used in EPIC.
+| $M$, $OM$, $c_{soilstr}$, $c_{perm}$, $m_s$, $m_{silt}$, $m_{vfs}$, $m_c$, $orgC$, $f_{csand}$, $f_{cl-si}$, $f_{orgc}$, $f_{hisand}$ | Not computed in SWAT+ | Offline input-estimation quantities only (Wischmeier et al., 1971; Williams, 1995) |
 
 ### Changes from SWAT 2009
 
 As in SWAT 2009, SWAT+ reads `usle_k` directly from the soil layer input rather than computing Equations 4:1.1.2 to 4:1.1.9 during simulation. Note that `usle_mult` multiplies `soil(j)%ly(1)%usle_k` directly without computing sub-equations on the fly; Table 4:1-1 is presented as a native Markdown table.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1, Eqs. 4:1.1.2–4:1.1.9. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
+* Wischmeier, W. H., C. B. Johnson, and B. V. Cross. (1971). A soil erodibility nomograph for farmland and construction sites. *Journal of Soil and Water Conservation*, 26(5), 189–193.
+* Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

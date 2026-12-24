@@ -49,19 +49,27 @@ In SWAT+, $P_{USLE}$ is assigned from conservation practice inputs and may also 
 
 $$P_{USLE} = \begin{cases} 2.7\,slp + 0.26 & \text{(contouring)} \\ 2.32\,slp + 0.36 & \text{(stripcropping; halved for pasture)} \\ 1.4\,slp + 0.13 & \text{(terracing; doubled for sod outlet)} \end{cases}$$
 
-where $P_{USLE}$ is the USLE support practice factor (dimensionless) and $slp$ is HRU land slope ($\text{m/m}$).
+where:
+* $P_{USLE}$ is the USLE support practice factor (dimensionless),
+* $slp$ is the HRU land slope ($\text{m/m}$).
 
 ### Source Code Implementation
 
-**Classification: Direct input with optional dynamic updates.** SWAT+ initializes `hru(iihru)%lumv%usle_p` from `cons_practice.lum` (`pfac`, defaulting to `1.0`) and updates it dynamically when decision-table land-use actions (`p_factor`, `contour`, `stripcrop`, `terrace`) execute, immediately recomputing `hru(j)%lumv%usle_mult`.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Support practice factor | $P_{USLE}$ (unnumbered) | Direct input with optional dynamic updates. Initializes `usle_p` from `cons_practice.lum` and evaluates slope-based updates on `contour`, `stripcrop`, and `terrace` decision-table actions. |
 
-Initial support practice assignment occurs in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379):
+SWAT+ initializes `hru(iihru)%lumv%usle_p` from `cons_practice.lum` (`pfac`, defaulting to `1.0`) in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379):
+
+[`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379)
 
 ```fortran
         hru(iihru)%lumv%usle_p = cons_prac(icp)%pfac
 ```
 
-Dynamic practice updates during simulation execute in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132):
+Dynamic practice updates during simulation execute in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132) (`p_factor`, `contour`, `stripcrop`, and `terrace` actions), each immediately recomputing `hru(j)%lumv%usle_mult`:
+
+[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132)
 
 ```fortran
             p_factor = hru(j)%lumv%usle_p
@@ -125,16 +133,18 @@ Dynamic practice updates during simulation execute in [`actions.f90`](https://gi
                     "  null           null",  p_factor, hru(j)%lumv%usle_p
 ```
 
+Note from source reading that [`cal_parm_select.f90#L88-L90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L88-L90) modifies `hru(ielem)%lumv%usle_p` during hard calibration without recomputing `hru(ielem)%lumv%usle_mult`, so calibrating `usle_p` alone leaves daily MUSLE and USLE predictions in `ero_ysed` unchanged.
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $P_{USLE}$ | `hru(j)%lumv%usle_p` | Initialized from [usle\_p](../../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) in `cons_practice.lum` |
 | $slp$ (m/m) | `hru(j)%topo%slope` | [slp](../../../../introduction-1/hydrology/topography.hyd/slp.md) in `topography.hyd` |
-| Composite multiplier | `hru(j)%lumv%usle_mult` | Recomputed upon `p_factor`, `contour`, `stripcrop`, or `terrace` actions |
-
-### Related literature
-
-Wischmeier and Smith (1978) established the contouring, stripcropping, and terracing $P_{USLE}$ values and maximum slope-length limits summarized in Tables 4:1-2 to 4:1-4.
 
 ### Changes from SWAT 2009
 
 SWAT+ moves support practice specification from `.mgt` into `cons_practice.lum` (`pfac`) and adds runtime decision-table actions (`contour`, `stripcrop`, `terrace`, `p_factor`) that compute $P_{USLE}$ from HRU slope and update `usle_mult` dynamically. Tables 4:1-2 to 4:1-4 are converted from legacy images to native Markdown tables.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

@@ -4,24 +4,40 @@ The USLE cover and management factor, $C_{USLE}$, is defined as the ratio of soi
 
 Because surface residue and living plant biomass change throughout the year, SWAT+ updates $C_{USLE}$ daily from surface crop residue and above-ground plant biomass using an exponential cover formulation:
 
-$$S_{\text{rsd}} = \sum_{ipl=1}^{n_{pl}} 2\,f_{\text{rsd},ipl}\,\frac{M_{\text{rsd},ipl} + 1}{1000}, \qquad S_{\text{bio}} = \sum_{ipl=1}^{n_{pl}} f_{\text{bio},ipl}\,\frac{M_{\text{ag},ipl}}{1000}$$
+$$S_{\text{rsd}} = \sum_{ipl=1}^{n_{pl}} 2\,f_{\text{rsd},ipl}\,\frac{M_{\text{rsd},ipl} + 1}{1000}$$
+
+where:
+* $S_{\text{rsd}}$ is the community-summed residue cover exponent (dimensionless),
+* $n_{pl}$ is the number of plants in the HRU plant community,
+* $f_{\text{rsd},ipl}$ is the plant-specific residue cover coefficient (dimensionless),
+* $M_{\text{rsd},ipl}$ is the above-ground surface residue mass for plant $ipl$ ($\text{kg/ha}$).
+
+$$S_{\text{bio}} = \sum_{ipl=1}^{n_{pl}} f_{\text{bio},ipl}\,\frac{M_{\text{ag},ipl}}{1000}$$
+
+where:
+* $S_{\text{bio}}$ is the community-summed growing-biomass cover exponent (dimensionless),
+* $n_{pl}$ is the number of plants in the HRU plant community,
+* $f_{\text{bio},ipl}$ is the plant-specific biomass cover coefficient (dimensionless),
+* $M_{\text{ag},ipl}$ is the standing above-ground living biomass for plant $ipl$ ($\text{kg/ha}$).
 
 $$C_{USLE} = \exp\!\left(-S_{\text{rsd}}\right)\exp\!\left(-S_{\text{bio}}\right)$$
 
 where:
 * $C_{USLE}$ is the daily cover and management factor (dimensionless),
 * $S_{\text{rsd}}$ is the community-summed residue cover exponent (dimensionless),
-* $S_{\text{bio}}$ is the community-summed growing-biomass cover exponent (dimensionless),
-* $n_{pl}$ is the number of plants in the HRU plant community,
-* $f_{\text{rsd},ipl}$ and $f_{\text{bio},ipl}$ are plant-specific residue and biomass cover coefficients (dimensionless),
-* $M_{\text{rsd},ipl}$ is the above-ground surface residue mass for plant $ipl$ ($\text{kg/ha}$),
-* $M_{\text{ag},ipl}$ is the standing above-ground living biomass for plant $ipl$ ($\text{kg/ha}$).
+* $S_{\text{bio}}$ is the community-summed growing-biomass cover exponent (dimensionless).
 
 ### Source Code Implementation
 
-**Classification: Modified.** SWAT+ replaces the SWAT 2009 `rsd_surf` and `usle_c_min` equation (legacy Equation 4:1.1.10) with an APEX-style community residue-plus-biomass exponential product in `ero_cfactor`, bounding each factor to `[1.e-8, 1.]` and their product `c` to a floor of `1.e-10`.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Residue cover exponent | $S_{\text{rsd}}$ (unnumbered) | New in SWAT+. Sums `2 * ero_rsdfac * (abg_rsd + 1) / 1000` across all HRU plants in `ero_cfactor`. |
+| Living biomass cover exponent | $S_{\text{bio}}$ (unnumbered) | New in SWAT+. Sums `ero_biofac * ab_gr / 1000` across all HRU plants in `ero_cfactor`. |
+| Daily cover and management factor | $C_{USLE}$ (unnumbered) | Modified from SWAT 2009. Replaces legacy `4:1.1.10`–`4:1.1.11` with bounded exponential factors `[1.e-8, 1.]` and product floor `1.e-10`. |
 
-Daily cover factor calculation is performed in [`ero_cfactor.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_cfactor.f90#L55-L80):
+SWAT+ replaces the SWAT 2009 `rsd_surf` and `usle_c_min` formulation with an APEX-style community residue-plus-biomass exponential product in [`ero_cfactor.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_cfactor.f90#L55-L80):
+
+[`ero_cfactor.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_cfactor.f90#L55-L80)
 
 ```fortran
       do ipl = 1, pcom(j)%npl
@@ -52,21 +68,25 @@ Daily cover factor calculation is performed in [`ero_cfactor.f90`](https://githu
       usle_cfac(ihru) = c
 ```
 
-Notice `ero_cfactor` adds `1. kg/ha` inside `(pl_mass(j)%abg_rsd(ipl)%m + 1.)`, uses `exp_w` (which returns 0 below `-80`), and leaves `grcov_frac` at `0.` (`ero_output%ero_d%grcov_frac = 0.`). The APEX-style equations above remain unnumbered pending section-wide renumbering.
+Notice `ero_cfactor` adds `1. kg/ha` inside `(pl_mass(j)%abg_rsd(ipl)%m + 1.)`, uses `exp_w` (which returns `0` below `-80`), bounds `rsd_covfact` and `bio_covfact` to `[1.e-8, 1.]` with `c >= 1.e-10`, and leaves `grcov_frac` at `0.` (`ero_output%ero_d%grcov_frac = 0.`). In [`plantparm_init.f90#L30-L31`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L30-L31), the default fallback check meant for `ero_biofac` tests `ero_rsdfac <= 0.` a second time (so a `0.` input for `ero_biofac` is not replaced by `0.02`), and [`ero_ovrsed.f90#L179-L193`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ovrsed.f90#L179-L193) evaluates the same formulation for overland flow without the factor of `2.` on `ero_rsdfac`. The APEX-style equations above remain unnumbered pending section-wide renumbering.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $C_{USLE}$ | `usle_cfac(ihru)` (`c`) | Calculated daily in `ero_cfactor` |
+| $S_{\text{rsd}}$, $S_{\text{bio}}$ | `rsd_sumfac`, `ab_gr_t` | Summed across `pcom(j)%npl` plants in `ero_cfactor` |
+| $n_{pl}$ | `pcom(j)%npl` | Number of plants in the HRU plant community |
 | $f_{\text{rsd},ipl}$ | `pldb(idp)%ero_rsdfac` | [ero\_rsdfac](../../../../introduction-1/databases/plants.plt/ero_rsdfac.md) in `plants.plt` |
 | $f_{\text{bio},ipl}$ | `pldb(idp)%ero_biofac` | [ero\_biofac](../../../../introduction-1/databases/plants.plt/ero_biofac.md) in `plants.plt` |
 | $M_{\text{rsd},ipl}$ (kg/ha) | `pl_mass(j)%abg_rsd(ipl)%m` | Surface plant residue dry mass |
 | $M_{\text{ag},ipl}$ (kg/ha) | `pl_mass(j)%ab_gr(ipl)%m` | Standing above-ground plant biomass |
-| $S_{\text{rsd}}$, $S_{\text{bio}}$ | `rsd_sumfac`, `ab_gr_t` | Summed across `pcom(j)%npl` plants |
-
-### Related literature
-
-Wischmeier and Smith (1978) defined $C_{USLE}$ relative to clean-tilled continuous fallow, and Williams (1995) / Arnold and Williams (1995) documented earlier SWAT/EPIC residue cover formulations; SWAT+ adapts the APEX exponential residue-plus-biomass cover calculation.
 
 ### Changes from SWAT 2009
 
 SWAT 2009 calculated $C_{USLE} = \exp\!\left[(\ln 0.8 - \ln C_{USLE,mn})\exp(-0.00115\,rsd_{surf}) + \ln C_{USLE,mn}\right]$ (Equation 4:1.1.10) with $C_{USLE,mn} = 1.463\ln C_{USLE,aa} + 0.1034$ (Equation 4:1.1.11). SWAT+ removes the `usle_c_min` interpolation and computes $C_{USLE}$ directly across multi-plant communities from surface residue and standing biomass using `ero_rsdfac` and `ero_biofac`.
+
+### Related literature
+
+* Arnold, J. G., and J. R. Williams. (1995). SWRRB—A watershed scale model for soil and water resources management. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 847–908). Water Resources Publications.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1, Eqs. 4:1.1.10–4:1.1.11. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
+* Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

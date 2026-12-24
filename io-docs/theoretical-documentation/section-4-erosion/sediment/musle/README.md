@@ -19,27 +19,23 @@ Surface runoff volume and peak runoff rate calculations are owned by [Chapter 2:
 
 ### Source Code Implementation
 
-**Classification: Direct implementation.** SWAT+ pre-multiplies $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ into a composite HRU multiplier `hru(j)%lumv%usle_mult` during initialization and conservation-practice actions, then evaluates Equation 4:1.1.1 daily whenever `surfq(j) > 1.e-6` and `qp_cms > 1.e-6`. Snow-cover adjustment (`L64-L71`) and diagnostic USLE comparison (`L80-L81`) inside the same subroutine are owned by [Snow Cover Effects](../snow-cover-effects.md) and [USLE](../usle/README.md).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Daily MUSLE sediment yield | 4:1.1.1 | Direct. Pre-multiplies $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ into `hru(j)%lumv%usle_mult` and evaluates `sedyld(j)` in `ero_ysed` whenever `surfq(j) > 1.e-6` and `qp_cms > 1.e-6`. |
 
-Daily MUSLE sediment yield is calculated in [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L50-L62):
+SWAT+ pre-multiplies $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ into `hru(j)%lumv%usle_mult` during initialization ([`hydro_init.f90#L78-L80`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80)) and conservation-practice actions, then evaluates Equation 4:1.1.1 daily in `ero_ysed`. Snow-cover adjustment ([`ero_ysed.f90#L64-L71`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L64-L71)) and diagnostic USLE comparison ([`ero_ysed.f90#L80-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L80-L81)) in the same subroutine are owned by [Snow Cover Effects](../snow-cover-effects.md) and [USLE](../usle/README.md).
+
+[`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L51-L55)
 
 ```fortran
-      !! initialize variables
       cklsp(j) = usle_cfac(j) * hru(j)%lumv%usle_mult
       rock = Exp(-.053 * soil(j)%phys(1)%rock)
 
       !! compute sediment yield with musle - t
       sedyld(j) = (10. * surfq(j) * qp_cms * hru(j)%area_ha) ** .56 * cklsp(j)
-      !qp_cms = qp_cms * 3.6 / hru(j)%km !cms--> mm/h
-      !! this is the form of MUSLE in APEX documentation - same results as swat equation above ! t/ha
-      !sedyld(j) = 1.586 * rock * (surfq(j) * qp_cms) ** .56 * (hru(j)%area_ha) ** 0.12 * &
-      !           usle_cfac(j) * soil(j)%ly(1)%usle_k * hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls
-      !sedyld(j) = sedyld(j) * hru(j)%area_ha
-
-      if (sedyld(j) < 0.) sedyld(j) = 0.
 ```
 
-In `ero_ysed`, the factor `10.` converts runoff-area units ($\text{mm}\cdot\text{ha}$) into runoff volume ($\text{m}^{3}$) in the MUSLE product (`10. * surfq(j) * qp_cms * hru(j)%area_ha`), while the `11.8` coefficient is already folded into `hru(j)%lumv%usle_mult` in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80). Local `rock` computed on line 52 is unused because the commented APEX expression on lines 58–60 is inactive (`CFRG` already enters through `usle_mult`), and `surfq(j)` equals unlagged daily runoff because `surface` comments out `sq_surfst` before computing `qp_cms`. Also note `ero_ysed` line 89 executes a self-assignment no-op (`ero_output(j)%n_events = ero_output(j)%n_events`).
+In `ero_ysed`, the factor `10.` converts runoff-area units ($\text{mm}\cdot\text{ha}$) into runoff volume ($\text{m}^{3}$) in `(10. * surfq(j) * qp_cms * hru(j)%area_ha)`, while `11.8` is already folded into `hru(j)%lumv%usle_mult`. Line 62 floors negative `sedyld(j)` at `0.` ([`ero_ysed.f90#L62`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L62)); lines 56–60 contain a commented-out APEX alternative; local `rock` on line 52 is unused because `CFRG` enters through `usle_mult`; `surfq(j)` equals unlagged daily runoff because `surface` comments out `sq_surfst` before computing `qp_cms` ([`surface.f90#L61-L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L61-L66)); line 89 executes a self-assignment no-op (`ero_output(j)%n_events = ero_output(j)%n_events`); and from source reading, calibrating `usle_p`, `slope`, or `slope_len` in [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L88-L110) updates those fields after initialization without recomputing `usle_ls` or `usle_mult`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -47,13 +43,18 @@ In `ero_ysed`, the factor `10.` converts runoff-area units ($\text{mm}\cdot\text
 | $Q_{surf}$ (mm $\text{H}_{2}\text{O}$) | `surfq(j)` | Daily HRU surface runoff; see [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
 | $q_{peak}$ ($\text{m}^{3}\text{/s}$) | `qp_cms` | Peak runoff rate; see [Peak Runoff Rate](../../../section-2-hydrology/chapter-2-1-surface-runoff/2-1.3-peak-runoff-rate/README.md) |
 | $area_{hru}$ (ha) | `hru(j)%area_ha` | HRU drainage area from spatial setup |
+| $K_{USLE}$ | `soil(j)%ly(1)%usle_k` | Folded into `hru(j)%lumv%usle_mult` (with `11.8`); see [Soil Erodibility Factor](soil-erodibility-factor.md) |
 | $C_{USLE}$ | `usle_cfac(j)` | Owned by [Cover and Management Factor](cover-and-management-factor.md) |
-| $11.8\,K_{USLE}\,P_{USLE}\,LS_{USLE}\,CFRG$ | `hru(j)%lumv%usle_mult` | Assembled from [soil erodibility](soil-erodibility-factor.md), [support practice](support-practice-factor.md), [topographic](topographic-factor.md), and [coarse fragment](coarse-fragment-factor.md) factors |
-
-### Related literature
-
-Williams (1995) describes the MUSLE runoff-energy formulation implemented in EPIC/SWAT models, building on Williams (1975b).
+| $P_{USLE}$ | `hru(j)%lumv%usle_p` | Folded into `hru(j)%lumv%usle_mult`; see [Support Practice Factor](support-practice-factor.md) |
+| $LS_{USLE}$ | `hru(j)%lumv%usle_ls` | Folded into `hru(j)%lumv%usle_mult`; see [Topographic Factor](topographic-factor.md) |
+| $CFRG$ | `Exp(-.053 * soil(j)%phys(1)%rock)` | Folded into `hru(j)%lumv%usle_mult`; see [Coarse Fragment Factor](coarse-fragment-factor.md) |
 
 ### Changes from SWAT 2009
 
-SWAT+ keeps the Equation 4:1.1.1 structure via `10. * surfq(j) * qp_cms * hru(j)%area_ha ** 0.56 * cklsp(j)`, precomputing the constant $11.8$ inside `hru(j)%lumv%usle_mult` during initialization and land-management updates instead of applying $11.8$ inside the daily MUSLE statement.
+SWAT+ keeps the Equation 4:1.1.1 structure via `(10. * surfq(j) * qp_cms * hru(j)%area_ha) ** .56 * cklsp(j)`, precomputing the constant $11.8$ inside `hru(j)%lumv%usle_mult` during initialization and land-management updates instead of applying $11.8$ inside the daily MUSLE statement.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1, Eq. 4:1.1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R. (1975b). Sediment-yield prediction with universal equation using runoff energy factor. In *Present and Prospective Technology for Predicting Sediment Yield and Sources*, ARS-S-40, USDA Agricultural Research Service, 244–252.
+* Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.

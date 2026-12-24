@@ -4,101 +4,175 @@ In SWAT+, active dynamic soil carbon cycling simulates surface crop residue brea
 
 ### Surface residue decomposition and soil residue partitioning
 
-Each day, above-ground surface residue undergoes solar photodegradation followed by microbial decomposition into the surface soil layer when layer temperature exceeds 0 °C. Photodegradation removes a fixed daily fraction of above-ground residue mass, carbon, nitrogen, and phosphorus:
+Each day, above-ground surface residue undergoes solar photodegradation followed by microbial decomposition into the surface soil layer when layer temperature exceeds $0\,^\circ\text{C}$. Photodegradation removes a fixed daily fraction of above-ground residue mass, carbon, nitrogen, and phosphorus:
 
 $$\Delta M_{\text{photo}} = f_{\text{photo}}\,M_{\text{abg}}$$
 
-where $\Delta M_{\text{photo}}$ is the surface residue lost daily to photodegradation ($\text{kg/ha}$), $f_{\text{photo}}$ is the daily photodegradation fraction (dimensionless), and $M_{\text{abg}}$ is the above-ground surface residue pool mass, carbon, nitrogen, or phosphorus ($\text{kg/ha}$).
+where:
 
-When soil surface temperature exceeds 0 °C, the remaining surface residue decomposes into the first soil layer at a rate controlled by a plant decomposition coefficient modified by residue C:N and C:P stoichiometry, soil water factor, and temperature factor (computed as in [Residue Decomposition and Mineralization](../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md)):
+* $\Delta M_{\text{photo}}$ is the surface residue lost daily to photodegradation ($\text{kg}\,\text{ha}^{-1}$),
+* $f_{\text{photo}}$ is the daily photodegradation fraction (dimensionless), and
+* $M_{\text{abg}}$ is the above-ground surface residue pool mass, carbon, nitrogen, or phosphorus ($\text{kg}\,\text{ha}^{-1}$).
+
+When soil surface temperature exceeds $0\,^\circ\text{C}$, the remaining surface residue decomposes into the first soil layer at a rate controlled by a plant decomposition coefficient modified by residue C:N and C:P stoichiometry, soil water factor, and temperature factor (computed as in [Residue Decomposition and Mineralization](../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md)):
 
 $$\delta_{\text{surf}} = r_{\text{pl}}\,\min\!\left(f_{\text{CN}},\,f_{\text{CP}},\,1\right)\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}}$$
 
 where:
+
 * $\delta_{\text{surf}}$ is the daily surface residue decomposition fraction transferred to the surface soil layer (dimensionless),
-* $r_{\text{pl}}$ is the plant-specific optimum residue decomposition coefficient ($\text{1/day}$),
-* $f_{\text{CN}}$ and $f_{\text{CP}}$ are exponential nutrient-limitation factors computed from residue C:N and C:P ratios relative to reference values $\text{C:N}_{\text{ref}}$ and $\text{C:P}_{\text{ref}}$ (dimensionless),
+* $r_{\text{pl}}$ is the plant-specific optimum residue decomposition coefficient ($\text{d}^{-1}$),
+* $f_{\text{CN}}$ and $f_{\text{CP}}$ are exponential nutrient-limitation factors computed from residue C:N and C:P ratios relative to reference values $\text{C:N}_{\text{ref}}$ and $\text{C:P}_{\text{ref}}$ (dimensionless), and
 * $\gamma_{\text{tmp}}$ and $\gamma_{\text{sw}}$ are the layer-1 soil temperature and moisture factors (dimensionless).
 
-Below-ground and tilled-in soil residues in layers warmer than 0 °C are partitioned completely each day into metabolic litter ($f_{\text{met}}$) and structural litter ($f_{\text{str}}$) fractions as a function of the residue lignin-to-nitrogen ratio $r_{\text{LN}}$, following the CENTURY partitioning rule (Parton et al., 1988):
+Below-ground and tilled-in soil residues in layers warmer than $0\,^\circ\text{C}$ are partitioned completely each day into metabolic litter ($f_{\text{met}}$) and structural litter ($f_{\text{str}}$) fractions as a function of the residue lignin-to-nitrogen ratio $r_{\text{LN}}$, following the CENTURY partitioning rule (Parton et al., 1988):
 
 $$r_{\text{LN}} = \frac{f_{\text{lig}}\,M_{\text{rsd}}}{N_{\text{rsd}}}$$
+
+where:
+
+* $r_{\text{LN}}$ is the lignin-to-nitrogen mass ratio of the decomposing residue origin (dimensionless),
+* $f_{\text{lig}}$ is the above-ground or below-ground plant residue lignin fraction (dimensionless),
+* $M_{\text{rsd}}$ is the dry mass of that soil residue pool ($\text{kg}\,\text{ha}^{-1}$), and
+* $N_{\text{rsd}}$ is the nitrogen mass of that soil residue pool ($\text{kg N}\,\text{ha}^{-1}$).
 
 $$f_{\text{met}} = 0.85 - 0.018\,r_{\text{LN}}, \qquad f_{\text{str}} = 1 - f_{\text{met}}$$
 
 where:
-* $r_{\text{LN}}$ is the lignin-to-nitrogen mass ratio of the decomposing residue origin (dimensionless),
-* $f_{\text{lig}}$ is the above-ground or below-ground plant residue lignin fraction (dimensionless),
-* $M_{\text{rsd}}$ and $N_{\text{rsd}}$ are the dry mass and nitrogen mass of that soil residue pool ($\text{kg/ha}$),
-* $f_{\text{met}}$ and $f_{\text{str}}$ are the metabolic and structural litter fractions receiving mass, carbon, nitrogen, and phosphorus (dimensionless), with the lignin fraction $r_{\text{L}} = \min(f_{\text{lig}}, f_{\text{str}})$ tracked explicitly inside the structural pool.
+
+* $f_{\text{met}}$ is the metabolic litter fraction receiving mass, carbon, nitrogen, and phosphorus (dimensionless), and
+* $f_{\text{str}}$ is the structural litter fraction receiving mass, carbon, nitrogen, and phosphorus (dimensionless), with the lignin fraction $r_{\text{L}} = \min(f_{\text{lig}}, f_{\text{str}})$ tracked explicitly inside the structural pool.
 
 ### Environmental and tillage modifiers
 
-Within each active soil layer ($T > 0\text{ °C}$ and soil water above wilting zero-storage), daily organic matter decay is scaled by four environmental modifiers: soil moisture ($\gamma_{\text{sw}}$), soil temperature ($\gamma_{\text{tmp}}$), oxygen availability with depth ($\gamma_{\text{ox}}$), and tillage acceleration ($\gamma_{\text{till}}$).
+Within each active soil layer ($T > 0\,^\circ\text{C}$ and soil water above wilting zero-storage), daily organic matter decay is scaled by four environmental modifiers: soil moisture ($\gamma_{\text{sw}}$), soil temperature ($\gamma_{\text{tmp}}$), oxygen availability with depth ($\gamma_{\text{ox}}$), and tillage acceleration ($\gamma_{\text{till}}$).
 
-Two soil moisture options are supported. Under the standard SWAT moisture function, $\gamma_{\text{sw}}$ increases nonlinearly with soil water content; under the CENTURY moisture/aeration option, $\gamma_{\text{sw}} = w_1\,w_2$ combines a saturation-normalized water stress factor $w_1$ and a pore-space aeration factor $w_2$:
+Two soil moisture options are supported. Under the standard SWAT moisture function, $\gamma_{\text{sw}}$ increases nonlinearly with soil water content; under the CENTURY moisture/aeration option, $\gamma_{\text{sw}} = w_{1}\,w_{2}$ combines a saturation-normalized water stress factor $w_{1}$ and a pore-space aeration factor $w_{2}$:
 
-$$w_1 = \left(1 + 4\left(1 - x_1\right)\right)x_1^4, \qquad w_2 = 0.5 + \frac{0.5\,x_2}{x_2 + \exp(-20\,x_2)}$$
+$$w_{1} = \left(1 + 4\left(1 - x_{1}\right)\right)x_{1}^{4}, \qquad w_{2} = 0.5 + \frac{0.5\,x_{2}}{x_{2} + \exp(-20\,x_{2})}$$
 
-where $w_1$ is the moisture control function (dimensionless), $w_2$ is the air-filled pore aeration factor (dimensionless), $x_1$ is scaled soil water between wilting point and field capacity (dimensionless), and $x_2$ is scaled air-filled porosity (dimensionless).
+where:
 
-Three soil temperature modifier formulations are supported: the SWAT exponential function, the generalized cardinal beta temperature curve using minimum ($T_n$), optimum ($T_{\text{opt}}$), and maximum ($T_x$) temperatures, and the SWAT-N temperature equation:
+* $w_{1}$ is the moisture control function (dimensionless),
+* $w_{2}$ is the air-filled pore aeration factor (dimensionless),
+* $x_{1}$ is the scaled soil water between wilting point and field capacity (dimensionless), and
+* $x_{2}$ is the scaled air-filled porosity (dimensionless).
 
-$$\gamma_{\text{tmp}} = \begin{cases} \dfrac{T}{T + \exp(5.058 - 0.2504\,T)}, & \text{option 1, } T \le 35\text{ °C} \\[8pt] \dfrac{(T - T_n)^q\,(T_x - T)}{(T_{\text{opt}} - T_n)^q\,(T_x - T_{\text{opt}})}, & \text{option 2, } q = \dfrac{T_n - T_{\text{opt}}}{T_{\text{opt}} - T_x} \\[8pt] 0.9\,\dfrac{T}{T + \exp(9.93 - 0.312\,T)} + 0.1, & \text{option 3} \end{cases}$$
+Three soil temperature modifier formulations are supported: the SWAT exponential function, the generalized cardinal beta temperature curve using minimum ($T_{n}$), optimum ($T_{\text{opt}}$), and maximum ($T_{x}$) temperatures, and the SWAT-N temperature equation:
 
-where $\gamma_{\text{tmp}}$ is the soil temperature factor (dimensionless), $T$ is soil layer temperature ($\text{°C}$), and $T_n$, $T_{\text{opt}}$, and $T_x$ are cardinal minimum, optimum, and maximum microbial temperatures ($\text{°C}$). For option 1 above 35 °C, $\gamma_{\text{tmp}}$ declines linearly to zero at 60 °C.
+$$\gamma_{\text{tmp}} = \begin{cases} \dfrac{T}{T + \exp(5.058 - 0.2504\,T)}, & \text{option 1, } T \le 35\,^\circ\text{C} \\[8pt] \dfrac{(T - T_{n})^{q}\,(T_{x} - T)}{(T_{\text{opt}} - T_{n})^{q}\,(T_{x} - T_{\text{opt}})}, & \text{option 2, } q = \dfrac{T_{n} - T_{\text{opt}}}{T_{\text{opt}} - T_{x}} \\[8pt] 0.9\,\dfrac{T}{T + \exp(9.93 - 0.312\,T)} + 0.1, & \text{option 3} \end{cases}$$
 
-Oxygen attenuation decreases biological activity with soil depth $z_{\text{mid}}$ (mm), tillage enhancement $\gamma_{\text{till}}$ scales activity after cultivation, and all factors combine multiplicatively:
+where:
+
+* $\gamma_{\text{tmp}}$ is the soil temperature factor (dimensionless),
+* $T$ is the soil layer temperature ($^\circ\text{C}$),
+* $T_{n}$, $T_{\text{opt}}$, and $T_{x}$ are the cardinal minimum, optimum, and maximum microbial temperatures ($^\circ\text{C}$), and
+* $q$ is the cardinal beta shape exponent (dimensionless).
+
+For option 1 above $35\,^\circ\text{C}$, $\gamma_{\text{tmp}}$ declines linearly to zero at $60\,^\circ\text{C}$.
+
+Oxygen attenuation decreases biological activity with soil depth $z_{\text{mid}}$ ($\text{mm}$), tillage enhancement $\gamma_{\text{till}}$ scales activity after cultivation, and all factors combine multiplicatively:
 
 $$\gamma_{\text{ox}} = 1 - \frac{0.8\,z_{\text{mid}}}{z_{\text{mid}} + \exp(18.40961 - 0.023683632\,z_{\text{mid}})}$$
 
-$$c_s = 0.9\,\gamma_{\text{ox}}\,\gamma_{\text{till}}\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}}$$
+where:
 
-where $\gamma_{\text{ox}}$ is the depth oxygen availability factor (dimensionless), $z_{\text{mid}}$ is layer midpoint depth ($\text{mm}$), $\gamma_{\text{till}}$ is the tillage acceleration factor (dimensionless; $1.6$ within tilled depth under DSSAT timing or $1 + f_{\text{till}}$ under cumulative tillage intensity), and $c_s$ is the combined daily environmental decay scalar (dimensionless). When soil water conditions satisfy the denitrification threshold, nitrate denitrification is evaluated next as described in [Denitrification](../chapter-3-1-nitrogen/3-1.4-denitrification.md).
+* $\gamma_{\text{ox}}$ is the depth oxygen availability factor (dimensionless), and
+* $z_{\text{mid}}$ is the soil layer midpoint depth ($\text{mm}$).
+
+$$c_{s} = 0.9\,\gamma_{\text{ox}}\,\gamma_{\text{till}}\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}}$$
+
+where:
+
+* $c_{s}$ is the combined daily environmental decay scalar (dimensionless),
+* $\gamma_{\text{ox}}$ is the depth oxygen availability factor (dimensionless),
+* $\gamma_{\text{till}}$ is the tillage acceleration factor (dimensionless; $1.6$ within tilled depth under DSSAT timing or $1 + f_{\text{till}}$ under cumulative tillage intensity),
+* $\gamma_{\text{tmp}}$ is the soil temperature factor (dimensionless), and
+* $\gamma_{\text{sw}}$ is the soil moisture factor (dimensionless).
+
+When soil water conditions satisfy the denitrification threshold, nitrate denitrification is evaluated next as described in [Denitrification](../chapter-3-1-nitrogen/3-1.4-denitrification.md).
 
 ### Pool turnover, nitrogen coupling, and soil respiration
 
-Potential daily carbon decomposition from structural litter ($C_{\text{str,p}}$), metabolic litter ($C_{\text{met,p}}$), microbial biomass ($C_{\text{bm,p}}$), slow humus ($C_{\text{hs,p}}$), and passive humus ($C_{\text{hp,p}}$) is proportional to pool size, base transformation rate, and $c_s$ (with structural decay further attenuated by lignin fraction $r_{\text{L}}$ and microbial turnover scaled by surface/sand texture factor $x_{\text{bm}}$):
+Potential daily carbon decomposition from structural litter ($C_{\text{str,p}}$), metabolic litter ($C_{\text{met,p}}$), microbial biomass ($C_{\text{bm,p}}$), slow humus ($C_{\text{hs,p}}$), and passive humus ($C_{\text{hp,p}}$) is proportional to pool size, base transformation rate, and $c_{s}$ (with structural decay further attenuated by lignin fraction $r_{\text{L}}$ and microbial turnover scaled by surface/sand texture factor $x_{\text{bm}}$):
 
-$$C_{\text{str,p}} = k_{\text{str}}\,c_s\,\exp(-3\,r_{\text{L}})\,C_{\text{str}}, \qquad C_{\text{met,p}} = k_{\text{met}}\,c_s\,C_{\text{met}}$$
+$$C_{\text{str,p}} = k_{\text{str}}\,c_{s}\,\exp(-3\,r_{\text{L}})\,C_{\text{str}}, \qquad C_{\text{met,p}} = k_{\text{met}}\,c_{s}\,C_{\text{met}}$$
 
-$$C_{\text{bm,p}} = k_{\text{bm}}\,x_{\text{bm}}\,c_s\,C_{\text{bm}}, \qquad C_{\text{hs,p}} = k_{\text{hs}}\,c_s\,C_{\text{hs}}, \qquad C_{\text{hp,p}} = k_{\text{hp}}\,c_s\,C_{\text{hp}}$$
+where:
 
-where $k_{\text{str}}$, $k_{\text{met}}$, $k_{\text{bm}}$, $k_{\text{hs}}$, and $k_{\text{hp}}$ are optimum daily transformation rate constants ($\text{1/day}$), $C_{\text{str}}$, $C_{\text{met}}$, $C_{\text{bm}}$, $C_{\text{hs}}$, and $C_{\text{hp}}$ are soil layer pool carbon masses ($\text{kg C/ha}$), $r_{\text{L}}$ is structural lignin fraction (dimensionless), and $x_{\text{bm}}$ is the surface-versus-subsurface microbial texture multiplier (dimensionless). Potential N decay from each pool is calculated proportionally to its C:N ratio.
+* $C_{\text{str,p}}$ and $C_{\text{met,p}}$ are the potential daily carbon decomposition fluxes from structural and metabolic litter ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $k_{\text{str}}$ and $k_{\text{met}}$ are the optimum daily structural and metabolic transformation rate constants ($\text{d}^{-1}$),
+* $c_{s}$ is the combined daily environmental decay scalar (dimensionless),
+* $r_{\text{L}}$ is the structural lignin fraction (dimensionless), and
+* $C_{\text{str}}$ and $C_{\text{met}}$ are the structural and metabolic litter carbon masses ($\text{kg C}\,\text{ha}^{-1}$).
+
+$$C_{\text{bm,p}} = k_{\text{bm}}\,x_{\text{bm}}\,c_{s}\,C_{\text{bm}}, \qquad C_{\text{hs,p}} = k_{\text{hs}}\,c_{s}\,C_{\text{hs}}, \qquad C_{\text{hp,p}} = k_{\text{hp}}\,c_{s}\,C_{\text{hp}}$$
+
+where:
+
+* $C_{\text{bm,p}}$, $C_{\text{hs,p}}$, and $C_{\text{hp,p}}$ are the potential daily carbon decomposition fluxes from microbial biomass, slow humus, and passive humus ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $k_{\text{bm}}$, $k_{\text{hs}}$, and $k_{\text{hp}}$ are the optimum daily microbial, slow humus, and passive humus transformation rate constants ($\text{d}^{-1}$),
+* $x_{\text{bm}}$ is the surface-versus-subsurface microbial texture multiplier (dimensionless),
+* $c_{s}$ is the combined daily environmental decay scalar (dimensionless), and
+* $C_{\text{bm}}$, $C_{\text{hs}}$, and $C_{\text{hp}}$ are the microbial, slow humus, and passive humus carbon masses ($\text{kg C}\,\text{ha}^{-1}$).
+
+Potential N decay from each pool is calculated proportionally to its C:N ratio.
 
 Each donor-to-receiver pool transformation imposes an N demand governed by the receiver C:N stoichiometry (microbial, slow, and passive N:C ratios). If total N demand ($D_{\text{N}}$) exceeds available mineral N plus internal N surplus ($S_{\text{N}}$), all N-limited transformations scale uniformly by $f_{\text{red}} = S_{\text{N}} / D_{\text{N}}$ (otherwise $f_{\text{red}} = 1$). Across each donor pool $A$ and receiver pool $B$, actual carbon transfer ($C_{A \rightarrow B}$) and associated $\text{CO}_{2}$ loss ($C_{\text{CO}_{2}, A}$) determine nitrogen flow ($N_{A \rightarrow B}$), mineralization ($M_{A \rightarrow B}$), or immobilization ($I_{A \rightarrow B}$):
 
-$$N_{A \rightarrow B} = N_A\frac{C_{A \rightarrow B}}{C_A}, \qquad N_{\text{CO}_2, A} = N_A\frac{C_{\text{CO}_2, A}}{C_A}$$
-
-$$I_{A \rightarrow B} = \max\!\left(0,\,\frac{C_{A \rightarrow B}}{\text{C:N}_B} - N_{A \rightarrow B}\right), \qquad M_{A \rightarrow B} = N_{\text{CO}_2, A} + \max\!\left(0,\,N_{A \rightarrow B} - \frac{C_{A \rightarrow B}}{\text{C:N}_B}\right)$$
+$$N_{A \rightarrow B} = N_{A}\frac{C_{A \rightarrow B}}{C_{A}}, \qquad N_{\text{CO}_{2}, A} = N_{A}\frac{C_{\text{CO}_{2}, A}}{C_{A}}$$
 
 where:
-* $C_A$ and $N_A$ are carbon and nitrogen masses in donor pool $A$ ($\text{kg/ha}$),
-* $C_{A \rightarrow B}$ and $C_{\text{CO}_{2}, A}$ are actual transformed C and mineralized $\text{CO}_{2}$-C ($\text{kg C/ha/day}$),
-* $\text{C:N}_{B}$ is the target carbon-to-nitrogen ratio of receiving pool $B$ (dimensionless),
-* $I_{A \rightarrow B}$ and $M_{A \rightarrow B}$ are immobilization and mineralization N fluxes ($\text{kg N/ha/day}$). Resulting net N mineralization/immobilization updates mineral $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ as detailed in [Changes from previous version](changes-from-previous-version.md).
 
-Daily soil $\text{CO}_{2}$ respiration ($R_{\text{CO}_{2}}$, $\text{kg C/ha/day}$), total organic carbon ($C_{\text{tot}}$, $\text{kg C/ha}$), and sequestered humic carbon ($C_{\text{seq}}$, $\text{kg C/ha}$) per layer are summed across active flows and updated pools:
+* $N_{A \rightarrow B}$ is the nitrogen transferred from donor pool $A$ to receiver pool $B$ ($\text{kg N}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $N_{\text{CO}_{2}, A}$ is the nitrogen released alongside carbon dioxide respiration ($\text{kg N}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $N_{A}$ and $C_{A}$ are the nitrogen and carbon masses in donor pool $A$ ($\text{kg}\,\text{ha}^{-1}$), and
+* $C_{A \rightarrow B}$ and $C_{\text{CO}_{2}, A}$ are the actual transformed carbon and mineralized $\text{CO}_{2}$ carbon ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$).
 
-$$R_{\text{CO}_2} = 0.3\,C_{\text{lsl,a}} + \alpha_{1,\text{CO}_2}\left(C_{\text{lsln,a}} + C_{\text{met,a}}\right) + \alpha_{\text{bm,CO}_2}\,C_{\text{bm,a}} + \alpha_{\text{hs,CO}_2}\,C_{\text{hs,a}} + \alpha_{\text{hp,CO}_2}\,C_{\text{hp,a}}$$
+$$I_{A \rightarrow B} = \max\!\left(0,\,\frac{C_{A \rightarrow B}}{\text{C:N}_{B}} - N_{A \rightarrow B}\right), \qquad M_{A \rightarrow B} = N_{\text{CO}_{2}, A} + \max\!\left(0,\,N_{A \rightarrow B} - \frac{C_{A \rightarrow B}}{\text{C:N}_{B}}\right)$$
+
+where:
+
+* $I_{A \rightarrow B}$ is the nitrogen immobilization flux ($\text{kg N}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $M_{A \rightarrow B}$ is the nitrogen mineralization flux ($\text{kg N}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $\text{C:N}_{B}$ is the target carbon-to-nitrogen ratio of receiving pool $B$ (dimensionless), and
+* $C_{A \rightarrow B}$, $N_{A \rightarrow B}$, and $N_{\text{CO}_{2}, A}$ are as defined above ($\text{kg}\,\text{ha}^{-1}\,\text{d}^{-1}$).
+
+Resulting net N mineralization/immobilization updates mineral $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ as detailed in [Changes from previous version](changes-from-previous-version.md).
+
+Daily soil $\text{CO}_{2}$ respiration ($R_{\text{CO}_{2}}$), total organic carbon ($C_{\text{tot}}$), and sequestered humic carbon ($C_{\text{seq}}$) per layer are summed across active flows and updated pools:
+
+$$R_{\text{CO}_{2}} = 0.3\,C_{\text{lsl,a}} + \alpha_{1,\text{CO}_{2}}\left(C_{\text{lsln,a}} + C_{\text{met,a}}\right) + \alpha_{\text{bm,CO}_{2}}\,C_{\text{bm,a}} + \alpha_{\text{hs,CO}_{2}}\,C_{\text{hs,a}} + \alpha_{\text{hp,CO}_{2}}\,C_{\text{hp,a}}$$
+
+where:
+
+* $R_{\text{CO}_{2}}$ is the daily soil $\text{CO}_{2}$ carbon respiration ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$),
+* $C_{\text{lsl,a}}$, $C_{\text{lsln,a}}$, $C_{\text{met,a}}$, $C_{\text{bm,a}}$, $C_{\text{hs,a}}$, and $C_{\text{hp,a}}$ are the actual daily decomposed carbon fluxes from lignin structural, non-lignin structural, metabolic, microbial, slow, and passive pools ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$), and
+* $\alpha_{1,\text{CO}_{2}}$, $\alpha_{\text{bm,CO}_{2}}$, $\alpha_{\text{hs,CO}_{2}}$, and $\alpha_{\text{hp,CO}_{2}}$ are the respired carbon fractions of each pathway (dimensionless).
 
 $$C_{\text{tot}} = C_{\text{str}} + C_{\text{met}} + C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}}, \qquad C_{\text{seq}} = C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}}$$
 
-where $C_{\text{lsl,a}}$, $C_{\text{lsln,a}}$, $C_{\text{met,a}}$, $C_{\text{bm,a}}$, $C_{\text{hs,a}}$, and $C_{\text{hp,a}}$ are actual daily decomposed C fluxes ($\text{kg C/ha/day}$) from lignin structural, non-lignin structural, metabolic, microbial, slow, and passive pools, and $\alpha_{\text{CO}_{2}}$ coefficients are the respired carbon fractions of each pathway (dimensionless).
+where:
+
+* $C_{\text{tot}}$ is the total soil organic carbon in the layer ($\text{kg C}\,\text{ha}^{-1}$),
+* $C_{\text{seq}}$ is the sequestered humic and microbial carbon in the layer ($\text{kg C}\,\text{ha}^{-1}$), and
+* $C_{\text{str}}$, $C_{\text{met}}$, $C_{\text{bm}}$, $C_{\text{hs}}$, and $C_{\text{hp}}$ are the layer pool carbon masses ($\text{kg C}\,\text{ha}^{-1}$).
 
 ### Source Code Implementation
 
-**Classification: Active SWAT-C / CENTURY (`cswat == 2`).** This page owns the active daily equations in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow`, and `cbn_zhang2` (environmental modifiers, 5-pool turnover, N limitation scaling, and $\text{CO}_{2}$/C totals). Denitrification is linked to [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md); post-scaling ammonification/immobilization and humus P mineralization are owned by [Changes from previous version](changes-from-previous-version.md); pool initialization is owned by [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md); and runoff organic C/N losses are owned by [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Surface residue photodegradation & decomposition | — | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at `1.`, flushing below `1.e-10`). |
+| Soil residue partitioning | — | Active (`cswat == 2`). Moves all layer soil residue (`decr = 1.0`) per origin into `meta`, `str`, and `lig` pools with `lmf` clamped to `[0.01, 0.7]`. |
+| Environmental & tillage controls | — | Active (`cswat == 2`). Evaluates [`watf`](../../../introduction-1/carbon/carbon.bsn/watf.md) (`1` or `2`), [`tmpf`](../../../introduction-1/carbon/carbon.bsn/tmpf.md) (`1`, `2` via `fcgd`, or `3`), depth `ox`, [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` or `3`; `2` and `4` are empty stubs), and caps combined `cs` at `15.`. |
+| 5-pool turnover, N scaling & `nut_np_flow` | — | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
+| Soil respiration & carbon totals | — | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
 
-| Process / Component | Relationship to current SWAT+ code |
-| --- | --- |
-| Surface residue photodegradation & decomposition | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at 1, flushing below `1.e-10`). |
-| Soil residue partitioning | Active (`cswat == 2`). Moves all layer soil residue (`decr = 1.0`) per origin into `meta`, `str`, and `lig` pools with `lmf` clamped to `[0.01, 0.7]`. |
-| Environmental & tillage controls | Active (`cswat == 2`). `watf` (`1` or `2`), `tmpf` (`1`, `2` via `fcgd`, or `3`), depth `ox`, `idc_till` (`1` or `3`; `2` and `4` are empty stubs), combined `cs` capped at `15.`. |
-| 5-pool turnover, N scaling & `nut_np_flow` | Active (`cswat == 2`). Computes potential decay, `reduc = min(1, wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
-| Soil respiration & carbon totals | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1%tot%c` and `soil1%seq%c`. |
+This page owns the active daily equations in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow`, and `cbn_zhang2` (environmental modifiers, 5-pool turnover, N limitation scaling, and $\text{CO}_{2}$/C totals). Denitrification is linked to [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md); post-scaling ammonification/immobilization and humus P mineralization are owned by [Changes from previous version](changes-from-previous-version.md); pool initialization is owned by [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md); and runoff organic C/N losses are owned by [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md).
 
 Surface residue photodegradation and decomposition into soil layer 1 execute in [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L121):
+
+[`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L121)
 
 ```fortran
           photo_decomp = photo_degrade_factor * pl_mass(j)%abg_rsd(ipl)
@@ -153,6 +227,8 @@ Surface residue photodegradation and decomposition into soil layer 1 execute in 
 
 Soil residue origins (above- and below-ground) are partitioned into metabolic, structural, and structural lignin pools in [`cbn_rsd_transfer.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_rsd_transfer.f90#L99-L112):
 
+[`cbn_rsd_transfer.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_rsd_transfer.f90#L99-L112)
+
 ```fortran
       subroutine partition_rsd (t, clg_o)
         type (organic_mass), intent (in) :: t     ! one origin's residue (abg or blg)
@@ -171,6 +247,8 @@ Soil residue origins (above- and below-ground) are partitioned into metabolic, s
 ```
 
 Soil water, tillage, temperature, oxygen, and combined environmental modifiers are computed per active soil layer in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L341-L429):
+
+[`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L341-L429)
 
 ```fortran
           if (org_con%watf == 1) then
@@ -268,6 +346,8 @@ Notice two implementation details in the block above (from source reading): `idc
 
 Temperature option 2 evaluates the cardinal beta function in [`fcgd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fcgd.f90#L21-L27):
 
+[`fcgd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fcgd.f90#L21-L27)
+
 ```fortran
       if (xx <= tn .or. xx >= tx) then
         fcgd = 0.
@@ -278,7 +358,9 @@ Temperature option 2 evaluates the cardinal beta function in [`fcgd.f90`](https:
       if (fcgd < 0.) fcgd = 0.
 ```
 
-Potential carbon and nitrogen turnover rates for all five pools and N-limitation scaling `reduc` execute in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L500-L530):
+Potential carbon and nitrogen turnover rates for all five pools execute in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L500-L530):
+
+[`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L500-L530)
 
 ```fortran
         !     potential transformations structural litter
@@ -318,6 +400,8 @@ Notice in layer `k == 1` ([`cbn_zhang2.f90`](https://github.com/swat-model/swatp
 
 Nitrogen supply-versus-demand scaling `reduc` is evaluated in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L595-L600):
 
+[`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L595-L600)
+
 ```fortran
               reduc = 1.
         !     reduce demand if supply limits
@@ -328,6 +412,8 @@ Nitrogen supply-versus-demand scaling `reduc` is evaluated in [`cbn_zhang2.f90`]
 ```
 
 Each donor-to-receiver nitrogen transfer, immobilization demand, and mineralization flux is computed by [`nut_np_flow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_np_flow.f90#L27-L60) (called in `cbn_zhang2` exclusively for nitrogen; residue and humus P updates are handled separately):
+
+[`nut_np_flow.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_np_flow.f90#L27-L60)
 
 ```fortran
     IF (E_A .LT. 1.E-6 .OR. C_AtoB .LT. 1.E-6 .OR. C_A .LT. 1.E-6) RETURN
@@ -368,6 +454,8 @@ Each donor-to-receiver nitrogen transfer, immobilization demand, and mineralizat
 
 Daily layer $\text{CO}_{2}$ respiration and total and sequestered organic carbon stocks are updated in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L996-L1022):
 
+[`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L996-L1022)
+
 ```fortran
               rspc = .3 * lslcta + org_allo(cf_lyr)%a1co2 * (lslncta + lmcta) + org_allo(cf_lyr)%abco2 * bmcta + org_allo(cf_lyr)%asco2 * hscta + &
                      org_allo(cf_lyr)%apco2 * hpcta
@@ -400,21 +488,30 @@ Daily layer $\text{CO}_{2}$ respiration and total and sequestered organic carbon
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $f_{\text{photo}}$ | `photo_degrade_factor` | [photo\_degrade\_factor](../../../introduction-1/carbon/carbon.bsn/photo_degrade_factor.md) |
-| $\text{C:N}_{\text{ref}}$, C:N cap | `cnr_ref`, `cnr_cap` | [cnr\_ref](../../../introduction-1/carbon/carbon.bsn/cnr_ref.md), [cnr\_cap](../../../introduction-1/carbon/carbon.bsn/cnr_cap.md) |
-| $\text{C:P}_{\text{ref}}$, C:P cap | `cpr_ref`, `cpr_cap` | [cpr\_ref](../../../introduction-1/carbon/carbon.bsn/cpr_ref.md), [cpr\_cap](../../../introduction-1/carbon/carbon.bsn/cpr_cap.md) |
-| $r_{\text{pl}}$ | `pldb(idp)%rsdco_pl` | [plnt\_decomp](../../../introduction-1/databases/plants.plt/plnt_decomp.md) in `plants.plt` |
-| Moisture / temp option switches | `org_con%watf`, `org_con%tmpf` | [watf](../../../introduction-1/carbon/carbon.bsn/watf.md), [tmpf](../../../introduction-1/carbon/carbon.bsn/tmpf.md) |
-| $T_n$, $T_{\text{opt}}$, $T_x$ (°C) | `org_con%tn`, `org_con%top`, `org_con%tx` | [tn](../../../introduction-1/carbon/carbon.bsn/tn.md), [top](../../../introduction-1/carbon/carbon.bsn/top.md), [tx](../../../introduction-1/carbon/carbon.bsn/tx.md) |
-| Tillage method selector | `bsn_cc%idc_till` | [idc\_till](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` = DSSAT, `3` = tillagef) |
-| $k_{\text{str}}$, $k_{\text{met}}$, $k_{\text{bm}}$, $k_{\text{hs}}$, $k_{\text{hp}}$ | `carbdb(cf_lyr)%str_rate`, `%meta_rate`, `%microb_top_rate` / `%microb_rate`, `%hs_rate`, `%hp_rate` | [r\_str\_rate](../../../introduction-1/carbon/carbon.bsn/r_str_rate.md), [r\_meta\_rate](../../../introduction-1/carbon/carbon.bsn/r_meta_rate.md), [r\_microb\_top\_rate](../../../introduction-1/carbon/carbon.bsn/r_microb_top_rate.md), [r\_microb\_rate](../../../introduction-1/carbon/carbon.bsn/r_microb_rate.md), [r\_hs\_rate](../../../introduction-1/carbon/carbon.bsn/r_hs_rate.md), [r\_hp\_rate](../../../introduction-1/carbon/carbon.bsn/r_hp_rate.md) |
-| $\alpha_{\text{CO}_{2}}$ respiration fractions | `org_allo(cf_lyr)%a1co2`, `%abco2`, `%asco2`, `%apco2` | [r\_a1co2](../../../introduction-1/carbon/carbon.bsn/r_a1co2.md), [r\_abco2](../../../introduction-1/carbon/carbon.bsn/r_abco2.md), [r\_asco2](../../../introduction-1/carbon/carbon.bsn/r_asco2.md), [r\_apco2](../../../introduction-1/carbon/carbon.bsn/r_apco2.md) |
-| $R_{\text{CO}_{2}}$, $C_{\text{tot}}$, $C_{\text{seq}}$ | `hsc_d(j)%rsp_c`, `soil1(j)%tot(k)%c`, `soil1(j)%seq(k)%c` | Calculated daily per HRU soil layer |
-
-### Related literature
-
-Parton et al. (1988) introduced the five-pool CENTURY SOM framework, and Zhang et al. (2013) ported its daily carbon, nitrogen, and tillage-coupled turnover into SWAT-C, which forms the active SWAT+ carbon model. Historical single-pool C-FARM concepts derive from Kemanian and Stockle (2010), Hassink and Whitmore (1997), and Six et al. (2002).
+| $\Delta M_{\text{photo}}$, $f_{\text{photo}}$, $M_{\text{abg}}$ | `photo_decomp`, `photo_degrade_factor`, `pl_mass(j)%abg_rsd(ipl)` | Photodegradation loss using [`photo\_degrade\_factor`](../../../introduction-1/carbon/carbon.bsn/photo_degrade_factor.md) |
+| $\delta_{\text{surf}}$, $r_{\text{pl}}$ | `decr`, `pldb(idp)%rsdco_pl` | Surface decay fraction using [`plnt\_decomp`](../../../introduction-1/databases/plants.plt/plnt_decomp.md) in `plants.plt` (floored at `decr_min`, capped at `1.`) |
+| $f_{\text{CN}}$, $f_{\text{CP}}$, $\text{C:N}_{\text{ref}}$, $\text{C:P}_{\text{ref}}$ | `cnrf`, `cprf`, `cnr_ref`, `cpr_ref` | Nutrient limitation factors using [`cnr\_ref`](../../../introduction-1/carbon/carbon.bsn/cnr_ref.md), [`cnr\_cap`](../../../introduction-1/carbon/carbon.bsn/cnr_cap.md), [`cpr\_ref`](../../../introduction-1/carbon/carbon.bsn/cpr_ref.md), and [`cpr\_cap`](../../../introduction-1/carbon/carbon.bsn/cpr_cap.md) |
+| $r_{\text{LN}}$, $f_{\text{lig}}$, $M_{\text{rsd}}$, $N_{\text{rsd}}$, $f_{\text{met}}$, $f_{\text{str}}$, $r_{\text{L}}$ | `rln`, `clg_o`, `t%m`, `t%n`, `lmf`, `lsf`, `rlr` | Residue origin partitioning in `cbn_rsd_transfer` (`lmf` clamped to `[0.01, 0.7]`) |
+| $\gamma_{\text{sw}}$, $w_{1}$, $w_{2}$, $x_{1}$, $x_{2}$ | `org_con%sut`, `w1`, `w2`, `xx1`, `xx2` | Soil moisture factor (`watf = 1` or `2`) in `cbn_zhang2` |
+| $\gamma_{\text{tmp}}$, $T$, $T_{n}$, $T_{\text{opt}}$, $T_{x}$, $q$ | `org_con%cdg`, `stemp`, `org_con%tn`, `%top`, `%tx`, `qq` | Soil temperature factor (`tmpf = 1`, `2` via `fcgd`, or `3`) using [`tn`](../../../introduction-1/carbon/carbon.bsn/tn.md), [`top`](../../../introduction-1/carbon/carbon.bsn/top.md), and [`tx`](../../../introduction-1/carbon/carbon.bsn/tx.md) |
+| $\gamma_{\text{ox}}$, $z_{\text{mid}}$, $\gamma_{\text{till}}$, $c_{s}$ | `org_con%ox`, `mid_depth`, `org_con%till_eff`, `org_con%cs` | Depth oxygen, tillage, and combined environmental scalar (capped at `15.`) |
+| $C_{\text{str,p}}$, $C_{\text{met,p}}$, $C_{\text{bm,p}}$, $C_{\text{hs,p}}$, $C_{\text{hp,p}}$ | `org_tran%lsctp`, `%lmctp`, `%bmctp`, `%hsctp`, `%hpctp` | Potential daily pool C turnover fluxes ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$) |
+| $k_{\text{str}}$, $k_{\text{met}}$, $k_{\text{bm}}$, $k_{\text{hs}}$, $k_{\text{hp}}$, $x_{\text{bm}}$ | `carbdb(cf_lyr)%str_rate`, `%meta_rate`, `%microb_top_rate` / `%microb_rate`, `%hs_rate`, `%hp_rate`, `xbm` | [`r\_str\_rate`](../../../introduction-1/carbon/carbon.bsn/r_str_rate.md), [`r\_meta\_rate`](../../../introduction-1/carbon/carbon.bsn/r_meta_rate.md), [`r\_microb\_top\_rate`](../../../introduction-1/carbon/carbon.bsn/r_microb_top_rate.md), [`r\_microb\_rate`](../../../introduction-1/carbon/carbon.bsn/r_microb_rate.md), [`r\_hs\_rate`](../../../introduction-1/carbon/carbon.bsn/r_hs_rate.md), [`r\_hp\_rate`](../../../introduction-1/carbon/carbon.bsn/r_hp_rate.md) |
+| $C_{\text{str}}$, $C_{\text{met}}$, $C_{\text{bm}}$, $C_{\text{hs}}$, $C_{\text{hp}}$ | `soil1(j)%str(k)%c`, `%meta(k)%c`, `%microb(k)%c`, `%hs(k)%c`, `%hp(k)%c` | Active soil organic pool carbon stocks ($\text{kg C}\,\text{ha}^{-1}$) |
+| $N_{A \rightarrow B}$, $N_{\text{CO}_{2}, A}$, $N_{A}$, $C_{A}$, $C_{A \rightarrow B}$, $C_{\text{CO}_{2}, A}$, $I_{A \rightarrow B}$, $M_{A \rightarrow B}$, $\text{C:N}_{B}$ | `E_AtoB`, `EfromCO2`, `E_A`, `C_A`, `C_AtoB`, `CO2fromA`, `IMM_AtoB`, `MNR_AtoB`, `CEtoB` | Donor-to-receiver transformation stoichiometry in `nut_np_flow` |
+| $R_{\text{CO}_{2}}$, $C_{\text{lsl,a}}$, $C_{\text{lsln,a}}$, $C_{\text{met,a}}$, $C_{\text{bm,a}}$, $C_{\text{hs,a}}$, $C_{\text{hp,a}}$ | `rspc` (`hsc_d(j)%rsp_c`), `lslcta`, `lslncta`, `lmcta`, `bmcta`, `hscta`, `hpcta` | Soil $\text{CO}_{2}$ respiration and actual decomposed pool C fluxes ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$) |
+| $\alpha_{1,\text{CO}_{2}}$, $\alpha_{\text{bm,CO}_{2}}$, $\alpha_{\text{hs,CO}_{2}}$, $\alpha_{\text{hp,CO}_{2}}$ | `org_allo(cf_lyr)%a1co2`, `%abco2`, `%asco2`, `%apco2` | [`r\_a1co2`](../../../introduction-1/carbon/carbon.bsn/r_a1co2.md), [`r\_abco2`](../../../introduction-1/carbon/carbon.bsn/r_abco2.md), [`r\_asco2`](../../../introduction-1/carbon/carbon.bsn/r_asco2.md), [`r\_apco2`](../../../introduction-1/carbon/carbon.bsn/r_apco2.md) |
+| $C_{\text{tot}}$, $C_{\text{seq}}$ | `soil1(j)%tot(k)%c`, `soil1(j)%seq(k)%c` | Total and sequestered layer organic carbon stocks ($\text{kg C}\,\text{ha}^{-1}$) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 Equations 3:5.1.1a to 3:5.1.8 described the single-pool C-FARM formulation of Kemanian and Stockle (2010). In current SWAT+, that one-pool option (`cswat = 1`) is reserved and unimplemented; active dynamic carbon simulations (`cswat = 2`) execute the five-pool CENTURY/SWAT-C equations documented above.
+* SWAT 2009 Equations 3:5.1.1a to 3:5.1.8 described the single-pool C-FARM formulation of Kemanian and Stöckle (2010). In current SWAT+, that one-pool option (`cswat = 1`) is reserved and unimplemented; active dynamic carbon simulations (`cswat = 2`) execute the five-pool CENTURY/SWAT-C equations documented above.
+
+### Related literature
+
+* Hassink, J., and A. P. Whitmore. (1997). A model of the physical protection of organic matter in soils. *Soil Science Society of America Journal*, 61, 131–139.
+* Kemanian, A. R., and C. O. Stöckle. (2010). C-Farm: A simple model to estimate the carbon balance of soil profiles. *European Journal of Agronomy*, 32, 22–29.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.1, Eqs. 3:5.1.1a–3:5.1.8. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Parton, W. J., J. W. B. Stewart, and C. V. Cole. (1988). Dynamics of C, N, P and S in grassland soils: A model. *Biogeochemistry*, 5, 109–131.
+* Six, J., R. T. Conant, E. A. Paul, and K. Paustian. (2002). Stabilization mechanisms of soil organic matter: Implications for C-saturation of soils. *Plant and Soil*, 241, 155–176.
+* Zhang, X., R. C. Izaurralde, J. G. Arnold, J. R. Williams, and R. Srinivasan. (2013). Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: Model development and initial evaluation. *Science of the Total Environment*, 463–464, 810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056)

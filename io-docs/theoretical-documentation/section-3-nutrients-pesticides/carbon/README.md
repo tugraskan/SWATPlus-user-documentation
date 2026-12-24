@@ -8,30 +8,19 @@ In SWAT+, two active soil carbon simulation modes are supported alongside a lega
 
 * **Static soil carbon:** Fixed active and stable humic N and P pools with no explicit soil C pool dynamics, documented in [Nitrogen Mineralization and Decomposition](../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/README.md) and [Phosphorus Mineralization](../phosphorus/mineralization-and-decomposition-immobilization/README.md).
 * **Dynamic CENTURY / SWAT-C model:** Active five-pool daily soil C, N, and P cycling (structural, metabolic, microbial biomass, slow humus, and passive humus) based on the SWAT-C implementation of Zhang et al. (2013), initialized per soil layer as described in [Initialization of Soil Nitrogen Levels](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md) and detailed in [Sub-model Description](sub-model-description.md).
-* **One-pool C-FARM design:** Reserved in the carbon option switch (option 1, Kemanian and Stockle, 2010), not implemented in the active land-phase simulation routines (see [Analytical Solutions](analytical-solutions.md)).
+* **One-pool C-FARM design:** Reserved in the carbon option switch (Kemanian and Stöckle, 2010), not implemented in the active land-phase simulation routines (see [Analytical Solutions](analytical-solutions.md)).
 
 ### Source Code Implementation
 
-**Classification: Overview.** This page owns no numbered equation. It owns the basin carbon-model switch declaration and the daily HRU land-phase dispatch sequence when dynamic CENTURY/SWAT-C carbon cycling is enabled. Individual process equations are owned by [Sub-model Description](sub-model-description.md) and [Changes from previous version](changes-from-previous-version.md).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Carbon model switch (`cswat`) | — | Overview dispatch. Integer switch [`carbon`](../../../introduction-1/basin-1/codes.bsn/carbon.md) (`bsn_cc%cswat` in [`basin_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_module.f90#L44-L49)) selects static nutrient pools (`0`), reserved unimplemented C-FARM (`1`), or active CENTURY/SWAT-C (`2`). |
+| Daily HRU carbon dispatch (`cswat == 2`) | — | Active dispatch. Calls biological mixing (`mgt_biomix` when active), surface residue decomposition (`cbn_surfrsd_decomp`), subsurface residue transfer (`cbn_rsd_transfer`), and soil organic C/N/P turnover (`cbn_zhang2`) once per day. |
+| Pool initialization | — | Delegated. Initial `meta`, `str`, `lig`, `microb`, `hs`, and `hp` pools are set in `soil_nutcarb_init`; see [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md). |
 
-| Process | Relationship to current SWAT+ code |
-| --- | --- |
-| Carbon model switch | Direct. Integer switch selects static nutrient pools (`0`), reserved unimplemented C-FARM (`1`), or active CENTURY/SWAT-C (`2`). |
-| Daily HRU carbon dispatch | Direct. Calls biological mixing (when active), surface residue decomposition, subsurface residue transfer, and soil organic C/N/P transformations once per day when `cswat = 2`. |
-| Pool initialization | Delegated. Initial `meta`, `str`, `lig`, `microb`, `hs`, and `hp` pools are set in soil nutrient initialization; see [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md). |
+When dynamic carbon cycling is enabled (`bsn_cc%cswat == 2`, with tillage selector [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md)), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L404) invokes biological mixing and the three daily CENTURY transformation routines after grazing and before nitrification:
 
-The basin carbon-model selector and tillage option selector are declared in [`basin_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_module.f90#L44-L49):
-
-```fortran
-        integer :: cswat = 0     !! carbon code: 0 = off (static), 1 = C-FARM (reserved,
-                                 !! not implemented), 2 = dynamic CENTURY/SWAT-C model.
-                                 !! numbering aligned with legacy SWAT as directed by Srinivasan.
-                                 !!  = 0 Static soil carbon (old mineralization routines)
-                                 !!  = 1 C-FARM one carbon pool model
-                                 !!  = 2 Century model
-```
-
-When dynamic carbon cycling is enabled (`bsn_cc%cswat == 2`), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L404) invokes biological mixing and the three daily CENTURY transformation routines after grazing and before nitrification:
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L404)
 
 ```fortran
         if (bsn_cc%cswat == 2) then
@@ -45,19 +34,23 @@ When dynamic carbon cycling is enabled (`bsn_cc%cswat == 2`), [`hru_control.f90`
         end if
 ```
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Carbon model code | `bsn_cc%cswat` | [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) (`0` = static, `1` = reserved C-FARM, `2` = CENTURY/SWAT-C) |
-| Tillage carbon method selector | `bsn_cc%idc_till` | [idc_till](../../../introduction-1/basin-1/codes.bsn/idc_till.md) |
-| Biological mixing dispatch | `mgt_biomix(ihru, bmix_eff)` | Triggered when `bmix_eff > 1.e-6` |
-| Surface residue decomposition | `cbn_surfrsd_decomp` | Owned by [Sub-model Description](sub-model-description.md) |
-| Soil residue pool transfer | `cbn_rsd_transfer` | Owned by [Sub-model Description](sub-model-description.md) |
-| Soil C/N/P pool transformations | `cbn_zhang2` | Owned by [Sub-model Description](sub-model-description.md) and [Changes from previous version](changes-from-previous-version.md) |
-
-### Related literature
-
-Galloway et al. (2008) synthesize global anthropogenic C, N, and P transfers across watersheds, while Arnold et al. (1998) introduce SWAT watershed nutrient modeling. Multi-pool SOM frameworks (McGill et al., 1981; Parton et al., 1988; Verberne et al., 1990) and empirical/conceptual critiques (Collins et al., 2000; Six et al., 2002; Paul et al., 2006; Bruun and Luxhoi, 2006) motivated both Kemanian and Stockle (2010) (one-pool C-FARM) and Zhang et al. (2013) (five-pool SWAT-C/CENTURY integration adopted in active SWAT+).
+Individual process equations are owned by [Sub-model Description](sub-model-description.md) and [Changes from previous version](changes-from-previous-version.md).
 
 ### Changes from SWAT 2009
 
-SWAT 2009 documented the single-pool C-FARM model of Kemanian and Stockle (2010). In current SWAT+, the `cswat = 1` C-FARM option is reserved and unimplemented; dynamic soil carbon modeling uses the five-pool CENTURY/SWAT-C formulation (`cswat = 2`) with separate surface residue decomposition, subsurface residue partitioning, and layer-by-layer organic C, N, and P fluxes.
+* SWAT 2009 documented the single-pool C-FARM model of Kemanian and Stöckle (2010). In current SWAT+, the `cswat = 1` C-FARM option is reserved and unimplemented; dynamic soil carbon modeling uses the five-pool CENTURY/SWAT-C formulation (`cswat = 2`) with separate surface residue decomposition, subsurface residue partitioning, and layer-by-layer organic C, N, and P fluxes.
+
+### Related literature
+
+* Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. (1998). Large area hydrologic modeling and assessment: Part I. Model development. *Journal of the American Water Resources Association*, 34, 73–89. [DOI](https://doi.org/10.1111/j.1752-1688.1998.tb05961.x)
+* Bruun, S., and J. Luxhoi. (2006). Letter to the Editor on "Can incubations be used to measure meaningful pools of soil organic matter?". *Soil Science Society of America Journal*, 70, 2164.
+* Collins, H. P., E. T. Elliott, K. Paustian, L. G. Bundy, W. A. Dick, D. R. Huggins, A. J. M. Smucker, and E. M. Paul. (2000). Soil carbon pools and fluxes in long-term corn belt agroecosystems. *Soil Biology and Biochemistry*, 32, 157–163.
+* Galloway, J. N., A. R. Townsend, J. W. Erisman, M. Bekunda, Z. Cai, J. R. Freney, L. A. Martinelli, S. P. Seitzinger, and M. A. Sutton. (2008). Transformation of the nitrogen cycle: Recent trends, questions, and potential solutions. *Science*, 320, 889–892.
+* Kemanian, A. R., and C. O. Stöckle. (2010). C-Farm: A simple model to estimate the carbon balance of soil profiles. *European Journal of Agronomy*, 32, 22–29.
+* McGill, W. B., H. W. Hunt, R. G. Woodmansee, and J. O. Reuss. (1981). PHOENIX: A model of the dynamics of carbon and nitrogen in grassland soils. In F. E. Clark and T. Rosswall (eds.), *Terrestrial Nitrogen Cycles: Processes, Ecosystem, Strategy and Management Impacts*, *Ecological Bulletins* (Stockholm), 33, 49–115.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Parton, W. J., J. W. B. Stewart, and C. V. Cole. (1988). Dynamics of C, N, P and S in grassland soils: A model. *Biogeochemistry*, 5, 109–131.
+* Paul, E. A., S. J. Morris, R. T. Conant, and A. F. Plante. (2006). Does the acid hydrolysis–incubation method measure meaningful soil organic carbon pools? *Soil Science Society of America Journal*, 70, 1023–1035.
+* Six, J., R. T. Conant, E. A. Paul, and K. Paustian. (2002). Stabilization mechanisms of soil organic matter: Implications for C-saturation of soils. *Plant and Soil*, 241, 155–176.
+* Verberne, E. L. J., J. Hassink, P. de Willigen, J. J. R. Groot, and J. A. Van Veen. (1990). Modelling organic matter dynamics in different soils. *Netherlands Journal of Agricultural Science*, 38, 221–238.
+* Zhang, X., R. C. Izaurralde, J. G. Arnold, J. R. Williams, and R. Srinivasan. (2013). Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: Model development and initial evaluation. *Science of the Total Environment*, 463–464, 810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056)

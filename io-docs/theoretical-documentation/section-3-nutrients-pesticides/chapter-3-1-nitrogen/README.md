@@ -14,9 +14,15 @@ The complexity of the nitrogen cycle and nitrogen’s importance in plant growth
 
 ### Source Code Implementation
 
-**Classification: Chapter Overview & Model Dispatch**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Static-carbon N cycling (`bsn_cc%cswat == 0`) | — | Active dispatch. Calls `rsd_decomp` (surface residue decay) and `nut_nminrl` (subsurface humus/residue mineralization and denitrification) daily per HRU. |
+| Coupled C–N–P cycling (`bsn_cc%cswat == 2`) | — | Active dispatch. Calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../carbon/README.md)) daily per HRU. |
+| Shared mineral N processes | — | Active for both modes. Dispatches `nut_nitvol`, `nut_nrain`, `et_act`, `pl_nup` / `pl_nfix`, `nut_nlch`, and `aqu_1d_control`. |
 
-Daily HRU soil-nitrogen cycling in SWAT+ branches on the basin carbon option (`bsn_cc%cswat`, configured via [`carbon`](../../../introduction-1/basin-1/codes.bsn/carbon.md) in `codes.bsn`). In the daily landscape control routine [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), static-carbon simulations (`bsn_cc%cswat == 0`) run legacy surface and subsurface residue decay together with active/stable humus mineralization and inline denitrification (`rsd_decomp` and `nut_nminrl`):
+Daily HRU soil-nitrogen cycling in SWAT+ branches on the basin carbon option (`bsn_cc%cswat`, configured via [`carbon`](../../../introduction-1/basin-1/codes.bsn/carbon.md) in `codes.bsn`). In the daily landscape control routine [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), static-carbon simulations (`bsn_cc%cswat == 0`) run legacy surface and subsurface residue decay together with active/stable humus mineralization and inline denitrification:
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394)
 
 ```fortran
         if (bsn_cc%cswat == 0) then
@@ -30,11 +36,6 @@ Daily HRU soil-nitrogen cycling in SWAT+ branches on the basin carbon option (`b
 
 When coupled carbon–nitrogen–phosphorus cycling is active (`bsn_cc%cswat == 2`), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L406) calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../carbon/README.md)), and both modes then share `nut_nitvol` (plus `nut_nrain` at [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L543), `et_act`, `pl_nup` / `pl_nfix`, `nut_nlch`, and `aqu_1d_control`).
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Carbon model switch | `bsn_cc%cswat` | [`carbon`](../../../introduction-1/basin-1/codes.bsn/carbon.md) in `codes.bsn` (`0` static carbon, `2` coupled C–N–P) |
-| Active N subroutines | `rsd_decomp`, `nut_nminrl`, `nut_nitvol`, `nut_nrain`, `et_act`, `pl_nup`, `nut_nlch`, `aqu_1d_control` | Dispatched daily per HRU or aquifer object |
-
 ### Changes from SWAT 2009
 
 * SWAT+ organizes soil nitrogen cycling under the `cswat` carbon-model switch, preserving the five-pool SWAT 2009 formulation (`cswat == 0`) while also supporting coupled Century/Zhang organic pools (`cswat == 2`).
@@ -42,4 +43,4 @@ When coupled carbon–nitrogen–phosphorus cycling is active (`bsn_cc%cswat == 
 
 ### Related literature
 
-* Neitsch et al. (2011), Chapter 3:1, present the SWAT 2009 soil and shallow-aquifer nitrogen cycle theory.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 3:1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

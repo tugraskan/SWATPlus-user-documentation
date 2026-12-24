@@ -14,18 +14,18 @@ Section 3 reviews the land-phase transformation, uptake, leaching, and aquifer p
 
 ### Source Code Implementation
 
-**Classification: Overview.** This section overview owns no numbered theory equations. It owns the end-of-day HRU nutrient balance input flux summary recorded after daily land-phase transformations, grazing, fertilization, biological N fixation, and groundwater-soil nutrient exchange. Individual process equations and routine dispatches are owned by the five chapter overviews and process pages linked above.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Nitrogen cycling | — | Active. Dispatches initialization, mineralization (`cswat = 0` or `2`), nitrification/volatilization, deposition, and leaching per HRU; see [Chapter 3:1](chapter-3-1-nitrogen/README.md). |
+| Phosphorus cycling | — | Active. Dispatches mineralization, sorption (`sol_P_model = 0` or `1`), and soluble/sediment P loss; see [Chapter 3:2](phosphorus/README.md). |
+| Pesticides | — | Active. Loops over simulated basin pesticides for wash-off, plant uptake, degradation/metabolites, leaching, and runoff/sediment loss; see [Chapter 3:3](pesticides/README.md). |
+| Bacteria / pathogens | — | Active. Loops over simulated pathogens for leaching, runoff/sediment transport, wash-off, and die-off/regrowth; see [Chapter 3:4](bacteria/README.md). |
+| Carbon cycling | — | Active (`cswat = 2`) or inactive (`cswat = 0`). One-pool `cswat = 1` is reserved/unimplemented; see [Chapter 3:5](carbon/README.md). |
+| End-of-day HRU nutrient flux summary | — | Direct. Copies accumulated grazing (`hnb_d(j)%grazn`, `grazp`), fertilizer (`fertn`, `fertp`), biological N fixation (`fixn`; see [Fixation](chapter-3-1-nitrogen/3-1.6-fixation.md)), and gridded groundwater-soil (`gwsoiln`, `gwsoilp`, when `gwflow` is active) fluxes into the daily HRU nutrient balance structure `hnb_d(j)`. |
 
-| Process | Relationship to current SWAT+ code |
-| --- | --- |
-| Nitrogen cycling | Active. Dispatches initialization, mineralization (`cswat = 0` or `2`), nitrification/volatilization, deposition, and leaching per HRU; see [Chapter 3:1](chapter-3-1-nitrogen/README.md). |
-| Phosphorus cycling | Active. Dispatches mineralization, sorption (`sol_P_model = 0` or `1`), and soluble/sediment P loss; see [Chapter 3:2](phosphorus/README.md). |
-| Pesticides | Active. Loops over simulated basin pesticides for wash-off, plant uptake, degradation/metabolites, leaching, and runoff/sediment loss; see [Chapter 3:3](pesticides/README.md). |
-| Bacteria / pathogens | Active. Loops over simulated pathogens for leaching, runoff/sediment transport, wash-off, and die-off/regrowth; see [Chapter 3:4](bacteria/README.md). |
-| Carbon cycling | Active (`cswat = 2`) or inactive (`cswat = 0`). One-pool `cswat = 1` is reserved/unimplemented; see [Chapter 3:5](carbon/README.md). |
-| End-of-day HRU nutrient flux summary | Direct. Copies accumulated grazing, fertilizer, fixation, and groundwater-soil N and P fluxes into the daily HRU nutrient balance output record. |
+At the end of daily HRU land-phase processing, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L779-L785) records the external and plant-coupled N and P mass fluxes (`kg/ha`) in `hnb_d(j)`:
 
-At the end of daily HRU land-phase processing, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L779-L785) records the external and plant-coupled N and P mass fluxes in the HRU daily nutrient balance structure:
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L779-L785)
 
 ```fortran
         hnb_d(j)%grazn = grazn
@@ -37,17 +37,12 @@ At the end of daily HRU land-phase processing, [`hru_control.f90`](https://githu
         hnb_d(j)%gwsoilp = gwsoilp(j) !rtb gwflow
 ```
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Grazing N and P inputs (kg/ha) | `hnb_d(j)%grazn`, `hnb_d(j)%grazp` | Accumulated daily during grazing (`pl_graze`) and output in `hru_nb_day` |
-| Applied fertilizer N and P (kg/ha) | `hnb_d(j)%fertn`, `hnb_d(j)%fertp` | Accumulated during fertilization operations (`pl_fert`) |
-| Biological N fixation (kg N/ha) | `hnb_d(j)%fixn` | Set daily by plant N fixation; see [Fixation](chapter-3-1-nitrogen/3-1.6-fixation.md) |
-| Groundwater-to-soil N and P flux (kg/ha) | `hnb_d(j)%gwsoiln`, `hnb_d(j)%gwsoilp` | Supplied by the gridded groundwater module (`gwflow`) when active |
-
-### Related literature
-
-Arnold et al. (1998) provide the foundational SWAT framework for watershed-scale nutrient, pesticide, and microbial routing. Chapter-specific literature is cited on each chapter overview and process page.
-
 ### Changes from SWAT 2009
 
 Relative to SWAT 2009, SWAT+ replaces fixed persistent/less-persistent bacteria pools with a user-defined pathogen list, adds parent-daughter pesticide metabolite tracking, integrates the five-pool CENTURY/SWAT-C carbon option (`cswat = 2`), adds Vadas-White dynamic P sorption (`sol_P_model = 1`), and adds groundwater-soil N and P exchange (`gwflow`).
+
+### Related literature
+
+* Arnold, J. G., R. Srinivasan, R. S. Muttiah, and J. R. Williams. (1998). Large area hydrologic modeling and assessment: Part I. Model development. *Journal of the American Water Resources Association*, 34(1), 73–89. [DOI](https://doi.org/10.1111/j.1752-1688.1998.tb05961.x)
+* Bieger, K., J. G. Arnold, H. Rathjens, M. J. White, D. D. Bosch, P. M. Allen, M. Volk, and R. Srinivasan. (2017). Introduction to SWAT+, a completely restructured version of the Soil and Water Assessment Tool. *Journal of the American Water Resources Association*, 53(1), 115–130. [DOI](https://doi.org/10.1111/j.1752-1688.12482)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

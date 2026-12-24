@@ -26,40 +26,11 @@ In its default static-carbon configuration, SWAT+ monitors five different pools 
 
 Initial concentrations and pool partitioning are described in [Initialization of Soil Nitrogen Levels](3-1.1.1-initialization-of-soil-nitrogen-levels.md).
 
-### Source Code Implementation
-
-**Classification: Conceptual Overview & Pool State Representation**
-
-All soil nitrogen state variables reside on the global HRU organic–mineral soil structure `soil1` defined in `organic_mineral_mass_module`:
-
-* **Mineral N pools (`mn`):** layer-indexed `no3` and `nh4` (`kg N/ha`), shared by all carbon modes (`bsn_cc%cswat = 0` or `2`), declared in [`organic_mineral_mass_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L89):
-
-```fortran
-        type (mineral_nitrogen), dimension(:), allocatable :: mn    !       |mineral n pool dimensioned by layer
-```
-
-* **Static-carbon organic N pools (`bsn_cc%cswat == 0`):** per-plant layer fresh soil residue (`soil1(j)%pl(ipl)%rsd(ly)` split into above-ground-incorporated `%abg%n` and below-ground `%blg%n`), surface residue (`pl_mass(j)%abg_rsd(ipl)%n`), and active/stable humic pools declared in [`organic_mineral_mass_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L108-L109):
-
-```fortran
-        type (organic_mass), dimension(:), allocatable :: hact      !       |active humus for old mineralization model dimensioned by layer
-        type (organic_mass), dimension(:), allocatable :: hsta      !       |stable humus for old mineralization model dimensioned by layer
-```
-
-* **Coupled C–N organic N pools (`bsn_cc%cswat == 2`):** metabolic (`meta`), structural (`str`, further divided into `lig` and `nonlig`), microbial (`microb`), slow humus (`hs`), and passive humus (`hp`) pools, governed by [`carbon`](../../../../introduction-1/basin-1/codes.bsn/carbon.md) in `codes.bsn` and documented in [Carbon](../../carbon/README.md).
-
-Pool initialization is implemented in [Initialization of Soil Nitrogen Levels](3-1.1.1-initialization-of-soil-nitrogen-levels.md).
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Inorganic N pools ($\text{NO}_{3}^{-}$, $\text{NH}_{4}^{+}$) | `soil1(j)%mn(ly)%no3`, `soil1(j)%mn(ly)%nh4` | Layer mineral N pools ($\text{kg N}\,\text{ha}^{-1}$) |
-| Active & stable humic organic N | `soil1(j)%hact(ly)%n`, `soil1(j)%hsta(ly)%n` | Static-carbon humus pools (`cswat == 0`, $\text{kg N}\,\text{ha}^{-1}$) |
-| Fresh residue N pools | `soil1(j)%pl(ipl)%rsd(ly)`, `pl_mass(j)%abg_rsd(ipl)%n` | Per-plant subsurface and surface crop residue pools ($\text{kg N}\,\text{ha}^{-1}$) |
-
 ### Changes from SWAT 2009
 
-* SWAT+ stores surface and subsurface fresh residue nitrogen per plant in `pl_mass(j)%abg_rsd(ipl)` and `soil1(j)%pl(ipl)%rsd(ly)` rather than a single layer-averaged HRU fresh organic N array.
-* Coupled Century/Zhang organic pools (`cswat == 2`) coexist alongside the classic five-pool nitrogen model (`cswat == 0`).
+* SWAT+ stores surface and subsurface fresh residue nitrogen per plant in the plant community and soil-layer residue pools rather than a single layer-averaged fresh organic N array.
+* Coupled multi-pool carbon–nitrogen cycling coexists alongside the classic five-pool nitrogen model.
 
 ### Related literature
 
-* Neitsch et al. (2011), Section 3:1.1, introduce soil nitrogen forms, oxidation states, and the five SWAT soil nitrogen pools.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

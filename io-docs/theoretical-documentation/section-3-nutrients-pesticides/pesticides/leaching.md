@@ -6,28 +6,31 @@ The algorithm that calculates pesticide leaching also solves for the loss of dis
 
 ### Source Code Implementation
 
-**Classification: Link to the owning page.** This page owns only the daily call that triggers the calculation. The leaching, surface runoff, lateral flow and tile equations and their code are on the [Section 4 page](../../section-4-erosion/pesticide-transport/movement-of-soluble-pesticide.md).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Soil pesticide leaching, runoff, lateral, and tile export | — | Cross-referenced process (owned in Section 4). Daily soluble pesticide movement across surface runoff, tile drainage, lateral flow, and percolation is dispatched by `hru_control` to `pest_lch`. |
 
-The [daily HRU control routine](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L521) calls the leaching routine every day, after wash-off, plant uptake and degradation:
+This page owns only the daily call that dispatches `pest_lch` once per HRU day in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L520-L521), after wash-off, plant uptake, and degradation:
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L520-L521)
 
 ```fortran
-call pest_lch
+        !! compute pesticide movement in soil
+        call pest_lch
 ```
+
+All flux calculations execute in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L35-L94) using the soil adsorption coefficient ([`soil\_ads`](../../../introduction-1/databases/pesticide.pes/soil_ads.md), `pestdb(ipest_db)%koc`), pesticide solubility ([`solub`](../../../introduction-1/databases/pesticide.pes/solub.md), `pestdb(ipest_db)%solub`), and the pesticide percolation coefficient ([`pest\_perc`](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md), `bsn_prm%percop`); the governing equations and verbatim code reside in [Movement of Soluble Pesticide](../../section-4-erosion/pesticide-transport/movement-of-soluble-pesticide.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Pesticide lost in surface runoff | `hpestb_d(j)%pest(k)%surq` | Output of the routine; see [Section 4 page](../../section-4-erosion/pesticide-transport/movement-of-soluble-pesticide.md) |
-| Pesticide lost in lateral flow | `hpestb_d(j)%pest(k)%latq` | Output of the routine; see [Section 4 page](../../section-4-erosion/pesticide-transport/movement-of-soluble-pesticide.md) |
-| Pesticide leached below the profile (percolation) | `hpestb_d(j)%pest(k)%perc` | Output of the routine; set from the lowest layer only |
-| Pesticide lost in tile flow | `hpestb_d(j)%pest(k)%tileq` | Output of the routine; non-zero only when tile flow occurs in the drained layer |
-| Soil adsorption coefficient | `pestdb(ipest_db)%koc` | Input: [soil_ads](../../../introduction-1/databases/pesticide.pes/soil_ads.md) |
-| Pesticide solubility | `pestdb(ipest_db)%solub` | Input: [solub](../../../introduction-1/databases/pesticide.pes/solub.md) |
-| Pesticide percolation coefficient | `bsn_prm%percop` | Input: [pest_perc](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md) |
+| Surface, lateral, deep percolation, and tile pesticide losses | `hpestb_d(j)%pest(k)%surq`, `%latq`, `%perc`, `%tileq` | Computed in `pest_lch` ([Movement of Soluble Pesticide](../../section-4-erosion/pesticide-transport/movement-of-soluble-pesticide.md)) |
 
 ### Changes from SWAT 2009
 
-The leaching, runoff and lateral-flow algorithm keeps the SWAT 2009 structure. SWAT+ also removes pesticide with tile flow from the drained layer.
+* The leaching, runoff, and lateral-flow algorithm retains the SWAT 2009 structure, and SWAT+ additionally removes dissolved pesticide in tile drainage from the drained soil layer.
 
 ### Related literature
 
-[Leonard and Wauchope (1980)](../../references.md) and [Leonard et al. (1987)](../../references.md) describe the CREAMS and GLEAMS pesticide leaching approach on which this algorithm is based.
+* Leonard, R. A., and R. D. Wauchope. (1980). Chapter 5: The pesticide submodel. In W. G. Knisel (ed.), *CREAMS: A field-scale model for chemicals, runoff, and erosion from agricultural management systems* (Conservation Research Report No. 26, pp. 88–112). U.S. Department of Agriculture.
+* Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30, 1403–1418.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §§3:3.3 and 4:3.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

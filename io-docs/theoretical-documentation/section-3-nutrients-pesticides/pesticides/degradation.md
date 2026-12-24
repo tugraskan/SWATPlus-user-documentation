@@ -1,6 +1,6 @@
 # Degradation
 
-Degradation is the conversion of a compound into less complex forms. A compound in the soil may degrade upon exposure to light (photo degradation), reaction with chemicals present in the soil (chemical degradation) or through use as a substrate for organisms (biodegradation).
+Degradation is the conversion of a compound into less complex forms. A compound in the soil may degrade upon exposure to light (photodegradation), reaction with chemicals present in the soil (chemical degradation), or through use as a substrate for organisms (biodegradation).
 
 The majority of pesticides in use today are organic compounds. Because organic compounds contain carbon, which is used by microbes in biological reactions to produce energy, organic pesticides may be susceptible to microbial degradation. In contrast, pesticides that are inorganic are not susceptible to microbial degradation. Examples of pesticides that will not degrade are lead arsenate, a metallic salt commonly applied in orchards before DDT was invented, and arsenic acid, a compound formerly used to defoliate cotton.
 
@@ -12,27 +12,52 @@ Pesticide degradation or removal in every soil layer is governed by first-order 
 
 $$pst_{s,ly,t}=pst_{s,ly,o}\exp\left[-k_{p,soil}\,t\right] \qquad \text{3:3.2.1}$$
 
-where $pst_{s,ly,t}$ is the amount of pesticide in the soil layer at time $t$ (kg pst/ha), $pst_{s,ly,o}$ is the initial amount of pesticide in the soil layer (kg pst/ha), $k_{p,soil}$ is the rate constant for degradation or removal of the pesticide in soil (1/day), and $t$ is the time elapsed since the initial pesticide amount was determined (days). The rate constant is related to the soil half-life as follows:
+where:
+
+* $pst_{s,ly,t}$ is the amount of pesticide in the soil layer at time $t$ (kg pst/ha)
+* $pst_{s,ly,o}$ is the initial amount of pesticide in the soil layer (kg pst/ha)
+* $k_{p,soil}$ is the rate constant for degradation or removal of the pesticide in soil (1/day)
+* $t$ is the time elapsed since the initial pesticide amount was determined (days)
+
+The rate constant is related to the soil half-life as follows:
 
 $$t_{1/2,s}=\frac{0.693}{k_{p,soil}} \qquad \text{3:3.2.2}$$
 
-where $t_{1/2,s}$ is the half-life of the pesticide in the soil (days).
+where:
+
+* $t_{1/2,s}$ is the half-life of the pesticide in the soil (days)
+* $k_{p,soil}$ is the rate constant for degradation or removal of the pesticide in soil (1/day)
 
 The equation governing pesticide degradation on the foliage of each plant is:
 
 $$pst_{f,t}=pst_{f,o}\exp\left[-k_{p,foliar}\,t\right] \qquad \text{3:3.2.3}$$
 
-where $pst_{f,t}$ is the amount of pesticide on the foliage at time $t$ (kg pst/ha), $pst_{f,o}$ is the initial amount of pesticide on the foliage (kg pst/ha), $k_{p,foliar}$ is the rate constant for degradation or removal of the pesticide on foliage (1/day), and $t$ is the time elapsed since the initial pesticide amount was determined (days). The rate constant is related to the foliar half-life as follows:
+where:
+
+* $pst_{f,t}$ is the amount of pesticide on the foliage at time $t$ (kg pst/ha)
+* $pst_{f,o}$ is the initial amount of pesticide on the foliage (kg pst/ha)
+* $k_{p,foliar}$ is the rate constant for degradation or removal of the pesticide on foliage (1/day)
+* $t$ is the time elapsed since the initial pesticide amount was determined (days)
+
+The rate constant is related to the foliar half-life as follows:
 
 $$t_{1/2,f}=\frac{0.693}{k_{p,foliar}} \qquad \text{3:3.2.4}$$
 
-where $t_{1/2,f}$ is the half-life of the pesticide on foliage (days).
+where:
+
+* $t_{1/2,f}$ is the half-life of the pesticide on foliage (days)
+* $k_{p,foliar}$ is the rate constant for degradation or removal of the pesticide on foliage (1/day)
 
 SWAT+ advances the pesticide pools in daily steps. For $t = 1$ day, the fraction of the pesticide that survives one day follows from equations 3:3.2.1 to 3:3.2.4:
 
 $$f_{surv}=\exp\left[-\frac{0.693}{t_{1/2}}\right]$$
 
-where $f_{surv}$ is the fraction of the pesticide that remains after one day (dimensionless) and $t_{1/2}$ is the soil or foliar half-life, as appropriate (days). The amount that degrades during the day is $pst_{o}\,(1 - f_{surv})$.
+where:
+
+* $f_{surv}$ is the fraction of the pesticide that remains after one day (dimensionless)
+* $t_{1/2}$ is the soil or foliar half-life, as appropriate (days)
+
+The amount that degrades during the day is $pst_{o}\,(1 - f_{surv})$.
 
 ### Temperature adjustment of the half-life
 
@@ -40,7 +65,14 @@ Microbial and chemical degradation rates increase with temperature. When the tem
 
 $$t_{1/2}(T) = t_{1/2,25}\,Q_{10}^{\,(25-T)/10}$$
 
-where $t_{1/2}(T)$ is the half-life at temperature $T$ (days), $t_{1/2,25}$ is the entered half-life at 25 °C (days), $Q_{10}$ is the factor by which the half-life changes for a 10 °C temperature change (dimensionless, 2.58), and $T$ is the temperature of the soil layer (°C). The survival fraction $f_{surv}$ above is then evaluated with $t_{1/2}(T)$. For foliage, the temperature of the top soil layer stands in for the temperature of the plant surface.
+where:
+
+* $t_{1/2}(T)$ is the half-life at temperature $T$ (days)
+* $t_{1/2,25}$ is the entered half-life at 25 °C (days)
+* $Q_{10}$ is the factor by which the half-life changes for a 10 °C temperature change (2.58, dimensionless)
+* $T$ is the temperature of the soil layer (°C)
+
+The survival fraction $f_{surv}$ above is then evaluated with $t_{1/2}(T)$. For foliage, the temperature of the top soil layer stands in for the temperature of the plant surface.
 
 ### Formation of daughter pesticides
 
@@ -48,29 +80,28 @@ A parent pesticide can degrade into one or more daughter pesticides (metabolites
 
 $$\Delta pst_{d} = \Delta pst_{p}\,\phi_{d}\,\frac{M_{d}}{M_{p}}$$
 
-where $\Delta pst_{d}$ is the mass of daughter pesticide formed (kg pst/ha), $\Delta pst_{p}$ is the mass of parent pesticide that degraded, $pst_{o}\,(1 - f_{surv})$ (kg pst/ha), $\phi_{d}$ is the fraction of the degraded parent that becomes daughter $d$ in soil or on foliage (dimensionless), $M_{d}$ is the molecular weight of the daughter (g/mol), and $M_{p}$ is the molecular weight of the parent (g/mol). The molecular weight ratio converts the mass of parent to the equivalent mass of daughter. The remainder of the degraded parent mass is not tracked.
+where:
+
+* $\Delta pst_{d}$ is the mass of daughter pesticide formed (kg pst/ha)
+* $\Delta pst_{p}$ is the mass of parent pesticide that degraded, $pst_{o}\,(1 - f_{surv})$ (kg pst/ha)
+* $\phi_{d}$ is the fraction of the degraded parent that becomes daughter $d$ in soil or on foliage (dimensionless)
+* $M_{d}$ is the molecular weight of the daughter (g/mol)
+* $M_{p}$ is the molecular weight of the parent (g/mol)
+
+The molecular weight ratio converts the mass of parent to the equivalent mass of daughter. The remainder of the degraded parent mass is not tracked.
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 3:3.2.1, 3:3.2.3 | Transformed. The code does not use the exponential with time. It multiplies the layer or plant mass by the daily survival fraction, which is the same equation with $t = 1$ day. |
-| 3:3.2.2, 3:3.2.4 | Direct, with the clamps below. The survival fraction is computed once, when the pesticide database is read, from the soil and foliar half-lives. |
-| Temperature adjustment | New in SWAT+. Active only when the [exp_sed](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) switch equals 1. The survival fraction is then recomputed every day for every layer and plant. |
-| Daughter pesticide formation | New in SWAT+. The degraded parent mass is multiplied by the fraction and by the molecular weight ratio and added to the daughter's soil layer or plant mass. |
-
-Table 3:3-2: SWAT+ input variables that pertain to pesticide degradation.
-
-| Variable | Definition | Input File |
+| Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| [hl_soil](../../../introduction-1/databases/pesticide.pes/hl_soil.md) | $t_{1/2,s}$: Half-life of the pesticide in the soil (days) | pesticide.pes |
-| [hl_foliage](../../../introduction-1/databases/pesticide.pes/hl_foliage.md) | $t_{1/2,f}$: Half-life of the pesticide on foliage (days) | pesticide.pes |
-| [mol_wt](../../../introduction-1/databases/pesticide.pes/mol_wt.md) | $M_{p}$, $M_{d}$: Molecular weight (g/mol) | pesticide.pes |
-| [exp_sed](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) | Switch for the temperature adjustment of the half-life (1 = on) | parameters.bsn |
-| [soil_fr](../../../introduction-1/databases/pest_metabolite.pes/soil_fr.md) | $\phi_{d}$: Fraction of degraded soil parent that forms daughter $d$ | pest_metabolite.pes |
-| [foliar_fr](../../../introduction-1/databases/pest_metabolite.pes/foliar_fr.md) | $\phi_{d}$: Fraction of degraded foliar parent that forms daughter $d$ | pest_metabolite.pes |
+| Soil and foliar pesticide degradation | `3:3.2.1`, `3:3.2.3` | Transformed. SWAT+ evaluates daily decay by multiplying layer or plant mass by the daily survival fraction $f_{surv}$ ($t = 1$ day). |
+| Soil and foliar half-life rate constant | `3:3.2.2`, `3:3.2.4` | Direct with zero-half-life fallback. Constant survival fractions `decay_s` and `decay_f` are precomputed when reading `pesticide.pes`; nonpositive half-lives set $f_{surv} = 0$. |
+| Temperature adjustment of half-life | $t_{1/2}(T)$ (unnumbered) | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
+| Daughter pesticide formation | $\Delta pst_{d}$ (unnumbered) | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
 
-[`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) converts each half-life to the daily survival fraction when the pesticide database is read. A half-life of zero or less sets the survival fraction to 0, so the whole pool leaves in one day. This is a fallback, not an error, and no warning is written. The exponential function used here returns 0 for exponents below -80.
+When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.` without warning, removing the entire pool in one day rather than disabling decay:
+
+[`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67)
 
 ```fortran
           if (pestdb(ip)%foliar_hlife > 0.) then
@@ -85,7 +116,11 @@ Table 3:3-2: SWAT+ input variables that pertain to pesticide degradation.
           endif
 ```
 
-[`pest_tempdecay_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_tempdecay_module.f90#L24-L37) holds the temperature-adjusted survival fraction. The routine is called without the optional $Q_{10}$ argument by the land-phase degradation, so $Q_{10} = 2.58$. A half-life of zero or less again gives a survival fraction of 0.
+Because startup calls `proc_db` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L42)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L642-L648) modifies `pestdb(ielem)%foliar_hlife` and `pestdb(ielem)%soil_hlife` without recomputing `pestcp(ielem)%decay_f` or `pestcp(ielem)%decay_s`, calibrating `pst_foliar_hlife` or `pst_soil_hlife` has no effect on HRU degradation when `bsn_prm%temp_decay /= 1` (`exp_sed /= 1`, the default).
+
+When temperature adjustment is enabled (`bsn_prm%temp_decay == 1` via [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md)), `pest_decay` calls `decay_temp_adjust` without the optional `q10` argument, so `q10_local = 2.58`; again `hl_25 <= 0.` sets survival to `0.`:
+
+[`pest_tempdecay_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_tempdecay_module.f90#L24-L37)
 
 ```fortran
       q10_local = 2.58
@@ -104,7 +139,9 @@ Table 3:3-2: SWAT+ input variables that pertain to pesticide degradation.
       end if
 ```
 
-The soil layers are degraded in [`pest_decay.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L47-L69). A layer with 10^-12 kg/ha or less is skipped, so it neither degrades nor forms daughters. The daughter mass is added to the daughter's own layer pool in the same call:
+For each pesticide in the simulation list (`k = 1, cs_db%num_pests`), soil layers with mass above `1.e-12` kg/ha degrade and transfer daughter mass into `cs_soil(j)%ly(l)%pest(ipseq)`:
+
+[`pest_decay.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L47-L69)
 
 ```fortran
           do l = 1, soil(j)%nly
@@ -132,7 +169,9 @@ The soil layers are degraded in [`pest_decay.f90`](https://github.com/swat-model
           end do
 ```
 
-The foliage of each plant is degraded in [`pest_decay.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L74-L100), using the temperature of soil layer 1 when the adjustment is on. The daughter mass for each plant is formed from that plant's own degraded mass:
+Foliar pesticide on each plant degrades using `soil(j)%phys(1)%tmp` when `bsn_prm%temp_decay == 1`, and transfers daughter mass for that plant into `cs_pl(j)%pl_on(ipl)%pest(ipseq)`:
+
+[`pest_decay.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L74-L100)
 
 ```fortran
           do ipl = 1, pcom(j)%npl
@@ -164,30 +203,30 @@ The foliage of each plant is degraded in [`pest_decay.f90`](https://github.com/s
           end do
 ```
 
-Three further points follow from the code. The printed degradation columns `decay_s` and `decay_f` are the gross parent loss, including the part that reappears as daughter mass. A daughter that comes later in the pesticide list than its parent is degraded on the same day it is formed, and one that comes earlier is not degraded until the next day. The daughter name in the metabolite file must match a simulated pesticide; the loop above has no guard for an unmatched name.
+Three implementation behaviors follow from the loop structure (from source reading). First, `hpestb_d(j)%pest(k)%decay_s` and `%decay_f` record gross parent loss, including the fraction transferred to daughters. Second, because `pest_decay` updates daughter pools in place inside the `k` loop, a daughter listed after its parent in the basin pesticide list decays on the same day it forms, whereas an earlier-listed daughter waits until the next day. Third, [`pest_metabolite_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_metabolite_read.f90#L66-L71) leaves `daughter(imeta)%num = 0` for any unmatched daughter name, and `pest_decay` indexes `ipseq` without checking `ipseq > 0` or `mol_wt > 0.`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $pst_{s,ly}$ (kg/ha) | `cs_soil(j)%ly(l)%pest(k)` | Initialized from the initial soil concentration; see the [overview](README.md) |
-| $pst_{f}$ (kg/ha) | `cs_pl(j)%pl_on(ipl)%pest(k)` | Initialized and updated as described in the [overview](README.md) and [wash-off](wash-off.md) |
-| $t_{1/2,s}$ (days) | `pestdb(ipest_db)%soil_hlife` | [hl_soil](../../../introduction-1/databases/pesticide.pes/hl_soil.md) |
-| $t_{1/2,f}$ (days) | `pestdb(ipest_db)%foliar_hlife` | [hl_foliage](../../../introduction-1/databases/pesticide.pes/hl_foliage.md) |
-| $f_{surv}$, soil and foliage | `pestcp(ipest_db)%decay_s`, `pestcp(ipest_db)%decay_f` | Calculated when the pesticide database is read, from the two half-lives |
-| $f_{surv}$ with temperature adjustment | `decay_t` | `decay_temp_adjust` function |
-| Temperature adjustment switch | `bsn_prm%temp_decay` | [exp_sed](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md); 1 = on, any other value = off |
-| $T$ (°C), soil layer | `soil(j)%phys(l)%tmp` | Soil layer temperature, calculated daily; see [soil temperature](../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.3-soil-temperature.md) |
-| $T$ (°C), foliage | `soil(j)%phys(1)%tmp` | Temperature of soil layer 1, used as a proxy |
-| $Q_{10}$ | `q10_local` | Built-in constant, 2.58 |
-| $\Delta pst_{p}$ (kg/ha) | `pst_decay` (soil), `pest_init - pest_end` (foliage) | Calculated |
-| $\phi_{d}$, soil | `pestcp(ipest_db)%daughter(imeta)%soil_fr` | [soil_fr](../../../introduction-1/databases/pest_metabolite.pes/soil_fr.md) |
-| $\phi_{d}$, foliage | `pestcp(ipest_db)%daughter(imeta)%foliar_fr` | [foliar_fr](../../../introduction-1/databases/pest_metabolite.pes/foliar_fr.md) |
-| $M_{d}/M_{p}$ | `mol_wt_rto` | Ratio of the two [mol_wt](../../../introduction-1/databases/pesticide.pes/mol_wt.md) values |
-| $\Delta pst_{d}$ (kg/ha) | `metab_decay` (soil), `metab_fol` (foliage) | Calculated |
-
-### Related literature
-
-The first-order foliar and soil degradation equations are those of Leonard et al. (1987), who write them with a half-life and the constant 0.693 (their equations 20 and 21). SWAT+ applies them to each simulated pesticide.
+| $pst_{s,ly,o}$, $pst_{s,ly,t}$ | `pest_init`, `pest_end` (`cs_soil(j)%ly(l)%pest(k)`) | Soil layer pesticide mass (`kg/ha`); initialized per [overview](README.md) |
+| $pst_{f,o}$, $pst_{f,t}$ | `pest_init`, `pest_end` (`cs_pl(j)%pl_on(ipl)%pest(k)`) | Foliar pesticide mass (`kg/ha`); updated per [overview](README.md) and [wash-off](wash-off.md) |
+| $t_{1/2,s}$ | `pestdb(ipest_db)%soil_hlife` | Input: [`hl\_soil`](../../../introduction-1/databases/pesticide.pes/hl_soil.md) in `pesticide.pes` (days) |
+| $t_{1/2,f}$ | `pestdb(ipest_db)%foliar_hlife` | Input: [`hl\_foliage`](../../../introduction-1/databases/pesticide.pes/hl_foliage.md) in `pesticide.pes` (days) |
+| $k_{p,soil}$, $k_{p,foliar}$, $t$ | `0.693 / hlife`, `t = 1` day | Implicit in daily exponential factor `exp_w(-.693 / hlife)` |
+| $f_{surv}$ (static) | `pestcp(ipest_db)%decay_s`, `pestcp(ipest_db)%decay_f` | Precomputed in `pest_parm_read` from `soil_hlife` and `foliar_hlife` |
+| $f_{surv}$ (temperature-adjusted), $t_{1/2}(T)$, $t_{1/2,25}$ | `decay_t`, `hl_t`, `hl_25` | Computed daily in `decay_temp_adjust` when `bsn_prm%temp_decay == 1` ([`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md)) |
+| $Q_{10}$ | `q10_local` | Built-in constant (`2.58`, dimensionless) in `decay_temp_adjust` |
+| $T$ (soil, foliage) | `soil(j)%phys(l)%tmp`, `soil(j)%phys(1)%tmp` | Daily soil layer temperature (`deg C`); see [Soil Temperature](../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.3-soil-temperature.md) |
+| $\Delta pst_{p}$ | `pst_decay` (soil), `pest_init - pest_end` (foliage) | Degraded parent mass (`kg/ha`) |
+| $\phi_{d}$ (soil, foliage) | `pestcp(ipest_db)%daughter(imeta)%soil_fr`, `%foliar_fr` | Input: [`soil\_fr`](../../../introduction-1/databases/pest_metabolite.pes/soil_fr.md) and [`foliar\_fr`](../../../introduction-1/databases/pest_metabolite.pes/foliar_fr.md) in `pest_metabolite.pes` |
+| $M_{d}$, $M_{p}$ | `pestdb(ipdb)%mol_wt`, `pestdb(ipest_db)%mol_wt` | Input: [`mol\_wt`](../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` (g/mol) |
+| $\Delta pst_{d}$ | `metab_decay` (soil), `metab_fol` (foliage) | Daughter mass formed (`kg/ha`) |
 
 ### Changes from SWAT 2009
 
-Equations 3:3.2.1 to 3:3.2.4 are unchanged. The temperature adjustment of the half-life and the formation of daughter pesticides are new in SWAT+. Foliar degradation is applied to each plant separately.
+* Equations `3:3.2.1` to `3:3.2.4` are unchanged.
+* SWAT+ adds optional $Q_{10}$ temperature adjustment of half-lives (`bsn_prm%temp_decay == 1`), adds parent-to-daughter metabolite formation, and applies foliar degradation separately to each plant in the HRU community.
+
+### Related literature
+
+* Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30, 1403–1418.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

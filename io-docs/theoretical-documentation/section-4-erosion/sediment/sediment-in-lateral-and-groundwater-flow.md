@@ -15,9 +15,13 @@ With $1\text{ km}^{2} = 100\text{ ha}$, $1\text{ mm} \times 1\text{ ha} = 10\tex
 
 ### Source Code Implementation
 
-**Classification: Modified (with source discrepancies).** Subsurface lateral and tile sediment additions execute daily in `swr_latsed` (alongside lateral organic N and P). In SWAT+, `aqu_1d_control` does not transport sediment in shallow or deep groundwater flow (`sed_lat` applies to lateral soil water `latq` and tile flow `qtile`, not groundwater `flo`).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Lateral and tile sediment loading | 4:1.5.1 | Modified (with source discrepancies). Adds lateral and tile sediment in `swr_latsed` (`L38`, duplicated without `area_ha` at `L42`), drops groundwater sediment (`aqu_1d_control`), and scales particle-size yields and lateral organic N/P at discrepant factors. |
 
-Lateral and tile sediment contributions are evaluated in [`swr_latsed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_latsed.f90#L37-L61):
+Subsurface lateral and tile sediment additions execute daily in `swr_latsed` (alongside lateral organic N and P). In SWAT+, `aqu_1d_control` does not transport sediment in shallow or deep groundwater flow (`sed_lat` applies to lateral soil water `latq` and tile flow `qtile`, not groundwater `flo`).
+
+[`swr_latsed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_latsed.f90#L37-L61)
 
 ```fortran
       !! add sediment from lateral and tile flow - t=ppm*ha*mm*10/100,000;  m3=ha*mm*10; ppm=t/m3/1.e-6
@@ -49,22 +53,28 @@ Lateral and tile sediment contributions are evaluated in [`swr_latsed.f90`](http
 
 Three discrepancies are evident in `swr_latsed` from source reading (not confirmed by a model run):
 * **Double sediment addition (`L38` and `L42`):** `sedyld(j)` adds `hru(j)%hyd%lat_sed * hru(j)%area_ha * (latq(j) + qtile) / 100000.` at line 38, then adds `(latq(j) + qtile) * hru(j)%hyd%lat_sed / 100000.` again at line 42 (missing `area_ha`).
-* **Particle-size unit scaling (`L43-L47`):** `sanyld` through `lagyld` multiply `latq(j) * hru(j)%km * lat_sed * soil%det_*` without dividing by `1000.` (`1000` times larger than Equation 4:1.5.1 in tons).
+* **Particle-size unit scaling (`L43-L47`):** `sanyld` through `lagyld` multiply `latq(j) * hru(j)%km * lat_sed * soil%det_*` without dividing by `1000.` (`1000` times larger than Equation 4:1.5.1 in metric tons).
 * **Lateral organic nutrient divisor (`L51-L52`):** Although the comment derives `kg/ha` as dividing by `100.` (`1 mm * 1 mg/L * 10 m3/ha / 10^6 mg/kg * 1000 L/m3 = 0.01 kg/ha`, i.e., `/ 100.`), lines 51–52 divide by `10000.` instead of `100.`.
-
-Table 4:1-8: SWAT+ input variables that pertain to lateral and tile sediment calculations.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $sed_{lat}$ (metric tons) | Added to `sedyld(j)` | Calculated daily in `swr_latsed` |
-| $conc_{sed}$ (mg/L) | `hru(j)%hyd%lat_sed` | [lat\_sed](../../../introduction-1/hydrology/hydrology.hyd/lat_sed.md) in `hydrology.hyd` |
-| $Q_{lat}$, $Q_{tile}$ ($\text{mm H}_{2}\text{O}$) | `latq(j)`, `qtile` | Lateral and tile flows; see [Chapter 2:3](../../section-2-hydrology/chapter-2-3-soil-water/README.md) |
+| $Q_{lat}$ ($\text{mm H}_{2}\text{O}$) | `latq(j)` | Lateral soil flow; see [Lateral Flow](../../section-2-hydrology/chapter-2-3-soil-water/2-3.5-lateral-flow/README.md) |
+| $Q_{tile}$ ($\text{mm H}_{2}\text{O}$) | `qtile` | Tile drainage flow; see [Tile Drainage](../../section-2-hydrology/chapter-2-3-soil-water/2-3.6-tile-drainage.md) |
 | $area_{hru}$ ($\text{km}^{2}$, $\text{ha}$) | `hru(j)%km`, `hru(j)%area_ha` | HRU area from spatial setup |
-
-### Related literature
-
-Equation 4:1.5.1 follows the SWAT lateral-flow sediment concentration approach (Neitsch et al., 2011; extended with lateral organic N and P in `swr_latsed`).
+| $conc_{sed}$ (mg/L) | `hru(j)%hyd%lat_sed` | [lat\_sed](../../../introduction-1/hydrology/hydrology.hyd/lat_sed.md) in `hydrology.hyd` |
 
 ### Changes from SWAT 2009
 
 SWAT+ replaces groundwater return flow `Q_gw` in Equation 4:1.5.1 with tile drainage `qtile` (`aqu_1d_control` does not route groundwater sediment), moves `lat_sed` from `.hru` to `hydrology.hyd`, and adds lateral-flow organic N and P loading inside `swr_latsed`.
+
+Table 4:1-8: SWAT+ input variables that pertain to lateral and tile sediment calculations.
+
+| SWAT 2009 variable | SWAT+ field | Origin |
+| --- | --- | --- |
+| `LAT_SED` | `hru(j)%hyd%lat_sed` | [lat\_sed](../../../introduction-1/hydrology/hydrology.hyd/lat_sed.md) in `hydrology.hyd` |
+| `LAT_ORGN`, `LAT_ORGP` | `hru(j)%hyd%lat_orgn`, `hru(j)%hyd%lat_orgp` | [lat\_orgn](../../../introduction-1/hydrology/hydrology.hyd/lat_orgn.md), [lat\_orgp](../../../introduction-1/hydrology/hydrology.hyd/lat_orgp.md) in `hydrology.hyd` |
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.5, Eq. 4:1.5.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

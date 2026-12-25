@@ -18,15 +18,30 @@ The sediment-attached phosphorus concentration in layer 1 is calculated from the
 
 $$conc_{\text{sedP}} = 100\,\frac{\left(minP_{\text{act},1} + minP_{\text{sta},1} + orgP_{\text{hum},1} + orgP_{\text{frsh},1}\right)}{\rho_{b,1}\,d_{1}} \qquad \text{4:2.4.2}$$
 
-where $minP_{\text{act},1}$ is the active mineral phosphorus in layer 1 ($\text{kg P/ha}$), $minP_{\text{sta},1}$ is the stable mineral phosphorus in layer 1 ($\text{kg P/ha}$), $orgP_{\text{hum},1}$ is the humic organic phosphorus in layer 1 ($\text{kg P/ha}$), $orgP_{\text{frsh},1}$ is the fresh/manure organic phosphorus in layer 1 ($\text{kg P/ha}$), $\rho_{b,1}$ is the bulk density of layer 1 ($\text{Mg/m}^{3}$), and $d_{1}$ is the thickness of layer 1 ($\text{mm}$). The factor $100$ converts $\text{kg/ha}$ divided by $\text{Mg/m}^{3}\cdot\text{mm}$ (i.e., per $10\,\text{Mg/ha}$ per $\text{mm}$) into $\text{g/metric ton}$ ($10^{3}/10 = 100$), and the factor $0.001$ in Equation 4:2.4.1 converts $\text{g P/metric ton}\times\text{metric ton/ha}$ to $\text{kg P/ha}$.
+where:
+
+- $conc_{\text{sedP}}$ is the concentration of phosphorus attached to sediment in the top soil layer ($\text{g P/metric ton soil}$),
+- $minP_{\text{act},1}$ is the active mineral phosphorus in layer 1 ($\text{kg P/ha}$),
+- $minP_{\text{sta},1}$ is the stable mineral phosphorus in layer 1 ($\text{kg P/ha}$),
+- $orgP_{\text{hum},1}$ is the humic organic phosphorus in layer 1 ($\text{kg P/ha}$),
+- $orgP_{\text{frsh},1}$ is the fresh/manure organic phosphorus in layer 1 ($\text{kg P/ha}$),
+- $\rho_{b,1}$ is the bulk density of layer 1 ($\text{Mg/m}^{3}$), and
+- $d_{1}$ is the thickness of layer 1 ($\text{mm}$).
+
+The factor $100$ converts $\text{kg/ha}$ divided by $\text{Mg/m}^{3}\cdot\text{mm}$ (i.e., per $10\,\text{Mg/ha}$ per $\text{mm}$) into $\text{g/metric ton}$ ($10^{3}/10 = 100$), and the factor $0.001$ in Equation 4:2.4.1 converts $\text{g P/metric ton}\times\text{metric ton/ha}$ to $\text{kg P/ha}$.
 
 In SWAT+, the total sediment-bound load is partitioned into organic phosphorus, active mineral phosphorus, and stable mineral phosphorus.
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (SWAT+ soil-layer pools, enrichment ratio override, and source-code pool bugs).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Sediment-attached P yield | 4:2.4.1 | Direct (`nut_psed`). Evaluates `1000. * frac * sedyld(j) / area_ha` using `erorgp` when `> 0.001` or `enratio` from `pest_enrsb`. |
+| Surface sediment-P concentration and partitioning | 4:2.4.2 | Divergent (`nut_psed`). Double-counts `man(1)%p` in `sedp_attach`/`fr_orgp` (and double-subtracts it), and swaps `mp(1)%sta` vs. `mp(1)%act` fractions. |
 
 In [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L64), SWAT+ sums the sediment-attached P pools in layer 1, computes pool fractions (`fr_orgp`, `fr_actmin`, `fr_stamin`), and calculates the soil mass of layer 1 (`wt1`, $\text{kg/ha}$):
+
+[`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L64)
 
 ```fortran
         sedp_attach = soil1(j)%hsta(1)%p + soil1(j)%man(1)%p + soil1(j)%man(1)%p + soil1(j)%mp(1)%sta + soil1(j)%mp(1)%act
@@ -41,6 +56,8 @@ In [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
 ```
 
 After selecting the enrichment ratio (`er`, see [Enrichment Ratio](enrichment-ratio.md)), [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L72-L105) evaluates Equations 4:2.4.1–4:2.4.2 (`frac * 1000. * sedyld / area_ha`) and updates the layer 1 soil P pools:
+
+[`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L72-L105)
 
 ```fortran
         frac = sedp_attach * er / wt1
@@ -79,26 +96,29 @@ After selecting the enrichment ratio (`er`, see [Enrichment Ratio](enrichment-ra
         end if
 ```
 
-By source reading, [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L60) contains several pool-accounting discrepancies relative to Equations 4:2.4.1–4:2.4.2:
+By source reading, [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L98) contains several pool-accounting discrepancies relative to Equations 4:2.4.1–4:2.4.2:
 
 - `soil1(j)%man(1)%p` is added twice in both `sedp_attach` and `fr_orgp` (instead of an above-ground or residue P pool), and both `sed_manp` and `sed_rsd_manp` subtract from `soil1(j)%man(1)%p` inside the organic P update block.
 - `fr_actmin` reads `soil1(j)%mp(1)%sta` while `fr_stamin` reads `soil1(j)%mp(1)%act`, swapping the active and stable mineral fractions before subtracting `sedminpa` from `mp(1)%act` and `sedminps` from `mp(1)%sta`.
 
-Table: SWAT+ input variables that pertain to sediment-attached phosphorus transport.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $orgP_{\text{hum},1}$, $orgP_{\text{frsh},1}$ ($\text{kg P/ha}$) | `soil1(j)%hsta(1)%p`, `soil1(j)%man(1)%p` | Layer-1 humic and manure organic P pools |
-| $minP_{\text{act},1}$, $minP_{\text{sta},1}$ ($\text{kg P/ha}$) | `soil1(j)%mp(1)%act`, `soil1(j)%mp(1)%sta` | Layer-1 active and stable mineral P pools |
+| $sedP_{\text{surf}}$ | `sedorgp(j)`, `sedminpa(j)`, `sedminps(j)` (summed from `sedp`) | Calculated daily in `nut_psed` ($\text{kg P/ha}$) |
+| $conc_{\text{sedP}}$ | `100. * sedp_attach / (bd * d)` | Surface sediment-attached P concentration ($\text{g P/metric ton soil}$) |
+| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
+| $area_{hru}$ | `hru(j)%area_ha` | HRU area (ha) |
 | $\varepsilon_{\text{P:sed}}$ | `er` (`hru(j)%hyd%erorgp` or `enratio`) | [Enrichment Ratio](enrichment-ratio.md) |
-| $\rho_{b,1}$ ($\text{Mg/m}^{3}$), $d_1$ (mm) | `soil(j)%phys(1)%bd`, `soil(j)%phys(1)%d` | [bd](../../../../introduction-1/soils/soils.sol/bd.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` |
-| $sedP_{\text{surf}}$ ($\text{kg P/ha}$) | `sedorgp(j)`, `sedminpa(j)`, `sedminps(j)` | Calculated daily in `nut_psed` |
-
-### Related literature
-
-Equations 4:2.4.1 and 4:2.4.2 adapt the sediment-attached nutrient loading approach of McElroy et al. (1976) and Williams and Hann (1978).
+| $minP_{\text{act},1}$, $minP_{\text{sta},1}$ | `soil1(j)%mp(1)%act`, `soil1(j)%mp(1)%sta` | Layer-1 active and stable mineral P pools ($\text{kg P/ha}$) |
+| $orgP_{\text{hum},1}$, $orgP_{\text{frsh},1}$ | `soil1(j)%hsta(1)%p`, `soil1(j)%man(1)%p` | Layer-1 humic and manure organic P pools ($\text{kg P/ha}$) |
+| $\rho_{b,1}$, $d_1$ | `soil(j)%phys(1)%bd`, `soil(j)%phys(1)%d` | [bd](../../../../introduction-1/soils/soils.sol/bd.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` ($\text{Mg/m}^{3}$, $\text{mm}$) |
 
 ### Changes from SWAT 2009
 
-- Consolidates SWAT 2009's sediment-P loading calculation into [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L105) using full layer 1 thickness (`soil(j)%phys(1)%d`) instead of a 10 mm surface layer.
+- Consolidates SWAT 2009's sediment-P loading calculation into [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L105) using `soil(j)%phys(1)%d` (split to 10 mm by `soils_init` when the input first layer exceeds 19.5 mm).
 - Replaces SWAT 2009's organic/mineral soil arrays with SWAT+ carbon/phosphorus pool types (`soil1(j)%hsta(1)%p`, `soil1(j)%man(1)%p`, `soil1(j)%mp(1)%act`, `soil1(j)%mp(1)%sta`), introducing the duplicate `man(1)%p` term and swapped active/stable fractions noted above.
+
+### Related literature
+
+* McElroy, A. D., S. Y. Chiu, J. W. Nebgen, A. Aleti, and F. W. Bennett. (1976). *Loading functions for assessment of water pollution from nonpoint sources*. Environmental Protection Technology Series, EPA 600/2-76-151.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2.4, Eqs. 4:2.4.1–4:2.4.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R., and R. W. Hann. (1978). *Optimal operation of large agricultural watersheds with water quality constraints*. Texas Water Resources Institute, Technical Report No. 96.

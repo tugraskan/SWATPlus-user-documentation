@@ -1,28 +1,63 @@
 # Bacteria Attached to Sediment in Surface Runoff
 
-Bacteria sorbed to surface soil particles can be detached and transported with eroded sediment during surface runoff events. SWAT+ adapts the sediment-loading framework of McElroy et al. (1976) and Williams and Hann (1978):
+Bacteria sorbed to surface soil particles can be detached and transported with eroded sediment during surface runoff events. SWAT+ adapts the sediment-loading framework of McElroy et al. (1976) and Williams and Hann (1978) for less-persistent and persistent bacteria:
 
 $$bact_{\text{lp,sed}} = 0.0001\,conc_{\text{sedlpbact}}\,\frac{sed}{area_{hru}}\,\varepsilon_{\text{bact:sed}} \qquad \text{4:4.2.1}$$
 
+where:
+
+* $bact_{\text{lp,sed}}$ is less-persistent bacteria transported with sediment ($\text{\# cfu/m}^{2}$),
+* $conc_{\text{sedlpbact}}$ is the concentration of less-persistent bacteria attached to sediment in the surface layer ($\text{\# cfu/metric ton soil}$),
+* $sed$ is daily sediment yield (metric tons),
+* $area_{hru}$ is HRU area (hectares), and
+* $\varepsilon_{\text{bact:sed}}$ is the bacteria enrichment ratio (dimensionless; see [Enrichment Ratio](enrichment-ratio.md)).
+
+Persistent bacteria attached to eroded sediment follow the same loading form:
+
 $$bact_{\text{p,sed}} = 0.0001\,conc_{\text{sedpbact}}\,\frac{sed}{area_{hru}}\,\varepsilon_{\text{bact:sed}} \qquad \text{4:4.2.2}$$
 
-where $bact_{\text{lp,sed}}$ and $bact_{\text{p,sed}}$ are less-persistent and persistent bacteria transported with sediment ($\text{\# cfu/m}^{2}$), $conc_{\text{sedlpbact}}$ and $conc_{\text{sedpbact}}$ are concentrations attached to sediment in the surface layer ($\text{\# cfu/metric ton soil}$), $sed$ is daily sediment yield (metric tons), $area_{hru}$ is HRU area (ha), and $\varepsilon_{\text{bact:sed}}$ is the bacteria enrichment ratio (dimensionless; see [Enrichment Ratio](enrichment-ratio.md)).
+where:
 
-The concentration of bacteria sorbed to sediment in the surface soil layer is computed from the sorbed soil pool and bulk soil mass:
+* $bact_{\text{p,sed}}$ is persistent bacteria transported with sediment ($\text{\# cfu/m}^{2}$),
+* $conc_{\text{sedpbact}}$ is the concentration of persistent bacteria attached to sediment in the surface layer ($\text{\# cfu/metric ton soil}$),
+* $sed$ is daily sediment yield (metric tons),
+* $area_{hru}$ is HRU area (hectares), and
+* $\varepsilon_{\text{bact:sed}}$ is the bacteria enrichment ratio (dimensionless; see [Enrichment Ratio](enrichment-ratio.md)).
+
+The concentration of less-persistent bacteria sorbed to sediment in the surface soil layer is computed from the sorbed soil pool and bulk soil mass:
 
 $$conc_{\text{sedlpbact}} = 1000\,\frac{bact_{\text{lp,sorb}}}{\rho_b\,depth_{\text{surf}}} \qquad \text{4:4.2.3}$$
 
+where:
+
+* $conc_{\text{sedlpbact}}$ is the concentration of less-persistent bacteria attached to sediment in the surface layer ($\text{\# cfu/metric ton soil}$),
+* $bact_{\text{lp,sorb}}$ is less-persistent bacteria sorbed to surface soil ($\text{\# cfu/m}^{2}$),
+* $\rho_b$ is first-layer bulk density ($\text{Mg/m}^{3}$), and
+* $depth_{\text{surf}}$ is the surface soil layer thickness (millimeters, $10\,\text{mm}$ in SWAT 2009).
+
+Similarly, the concentration of persistent bacteria sorbed to sediment in the surface soil layer is:
+
 $$conc_{\text{sedpbact}} = 1000\,\frac{bact_{\text{p,sorb}}}{\rho_b\,depth_{\text{surf}}} \qquad \text{4:4.2.4}$$
 
-where $bact_{\text{lp,sorb}}$ and $bact_{\text{p,sorb}}$ are less-persistent and persistent bacteria sorbed to surface soil ($\text{\# cfu/m}^{2}$), $\rho_b$ is first-layer bulk density ($\text{Mg/m}^{3}$), and $depth_{\text{surf}}$ is the surface soil layer thickness ($\text{mm}$, $10\,\text{mm}$ in SWAT 2009).
+where:
+
+* $conc_{\text{sedpbact}}$ is the concentration of persistent bacteria attached to sediment in the surface layer ($\text{\# cfu/metric ton soil}$),
+* $bact_{\text{p,sorb}}$ is persistent bacteria sorbed to surface soil ($\text{\# cfu/m}^{2}$),
+* $\rho_b$ is first-layer bulk density ($\text{Mg/m}^{3}$), and
+* $depth_{\text{surf}}$ is the surface soil layer thickness (millimeters, $10\,\text{mm}$ in SWAT 2009).
 
 ### Source Code Implementation
 
-**Classification: Modified implementation (unified pathogen array, `conv_wt` soil mass, and prior layer-1 depletion).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Sediment-attached bacteria loading | 4:4.2.1–4:4.2.4 | Modified (`path_ls_runoff`). Single pathogen array loop using `(1. - path_kd)` and `conv_wt` inside `if (enratio > 0.)` after `%surq` drains layer 1 to `0.`. |
 
-Inside [`path_ls_runoff.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_runoff.f90#L34-L38), whenever `enratio > 0.` (gated at line 33; see [Enrichment Ratio](enrichment-ratio.md)), SWAT+ computes the sediment-attached pathogen concentration `cpath`, multiplies by sediment yield per unit area, caps by the remaining layer-1 pool, and updates `cs_soil(j)%ly(1)%path(ipath)`:
+Inside [`path_ls_runoff.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_runoff.f90#L33-L38), whenever `enratio > 0.` (see [Enrichment Ratio](enrichment-ratio.md)), SWAT+ computes the enriched sediment-attached pathogen concentration `cpath` using `path_kd = path_db(ipath_db)%kd` (from [kd](../../../../introduction-1/databases/pathogens.pth/kd.md) in `pathogens.pth`), multiplies by sediment yield per unit area, caps by the remaining layer-1 pool, and updates `cs_soil(j)%ly(1)%path(ipath)`:
+
+[`path_ls_runoff.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_runoff.f90#L33-L38)
 
 ```fortran
+        if (enratio > 0.) then
           cpath = (1. - path_kd) * cs_soil(j)%ly(1)%path(ipath) * enratio / soil(j)%phys(1)%conv_wt
           hpath_bal(j)%path(ipath)%sed = .0001 * cpath * sedyld(j) / (hru(j)%area_ha + 1.e-6)
           hpath_bal(j)%path(ipath)%sed = Min(hpath_bal(j)%path(ipath)%sed, cs_soil(j)%ly(1)%path(ipath))
@@ -32,24 +67,27 @@ Inside [`path_ls_runoff.f90`](https://github.com/swat-model/swatplus/blob/43ce54
 
 By source reading:
 
-- Line 34 multiplies by `(1. - path_kd)` and divides by `soil(j)%phys(1)%conv_wt` (`(100. / (bd * d))` scaling factor, inverse of converting `kg/ha` vs `t/m^3 * mm`).
-- Because lines 29–30 already subtract the entire remaining layer-1 pathogen pool into `surq`, `cs_soil(j)%ly(1)%path(ipath)` enters line 34 equal to `0.`, and `hpath_bal(j)%path(ipath)%sed` is never reset to `0.` on non-erosion days (`enratio <= 0.`).
-
-Table: SWAT+ input variables that pertain to sediment-attached bacteria transport.
+* Line 34 multiplies by `(1. - path_kd)` and divides by `soil(j)%phys(1)%conv_wt`, which [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L54) sets to `bd * thick / 100.` (`mg/kg => kg/ha`); consequently `1. / conv_wt = 100. / (bd * thick)`, which is $10\times$ smaller than the `1000 / (\rho_b \, depth_{\text{surf}})` scaling in Equations 4:4.2.3–4:4.2.4.
+* Because lines 29–30 already subtract the entire remaining layer-1 pathogen pool into `surq`, `cs_soil(j)%ly(1)%path(ipath)` enters line 34 equal to `0.`, and `hpath_bal(j)%path(ipath)%sed` is never reset to `0.` on non-erosion days (`enratio <= 0.`).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Pathogen sorption parameter | `path_kd = path_db(ipath_db)%kd` | [kd](../../../../introduction-1/databases/pathogens.pth/kd.md) in `pathogens.pth` |
-| $\rho_b$ ($\text{Mg/m}^{3}$) | `soil(j)%phys(1)%bd` | [bd](../../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` |
-| Surface soil conversion factor | `soil(j)%phys(1)%conv_wt` | Computed as `100. / (bd * d)` during soil initialization |
+| $bact_{\text{lp,sed}}$, $bact_{\text{p,sed}}$ | `hpath_bal(j)%path(ipath)%sed` | Calculated in `path_ls_runoff` ($\text{\# cfu/m}^{2}$; not reset when `enratio <= 0.`) |
+| $conc_{\text{sedlpbact}}$, $conc_{\text{sedpbact}}$ | `cpath / enratio` (unweighted) | `cpath` includes `enratio` and divides by `soil(j)%phys(1)%conv_wt` (`bd * thick / 100.`) |
+| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
+| $area_{hru}$ | `hru(j)%area_ha` | HRU area (ha; guarded with `+ 1.e-6` in denominator) |
 | $\varepsilon_{\text{bact:sed}}$ | `enratio` | [Enrichment Ratio](enrichment-ratio.md) |
-| Sediment-bound pathogen load ($\text{\# cfu/m}^{2}$) | `hpath_bal(j)%path(ipath)%sed` | Calculated in `path_ls_runoff` |
-
-### Related literature
-
-Sediment-bound bacteria equations follow McElroy et al. (1976), Williams and Hann (1978), and SWAT 2009 (Neitsch et al., 2011).
+| $bact_{\text{lp,sorb}}$, $bact_{\text{p,sorb}}$ | `(1. - path_kd) * cs_soil(j)%ly(1)%path(ipath)` | Unified layer-1 pool partitioned by `path_db(ipath_db)%kd` ([kd](../../../../introduction-1/databases/pathogens.pth/kd.md) in `pathogens.pth`) |
+| $\rho_b$ | `soil(j)%phys(1)%bd` | Input: [bd](../../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` ($\text{Mg/m}^{3}$) |
+| $depth_{\text{surf}}$ | `soil(j)%phys(1)%thick` | First-layer thickness derived from [dp](../../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` (`mm`), combined in `conv_wt` |
 
 ### Changes from SWAT 2009
 
-- Consolidates less-persistent and persistent bacteria pools into the general `cs_db%num_paths` array using `(1. - path_kd)` partitioning against full layer-1 `conv_wt` rather than a 10 mm slice.
-- Computes `%sed` inside `if (enratio > 0.)` without daily zeroing and after `%surq` extraction has already emptied layer 1.
+* Consolidates less-persistent and persistent bacteria pools into the general `cs_db%num_paths` array using `(1. - path_kd)` partitioning against layer-1 `conv_wt` (`bd * thick / 100.`) rather than `1000 / (bd * d)` on a fixed 10 mm slice.
+* Computes `%sed` inside `if (enratio > 0.)` without daily zeroing and after `%surq` extraction has already emptied layer 1.
+
+### Related literature
+
+* McElroy, A. D., S. Y. Chiu, J. W. Nebgen, A. Aleti, and F. W. Bennett. (1976). *Loading functions for assessment of water pollution from nonpoint sources*. Environmental Protection Technology Series, EPA 600/2-76-151.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:4.2, Eqs. 4:4.2.1–4:4.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R., and R. W. Hann. (1978). *Optimal operation of large agricultural watersheds with water quality constraints*. Texas Water Resources Institute, Technical Report No. 96.

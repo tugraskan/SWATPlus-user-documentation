@@ -6,9 +6,17 @@ At the landscape scale, SWAT+ partitions each simulated pesticide between soluti
 
 ### Source Code Implementation
 
-**Classification: Direct dispatch (shared constituent loop in `hru_control`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Phase distribution of pesticide | 4:3.1.1–4:3.1.2 | Direct (`pest_lch` uses `cbn(ly)`); pool-unit discrepancy in `pest_pesty` (`tot(1)%c` vs. `cbn(1)`); see [Phase Distribution of Pesticide](phase-distribution-of-pesticide.md). |
+| Movement of soluble pesticide | 4:3.2.1–4:3.2.14 | Modified (`pest_lch`). Uses drainable `ul`, unified `vf` denominator, and `tileq`; see [Movement of Soluble Pesticide](movement-of-soluble-pesticide.md). |
+| Transport of sorbed pesticide | 4:3.3.1–4:3.3.4 | Modified (`pest_pesty`). Uses `phys(1)%thick`, `tot(1)%c`, and `erorgn`; see [Transport of Sorbed Pesticide](transport-of-sorbed-pesticide/README.md). |
+| Pesticide enrichment ratio | 4:3.3.5–4:3.3.6 | Direct (`pest_enrsb`) with `erorgn` override in `pest_pesty`; see [Enrichment Ratio](transport-of-sorbed-pesticide/enrichment-ratio.md). |
+| Pesticide lag | 4:3.4.1–4:3.4.3 | Unimplemented. `stor_surfstor` and `swr_substor` pass unlagged `hpestb_d%pest` loads to `hru_hyds`; see [Pesticide Lag](pesticide-lag-in-surface-runoff-and-lateral-flow.md). |
 
-The daily HRU pesticide transport sequence executes in `hru_control`: daily vertical leaching and soluble runoff/lateral/tile movement are invoked unconditionally via `pest_lch` (owned in [Leaching](../../section-3-nutrients-pesticides/pesticides/leaching.md) and documented in [Movement of Soluble Pesticide](movement-of-soluble-pesticide.md)), followed by enrichment ratio computation (`pest_enrsb`) and sorbed sediment detachment (`pest_pesty`) during erosion-producing storms in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L524-L527):
+This chapter overview owns the daily HRU pesticide transport dispatch in `hru_control`: daily vertical leaching and soluble runoff/lateral/tile movement are invoked unconditionally via `pest_lch` (owned in [Leaching](../../section-3-nutrients-pesticides/pesticides/leaching.md) and documented in [Movement of Soluble Pesticide](movement-of-soluble-pesticide.md)), followed by enrichment ratio computation (`pest_enrsb`) and sorbed sediment detachment (`pest_pesty`) during erosion-producing storms in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L524-L527):
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L524-L527)
 
 ```fortran
         if (surfq(j) > 0. .and. qp_cms > 1.e-6) then
@@ -19,19 +27,11 @@ The daily HRU pesticide transport sequence executes in `hru_control`: daily vert
 
 See [Pesticides (Section 3)](../../section-3-nutrients-pesticides/pesticides/README.md) for canopy interception, wash-off, plant uptake, and soil/foliar pesticide degradation processes executed earlier in the HRU daily step.
 
-Table 4:3-0: SWAT+ routines governing HRU pesticide transport.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Soluble runoff, tile, lateral, and percolation loads | `hpestb_d(j)%pest(k)%surq`, `%tileq`, `%latq`, `%perc` | Computed daily in `pest_lch`; see [Movement of Soluble Pesticide](movement-of-soluble-pesticide.md) |
-| Storm sediment enrichment ratio | `enratio` | Computed daily in `pest_enrsb`; see [Organic N Enrichment Ratio](../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md) |
-| Sorbed sediment pesticide load | `hpestb_d(j)%pest(k)%sed` | Computed in `pest_pesty`; see [Transport of Sorbed Pesticide](transport-of-sorbed-pesticide/README.md) |
-| Effective daily precipitation and sediment yield | `precip_eff`, `sedyld(j)` | See [Section 2](../../section-2-hydrology/README.md) and [Sediment](../sediment/README.md) |
-
-### Related literature
-
-Pesticide partitioning and transport algorithms follow Williams (1995) for EPIC and Neitsch et al. (2011) for SWAT 2009.
-
 ### Changes from SWAT 2009
 
 SWAT+ iterates over an arbitrary user-defined list of active pesticides (`cs_db%num_pests`) rather than a fixed two-pesticide HRU pair, adds subsurface tile-drainage pesticide leaching (`tileq`) in `pest_lch`, and routes daily unlagged pesticide loads directly to HRU hydrograph outputs without surface (`stor_surfstor`) or subsurface (`swr_substor`) lag buffering.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Williams, J. R. (1995). Chapter 25: The EPIC model. In V. P. Singh (Ed.), *Computer models of watershed hydrology* (pp. 909–1000). Water Resources Publications.

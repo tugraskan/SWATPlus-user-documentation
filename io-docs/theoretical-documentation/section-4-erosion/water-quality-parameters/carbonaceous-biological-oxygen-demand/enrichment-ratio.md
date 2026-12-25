@@ -6,34 +6,56 @@ The carbon enrichment ratio is the ratio of the concentration of organic carbon 
 
 $$\varepsilon_{\text{C:sed}} = 0.78\,\left(conc_{\text{sed,surq}}\right)^{-0.2468} \qquad \text{4:5.2.3}$$
 
-where $\varepsilon_{\text{C:sed}}$ is the carbon enrichment ratio (dimensionless) and $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$). Runoff sediment concentration is calculated as:
+where:
+
+* $\varepsilon_{\text{C:sed}}$ is the carbon enrichment ratio (dimensionless), and
+* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$).
+
+Runoff sediment concentration is calculated as:
 
 $$conc_{\text{sed,surq}} = \frac{sed}{10\,area_{hru}\,Q_{\text{surf}}} \qquad \text{4:5.2.4}$$
 
-where $sed$ is daily sediment yield (metric tons), $area_{hru}$ is HRU area (ha), and $Q_{\text{surf}}$ is daily surface runoff ($\text{mm H}_{2}\text{O}$).
+where:
+
+* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$),
+* $sed$ is daily sediment yield (metric tons),
+* $area_{hru}$ is HRU area (hectares), and
+* $Q_{\text{surf}}$ is daily surface runoff ($\text{mm H}_{2}\text{O}$).
 
 ### Source Code Implementation
 
-**Classification: Direct implementation (uses shared `pest_enrsb` with no override in static carbon mode).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| CREAMS enrichment ratio and runoff sediment concentration | 4:5.2.3–4:5.2.4 | Direct (`pest_enrsb`). Evaluates shared `enratio` (capped at `3.0`); see [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). |
+| Carbon enrichment application | — | Dual-mode (`swr_subwq`). Applies `enratio` directly without override when `cswat /= 2`; bypassed when `cswat == 2`. |
 
-The daily CREAMS enrichment ratio `enratio` (Equations 4:5.2.3 and 4:5.2.4, capped at `3.0`) is computed once per storm event in `pest_enrsb` and documented in [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). Inside [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L38), `swr_subwq` imports `enratio` from `hru_module` and applies it directly to Equation 4:5.2.2 in static carbon mode (`cswat /= 2`; see [CBOD](README.md)), whereas under coupled carbon (`cswat == 2`), `org_c` bypasses `enratio` and reads `hsc_d(j)%sed_c` directly:
+The daily CREAMS enrichment ratio `enratio` (Equations 4:5.2.3 and 4:5.2.4, capped at `3.0`) is computed once per storm event in `pest_enrsb` and documented in [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). Inside [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L78-L84), `swr_subwq` applies `enratio` directly to Equation 4:5.2.2 in static soil carbon mode (`cswat /= 2`), whereas under coupled carbon (`bsn_cc%cswat == 2`), `org_c` bypasses `enratio` and reads `hsc_d(j)%sed_c` from `nut_orgnc2` directly:
+
+[`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L78-L84)
 
 ```fortran
-      use hru_module, only : hru, ihru, qdr, sedorgn, surqno3, cbodu, doxq, chl_a, sedyld, enratio
-```
+          org_c = (soil1(j)%cbn(1) / 100.) * enratio * sedyld(j) * 1000.
 
-Table 4:5-1: SWAT+ input variables that pertain to CBOD carbon enrichment.
+          !!add by zhang
+          !!========================
+          if (bsn_cc%cswat == 2 ) then
+            org_c = hsc_d(j)%sed_c * hru(j)%area_ha
+          end if
+```
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $orgC_{\text{surf}}$ (%) | `soil1(j)%cbn(1)` | [carbon](../../../../introduction-1/soils/soils.sol/carbon.md) in `soils.sol` |
 | $\varepsilon_{\text{C:sed}}$ | `enratio` | Computed daily in `pest_enrsb`, capped at `3.0`; see [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md) |
-| $sed$ (metric tons), $area_{hru}$ (ha), $Q_{\text{surf}}$ (mm) | `sedyld(j)`, `hru(j)%area_ha`, `surfq(j)` | See [Sediment](../../sediment/README.md) and [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
-
-### Related literature
-
-Menzel (1980) derived the logarithmic CREAMS enrichment relationship used in Equations 4:5.2.3 and 4:5.2.4.
+| $conc_{\text{sed,surq}}$ | `cy` | Runoff sediment concentration in `pest_enrsb` ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$) |
+| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
+| $area_{hru}$ | `hru(j)%area_ha` | HRU area (ha) |
+| $Q_{\text{surf}}$ | `surfq(j)` | Surface runoff depth ($\text{mm H}_{2}\text{O}$); see [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
 
 ### Changes from SWAT 2009
 
 Equations 4:5.2.3 and 4:5.2.4 remain unchanged in static soil carbon mode (`pest_enrsb` supplies `enratio`), whereas coupled `cswat == 2` simulations obtain eroded carbon directly from `nut_orgnc2` without using `enratio`.
+
+### Related literature
+
+* Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A field scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 486–492). USDA Conservation Research Report No. 26.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.2, Eqs. 4:5.2.3–4:5.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)

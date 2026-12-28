@@ -1,24 +1,27 @@
 # 1:3.4 Solar Radiation & Temperature
 
-The procedure used to generate daily values for maximum temperature, minimum temperature, and solar radiation (Richardson, 1981; Richardson and Wright, 1984) is based on the weakly stationary generating process presented by Matalas (1967). Daily serial and cross-correlated residuals ([1:3.4.1 Daily Residuals](1-3.4.1-daily-residuals.md)) are scaled by monthly standard deviations and added to wet- or dry-day adjusted monthly means ([1:3.4.2 Generated Values](1-3.4.2-generated-values.md) and [1:3.4.3 Adjustment for Clear/Overcast Conditions](1-3.4.3-adjustment-for-clear-overcast-conditions/README.md)). See **Source Code Implementation** below for the SWAT+ calling sequence and current solar-radiation behavior.
+Maximum temperature, minimum temperature, and solar radiation drive snow melt, evapotranspiration, and plant growth, and they are not independent of one another or of the previous day. The procedure used to generate their daily values (Richardson, 1981; Richardson and Wright, 1984) is based on the weakly stationary generating process presented by Matalas (1967). Daily residuals that are serially correlated and cross-correlated are scaled by monthly standard deviations and added to monthly means that are adjusted for wet or dry days. This section covers:
 
-### Source Code Implementation
+* [1:3.4.1 Daily Residuals](1-3.4.1-daily-residuals.md)
+* [1:3.4.2 Generated Values](1-3.4.2-generated-values.md)
+* [1:3.4.3 Adjustment for Clear/Overcast Conditions](1-3.4.3-adjustment-for-clear-overcast-conditions/README.md)
 
-For each weather station, the daily temperature loop draws the residuals before any temperature is generated, using the weather generator assigned to that station:
+### Model Implementation
 
-[`climate_control.f90#L61-L64`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L61-L64)
+SWAT+ generates temperature and solar radiation for a weather station when [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md) marks them as simulated, or when a measured value is missing. The monthly means and standard deviations come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md).
 
-```fortran
-!! Temperature:
-      do iwst = 1, db_mx%wst
-        iwgn = wst(iwst)%wco%wgn
-        call cli_weatgn(iwgn)
-```
+Two behaviors appear to be defects:
 
-The residual calculation is shown on [1:3.4.1 Daily Residuals](1-3.4.1-daily-residuals.md). Temperature is then generated only when it is simulated or a measured value is missing. A missing measured value [draws the residuals a second time](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L81-L85) for that day before generating the temperature (see [1:3.4.2 Generated Values](1-3.4.2-generated-values.md)). Solar radiation is likewise generated only when it is simulated or missing.
+* Generated solar radiation equals the monthly average every day, so the wet-day and random adjustments have no effect.
+* The daily residuals are limited to between -1 and 1, so generated temperatures stay within one standard deviation of the monthly mean adjusted for wet or dry days.
 
-From source reading, the current solar radiation routine replaces its generated daily value with the monthly mean, so generated radiation has no wet/dry adjustment or daily variation (see [1:3.4.3.2 Solar Radiation](1-3.4.3-adjustment-for-clear-overcast-conditions/1-3.4.3.2-solar-radiation.md)).
+### Changes from SWAT 2009
+
+* Values are generated for each weather station instead of each subbasin.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:3.4 (citing Matalas, 1967; Richardson, 1981; Richardson and Wright, 1984). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1:3.4 (Solar Radiation & Temperature), pp. 76–81. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=98)
+* Matalas, N. C. (1967). Mathematical assessment of synthetic hydrology. *Water Resources Research*, 3(4), 937–945.
+* Richardson, C. W. (1981). Stochastic simulation of daily precipitation, temperature, and solar radiation. *Water Resources Research*, 17(1), 182–190. [DOI](https://doi.org/10.1029/WR017i001p00182)
+* Richardson, C. W., and D. A. Wright. (1984). *WGEN: A Model for Generating Daily Weather Variables*. U.S. Department of Agriculture, Agricultural Research Service, ARS-8.

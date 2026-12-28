@@ -11,7 +11,9 @@ where:
 * $\ell_{sno}$ is the snow temperature lag factor (dimensionless, $0$ to $1$), and
 * $\overline{T}_{av}$ is the daily mean air temperature ($\text{°C}$).
 
-In theory, the snow pack does not melt until snow pack temperature exceeds the threshold $T_{mlt}$. See **Source Code Implementation** below for SWAT+ input parameter mappings and current snow-pack temperature and melt-threshold implementation notes.
+As $\ell_{sno}$ approaches 1.0, the current day's air temperature has more influence on the snow pack temperature and the previous day's value has less.
+
+The snow pack temperature enters the melt calculation, where it is averaged with the day's maximum air temperature (see [1:2.5.1.1 Snow Melt Equation](1-2.5.1.1-snow-melt-equation.md)).
 
 ### Source Code Implementation
 
@@ -32,7 +34,7 @@ In theory, the snow pack does not melt until snow pack temperature exceeds the t
         snotmp = snotmp * (1. - hru(j)%sno%timp) + w%tave * hru(j)%sno%timp
 ```
 
-1. **Snow pack temperature reset:** line 47 sets `snotmp` to `0.` on every call, before Equation 1:2.5.1 is evaluated on line 52. `snotmp` therefore reduces to `w%tave * hru(j)%sno%timp`, and the previous day's snow pack temperature never carries over. This is a suspected defect rather than intended snow pack thermal memory.
+1. **Snow pack temperature reset:** line 47 sets `snotmp` to `0.` on every call, before Equation 1:2.5.1 is evaluated on line 52. `snotmp` therefore reduces to `w%tave * hru(j)%sno%timp`, and the previous day's snow pack temperature never carries over. A smaller lag factor therefore pulls the estimate toward 0 °C, not toward yesterday's temperature. This appears to be a model defect.
 2. **Melt threshold check:** [`sq_snom.f90#L63`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L63) gates snow melt on the daily maximum air temperature (`w%tmax > hru(j)%sno%melttmp`, where `melttmp` is read from `melt_tmp` in [melt_tmp in snow.sno](../../../../../introduction-1/hydrology/snow.sno/melt_tmp.md)), not on the snow pack temperature. The melt calculation is described in [1:2.5.1.1 Snow Melt Equation](1-2.5.1.1-snow-melt-equation.md).
 
 | Term or result | Source-code value | Origin |
@@ -42,7 +44,13 @@ In theory, the snow pack does not melt until snow pack temperature exceeds the t
 | $\ell_{sno}$: Snow temperature lag factor | `hru(j)%sno%timp` | `tmp_lag` in [tmp_lag in snow.sno](../../../../../introduction-1/hydrology/snow.sno/tmp_lag.md) |
 | $\overline{T}_{av}$: Mean daily air temperature ($\text{°C}$) | `w%tave` | Daily weather state |
 
+### Changes from SWAT 2009
+
+* The lag factor is chosen for each HRU instead of once for the whole watershed.
+* Melt starts when the day's maximum air temperature exceeds the melt temperature. The 2009 documentation describes a threshold on snow pack temperature.
+
 ### Related literature
 
+* Anderson, E. A. (1976). *A Point Energy and Mass Balance Model of Snow Cover*. NOAA Technical Report NWS 19, U.S. Department of Commerce, National Weather Service.
 * Fontaine, T. A., T. S. Cruickshank, J. G. Arnold, and R. H. Hotchkiss. (2002). Development of a snowfall–snowmelt routine for mountainous terrain for the Soil Water Assessment Tool (SWAT). *Journal of Hydrology*, 262(1–4), 209–223, p. 218, Eq. 5. [DOI](https://doi.org/10.1016/S0022-1694(02)00029-X)
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:2.5.1, Eq. 1:2.5.1 (citing Anderson, 1976). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:2.5.1, Eq. 1:2.5.1, pp. 59–60. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=81)

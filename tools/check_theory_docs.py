@@ -16,7 +16,8 @@ Checks:
 - badUrls: swatplus GitHub blob links not pinned to --commit (unless --allow-other-commits)
 - badLines: linked source files missing or line ranges out of bounds at --commit
 - unlisted: pages under io-docs/ missing from io-docs/SUMMARY.md
-- topCodeLeak: source/input/bug specifics above 'Source Code Implementation' (unless --allow-top-code)
+- topCodeLeak: source/input/bug specifics above 'Source Code Implementation' (unless --allow-top-code);
+  input file names and introduction-1/ links are allowed under 'Model Implementation'
 
 When --strict is passed, also check:
 - topBackticks: inline `...` code spans above 'Source Code Implementation'
@@ -113,6 +114,11 @@ SYM_TBL_RE = re.compile(
     r"\|\s*Term or result\s*\|\s*Source-code value\s*\|\s*Origin\s*\|",
     re.I,
 )
+# '### Model Implementation' may name input files and link to their pages.
+MODEL_IMPL_SECTION = re.compile(
+    r"^###[ \t]+Model Implementation[ \t]*$.*?(?=^#{1,3}[ \t]|\Z)", re.M | re.S
+)
+INPUT_FILE_LABELS = ("intro1Link", "inputFilename")
 TOP_LEAK_PATTERNS = (
     ("f90", re.compile(r"\.f90(?:\.in)?\b")),
     ("githubUrl", re.compile(r"github\.com/swat-model/swatplus")),
@@ -281,8 +287,9 @@ def check_page(page, args, listed, cache, commit_cache=None):
         short_sha = args.commit[:8]
         if short_sha in top:
             yield "topCodeLeak", f"sha ({short_sha})"
+        top_no_impl = MODEL_IMPL_SECTION.sub("", top)
         for label, pat in TOP_LEAK_PATTERNS:
-            found = pat.search(top)
+            found = pat.search(top_no_impl if label in INPUT_FILE_LABELS else top)
             if found:
                 yield "topCodeLeak", f"{label} ({found.group(0)})"
 

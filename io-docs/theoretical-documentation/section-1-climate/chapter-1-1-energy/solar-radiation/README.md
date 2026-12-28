@@ -4,7 +4,7 @@ icon: sun-bright
 
 # 1:1.2 Solar Radiation
 
-This section follows solar energy from the top of the atmosphere to the ground, then describes daily radiation, the absence of an hourly radiation calculation, and the radiation terms used in potential evapotranspiration:
+Solar radiation is the main source of energy for the processes that move water and grow plants in a watershed, including evapotranspiration, snowmelt, soil warming, and photosynthesis. The amount reaching the ground depends first on the position of the Earth and Sun, then on losses in the atmosphere and cloud cover, and finally on how much the surface reflects or emits. This section follows that path, from the top of the atmosphere to the net energy available at the ground:
 
 * [1:1.2.1 Extraterrestrial Radiation](1-1.2.1-extraterrestrial-radiation.md)
 * [1:1.2.2 Solar Radiation under Cloudless Skies](1-1.2.2-solar-radiation-under-cloudless-skies.md)
@@ -12,23 +12,15 @@ This section follows solar energy from the top of the atmosphere to the ground, 
 * [1:1.2.4 Hourly Solar Radiation](1-1.2.4-hourly-solar-radiation.md)
 * [1:1.2.5 Daily Net Radiation](1-1.2.5-daily-net-radiation.md)
 
-See **Source Code Implementation** on each page for how SWAT+ computes clear-sky bounds, reads or generates daily radiation, and evaluates net radiation in potential evapotranspiration routines.
+### Model Implementation
 
-### Source Code Implementation
+Each day SWAT+ calculates the maximum possible solar radiation for every weather station. The actual daily radiation is either measured or generated, with missing measured days filled by the weather generator. The choice is set in the [slr](../../../../introduction-1/climate/weather-sta.cli/slr.md) column of weather-sta.cli. Measured values come from the files listed in [slr.cli](../../../../introduction-1/climate/slr.cli-and-solar-radiation-data-files.md). Generated values currently equal the station's [monthly average radiation](../../../../introduction-1/climate/weather-wgn.cli/slr_ave.md) in weather-wgn.cli, with no day-to-day variation, which appears to be a model defect. Net radiation is calculated for each standard HRU when the evapotranspiration method set in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/pet.md) needs it, using the reflectivity of the surface, which depends on snow, plant cover, and [soil albedo](../../../../introduction-1/soils/soils.sol/alb.md) in soils.sol. Simplified HRUs use a simpler calculation.
 
-The **Source Code Implementation** sections distinguish quantities calculated by the current SWAT+ code from intermediate theory expressions. In particular, the code calculates a clear-sky maximum in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L68-L120), while the daily radiation used by the model may be read from a station file or generated from a weather generator's monthly mean. The net-radiation page describes the standard HRU PET calculation in [`et_pot.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L115-L178) and notes the separate simplified HRU path in [`hru_lte_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_lte_control.f90#L162-L175).
+### Changes from SWAT 2009
 
-For each HRU, the [HRU control routine](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L244-L245) first sets the daily albedo:
+* Radiation inputs and calculations are organized by weather station instead of by subbasin.
+* Hourly radiation is not calculated.
 
-```fortran
-!! calculate albedo for day
-call albedo
-```
+### Related literature
 
-Later the same routine [calls the evapotranspiration routines](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L305-L307), where the net-radiation terms are evaluated:
-
-```fortran
-!! compute evapotranspiration
-call et_pot
-call et_act
-```
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:1.2, pp. 32–38. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=54)

@@ -19,7 +19,7 @@ At the start of each simulation day, SWAT+ obtains air temperature and solar rad
 * Weather is handled by weather station instead of by subbasin.
 * Sun angle and daylength use the latitude of the weather generator station instead of the subbasin.
 * Hourly air temperature and hourly solar radiation amounts are not calculated.
-* Channel water temperature that is reported and passed downstream now accounts for the mix of incoming water. Some water quality calculations still estimate it from air temperature alone.
+* A channel water temperature calculation that accounts for the mix of incoming water was added. The temperature passed downstream is still estimated from air temperature, which appears to be a model defect.
 * Wind speed is now documented in [Chapter 1:3](../chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md).
 
 ### Related literature

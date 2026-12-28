@@ -12,13 +12,13 @@ Temperature influences a number of physical, chemical, and biological processes.
 
 ### Model Implementation
 
-For each weather station, SWAT+ obtains the daily maximum and minimum air temperature from measured records or the weather generator, as chosen in the [tmp](../../../../introduction-1/climate/weather-sta.cli/tmp.md) column of weather-sta.cli. Measured values come from the files listed in [tmp.cli](../../../../introduction-1/climate/tmp.cli-and-temperature-data-files.md), and generated values are based on the monthly statistics in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md). Soil temperature is calculated for each soil layer of each standard hydrologic response unit (HRU). Water temperature in routed channels accounts for the mix of incoming water and for heat exchange, with settings in [temperature.cha](../../../../introduction-1/channels/temperature.cha/README.md); other water temperature estimates use air temperature alone.
+For each weather station, SWAT+ obtains the daily maximum and minimum air temperature from measured records or the weather generator, as chosen in the [tmp](../../../../introduction-1/climate/weather-sta.cli/tmp.md) column of weather-sta.cli. Measured values come from the files listed in [tmp.cli](../../../../introduction-1/climate/tmp.cli-and-temperature-data-files.md), and generated values are based on the monthly statistics in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md). Soil temperature is calculated for each soil layer of each standard hydrologic response unit (HRU). SWAT+ estimates most water temperatures from air temperature alone. For routed channels it also calculates a temperature from the mix of incoming water and heat exchange, but that result is not passed downstream, which appears to be a model defect. Values entered in [temperature.cha](../../../../introduction-1/channels/temperature.cha/README.md) currently have no effect on it.
 
 ### Changes from SWAT 2009
 
 * Air temperature is prepared for each weather station instead of for each subbasin.
 * Hourly air temperature (SWAT 2009 Section 1:1.3.2) is not calculated.
-* Routed channel water temperature is no longer estimated from air temperature alone.
+* A mixing and heat exchange calculation was added for routed channels.
 
 ### Related literature
 

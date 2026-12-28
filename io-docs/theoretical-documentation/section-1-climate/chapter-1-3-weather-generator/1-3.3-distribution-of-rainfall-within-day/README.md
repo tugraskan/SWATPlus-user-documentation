@@ -15,7 +15,15 @@ where:
 * $T_{dur}$ is the total storm duration ($\text{hr}$)
 * $\delta_1, \delta_2$ are exponential rising and recession time-scale coefficients ($\text{hr}$)
 
-In SWAT+, the peak rainfall intensity is $i_{mx} = 2\,R_{day}\,\alpha_{0.5}$, where $R_{day}$ is the daily rainfall (mm H2O) and $\alpha_{0.5}$ is the [daily maximum half-hour rainfall fraction](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md).
+SWAT+ estimates the peak rainfall intensity from the daily rainfall and the [daily maximum half-hour rainfall fraction](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md):
+
+$$i_{mx} = 2\,R_{day}\,\alpha_{0.5}$$
+
+where:
+
+* $i_{mx}$ is the peak rainfall intensity during the storm ($\text{mm hr}^{-1}$)
+* $R_{day}$ is the daily rainfall (mm H2O)
+* $\alpha_{0.5}$ is the daily maximum half-hour rainfall fraction
 
 The storm profile is built in three steps:
 
@@ -25,7 +33,10 @@ The storm profile is built in three steps:
 
 ### Source Code Implementation
 
-**Classification: Equation 1:3.3.1 is the theoretical storm profile and is not evaluated directly; SWAT+ sets its peak intensity and evaluates its integral.**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Storm intensity profile | 1:3.3.1 | Not evaluated directly; SWAT+ evaluates its integral. |
+| Peak rainfall intensity | Code form | Direct; recalculated if the storm duration reaches its cap. |
 
 SWAT+ calls the disaggregation routine for [simulated precipitation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L64-L70) when there is more than one time step per day, and for a [missing value in a measured sub-daily record](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_precip_control.f90#L91-L98). Neither call depends on the infiltration method. The peak intensity is set in [`cli_pgenhr.f90#L74-L76`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgenhr.f90#L74-L76):
 
@@ -49,8 +60,13 @@ The peak is recalculated if the storm duration reaches its cap (see [1:3.3.3 Tot
 | $R_{day}$: Daily precipitation | `wst(iwst)%weat%precip` | [1:2.1 Precipitation](../../chapter-1-2-atmospheric-water/1-2.1-precipitation.md) |
 | $\alpha_{0.5}$: Maximum half-hour rainfall fraction | `wst(iwst)%weat%precip_half_hr` | [1:3.2.2 Daily Maximum Half-Hour Rain Value](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md) |
 
-From source reading (not confirmed with a model run), the current code has defects in how sub-daily rainfall reaches the simulation, including zero sub-daily precipitation on simulated-precipitation stations; see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) and [1:2.6 Sub-daily and Missing Weather Data](../../chapter-1-2-atmospheric-water/1-2.6-sub-daily-precipitation-inputs.md).
+The current code appears to have defects in how sub-daily rainfall reaches the simulation, including zero sub-daily precipitation on simulated-precipitation stations; see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) and [1:2.6 Sub-daily and Missing Weather Data](../../chapter-1-2-atmospheric-water/1-2.6-sub-daily-precipitation-inputs.md).
+
+### Changes from SWAT 2009
+
+* Equation 1:3.3.1 is unchanged. Daily rainfall is distributed within the day for any sub-daily time step, whichever infiltration method is used.
 
 ### Related literature
 
-* **Inherited from SWAT 2009:** Nicks et al. (1995), cited in [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) for the CLIGEN double-exponential storm disaggregation Equation 1:3.3.1.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1:3.3, Eq. 1:3.3.1, p. 71. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=93)
+* Nicks, A. D., L. J. Lane, and G. A. Gander. (1995). Chapter 2: Weather generator. In D. C. Flanagan and M. A. Nearing (eds.), *USDA-Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation*, pp. 2.1–2.22. NSERL Report No. 10, National Soil Erosion Research Laboratory, West Lafayette, IN.

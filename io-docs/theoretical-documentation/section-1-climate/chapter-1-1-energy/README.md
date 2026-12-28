@@ -12,14 +12,14 @@ This chapter covers:
 
 ### Model Implementation
 
-At the start of each simulation day, SWAT+ obtains air temperature and solar radiation for every weather station from measured records or the weather generator, and calculates the day's maximum possible solar radiation. Later the same day, it calculates soil temperature for each standard hydrologic response unit (HRU) and water temperature for each channel.
+At the start of each simulation day, SWAT+ obtains air temperature and solar radiation for every weather station from measured records or the weather generator, and calculates the day's maximum possible solar radiation. Later the same day, it calculates soil temperature for each standard hydrologic response unit (HRU) and water temperature for each channel. The channel water temperature that accounts for the mix of incoming water is not passed downstream, where an estimate from air temperature is used instead. This appears to be a model defect.
 
 ### Changes from SWAT 2009
 
 * Weather is handled by weather station instead of by subbasin.
 * Sun angle and daylength use the latitude of the weather generator station instead of the subbasin.
 * Hourly air temperature and hourly solar radiation amounts are not calculated.
-* A channel water temperature calculation that accounts for the mix of incoming water was added. The temperature passed downstream is still estimated from air temperature, which appears to be a model defect.
+* A channel water temperature calculation that accounts for the mix of incoming water was added.
 * Wind speed is now documented in [Chapter 1:3](../chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md).
 
 ### Related literature

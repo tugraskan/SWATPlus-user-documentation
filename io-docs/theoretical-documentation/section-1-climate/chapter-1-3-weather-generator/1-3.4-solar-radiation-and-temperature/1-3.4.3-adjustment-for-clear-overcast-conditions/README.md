@@ -1,10 +1,20 @@
 # 1:3.4.3 Adjustment for Clear/Overcast Conditions
 
-Maximum temperature and solar radiation are lower on overcast/wet days than on clear/dry days. To represent the influence of precipitation occurrence on generated values, the monthly mean daily maximum temperature $\mu mx_{mon}$ and monthly mean solar radiation $\mu rad_{mon}$ ([1:3.4.2 Generated Values](../1-3.4.2-generated-values.md)) are adjusted for wet or dry conditions:
+Maximum temperature and solar radiation are lower on overcast or wet days than on clear or dry days. To represent this, the monthly average daily maximum temperature and solar radiation are adjusted for wet or dry conditions before the daily values are generated. The wet-day and dry-day averages are chosen so that, weighted by the number of wet and dry days, they still give the monthly average. This section covers:
 
-* [1:3.4.3.1 Maximum Temperature](1-3.4.3.1-maximum-temperature.md) — adjusts the monthly mean maximum temperature for wet versus dry days and applies it in daily temperature generation.
-* [1:3.4.3.2 Solar Radiation](1-3.4.3.2-solar-radiation.md) — formulates the wet- and dry-day solar radiation adjustment, though in the current SWAT+ implementation the adjusted daily value is overwritten by the unadjusted monthly mean.
+* [1:3.4.3.1 Maximum Temperature](1-3.4.3.1-maximum-temperature.md)
+* [1:3.4.3.2 Solar Radiation](1-3.4.3.2-solar-radiation.md)
+
+### Model Implementation
+
+SWAT+ applies the adjustment only to values it generates, not to measured records. A day counts as wet for this purpose when it has any precipitation. The share of wet days in each month comes from the statistics in [weather-wgn.cli](../../../../../introduction-1/climate/weather-wgn.cli/README.md).
+
+The solar radiation adjustment appears to be defective in source code: generated solar radiation equals the monthly average every day.
+
+### Changes from SWAT 2009
+
+* The maximum temperature adjustment is unchanged.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:3.4.3 (citing Richardson and Wright, 1984; Sharpley and Williams, 1990). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1:3.4.3 (Adjustment for Clear/Overcast Conditions), pp. 79–81. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=101)

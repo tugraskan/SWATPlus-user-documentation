@@ -3696,6 +3696,7 @@
       * [1:1.2.3 Daily Solar Radiation](theoretical-documentation/section-1-climate/chapter-1-1-energy/solar-radiation/1-1.2.3-daily-solar-radiation.md)
       * [1:1.2.4 Hourly Solar Radiation](theoretical-documentation/section-1-climate/chapter-1-1-energy/solar-radiation/1-1.2.4-hourly-solar-radiation.md)
       * [1:1.2.5 Daily Net Radiation](theoretical-documentation/section-1-climate/chapter-1-1-energy/solar-radiation/1-1.2.5-daily-net-radiation.md)
+      * [1:1.2.6 Net Long-Wave Radiation](theoretical-documentation/section-1-climate/chapter-1-1-energy/solar-radiation/1-1.2.6-net-long-wave-radiation.md)
     * [1:1.3 Temperature](theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/README.md)
       * [1:1.3.1 Daily Air Temperature](theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.1-daily-air-temperature.md)
       * [1:1.3.3 Soil Temperature](theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.3-soil-temperature.md)

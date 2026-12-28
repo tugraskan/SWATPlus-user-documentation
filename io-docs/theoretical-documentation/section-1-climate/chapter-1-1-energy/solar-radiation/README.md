@@ -11,6 +11,7 @@ Solar radiation is the main source of energy for the processes that move water a
 * [1:1.2.3 Daily Solar Radiation](1-1.2.3-daily-solar-radiation.md)
 * [1:1.2.4 Hourly Solar Radiation](1-1.2.4-hourly-solar-radiation.md)
 * [1:1.2.5 Daily Net Radiation](1-1.2.5-daily-net-radiation.md)
+* [1:1.2.6 Net Long-Wave Radiation](1-1.2.6-net-long-wave-radiation.md)
 
 ### Model Implementation
 

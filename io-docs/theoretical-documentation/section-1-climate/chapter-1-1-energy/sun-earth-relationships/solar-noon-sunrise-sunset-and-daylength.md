@@ -50,7 +50,7 @@ To determine the minimum daylength that will occur during the year, equation 1:1
 | --- | --- | --- |
 | Cosine of solar zenith angle | 1:1.1.3 | Direct for sampled solar position (`cosrho(ii)`, clamped at `0.`) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L113) |
 | Sunrise/sunset hour angle | 1:1.1.4 | Direct with polar day/night branches (`h = 0.` or `3.1416`) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L89) |
-| Daily daylength | 1:1.1.5 | Transformed using rounded constant `7.6394` ($\approx 2 / \omega$) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L90) |
+| Daily daylength | 1:1.1.5 | Transformed using rounded constant `7.6394` ($\approx 2 / \omega$) in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L88) |
 | Minimum annual daylength | Code form | Computed at weather-generator initialization (`daylmn`) in [`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L131-L133) |
 
 For equation 1:1.1.3, [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L92-L113) evaluates the cosine of the zenith angle, not $\theta_z$ itself, once for each simulation step `ii`. It sets nonpositive values to zero. The sampled hour angle is `hr_angle`, and `time%dtm` is minutes per step. The constant `12.5` places the step midpoints around solar noon only for hourly steps (24 per day); for other step lengths the sampled angles are not centered on noon. These samples only feed the per-step radiation fractions described on [Hourly Solar Radiation](../solar-radiation/1-1.2.4-hourly-solar-radiation.md), which do not currently affect simulated results.
@@ -70,25 +70,7 @@ Then the [time-step calculation](https://github.com/swat-model/swatplus/blob/43c
         if (cosrho(ii) <= 0.) cosrho(ii) = 0.
 ```
 
-For equations 1:1.1.4 and 1:1.1.5, the same routine stores the sunrise and sunset hour-angle magnitude $\omega_s$ as `h` and calculates daylength as:
-
-$$x=-\frac{\texttt{latsin}\tan(\texttt{sd})}{\texttt{latcos}},\qquad
-h=\begin{cases}
-0,&x>1,\\
-\cos^{-1}(x),&-1\leq x\leq1,\\
-3.1416,&x<-1,
-\end{cases}\qquad
-\texttt{daylength}=7.6394h$$
-
-where:
-
-* $x$ is $-\tan\delta\tan\phi$ (dimensionless),
-* $\texttt{latsin}$ and $\texttt{latcos}$ are the sine and cosine of latitude (dimensionless),
-* $\texttt{sd}$ is the solar declination ($\text{rad}$),
-* $h$ is the code value of $\omega_s$ ($\text{rad}$), and
-* $\texttt{daylength}$ is the code value of $T_{DL}$ ($\text{h}$).
-
-This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L88). `latsin/latcos` represents $\tan\phi$, and 7.6394 approximates $2/\omega$. The 0 and 3.1416 branches handle polar night and polar day.
+For equations 1:1.1.4 and 1:1.1.5, the same routine stores the sunrise and sunset hour angle $\omega_s$ as `h` and converts it to daylength with the constant `7.6394`, which approximates $2/\omega$. The 0 and 3.1416 branches handle polar night and polar day. This is [the calculation in the code](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L79-L88):
 
 ```fortran
 sdlat = -wgn_pms(iwgn)%latsin * Tan(sd) / wgn_pms(iwgn)%latcos
@@ -102,6 +84,8 @@ else
 endif
 wst(iwst)%weat%daylength = 7.6394 * h
 ```
+
+The same calculation is repeated when [initial plant dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L107-L117) and [plant heat units](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L225-L236) are set up.
 
 SWAT+ also calculates a **minimum annual daylength** during weather-generator initialization. [cli_initwgn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L123-L133) evaluates the following unnumbered code equivalent:
 
@@ -140,9 +124,11 @@ Here `x2` starts at zero earlier in the routine, so it stays zero when `x1` is a
 
 ### Changes from SWAT 2009
 
-The sunrise and sunset time equations are replaced by one equation for their hour-angle magnitude $\omega_s$. Daylength now uses this angle in equation 1:1.1.5. Figure 1:1-1 shows both the zenith angle and the sunrise and sunset hour angles.
+* The separate sunrise and sunset time equations are replaced by one equation for the hour angle, $\omega_s$, and daylength is calculated from that angle.
+* Latitude comes from the weather generator station instead of the subbasin.
 
 ### Related literature
 
+* Allen, R. G. (1996). Assessing integrity of weather data for reference evapotranspiration estimation. *Journal of Irrigation and Drainage Engineering*, 122(2), 97–106. [DOI](https://doi.org/10.1061/%28ASCE%290733-9437%281996%29122%3A2%2897%29)
 * Allen, R. G., R. Trezza, and M. Tasumi. (2006). Analytical integrated functions for daily solar radiation on slopes. *Agricultural and Forest Meteorology*, 139(1–2), 55–73, p. 57, Eqs. 4 and 8. [DOI](https://doi.org/10.1016/j.agrformet.2006.05.012) (Eq. 4 gives $\cos\theta_z$ with the opposite sign convention—negative hour angle in the morning—and Eq. 8 gives $\omega_s = \cos^{-1}(-\tan\delta\tan\phi)$).
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:1.1, Eqs. 1:1.1.3–1:1.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:1.1, Eqs. 1:1.1.3–1:1.1.6. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=53)

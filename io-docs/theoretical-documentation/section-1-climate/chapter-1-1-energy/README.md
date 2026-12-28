@@ -2,30 +2,26 @@
 
 Once water is introduced to the system as precipitation, available energy—specifically solar radiation and air temperature—exerts a major control on the movement of water in the land phase of the hydrologic cycle. Processes strongly affected by energy inputs include snowfall, snowmelt, evapotranspiration, plant growth, and organic matter turnover.
 
-SWAT+ prepares daily air temperature as well as clear-sky and actual solar radiation at the weather-station level, while soil temperature and stream water temperature are computed at the HRU and channel object levels. This chapter covers:
+This chapter covers:
 
 * **[1:1.1 Sun-Earth Relationships](sun-earth-relationships/README.md)** — Earth–Sun distance, solar declination, solar noon, sunrise/sunset hour angle, and daylength.
-* **[1:1.2 Solar Radiation](solar-radiation/README.md)** — Extraterrestrial, clear-sky, daily, hourly, and net radiation.
+* **[1:1.2 Solar Radiation](solar-radiation/README.md)** — Extraterrestrial, clear-sky, daily, and net radiation, and the status of hourly radiation.
 * **[1:1.3 Temperature](1-1.3-temperature/README.md)** — Daily air temperature, soil temperature, and water temperature.
 
 *(Note: Measured wind speed and height adjustment, formerly numbered 1:1.4, are documented alongside generated wind speed in [1:3.6a Measured Wind Speed and Height](../chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md)).*
 
-### Source Code Implementation
+### Model Implementation
 
-The daily simulation loop reads or generates the weather before it processes the spatial objects:
+At the start of each simulation day, SWAT+ obtains air temperature and solar radiation for every weather station from measured records or the weather generator, and calculates the day's maximum possible solar radiation. Later the same day, it calculates soil temperature for each standard hydrologic response unit (HRU) and water temperature for each channel.
 
-[`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L214)
+### Changes from SWAT 2009
 
-```fortran
-          call climate_control      !! read in/generate weather
-```
+* Weather is handled by weather station instead of by subbasin.
+* Sun angle and daylength use the latitude of the weather generator station instead of the subbasin.
+* Hourly air temperature and hourly solar radiation amounts are not calculated.
+* Channel water temperature that is reported and passed downstream now accounts for the mix of incoming water. Some water quality calculations still estimate it from air temperature alone.
+* Wind speed is now documented in [Chapter 1:3](../chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md).
 
-This [climate control routine](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L61-L113) prepares air temperature and solar radiation for each weather station. Gage records and the weather generator are covered in [1:1.3.1 Daily Air Temperature](1-1.3-temperature/1-1.3.1-daily-air-temperature.md) and [1:1.2.3 Daily Solar Radiation](solar-radiation/1-1.2.3-daily-solar-radiation.md).
+### Related literature
 
-Later in the same day, the command loop processes the HRUs and channels, where soil temperature and routed stream water temperature are calculated (see [1:1.3 Temperature](1-1.3-temperature/README.md)):
-
-[`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L249)
-
-```fortran
-          call command              !! command loop
-```
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1, Chapter 1 (Energy). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=51)

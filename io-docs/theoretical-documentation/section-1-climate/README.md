@@ -20,7 +20,7 @@ SWAT+ prepares the weather for every weather station at the start of each simula
 ### Changes from SWAT 2009
 
 * Weather is prepared for each weather station and used by the spatial objects assigned to it, instead of being organized by subbasin.
-* [Elevation lapse adjustments](chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md) are applied to each spatial object, replacing the subbasin elevation bands.
+* [Elevation lapse adjustments](chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md) replace the subbasin elevation bands. When switched on, they are applied to each hydrologic response unit (HRU); channels, reservoirs, and simplified HRUs use the station weather unadjusted.
 * [Atmospheric $\text{CO}_{2}$](chapter-1-4-climate-customization/1-4.2-climate-change.md) can vary by year.
 * The [monthly climate adjustment factors](chapter-1-4-climate-customization/1-4.2-climate-change.md) currently have no effect because no input fills them.
 

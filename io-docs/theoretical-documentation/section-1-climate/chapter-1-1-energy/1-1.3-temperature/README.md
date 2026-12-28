@@ -4,32 +4,22 @@ icon: temperature-full
 
 # 1:1.3 Temperature
 
-Temperature influences a number of physical, chemical, and biological processes. Plant production is strongly temperature dependent, as are organic matter decomposition and mineralization. Daily maximum and minimum air temperatures may be read from station files or generated from average monthly weather-generator values, while soil temperature and stream water temperature are derived from air temperature and other climatic drivers:
+Temperature influences a number of physical, chemical, and biological processes. Plant production is strongly temperature dependent, as are organic matter decomposition and mineralization. This section covers the three temperatures that drive these processes, in the air, the soil, and the water:
 
 * [1:1.3.1 Daily Air Temperature](1-1.3.1-daily-air-temperature.md)
 * [1:1.3.3 Soil Temperature](1-1.3.3-soil-temperature.md)
 * [1:1.3.4 Water Temperature](1-1.3.4-water-temperature.md)
 
-### Source Code Implementation
+### Model Implementation
 
-**Air temperature** is prepared for each weather station by the [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L61-L88) temperature loop, before the HRUs and channels are processed. See [1:1.3.1 Daily Air Temperature](1-1.3.1-daily-air-temperature.md).
+For each weather station, SWAT+ obtains the daily maximum and minimum air temperature from measured records or the weather generator, as chosen in the [tmp](../../../../introduction-1/climate/weather-sta.cli/tmp.md) column of weather-sta.cli. Measured values come from the files listed in [tmp.cli](../../../../introduction-1/climate/tmp.cli-and-temperature-data-files.md), and generated values are based on the monthly statistics in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md). Soil temperature is calculated for each soil layer of each standard hydrologic response unit (HRU). Water temperature in routed channels accounts for the mix of incoming water and for heat exchange, with settings in [temperature.cha](../../../../introduction-1/channels/temperature.cha/README.md); other water temperature estimates use air temperature alone.
 
-**Soil temperature** is calculated by layer for each HRU. The HRU control routine makes this call (see [1:1.3.3 Soil Temperature](1-1.3.3-soil-temperature.md)):
+### Changes from SWAT 2009
 
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L258-L259)
+* Air temperature is prepared for each weather station instead of for each subbasin.
+* Hourly air temperature (SWAT 2009 Section 1:1.3.2) is not calculated.
+* Routed channel water temperature is no longer estimated from air temperature alone.
 
-```fortran
-        !! calculate soil temperature for soil layers
-        call stmp_solt
-```
+### Related literature
 
-**Stream water temperature** for routed channels is calculated in the channel control routine:
-
-[`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L356-L357)
-
-```fortran
-      !! calculate stream temperature (component mixing model)
-      call ch_temp
-```
-
-The routed-channel calculation is described in [Stream Temperature](../../../section-7-main-channel-processes/water-routing/stream-temperature.md). Other parts of the model estimate water temperature from air temperature alone, as described in [1:1.3.4 Water Temperature](1-1.3.4-water-temperature.md).
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:1.3, pp. 39–45. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=61)

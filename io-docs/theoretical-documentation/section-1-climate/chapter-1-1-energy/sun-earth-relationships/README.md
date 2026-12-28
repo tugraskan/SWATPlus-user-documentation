@@ -1,26 +1,22 @@
 # ☀️ 1:1.1 Sun-Earth Relationships
 
-SWAT+ uses the day of year and the latitude of a weather generator station to calculate solar declination, an Earth–Sun distance factor, daylength, and maximum possible solar radiation. Daylength also affects plant dormancy. This section gives the underlying solar relationships:
+Solar radiation calculations depend on the position of the Earth relative to the Sun and on where a location sits on the Earth's surface. The Earth–Sun distance and solar declination change through the year. Together with latitude, they control the length of the day and the amount of radiation reaching the location. Daylength also affects plant dormancy. This section gives the underlying solar relationships:
 
 * [1:1.1.1 Distance between Earth and Sun](distance-between-earth-and-sun.md)
 * [1:1.1.2 Solar Declination](solar-declination.md)
 * [1:1.1.3 Solar Noon, Sunrise, Sunset, and Daylength](solar-noon-sunrise-sunset-and-daylength.md)
 
-The [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) presents the earlier theory for these equations, and Iqbal (1983) provides a detailed discussion of these and other topics related to solar radiation.
+### Model Implementation
 
-### Source Code Implementation
+At the start of each simulation day, SWAT+ uses the day of the year, which follows from the simulation dates in [time.sim](../../../../introduction-1/simulation-settings/time.sim/README.md), to find the Earth–Sun distance factor and solar declination. For each weather station, listed in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md), it combines these with the [latitude](../../../../introduction-1/climate/weather-wgn.cli/latitude.md) of the assigned generator station in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md) to get daylength and maximum possible solar radiation. Daylength also helps decide when plants enter and leave dormancy, using a threshold that can be set with [dorm_hr](../../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md) in parameters.bsn. Solar noon, sunrise time, and sunset time are not calculated as separate values.
 
-When the weather generator data are read, each generator station's latitude ([weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md)) is converted from degrees to radians, and its sine, cosine and tangent are calculated:
+### Changes from SWAT 2009
 
-[`cli_initwgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L123-L126)
+* Latitude comes from the weather generator station instead of the subbasin.
+* The separate sunrise and sunset time equations are replaced by one hour angle for both.
+* The Earth–Sun distance and solar declination equations are unchanged.
 
-```fortran
-      xx = wgn(iwgn)%lat / 57.296     !!convert degrees to radians (2pi/360=1/57.296)
-      wgn_pms(iwgn)%latsin = Sin(xx)
-      wgn_pms(iwgn)%latcos = Cos(xx)
-      lattan = Tan(xx)
-```
+### Related literature
 
-The stored sine and cosine feed the daily solar geometry in [`cli_clgen.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_clgen.f90#L68-L120). The tangent is used for the [minimum annual daylength](solar-noon-sunrise-sunset-and-daylength.md).
-
-The pages in this section show how SWAT+ evaluates each relationship, including its rounded constants (`58.09`, `7.6394`, `3.1416`), polar day and night handling, and quantities the model does not calculate separately.
+* Iqbal, M. (1983). *An Introduction to Solar Radiation*. Academic Press, New York.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:1.1, pp. 30–32. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=52)

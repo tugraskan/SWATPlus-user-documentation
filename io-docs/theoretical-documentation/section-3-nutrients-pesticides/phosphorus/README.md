@@ -24,4 +24,4 @@ SWAT+ updates the phosphorus pools of each hydrologic response unit (HRU) every 
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 3:2, pp. 206–219. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=230)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 3:2, pp. 206–218. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=230)

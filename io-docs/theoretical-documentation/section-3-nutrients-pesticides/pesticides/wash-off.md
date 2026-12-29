@@ -61,10 +61,10 @@ The upper cap on `pest_soil` has no effect for $0 \le fr_{wsh} \le 1$ and preven
 
 ### Changes from SWAT 2009
 
-* Equation `3:3.1.1` is unchanged, but SWAT+ applies it separately to each plant species in the HRU plant community and uses a hardcoded 2.54 mm precipitation threshold.
+* Eq. 3:3.1.1 and the 2.54 mm rainfall threshold are unchanged. SWAT+ applies the equation to each plant in the community.
 
 ### Related literature
 
 * Leonard, R. A., and R. D. Wauchope. (1980). Chapter 5: The pesticide submodel. In W. G. Knisel (ed.), *CREAMS: A field-scale model for chemicals, runoff, and erosion from agricultural management systems* (Conservation Research Report No. 26, pp. 88–112). U.S. Department of Agriculture.
 * Love, B. J., M. D. Einheuser, and A. P. Nejadhashemi. (2011). Effects on aquatic and human health due to large scale bioenergy crop expansion. *Science of the Total Environment*, 409(17), 3215–3229. [DOI](https://doi.org/10.1016/j.scitotenv.2011.05.007)
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.1, Eq. 3:3.1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.1, Eq. 3:3.1.1, pp. 222–223. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=246)

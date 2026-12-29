@@ -223,10 +223,12 @@ Three implementation behaviors follow from the loop structure (from source readi
 
 ### Changes from SWAT 2009
 
-* Equations `3:3.2.1` to `3:3.2.4` are unchanged.
-* SWAT+ adds optional $Q_{10}$ temperature adjustment of half-lives (`bsn_prm%temp_decay == 1`), adds parent-to-daughter metabolite formation, and applies foliar degradation separately to each plant in the HRU community.
+* Equations 3:3.2.1 to 3:3.2.4 are unchanged.
+* Half-lives can optionally be adjusted for temperature.
+* Degraded pesticide can form metabolites.
+* Foliar degradation is calculated for each plant in the community.
 
 ### Related literature
 
 * Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30, 1403–1418.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4, pp. 223–224. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=247)

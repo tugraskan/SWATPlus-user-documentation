@@ -102,7 +102,7 @@ Surface soil layer die-off and re-growth follow, and the combined daily foliage-
 The following behaviors follow from source reading at this commit:
 
 * After subtracting `conc_min` and clamping at `0.`, any pool below `conc_min` is reset up to `conc_min`, so a zero pool is raised to `conc_min` and recorded as negative `die_off` when `conc_min > 0.`.
-* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`. Because `t_adj` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), leaving `t_adj = 0.` evaluates `0 ** (w%tave - 20.)`, which is undefined or infinite when `w%tave <= 20.` °C.
+* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`. Because `t_adj` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L12), leaving `t_adj = 0.` evaluates `0 ** (w%tave - 20.)`, which is infinite when `w%tave` is below `20.` °C and zero when it is above.
 * Soil die-off applies only to layer 1; `do_sorb`, `gr_sorb`, and `det_thrshd` in `pathogens.pth` are not used here.
 * `ipath_db` is resolved from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every pathogen in the `ipath` loop reuses the same `path_db` parameter row.
 

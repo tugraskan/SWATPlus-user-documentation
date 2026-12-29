@@ -4,10 +4,14 @@ description: Precipitation lapse rate
 
 # plaps
 
-**Code reference:** `bsn_prm%plaps` ([declaration](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_module.f90#L117), [read](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/basin_read_prm.f90#L24)).
+**Code reference:** `bsn_prm%plaps` ([declaration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_module.f90#L117), [read](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_read_prm.f90#L24)).
 
-Elevation-based precipitation lapse rate (`mm/km`, struct default `0.`). When [lapse](../codes.bsn/lapse.md) = `1`, [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/cli_lapse.f90#L23-L26) computes the precipitation offset (`mm`) added on rainy days in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/aa4179fea9c9fbb9b00efc38e3d4def3b6a3f715/src/hru_control.f90#L127):
+Elevation-based precipitation lapse rate (`mm/km`, struct default `0.`). When [lapse](../codes.bsn/lapse.md) = `1`, SWAT+ [computes an offset](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L21-L27) for each object:
 
-$$\Delta P = \text{plaps} \cdot \frac{z_{\text{obj}} - z_{\text{gage}}}{1000}$$
+$$
+\Delta P = \text{plaps} \cdot \frac{z_{\text{obj}} - z_{\text{gage}}}{1000}
+$$
 
-where $z_{\text{obj}}$ and $z_{\text{gage}}$ are object and precipitation-gage (or weather-generator) elevations (`m`). A positive value increases precipitation with elevation, while a negative value decreases precipitation with elevation.
+where $\Delta P$ is the daily precipitation offset (`mm`), and $z_{\text{obj}}$ and $z_{\text{gage}}$ are the object and precipitation-gage (or weather generator station) elevations (`m`).
+
+The offset is [added to standard HRUs every day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L126-L128), including days without rain, and the result is not allowed to fall below zero. The value is therefore a daily amount, not an annual rate: `1` with an HRU 500 m above the gage adds 0.5 mm a day, about 183 mm a year. Adding precipitation on dry days appears to be a defect in source code. Channels and reservoirs do not receive the offset, and a value set through calibration does not reach HRUs in a model without channels or reservoirs. Check that object elevations are filled in before turning the adjustment on.

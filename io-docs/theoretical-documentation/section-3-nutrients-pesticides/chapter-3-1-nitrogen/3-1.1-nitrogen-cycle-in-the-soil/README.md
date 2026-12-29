@@ -14,7 +14,7 @@ Nitrogen is considered to be an extremely reactive element. The highly reactive 
 | | +2 | $\text{NO}$ | nitrogen monoxide (gas) |
 | | +1 | $\text{N}_{2}\text{O}$ | nitrous oxide (laughing gas) |
 | | 0 | $\text{N}_{2}$ | $\text{N}_{2}$ gas or elemental $\text{N}$ |
-| | -1 | $\text{NH}_{4}\text{OH}$ | hydroxylamine |
+| | -1 | $\text{NH}_{2}\text{OH}$ | hydroxylamine |
 | | -2 | $\text{N}_{2}\text{H}_{4}$ | hydrazine |
 | most reduced | -3 | $\text{NH}_{3}$ or $\text{NH}_{4}^{+}$ | ammonia gas or ammonium |
 
@@ -28,11 +28,11 @@ Initial concentrations and pool partitioning are described in [Initialization of
 
 ### Model Implementation
 
-SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU). Residue on the soil surface is kept separately for each plant in the community.
+SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU). Fresh residue, both on the soil surface and in the soil layers, is kept separately for each plant in the community.
 
 ### Changes from SWAT 2009
 
-* Fresh residue nitrogen is stored per plant instead of as one value per layer.
+* Fresh residue nitrogen is stored for each plant, instead of as one combined pool.
 * A coupled multi-pool carbon-nitrogen model is available alongside the five-pool nitrogen model.
 
 ### Related literature

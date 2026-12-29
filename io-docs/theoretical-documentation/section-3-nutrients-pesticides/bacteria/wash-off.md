@@ -66,8 +66,8 @@ The daily wash-off balance `hpath_bal(j)%path(ipath)%wash` is zeroed at the star
 The following implementation details apply in SWAT+ at this commit (from source reading):
 
 * The `2.54` mm precipitation threshold is hardcoded and applies to total daily precipitation with no dependence on rainfall intensity.
-* `path_db(ipath_db)%washoff` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L14), and values above `1.` are capped at the available foliar amount.
-* [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) allocates `cs_pl(ihru)%pl_on(ipl)%path` to `0.` and [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) assigns initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) values only to `hpath_bal(ihru)%path(ipath)%plant`, so foliar wash-off remains zero unless another operation populates `cs_pl%pl_on%path`.
+* `path_db(ipath_db)%washoff` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), and values above `1.` are capped at the available foliar amount.
+* [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) allocates `cs_pl(ihru)%pl_on(ipl)%path` to `0.` and [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) assigns initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) values only to `hpath_bal(ihru)%path(ipath)%plant`, and no other routine adds pathogens to `cs_pl%pl_on%path`, so foliar wash-off is always zero.
 * `ipath_db` is set from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every simulated pathogen reuses the same `path_db` row (see [Die-off and re-growth](bacteria-die-off-re-growth.md)).
 
 ### Changes from SWAT 2009

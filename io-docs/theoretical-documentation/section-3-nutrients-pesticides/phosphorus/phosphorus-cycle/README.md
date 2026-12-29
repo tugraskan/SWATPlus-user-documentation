@@ -1,6 +1,6 @@
 # Phosphorus Cycle
 
-The three major forms of phosphorus in mineral soils are organic phosphorus associated with humus, insoluble forms of mineral phosphorus, and plant-available phosphorus in soil solution. Phosphorus may be added to the soil by fertilizer, manure, or residue application. Phosphorus is removed from the soil by plant uptake and erosion. Figure 3:2-1 shows the major components of the phosphorus cycle.
+The three major forms of phosphorus in mineral soils are organic phosphorus associated with humus, insoluble forms of mineral phosphorus, and plant-available phosphorus in soil solution. Phosphorus may be added to the soil by fertilizer, manure, or residue application. Phosphorus is removed from the soil by plant uptake and erosion, and in dissolved form by moving water. Figure 3:2-1 shows the major components of the phosphorus cycle.
 
 ![Figure 3:2-1: Phosphorus cycle.](../../../../.gitbook/assets/ph1.jpg)
 

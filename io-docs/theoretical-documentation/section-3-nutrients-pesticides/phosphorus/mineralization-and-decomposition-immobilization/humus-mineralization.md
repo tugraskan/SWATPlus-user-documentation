@@ -8,7 +8,7 @@ where:
 
 * $P_{\text{mina},ly}$ is the phosphorus mineralized from the humus organic pool ($\text{kg P}\,\text{ha}^{-1}$),
 * $N_{\text{mina},ly}$ is the active humus nitrogen mineralized in layer $ly$ ($\text{kg N}\,\text{ha}^{-1}$, see [Humus Mineralization (N)](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.1-humus-mineralization.md)),
-* $\text{orgP}_{\text{hum},ly}$ is the humic organic phosphorus in layer $ly$ ($\text{kg P}\,\text{ha}^{-1}$),
+* $\text{orgP}_{\text{hum},ly}$ is the humic organic phosphorus in layer $ly$ that mineralization draws on ($\text{kg P}\,\text{ha}^{-1}$),
 * $\text{orgN}_{\text{act},ly}$ is the active humic organic nitrogen in layer $ly$ ($\text{kg N}\,\text{ha}^{-1}$), and
 * $\text{orgN}_{\text{sta},ly}$ is the stable humic organic nitrogen in layer $ly$ ($\text{kg N}\,\text{ha}^{-1}$).
 

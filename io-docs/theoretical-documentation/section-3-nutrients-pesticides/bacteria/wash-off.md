@@ -72,8 +72,9 @@ The following implementation details apply in SWAT+ at this commit (from source 
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 gave separate equations `3:4.1.1` and `3:4.1.2` for less persistent and persistent bacteria, each with its own wash-off fraction. SWAT+ applies one unnumbered equation per simulated pathogen and per plant in the HRU using `washoff` from `pathogens.pth`, and transfers washed-off amounts into a single surface-soil pool rather than separate solution and sorbed pools.
+* One equation is applied to each pathogen and each plant, instead of Eqs. 3:4.1.1 and 3:4.1.2 for the two fixed populations.
+* Washed-off pathogen goes into one surface-soil amount, not a separate solution amount.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.1, Eqs. 3:4.1.1–3:4.1.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.1, Eqs. 3:4.1.1–3:4.1.2, p. 229. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=253)

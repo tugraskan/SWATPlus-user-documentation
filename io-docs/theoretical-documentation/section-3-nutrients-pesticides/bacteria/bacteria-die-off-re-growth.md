@@ -108,12 +108,12 @@ The following behaviors follow from source reading at this commit:
 
 ### Changes from SWAT 2009
 
-* The six SWAT 2009 pools (persistent and less persistent bacteria on foliage, in soil solution, and sorbed to soil; equations `3:4.2.1` to `3:4.2.18`) are replaced by one foliage pool per plant and one surface-soil pool per simulated pathogen, omitting separate solution and sorbed die-off/growth constants.
+* One foliage amount per plant and one surface-soil amount replace the six SWAT 2009 pools (Eqs. 3:4.2.1–3:4.2.18), so there are no separate die-off and growth rates for sorbed bacteria.
 
 ### Related literature
 
 * Crane, S. R., and J. A. Moore. (1986). Modeling enteric bacterial die-off: A review. *Water, Air, and Soil Pollution*, 27(3–4), 411–439.
 * Mancini, J. L. (1978). Numerical estimates of coliform mortality rates under various conditions. *Journal of the Water Pollution Control Federation*, 50(11), 2477–2484.
 * Moore, J. A., J. D. Smyth, E. S. Baker, J. R. Miner, and D. C. Moffitt. (1989). Modeling bacteria movement in livestock manure systems. *Transactions of the ASAE*, 32(3), 1049–1053.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.2, Eqs. 3:4.2.1–3:4.2.18. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.2, Eqs. 3:4.2.1–3:4.2.18, pp. 229–232. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=253)
 * Reddy, K. R., R. Khaleel, and M. R. Overcash. (1981). Behavior and transport of microbial pathogens and indicator organisms in soils treated with organic wastes. *Journal of Environmental Quality*, 10(3), 255–266.

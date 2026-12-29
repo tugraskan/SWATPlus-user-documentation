@@ -13,7 +13,7 @@ where:
 * $N_{soil}$ is the amount of pathogen in the first soil layer ($\text{cfu/m}^{2}$)
 * $w_{perc}$ is the water percolating out of the first soil layer on the day (millimeters of water)
 * $c_{1}$ is the soil mass conversion factor of the first layer (scaled megagrams per square meter)
-* $k_{perco}$ is the pathogen percolation coefficient, the ratio of solution pathogen in the surface layer (dimensionless)
+* $k_{perco}$ is the pathogen percolation coefficient, the ratio of the pathogen concentration in the surface layer to that in the percolating water (dimensionless)
 
 The conversion factor is the bulk density times the layer thickness, scaled to the units of the percolation term:
 
@@ -73,8 +73,9 @@ The following implementation details apply at this commit (from source reading):
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 equations `3:4.3.1` and `3:4.3.2` divided the solution amount of each bacteria population, times percolation from a fixed 10 mm top layer, by 10 times bulk density, 10 mm depth, and a fixed percolation coefficient of $10\ \text{m}^{3}/\text{Mg}$. SWAT+ applies one unnumbered equation per simulated pathogen across the full first soil layer (`soil(j)%phys(1)%thick`), multiplies the total layer-1 pool by `kd`, and divides by `perco` from `pathogens.pth`.
+* One equation is applied to each pathogen, instead of Eqs. 3:4.3.1 and 3:4.3.2 for the two fixed populations.
+* The first soil layer's own thickness is used, the amount in the layer is multiplied by a partition coefficient, and the percolation coefficient is set for each pathogen instead of being fixed at $10\ \text{m}^{3}/\text{Mg}$.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.3, Eqs. 3:4.3.1–3:4.3.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.3, Eqs. 3:4.3.1–3:4.3.2, pp. 233–234. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=257)

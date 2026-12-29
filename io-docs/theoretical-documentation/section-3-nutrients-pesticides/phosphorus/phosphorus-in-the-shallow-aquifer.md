@@ -16,7 +16,7 @@ In SWAT+, this volume is the water entering the aquifer as recharge on that day 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | — | Modified from SWAT 2009 (replaces Eq. 3:2.5.1). Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
+| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | — | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
 
 The daily soluble P calculation appears twice in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) (after nitrate seepage, and again at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L273-L275)) with identical assignments:
 
@@ -46,8 +46,8 @@ The aquifer water balance is documented in [Chapter 2:4 Groundwater](../../secti
 
 ### Changes from SWAT 2009
 
-* The fixed concentration is read per aquifer object from `aquifer.aqu` (`sol_p`) rather than `GWSOLP` in `.gw`, and it is multiplied by incoming recharge volume (`ob(icmd)%hin%flo`) instead of groundwater return flow (SWAT 2009 Eq. 3:2.5.1).
+* The fixed concentration is set for each aquifer object. SWAT 2009 gives no equation for the load.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.5, Eq. 3:2.5.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.5, p. 217. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=241)

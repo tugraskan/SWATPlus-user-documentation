@@ -141,15 +141,16 @@ In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 read initial solution and humic organic P (`SOL_SOLP`, `SOL_ORGP`) from `.chm`, with `SOL_ORGP` computed from an $8:1$ N:P ratio when absent. SWAT+ reads `lab_p`, `exp_co`, and `hum_c_p` (default `80`) from `nutrients.sol`, and surface solution P decays exponentially with depth.
-* The availability index `psp` is read from `parameters.bsn` (`p_avail`) rather than `.bsn`, and an optional dynamic regression (`soil_p = 1`) computes layer-specific `psp` and stable-pool ratio `ssp`.
-* Fresh organic P in surface residue is initialized per plant from initial residue in `plant.ini` ($0.42$ carbon fraction, C:P of $100$) rather than $0.03\%$ of residue in the top $10\ \text{mm}$ soil layer.
+* Initial solution phosphorus decreases with depth instead of being uniform.
+* Humus phosphorus comes from a humus C:P ratio (default 80) instead of an N:P ratio of $8:1$.
+* The dynamic option calculates the availability index and the stable-pool ratio for each layer.
+* Surface residue phosphorus is set for each plant from its initial residue (carbon fraction $0.42$, C:P of 100) instead of $0.03\%$ of the residue in the top soil layer.
 
 ### Related literature
 
 * Cope, J. T., C. E. Evans, and H. C. Williams. (1981). Soil test fertility recommendations for Alabama crops. *Alabama Agric. Station Circular*, No. 251.
 * Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.1, Eqs. 3:2.1.1–3:2.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.1.1, Eqs. 3:2.1.1–3:2.1.5, pp. 208–210. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=232)
 * Sharpley, A. N., C. Gray, C. A. Jones, and C. V. Cole. (1984). A simplified soil and plant phosphorus model. II. Prediction of labile, organic, and sorbed P amounts. *Soil Science Society of America Journal*, 48, 805–809.
 * Sharpley, A. N., R. W. McDowell, and P. J. A. Kleinman. (2004). Amounts, forms, and solubility of phosphorus in soils receiving manure. *Soil Science Society of America Journal*, 68(6), 2048–2057.
 * Vadas, P. A., and M. J. White. (2010). Validating soil phosphorus routines in the SWAT model. *Transactions of the ASABE*, 53(5), 1469–1476.

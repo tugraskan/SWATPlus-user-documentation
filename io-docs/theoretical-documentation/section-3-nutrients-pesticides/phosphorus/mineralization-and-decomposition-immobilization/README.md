@@ -13,12 +13,15 @@ In the static-carbon configuration, phosphorus mineralization is split across tw
 
 The residue C:N and C:P ratios and the decay rate constant are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). When the coupled Century-based carbon model is active, these pathways are replaced by the [Carbon](../../carbon/README.md) routines.
 
+### Model Implementation
+
+SWAT+ calculates phosphorus mineralization each day together with nitrogen mineralization, using the same temperature and water factors. It does this for every soil layer of each hydrologic response unit (HRU).
+
 ### Changes from SWAT 2009
 
-* The nutrient cycling temperature and water factors are no longer written out on the phosphorus pages. SWAT+ uses one combined factor for both nitrogen and phosphorus, and its soil-water factor differs from the SWAT 2009 linear ratio (see the [nitrogen mineralization overview](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/README.md)).
-* SWAT 2009 equations 3:2.2.1 and 3:2.2.2 are therefore superseded by the nitrogen overview equations.
+* One combined temperature and water factor serves both nitrogen and phosphorus, and its soil-water part differs from the SWAT 2009 ratio (see the [nitrogen mineralization overview](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/README.md)).
 
 ### Related literature
 
 * Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2, Eqs. 3:2.2.1–3:2.2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2, Eqs. 3:2.2.1–3:2.2.2, pp. 210–211. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=234)

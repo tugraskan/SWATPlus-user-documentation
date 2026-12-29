@@ -65,10 +65,9 @@ Although the source comment states "active organic p", the pool read and decreme
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 equations 3:2.2.3 and 3:2.2.4 (active and stable humic P partitioning) and 3:2.2.5 (mineralization from the active humic P pool) are replaced by a single mineralization calculation scaled to humus nitrogen mineralization `hmn`.
-* The humic P pool read and decremented by this routine is `hsta%p`; no active humic P pool (`hact%p`) is mineralized here.
+* One calculation, proportional to humus nitrogen mineralization, replaces the split of humus phosphorus into active and stable pools and the separate mineralization rate (SWAT 2009 Eqs. 3:2.2.3–3:2.2.5).
 
 ### Related literature
 
 * Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2, Eqs. 3:2.2.3–3:2.2.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2.1, Eqs. 3:2.2.3–3:2.2.5, pp. 211–212. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=235)

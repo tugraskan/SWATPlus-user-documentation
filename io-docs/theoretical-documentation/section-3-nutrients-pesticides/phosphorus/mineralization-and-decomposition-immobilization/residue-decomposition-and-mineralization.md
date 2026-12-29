@@ -71,10 +71,11 @@ The humic P pool receiving the $20\%$ share differs between the two routines. `n
 
 ### Changes from SWAT 2009
 
-* The residue C:N and C:P ratios and decay rate (SWAT 2009 equations 3:2.2.6–3:2.2.9) are no longer written out here; the SWAT+ forms are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). Equations 3:2.2.1–3:2.2.2 here correspond to SWAT 2009 Eqs. 3:2.2.10–3:2.2.11.
-* Surface residue (layer 1) and subsurface residue (all layers, per plant) are handled by separate routines, with different humic P pools receiving the $20\%$ humified fraction.
+* Equations 3:2.2.1–3:2.2.2 on this page are SWAT 2009 Eqs. 3:2.2.10–3:2.2.11, unchanged.
+* The C:N and C:P ratios and the decay rate (SWAT 2009 Eqs. 3:2.2.6–3:2.2.9) have revised forms, given on the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md).
+* Decomposition takes place in all soil layers and for each plant, with surface residue handled separately.
 
 ### Related literature
 
 * Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2, Eqs. 3:2.2.6–3:2.2.11. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2.2, Eqs. 3:2.2.6–3:2.2.11, pp. 212–213. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=236)

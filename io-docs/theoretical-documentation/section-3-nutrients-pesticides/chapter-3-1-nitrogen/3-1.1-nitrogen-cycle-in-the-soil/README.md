@@ -4,6 +4,8 @@ The three major forms of nitrogen in mineral soils are organic nitrogen associat
 
 ![Figure 3:1-1: The nitrogen cycle.](../../../../.gitbook/assets/nit2.jpg)
 
+Figure 3:1-1 is a general picture of the cycle. SWAT+ does not keep a separate nitrite pool or simulate ammonium fixation by clay, and the only biological fixation it simulates is by legumes.
+
 Nitrogen is considered to be an extremely reactive element. The highly reactive nature of nitrogen results from its ability to exist in a number of valence states. The valence state or oxidation state describes the number of electrons orbiting the nucleus of the nitrogen atom relative to the number present in an electronically neutral atom. The valence state will be positive as the atom loses electrons and will be negative as the atom gains electrons. Examples of nitrogen in different valence states are:
 
 | State | Oxidation Number | Formula | Compound |
@@ -20,15 +22,17 @@ Nitrogen is considered to be an extremely reactive element. The highly reactive 
 
 The ability of nitrogen to vary its valence state makes it a highly mobile element. Predicting the movement of nitrogen between the different pools in the soil is critical to the successful management of this element in the environment.
 
-In its default static-carbon configuration, SWAT+ monitors five different pools of nitrogen in the soil (Figure 3:1-2). Two pools are inorganic forms of nitrogen, $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$, while the other three pools are organic forms of nitrogen. Fresh organic N is associated with crop residue and microbial biomass, whereas the active and stable organic N pools are associated with soil humus. The organic nitrogen associated with humus is partitioned into two pools to account for differences in availability of humic substances for mineralization. When coupled carbon–nitrogen cycling is enabled, soil organic matter and residue nitrogen are instead distributed across structural, metabolic, microbial, slow humus, and passive humus pools (described in [Carbon](../../carbon/README.md)).
+In its default static-carbon configuration, SWAT+ monitors five different pools of nitrogen in the soil (Figure 3:1-2). Two pools are inorganic forms of nitrogen, $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$, while the other three pools are organic forms of nitrogen. Fresh organic N is associated with crop residue and microbial biomass, whereas the active and stable organic N pools are associated with soil humus. The organic nitrogen associated with humus is partitioned into two pools to account for the variation in availability of humic substances to mineralization. When coupled carbon–nitrogen cycling is enabled, soil organic matter and residue nitrogen are instead distributed across structural, metabolic, microbial, slow humus, and passive humus pools (described in [Carbon](../../carbon/README.md)).
 
-![Figure 3:1-2: SWAT+ soil nitrogen pools and processes that move nitrogen in and out of pools.](../../../../.gitbook/assets/nit3.jpg)
+![Figure 3:1-2: SWAT+ soil nitrogen pools in the static-carbon setting and the processes that move nitrogen in and out of them.](../../../../.gitbook/assets/Figure_3-1-2.svg)
 
 Initial concentrations and pool partitioning are described in [Initialization of Soil Nitrogen Levels](3-1.1.1-initialization-of-soil-nitrogen-levels.md).
 
 ### Model Implementation
 
 SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU). Fresh residue, both on the soil surface and in the soil layers, is kept separately for each plant in the community.
+
+In the static-carbon setting, organic nitrogen in fertilizer is split between the fresh residue pool and the active humus pool. For manure, only the active humus share reaches a pool that is used; the rest is currently not passed to the residue pool.
 
 ### Changes from SWAT 2009
 
@@ -37,4 +41,4 @@ SWAT+ keeps these pools separately for every soil layer of each hydrologic respo
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.1, pp. 183–186. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=207)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.1, pp. 183–184. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=207)

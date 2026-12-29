@@ -1,35 +1,25 @@
 # Chapter 1:4 Climate Customization
 
-SWAT+ provides two active climate-customization mechanisms:
+Weather records rarely describe every part of a watershed, or every climate that a study needs to test. In mountainous watersheds, orographic effects make temperature and precipitation at one station differ from those on the surrounding slopes. Studies of climate change ask how a watershed would respond to a different climate, including a higher atmospheric carbon dioxide concentration, which affects plant growth and water use. This chapter covers these two customizations:
 
-1. **[1:4.1 Elevation Lapse Rates](1-4.1-elevation-lapse-rates.md):** Per-object precipitation and air-temperature elevation lapse adjustments applied to [spatial objects](../../../introduction/basin/spatial-objects.md) (replacing the earlier 10-band subbasin elevation-band scheme).
-2. **[1:4.2 Climate Change](1-4.2-climate-change.md):** Annual atmospheric $\text{CO}_{2}$ concentration effects on stomatal resistance and plant radiation-use efficiency.
+* [1:4.1 Elevation Lapse Rates](1-4.1-elevation-lapse-rates.md)
+* [1:4.2 Climate Change](1-4.2-climate-change.md)
 
-See **Source Code Implementation** below for SWAT+ routines, unpopulated monthly climate-adjustment hooks, and unsupported weather-forecast features.
+### Model Implementation
 
-### Source Code Implementation
+The elevation adjustment is switched on with [lapse](../../../introduction-1/basin-1/codes.bsn/lapse.md) in codes.bsn. The rates are [plaps](../../../introduction-1/basin-1/parameters.bsn/plaps.md) and [tlaps](../../../introduction-1/basin-1/parameters.bsn/tlaps.md) in parameters.bsn. SWAT+ compares the elevation of each object with that of the weather station's gage, or of its weather generator station when the variable is simulated. The adjustment is applied to standard HRUs only; channels, reservoirs, and simplified HRUs use the station values, which appears to be a defect in source code.
 
-Both mechanisms are set up once at startup. The basin setup routine reads the annual $\text{CO}_{2}$ series:
+Annual carbon dioxide concentrations are read from [co2_yr.dat](../../../introduction-1/climate/co2_yr.dat/README.md). Without that file, the [co2](../../../introduction-1/basin-1/parameters.bsn/co2.md) value in parameters.bsn applies to every year. The concentration affects canopy resistance in the Penman-Monteith method and the radiation-use efficiency of plants.
 
-[`proc_bsn.f90#L34`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_bsn.f90#L34)
+SWAT+ also has calculations for monthly adjustments to precipitation, temperature, solar radiation, and relative humidity, but no input sets them, which appears to be a defect in source code. To simulate those changes, edit the weather inputs.
 
-```fortran
-      call co2_read
-```
+### Changes from SWAT 2009
 
-The main program later computes the elevation lapse offsets for all spatial objects:
-
-[`main.f90.in#L60`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L60)
-
-```fortran
-      call cli_lapse
-```
-
-1. **[1:4.1 Elevation Lapse Rates](1-4.1-elevation-lapse-rates.md):** Per-object precipitation and air-temperature elevation lapse offsets are computed in [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L17-L35) and applied on HRUs in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L126-L132) when the basin lapse switch is on (replacing SWAT 2009's 10-band subbasin elevation-band scheme).
-2. **[1:4.2 Climate Change](1-4.2-climate-change.md):** Annual atmospheric $\text{CO}_{2}$ concentrations are read from `co2_yr.dat` or `parameters.bsn` ([`co2_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/co2_read.f90#L39-L104)) for Penman–Monteith stomatal resistance and crop radiation-use efficiency. Although [`climate_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L259-L275) also contains monthly `rfinc`, `tmpinc`, `radinc`, and `huminc` adjustment hooks, those arrays are never populated, so the adjustments add nothing.
-
-*(Note: SWAT+ has no weather-forecast simulation mode).*
+* Up to ten elevation bands per subbasin are replaced by one elevation adjustment for each standard HRU.
+* Lapse rates are set once for the whole watershed, rather than for each subbasin.
+* Carbon dioxide is given as an annual series or one watershed value, rather than for each subbasin.
+* Weather forecast periods are not simulated.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §1:4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:4, pp. 90–95. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=112)

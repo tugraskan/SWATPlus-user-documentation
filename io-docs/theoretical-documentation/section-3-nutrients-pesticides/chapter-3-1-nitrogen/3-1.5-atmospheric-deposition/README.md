@@ -13,61 +13,14 @@ In SWAT+, atmospheric nitrogen deposition is specified per atmospheric depositio
 * [3:1.5.1 Nitrogen in Rainfall](3-1.5.1-nitrogen-in-rainfall.md)
 * [3:1.5.2 Nitrogen Dry Deposition](3-1.5.2-nitrogen-dry-deposition.md)
 
-### Source Code Implementation
+### Model Implementation
 
-#### Configuration files, mode selection, and legacy switches
-
-| Input | How SWAT+ uses it |
-| --- | --- |
-| [atmo.cli](../../../../introduction-1/climate/atmo.cli/README.md) | Supplies station-level wet concentrations (`nh4_rf`, `no3_rf`) and period dry deposition masses (`nh4_dry`, `no3_dry`) under [`timestep`](../../../../introduction-1/climate/atmo.cli/timestep.md) = `"aa"` (average annual), `"yr"` (yearly), or `"mo"` (monthly), parsed by [`cli_read_atmodep.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_read_atmodep.f90#L23-L66). |
-| [atmo\_dep in weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/atmo_dep.md) | Maps each weather station to an atmospheric deposition station index (`wst(i)%wco%atmodep`) via [`cli_staread.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_staread.f90#L93-L95). |
-| [atmo\_dep in codes.bsn](../../../../introduction-1/basin-1/codes.bsn/atmo_dep.md) | Legacy 1-character placeholder (`bsn_cc%atmo`, default `"a"`) declared in [`basin_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_module.f90#L66) and read by [`basin_read_cc.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_read_cc.f90#L24), but unused in simulation calculations. |
-| Legacy basin `rcn` | No longer read from `parameters.bsn`; [`hru_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_module.f90#L337) retains only an unused scalar `rcn = 0.`. |
-
-#### Daily period indexing and HRU dispatch
-
-Each simulation day, [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L216) invokes [`cli_atmodep_time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_atmodep_time_control.f90#L8-L36) to initialize and advance the period index `atmodep_cont%ts` for `"yr"` and `"mo"` records:
-
-[`cli_atmodep_time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_atmodep_time_control.f90#L8-L36)
-
-```fortran
-      if (atmodep_cont%num_sta > 0) then
-        if (atmodep_cont%first == 1) then
-          if (atmodep_cont%timestep == "yr") then
-            if (atmodep_cont%yr_init == time%yrc) then
-              atmodep_cont%ts = 1
-              atmodep_cont%first = 0
-            end if
-          end if
-          if (atmodep_cont%timestep =="mo") then
-            if (atmodep_cont%yr_init == time%yrc .and. atmodep_cont%mo_init == time%mo) then
-              atmodep_cont%ts = 1
-              atmodep_cont%first = 0
-            end if
-          end if
-        else
-          if (atmodep_cont%timestep == "yr") then
-            if (time%end_yr == 1) then
-              atmodep_cont%ts = atmodep_cont%ts + 1
-              !atmodep_cont%ts = amin0(atmodep_cont%ts, atmodep_cont%num)
-            end if
-          end if
-          if (atmodep_cont%timestep == "mo") then
-            if (time%end_mo == 1) then
-              atmodep_cont%ts = atmodep_cont%ts + 1
-              !atmodep_cont%ts = amin0(atmodep_cont%ts, atmodep_cont%num)
-            end if
-          end if
-        end if
-      end if
-```
-
-Because index clamping (`amin0`) is commented out, `atmodep_cont%ts` continues incrementing beyond [`num_aa`](../../../../introduction-1/climate/atmo.cli/num_aa.md) (`atmodep_cont%num`) if the simulation extends past the input series; once `ts > atmodep_cont%num`, monthly and yearly atmospheric deposition ceases. Within the daily HRU loop, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L542-L543) calls `nut_nrain`, which resolves the HRU's station index `iadep` and active period index `ist` in [`nut_nrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nrain.f90#L38-L42) before computing the wet and dry additions documented in [Nitrogen in Rainfall](3-1.5.1-nitrogen-in-rainfall.md) and [Nitrogen Dry Deposition](3-1.5.2-nitrogen-dry-deposition.md).
+SWAT+ reads deposition for one or more deposition stations from [atmo.cli](../../../../introduction-1/climate/atmo.cli/README.md), and each weather station is assigned to one of them in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/atmo_dep.md). The series can be average annual, yearly, or monthly. Each day the wet and dry nitrate and ammonium are added to the top 10 mm of soil. If the simulation runs past the end of a yearly or monthly series, deposition stops.
 
 ### Changes from SWAT 2009
 
-* SWAT+ replaces the SWAT 2009 basin-level rainfall nitrate parameter (`RCN` in `.bsn`) and subbasin atmospheric file (`.atm`) with station-based records in `atmo.cli` linked per weather station via `weather-sta.cli`.
-* The legacy `atmo_dep` code in `codes.bsn` and scalar `rcn` remain unused in memory; temporal resolution (`"aa"`, `"yr"`, or `"mo"`) is governed directly by `atmo.cli`.
+* Deposition is given by station and linked through the weather station, replacing the basin-wide rainfall nitrate value and the watershed atmospheric deposition file.
+* Yearly and monthly series can be used, as well as an average annual value.
 
 ### Related literature
 
@@ -75,4 +28,4 @@ Because index clamping (`amin0`) is commented out, `atmodep_cont%ts` continues i
 * Galarneau, E., T. F. Bidleman, and P. Blanchard. (2006). Seasonality and interspecies differences in particle/gas partitioning of PAHs observed by the Integrated Atmospheric Deposition Network (IADN). *Atmospheric Environment*, 40, 182–197.
 * Lamb, D., and V. Bowersox. (2000). The National Atmospheric Deposition Program: An overview. *Atmospheric Environment*, 34, 1661–1663.
 * NADP/NTN. (1995 and 2000). *National Atmospheric Deposition Program / National Trends Network*. [NADP](http://nadp.sws.uiuc.edu)
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.5, pp. 195–197. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=219)

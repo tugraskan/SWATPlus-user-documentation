@@ -37,7 +37,7 @@ $$\gamma_{\text{sw},ly} = 0.1 + 0.9 \sqrt{\frac{SW_{k}}{FC_{k}}} \qquad \text{3:
 where:
 
 * $\gamma_{\text{sw},ly}$ is the nutrient cycling water factor for layer $ly$ (dimensionless),
-* $SW_{k}$ is the soil water content of the regulating layer ($\text{mm H}_{2}\text{O}$), and
+* $SW_{k}$ is the soil water content of the regulating layer above the wilting point ($\text{mm H}_{2}\text{O}$), and
 * $FC_{k}$ is the available water content at field capacity of the regulating layer ($\text{mm H}_{2}\text{O}$).
 
 These factors are combined into a composite environmental scaling factor:
@@ -103,7 +103,7 @@ Note that `soil(j)%phys(kk)%fc` stores available water capacity between wilting 
 
 ### Changes from SWAT 2009
 
-* The soil-water factor (Eq. 3:1.2.2) is now $0.1 + 0.9\sqrt{SW/FC}$ rather than the simple ratio $SW/FC$ of SWAT 2009. Both are limited to at least $0.05$.
+* The soil-water factor (Eq. 3:1.2.2) is now $0.1 + 0.9\sqrt{SW/FC}$ rather than the simple ratio $SW/FC$ of SWAT 2009. The new form never falls below $0.1$, so the $0.05$ lower limit of SWAT 2009 no longer comes into play.
 * The thin surface layer takes its temperature and water from the second soil layer.
 
 ### Related literature

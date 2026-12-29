@@ -1,28 +1,21 @@
 # 1:3.2 Maximum Half-Hour Rainfall
 
-Maximum half-hour rainfall is required by SWAT+ for peak runoff-rate calculations, rainfall erosivity, urban storm runoff, and sub-daily storm disaggregation. A representative monthly maximum half-hour rainfall fraction is computed from observed extreme half-hour rainfall statistics ([1:3.2.1 Monthly Maximum Half-Hour Rain](1-3.2.1-monthly-maximum-half-hour-rain.md)), and a daily maximum half-hour rainfall fraction is generated on each day from a triangular distribution ([1:3.2.2 Daily Maximum Half-Hour Rain Value](1-3.2.2-daily-maximum-half-hour-rain-value.md)). See **Source Code Implementation** below for SWAT+ routines and parameters.
+The [maximum half-hour rainfall fraction](../../chapter-1-2-atmospheric-water/1-2.2-maximum-half-hour-rainfall.md), the share of a day's rain that falls in its most intense 30 minutes, is required to calculate the peak flow rate for runoff. Because that intensity varies from storm to storm, the weather generator produces it in two steps: a representative fraction for each month is calculated from observed extreme half-hour rainfall, and a daily value is then drawn from a triangular distribution around it, with an upper limit that depends on the day's rainfall. This section covers:
 
-### Source Code Implementation
+* [1:3.2.1 Monthly Maximum Half-Hour Rain](1-3.2.1-monthly-maximum-half-hour-rain.md)
+* [1:3.2.2 Daily Maximum Half-Hour Rain Value](1-3.2.2-daily-maximum-half-hour-rain-value.md)
 
-The monthly fraction is set up at the start of the simulation. As each weather generator station is read, including its record length and monthly extreme half-hour rainfall, the initialization routine is called for that station in [cli_wgnread.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_wgnread.f90#L90-L105):
+### Model Implementation
 
-```fortran
-      do iwgn = 1, db_mx%wgnsta
-        read (114,*,iostat=eof) wgn_n(iwgn), wgn(iwgn)%lat, wgn(iwgn)%long, wgn(iwgn)%elev, wgn(iwgn)%rain_yrs
-        if (eof < 0) exit
-        read (114,*,iostat=eof) header
-        if (eof < 0) exit
-        do mo = 1, 12
-          read (114,*,iostat=eof) wgn(iwgn)%tmpmx(mo), wgn(iwgn)%tmpmn(mo), wgn(iwgn)%tmpstdmx(mo),             &
-              wgn(iwgn)%tmpstdmn(mo), wgn(iwgn)%pcpmm(mo), wgn(iwgn)%pcpstd(mo), wgn(iwgn)%pcpskw(mo),          &
-              wgn(iwgn)%pr_wd(mo), wgn(iwgn)%pr_ww(mo), wgn(iwgn)%pcpd(mo), wgn(iwgn)%rainhmx(mo),              &
-              wgn(iwgn)%solarav(mo), wgn(iwgn)%dewpt(mo), wgn(iwgn)%windav(mo)
-        end do
+The monthly fractions are calculated once for each generator station at the start of the run. The extreme half-hour rainfall and the number of years of record come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md), and the adjustment factor [adj_pkrt](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt.md) from parameters.bsn. The daily value is drawn for every weather station on every simulation day. The [sed_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) setting in codes.bsn, which in SWAT 2009 chose between the daily and monthly values, now chooses the peak runoff rate method.
 
-        !! initialize weather generator parameters
-        call cli_initwgn(iwgn)
-        if (eof < 0) exit
-      end do
-```
+Changing adj_pkrt through calibration appears to have no effect, because the monthly fractions are not recalculated afterward.
 
-The monthly calculation is described in [1:3.2.1](1-3.2.1-monthly-maximum-half-hour-rain.md), and the daily draw in [1:3.2.2](1-3.2.2-daily-maximum-half-hour-rain-value.md). The daily value is used by the peak runoff rate when `sed_det = 1` ([ero_pkq.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L43-L48)), rainfall erosivity ([ero_eiusle.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L57)), urban wash-off ([hru_urban.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L134)), and sub-daily storm disaggregation ([cli_pgenhr.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgenhr.f90#L76)).
+### Changes from SWAT 2009
+
+* The daily value is generated on every day, not only on days with surface runoff.
+* The option to use the monthly fraction for every day of the month was removed.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1:3.2 (Maximum Half-Hour Rainfall), pp. 68–70. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=90)

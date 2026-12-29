@@ -1,31 +1,26 @@
 # 1:3.1 Precipitation
 
-The daily precipitation generator in SWAT+ uses a Markov chain–skewed model (Nicks, 1974). A first-order Markov chain defines each day as wet or dry ([1:3.1.1 Occurrence of Wet or Dry Day](1-3.1.1-occurrence-of-wet-or-dry-day.md)). When a wet day is generated, a skewed distribution with a monthly correction factor gives the precipitation amount ([1:3.1.2 Amount of Precipitation](1-3.1.2-amount-of-precipitation.md)). See **Source Code Implementation** below for how SWAT+ prepares and passes on these values.
+Precipitation is generated first because whether a day is wet or dry affects the other weather values. The daily precipitation generator is a Markov chain-skewed model (Nicks, 1974). A first-order Markov chain defines each day as wet or dry, so the chance of rain depends on whether the previous day was wet. When a wet day is generated, a skewed distribution gives the amount of precipitation. This section covers:
 
-### Source Code Implementation
+* [1:3.1.1 Occurrence of Wet or Dry Day](1-3.1.1-occurrence-of-wet-or-dry-day.md)
+* [1:3.1.2 Amount of Precipitation](1-3.1.2-amount-of-precipitation.md)
 
-The generator is used when a station's precipitation is simulated, and to fill missing measured days (see [1:2.1 Precipitation](../../chapter-1-2-atmospheric-water/1-2.1-precipitation.md)). It uses the skewed distribution only; the earlier exponential option is not implemented.
+### Model Implementation
 
-At initialization, each month's wet-day count is kept positive and converted to the fraction of wet days, which other weather-generator routines use:
+SWAT+ generates precipitation when [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md) marks a station's precipitation as simulated, and to fill missing values in measured records (see [1:2.1 Precipitation](../../chapter-1-2-atmospheric-water/1-2.1-precipitation.md)). The monthly statistics come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md): the chance of a wet day after a dry day and after a wet day, the number of wet days, and the average, standard deviation, and skew of precipitation.
 
-[`cli_initwgn.f90#L193-L194`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L193-L194)
+Precipitation is prepared one day ahead. A monthly correction factor, calculated at the start of the run, keeps the generated wet-day amounts close to the monthly average.
 
-```fortran
-        if (wgn(iwgn)%pcpd(mon) <= 0.) wgn(iwgn)%pcpd(mon) = .001
-        wgn_pms(iwgn)%pr_wdays(mon) = wgn(iwgn)%pcpd(mon) / mdays
-```
+Two behaviors appear to be defects:
 
-The generated depth, zero on a dry day, is stored as the next day's precipitation:
+* The wet or dry status used to generate a day's rain comes from two days earlier, not the previous day.
+* In sub-daily runs, a station with simulated precipitation receives no rain.
 
-[`cli_pgen.f90#L67-L68`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_pgen.f90#L67-L68)
+### Changes from SWAT 2009
 
-```fortran
-      !! precip for the next day
-      wst(iwst)%weat%precip_next = pcpgen
-```
-
-From source reading, the wet or dry status used for this next-day value lags by one extra day; see [1:3.1.1](1-3.1.1-occurrence-of-wet-or-dry-day.md).
+* Daily amounts always use the skewed distribution; the exponential distribution option was removed.
 
 ### Related literature
 
-* **Inherited from SWAT 2009:** Nicks (1974), cited in [SWAT 2009 Theoretical Documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf) for the Markov chain–skewed precipitation generator.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1:3.1 (Precipitation), pp. 66–68. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=88)
+* Nicks, A. D. (1974). Stochastic generation of the occurrence, pattern and location of maximum amount of daily rainfall. In *Proc. Symposium on Statistical Hydrology*, Tucson, AZ, Aug.-Sept. 1971, pp. 154–171. USDA Miscellaneous Publication 1275.

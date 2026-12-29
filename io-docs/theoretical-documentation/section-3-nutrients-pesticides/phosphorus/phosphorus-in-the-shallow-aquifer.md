@@ -1,6 +1,6 @@
 # Phosphorus in the Shallow Aquifer
 
-Groundwater flow entering a channel from the shallow aquifer can carry soluble phosphorus. SWAT+ does not simulate a dynamic soluble P pool in the shallow aquifer. Instead, the user specifies a fixed concentration of soluble P in the aquifer, and the daily soluble P load leaving the aquifer is that concentration multiplied by a water volume:
+Groundwater flow entering a channel from the shallow aquifer can carry soluble phosphorus. For its one-dimensional aquifers, SWAT+ does not simulate a dynamic soluble P pool. Instead, the user specifies a fixed concentration of soluble P in the aquifer, and the daily soluble P load leaving the aquifer is that concentration multiplied by a water volume:
 
 $$P_{\text{gw}} = \frac{V\, C_{P}}{1000}$$
 

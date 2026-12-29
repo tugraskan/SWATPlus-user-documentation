@@ -64,7 +64,7 @@ The conversion factor `soil(j)%phys(1)%conv_wt` (`bd * thick / 100.`) is compute
 
 The following implementation details apply at this commit (from source reading):
 
-* Both `kd` and `perco` default to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L12-L18); leaving `perco = 0.` produces an unguarded division by zero.
+* Both `kd` and `perco` default to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L11-L17); leaving `perco = 0.` produces an unguarded division by zero.
 * Because `conv_wt / 1000. = bd * thick / 100000.` is small for a thin surface layer, the `Min` cap often limits `perc1` to the entire layer-1 pool when `kd`, `perco`, and `prk` are positive.
 * Leached pathogens are subtracted from layer 1 and not added to deeper soil layers or groundwater, consistent with assumed die-off below the surface layer.
 * `ipath_db` is resolved from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every pathogen in the `ipath` loop reuses the same `path_db` row.

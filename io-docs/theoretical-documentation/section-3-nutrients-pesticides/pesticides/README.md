@@ -10,7 +10,7 @@ Pesticide may be aerially applied to an HRU with some fraction intercepted by pl
 
 Several pesticides can be simulated at once. Each is tracked as a separate mass (kg/ha) on the foliage of each plant and in each soil layer. A parent pesticide can also generate daughter pesticides (metabolites). A metabolite is itself one of the simulated pesticides, so it has its own foliar and soil mass, its own half-life and its own transport and wash-off behavior.
 
-Each day the pesticide processes act in the following order within the land-phase calculations: [wash-off](wash-off.md) from foliage onto the soil surface, uptake by plants, [degradation](degradation.md) on foliage and in the soil layers, [leaching](leaching.md) through the soil profile, and transport with surface runoff and sediment (Section 4, [Pesticide Transport](../../section-4-erosion/pesticide-transport/README.md)). At the end of the day the layer masses are added to give the total pesticide mass in the soil profile.
+Each day the pesticide processes act in the following order within the land-phase calculations: [wash-off](wash-off.md) from foliage onto the soil surface, [uptake by plants](plant-uptake.md), [degradation](degradation.md) on foliage and in the soil layers, [leaching](leaching.md) through the soil profile, and transport with surface runoff and sediment (Section 4, [Pesticide Transport](../../section-4-erosion/pesticide-transport/README.md)). At the end of the day the layer masses are added to give the total pesticide mass in the soil profile.
 
 ### Model Implementation
 

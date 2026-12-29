@@ -3817,6 +3817,7 @@
     * [Phosphorus in the Shallow Aquifer](theoretical-documentation/section-3-nutrients-pesticides/phosphorus/phosphorus-in-the-shallow-aquifer.md)
   * [Pesticides](theoretical-documentation/section-3-nutrients-pesticides/pesticides/README.md)
     * [Wash-off](theoretical-documentation/section-3-nutrients-pesticides/pesticides/wash-off.md)
+    * [Plant Uptake](theoretical-documentation/section-3-nutrients-pesticides/pesticides/plant-uptake.md)
     * [Degradation](theoretical-documentation/section-3-nutrients-pesticides/pesticides/degradation.md)
     * [Leaching](theoretical-documentation/section-3-nutrients-pesticides/pesticides/leaching.md)
   * [Bacteria](theoretical-documentation/section-3-nutrients-pesticides/bacteria/README.md)

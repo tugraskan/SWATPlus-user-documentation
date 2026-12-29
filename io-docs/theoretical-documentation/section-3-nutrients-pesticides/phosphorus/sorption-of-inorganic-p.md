@@ -131,7 +131,7 @@ where:
 * $pai_{t}$ is the smoothed availability index (dimensionless), and
 * $\text{minP}_{\text{sta},ly}$ is stable mineral P in layer $ly$ ($\text{kg P}\,\text{ha}^{-1}$).
 
-Total soil P above a threshold suspends transformations, and a water-soluble pool equal to one fifth of the solution pool is diagnosed after the exchange.
+A total mineral P concentration above a threshold suspends transformations, and a water-soluble pool equal to one fifth of the solution pool is diagnosed after the exchange.
 
 ### Source Code Implementation
 

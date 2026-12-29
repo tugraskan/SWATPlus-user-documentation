@@ -19,7 +19,7 @@ SWAT+ updates the nitrogen pools of each hydrologic response unit (HRU) every da
 ### Changes from SWAT 2009
 
 * The five-pool SWAT 2009 nitrogen cycle is kept, and a coupled carbon-nitrogen model is available as an alternative.
-* Initial soil nitrogen settings come from [nutrients.sol](../../../introduction-1/soils/nutrients.sol/README.md).
+* Initial soil nitrogen settings are read from a soil nutrient table that soils can share.
 * Each aquifer object tracks its own nitrate.
 
 ### Related literature

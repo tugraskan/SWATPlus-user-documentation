@@ -8,7 +8,7 @@ In SWAT+, two soil carbon simulation modes are supported, and a third setting is
 
 * **Static soil carbon:** Fixed active and stable humic N and P pools with no explicit soil C pool dynamics, documented in [Nitrogen Mineralization and Decomposition](../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/README.md) and [Phosphorus Mineralization](../phosphorus/mineralization-and-decomposition-immobilization/README.md).
 * **Dynamic CENTURY / SWAT-C model:** Active five-pool daily soil C, N, and P cycling (structural, metabolic, microbial biomass, slow humus, and passive humus) based on the SWAT-C implementation of Zhang et al. (2013), initialized per soil layer as described in [Initialization of Soil Nitrogen Levels](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md) and detailed in [Sub-model Description](sub-model-description.md).
-* **One-pool C-FARM design:** Reserved in the carbon option switch (Kemanian and Stöckle, 2010), not implemented in the active land-phase simulation routines (see [Analytical Solutions](analytical-solutions.md)).
+* **One-pool C-FARM design:** Reserved in the carbon option switch (Kemanian and Stöckle, 2010), not implemented in the active land-phase simulation routines.
 
 ### Model Implementation
 

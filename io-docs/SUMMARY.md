@@ -3826,7 +3826,6 @@
   * [Carbon](theoretical-documentation/section-3-nutrients-pesticides/carbon/README.md)
     * [Sub-model Description](theoretical-documentation/section-3-nutrients-pesticides/carbon/sub-model-description.md)
     * [Changes from previous version](theoretical-documentation/section-3-nutrients-pesticides/carbon/changes-from-previous-version.md)
-    * [Analytical Solutions](theoretical-documentation/section-3-nutrients-pesticides/carbon/analytical-solutions.md)
 * [Section 4: Erosion](theoretical-documentation/section-4-erosion/README.md)
   * [Sediment](theoretical-documentation/section-4-erosion/sediment/README.md)
     * [MUSLE](theoretical-documentation/section-4-erosion/sediment/musle/README.md)

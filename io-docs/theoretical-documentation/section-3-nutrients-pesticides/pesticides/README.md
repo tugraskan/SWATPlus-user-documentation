@@ -14,7 +14,7 @@ Each day the pesticide processes act in the following order within the land-phas
 
 ### Model Implementation
 
-SWAT+ simulates the pesticides listed in [constituents.cs](../../../introduction-1/constituents/constituents.cs.md), each day in every hydrologic response unit (HRU). Their properties come from [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md), metabolite links from [pest_metabolite.pes](../../../introduction-1/databases/pest_metabolite.pes/README.md), and applications from the management schedule and decision tables. In an HRU with several plants, the reported amounts on and in plants and the reported wash-off cover only the last plant, although each plant's own amounts are simulated correctly.
+SWAT+ simulates the pesticides listed in [constituents.cs](../../../introduction-1/constituents/constituents.cs.md), each day in every hydrologic response unit (HRU). Their properties come from [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md), metabolite links from [pest_metabolite.pes](../../../introduction-1/databases/pest_metabolite.pes/README.md), and applications from the management schedule and decision tables. In an HRU with several plants, the reported amounts on and in plants and the reported wash-off cover only the last plant, although each plant's own amounts are simulated correctly. A starting amount of pesticide on plants, given in [pest_hru.ini](../../../introduction-1/initialization/pest_hru.ini/README.md), is currently not placed on the plants; only the starting soil amounts are used.
 
 ### Changes from SWAT 2009
 

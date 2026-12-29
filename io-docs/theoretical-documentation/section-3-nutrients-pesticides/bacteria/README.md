@@ -2,7 +2,7 @@
 
 Contamination of drinking water by pathogenic organisms is a major environmental concern. Similar to water pollution by excess nutrients, water pollution by microbial pathogens can be caused by point and nonpoint sources. Point source contamination normally results from direct entry of wastewater from municipal or water treatment systems into a drinking water supply. Nonpoint sources are harder to identify because they can originate from animal production units, land application of manure, and wildlife.
 
-Agronomic practices that use animal manures contaminated with pathogenic or parasitic organisms appear to be the major source of nonpoint contamination in watersheds. These operations generate substantial amounts of manure that are normally applied raw to relatively limited land areas. Even though manure is a beneficial fertilizer and soil amendment, high rates of raw manure increase the risk of surface or groundwater contamination by excess nutrients and by pathogenic organisms such as Cryptosporidium, Salmonella, or Escherichia coli 0157:H7.
+Agronomic practices that use animal manures contaminated with pathogenic or parasitic organisms appear to be the major source of nonpoint contamination in watersheds. These operations generate substantial amounts of manure that are normally applied raw to relatively limited land areas. Even though manure is a beneficial fertilizer and soil amendment, high rates of raw manure increase the risk of surface or groundwater contamination by excess nutrients and by pathogenic organisms such as Cryptosporidium, Salmonella, or Escherichia coli O157:H7.
 
 Fecal coliforms (generic forms of bacteria) have customarily been used as indicators of potential pathogen contamination for both monitoring and modeling purposes (Baudart et al., 2000; Hunter et al., 2000; Pasquarell and Boyer, 1995; Walker et al., 1990; Stoddard et al., 1998; Moore et al., 1988). However, waterborne disease outbreaks caused by Cryptosporidium, Norwalk and hepatitis A viruses, and Salmonella have been documented despite acceptably low levels of indicator bacteria (Field et al., 1996).
 
@@ -22,6 +22,7 @@ The current code has these limits:
 
 * Fertilizer and manure applications add no pathogens to the HRU, so only the starting amounts are simulated. The starting amount on foliage is not placed on the plants either.
 * All pathogens in an HRU use the same set of properties.
+* All pathogen left in the surface soil after leaching is removed as surface runoff load every day, whether or not there is runoff.
 
 ### Changes from SWAT 2009
 

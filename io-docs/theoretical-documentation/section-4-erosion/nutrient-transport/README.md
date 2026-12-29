@@ -1,46 +1,32 @@
 # Nutrient Transport
 
-The transport of nutrients from land areas into streams and water bodies is a natural consequence of soil weathering, runoff, and erosion, while excessive nutrient export accelerates downstream eutrophication and degrades water quality. SWAT+ routes dissolved and sediment-attached forms of nitrogen and phosphorus from each hydrologic response unit (HRU) into surface runoff, lateral subsurface flow, tile drainage, and soil percolation.
+The transport of nutrients from land areas into streams and water bodies is a normal result of soil weathering and erosion processes. However, excessive loading of nutrients into streams and water bodies accelerates eutrophication and can render the water unfit for human consumption. This chapter reviews the algorithms governing movement of mineral and organic forms of nitrogen and phosphorus from land areas to the stream network.
 
-Dissolved and sediment-bound upland nutrient transport processes are detailed across the pages in this chapter:
+Dissolved and sediment-bound upland nutrient transport processes are covered across the pages in this chapter:
 
-* [Nitrate Movement](nitrate-movement.md): Mobile-water nitrate mixing with anion exclusion across surface runoff, lateral flow, tile drainage, and profile leaching.
-* [Organic N in Surface Runoff](organic-n-in-surface-runoff/README.md): Sediment-attached organic N loading (static humus mode and coupled CENTURY/SWAT-C organic C and N transport) and the [CREAMS Enrichment Ratio](organic-n-in-surface-runoff/enrichment-ratio.md).
-* [Soluble Phosphorus Movement](soluble-phosphorus-movement.md): Surface-layer soluble P runoff partitioning plus subsurface leaching and tile P transport.
-* [Organic and Mineral P Attached to Sediment](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/README.md): Sediment-bound humic, manure, active mineral, and stable mineral P loss and its [Enrichment Ratio override](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md).
-* [Nutrient Lag in Surface Runoff and Lateral Flow](nutrient-lag-in-surface-runoff-and-lateral-flow.md): Storage-and-release lag routing for HRU runoff and subsurface nutrient loads.
+* [Nitrate Movement](nitrate-movement.md) — mobile-water nitrate mixing with anion exclusion across surface runoff, tile drainage, lateral flow, and percolation.
+* [Organic N in Surface Runoff](organic-n-in-surface-runoff/README.md) — sediment-attached organic nitrogen transport (static humus mode and coupled carbon-nitrogen mode) and its [Enrichment Ratio](organic-n-in-surface-runoff/enrichment-ratio.md).
+* [Soluble Phosphorus Movement](soluble-phosphorus-movement.md) — surface-layer soluble phosphorus runoff partitioning, profile percolation, and tile phosphorus transport.
+* [Organic & Mineral P Attached to Sediment in Surface Runoff](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/README.md) — sediment-bound organic, active mineral, and stable mineral phosphorus transport and its [Enrichment Ratio](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md).
+* [Nutrient Lag in Surface Runoff and Lateral Flow](nutrient-lag-in-surface-runoff-and-lateral-flow.md) — storage-and-release lag routing for surface runoff and subsurface nutrient loads.
 
-### Source Code Implementation
+### Model Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Dissolved nitrate movement | 4:2.1.1–4:2.1.6 | Direct (`nut_nlch`). Computes surface runoff, tile, lateral flow, and bottom-layer leaching; see [Nitrate Movement](nitrate-movement.md). |
-| Organic N and C transport | 4:2.2.1–4:2.2.2 | Dual-mode (`nut_orgn` for static carbon; `nut_orgnc2` for dynamic carbon); see [Organic N in Surface Runoff](organic-n-in-surface-runoff/README.md). |
-| Soluble P movement | 4:2.3.1 | Direct (`nut_solp`). Computes surface runoff, profile percolation, and tile P loss; see [Soluble Phosphorus Movement](soluble-phosphorus-movement.md). |
-| Sediment-bound P transport | 4:2.4.1–4:2.4.2 | Direct (`nut_psed`). Partitions attached P across organic, active mineral, and stable mineral pools; see [Organic and Mineral P Attached to Sediment](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/README.md). |
-| Surface and subsurface lag | 4:2.5.1–4:2.5.5 | Direct (`stor_surfstor` and `swr_substor`). Holds back and releases daily nutrient loads; see [Nutrient Lag in Surface Runoff and Lateral Flow](nutrient-lag-in-surface-runoff-and-lateral-flow.md). |
+Each simulation day within a hydrologic response unit (HRU), SWAT+ evaluates sediment-attached organic nitrogen and phosphorus transport on days with positive surface runoff, peak runoff rate, and effective precipitation. Depending on the selected carbon-cycling option, SWAT+ runs either the static-carbon organic nitrogen routine or the coupled carbon and organic nitrogen routine. It then simulates dissolved nitrate extraction across surface runoff, tile drainage, lateral subsurface flow, and soil percolation, followed by soluble phosphorus extraction in surface runoff, soil percolation, and tile drainage. After lateral-flow sediment additions, SWAT+ passes surface nutrient loads through surface storage lag and passes lateral and tile nitrate loads through subsurface storage lag before packing outflows into the HRU hydrographs.
 
-This chapter overview owns the daily HRU lag-routing dispatch that releases upland sediment and nutrient loads to downstream objects. Individual transport equations are owned by the process pages above, while the daily calls to individual transport routines inside HRU control are linked from their owning pages in Section 3 ([Nitrogen Leaching](../../section-3-nutrients-pesticides/chapter-3-1-nitrogen/3-1.8-leaching.md), [Phosphorus Leaching](../../section-3-nutrients-pesticides/phosphorus/leaching.md), and [Carbon Changes](../../section-3-nutrients-pesticides/carbon/changes-from-previous-version.md)). After upland detachment and chemical transport complete for the day, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L605) invokes surface and subsurface lag storage:
-
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L605)
-
-```fortran
-        !! lag nutrients and sediment in surface runoff
-        call stor_surfstor
-
-        !! lag subsurface flow and nitrate in subsurface flow
-        call swr_substor
-```
+Specific implementation details, parameter constraints, and known source-code discrepancies are documented on the individual process pages linked above.
 
 ### Changes from SWAT 2009
 
-SWAT+ preserves the nitrate, soluble P, and sediment-bound N and P loading framework while adding coupled organic carbon and nitrogen transport (`nut_orgnc2`), explicit profile P percolation and tile P loss (`nut_solp`), multi-layer tile nitrate withdrawal (`nut_nlch`), and two-way gridded groundwater-soil nutrient exchange when `gwflow` is active.
+* Adds a coupled organic carbon and nitrogen surface-runoff transport option alongside the static-carbon organic nitrogen formulation.
+* Adds explicit subsurface tile-drainage transport pathways for nitrate and labile phosphorus, and adds soil-profile percolation for soluble phosphorus.
+* Passes tile drainage flow and nitrate through subsurface storage lag alongside lateral subsurface flow and nitrate.
 
 ### Related literature
 
-* McElroy, A. D., S. Y. Chiu, J. W. Nebgen, A. Aleti, and F. W. Bennett. (1976). *Loading functions for assessment of water pollution from nonpoint sources*. Environmental Protection Technology Series, EPA 600/2-76-151.
-* Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A field scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 486–492). USDA Conservation Research Report No. 26.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* McElroy, A. D., S. Y. Chiu, J. W. Nebgen, A. Aleti, and F. W. Bennett. (1976). *Loading Functions for Assessment of Water Pollution from Nonpoint Sources*. Environmental Protection Technology Series, EPA 600/2-76-151.
+* Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A Field Scale Model for Chemicals, Runoff, and Erosion from Agricultural Management Systems* (pp. 486–492). USDA Conservation Research Report No. 26.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2, p. 268. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=293)
 * Sharpley, A. N., C. Gray, C. A. Jones, and C. V. Cole. (1984). A simplified soil and plant phosphorus model: II. Prediction of labile, organic, and sorbed P amounts. *Soil Science Society of America Journal*, 48(4), 805–809.
-* Williams, J. R., and R. W. Hann. (1978). *Optimal operation of large agricultural watersheds with water quality constraints*. Texas Water Resources Institute, Technical Report No. 96.
+* Williams, J. R., and R. W. Hann. (1978). *Optimal Operation of Large Agricultural Watersheds with Water Quality Constraints*. Texas Water Resources Institute, Technical Report No. 96.
 * Zhang, X., R. C. Izaurralde, J. G. Arnold, J. R. Williams, and R. Srinivasan. (2013). Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: model development and initial evaluation. *Science of the Total Environment*, 463–464, 810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056)

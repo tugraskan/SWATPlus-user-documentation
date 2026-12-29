@@ -48,7 +48,7 @@ In SWAT+, Equations 4:5.1.1–4:5.1.4 are replaced by a simplified linear concen
 | --- | --- | --- |
 | Surface runoff chlorophyll a | 4:5.1.1–4:5.1.4 | Divergent (`swr_subwq`, `hru_hyds`). Replaces 4:5.1.1–4:5.1.4 with `0.1 * 100 * (sedorgn + surqno3) / qdr` and scales `chl_a` by `cnv_kg` (`area_ha`). |
 
-Whenever `qdr(j) > 1.e-4` mm, [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L72-L74) evaluates a linear concentration proxy in place of Equations 4:5.1.1–4:5.1.4:
+Called daily from [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L662), [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L72-L74) evaluates a linear concentration proxy in place of Equations 4:5.1.1–4:5.1.4 whenever `qdr(j) > 1.e-4` mm (and sets `chl_a(j) = 0.` otherwise at [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L106-L107)):
 
 [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L72-L74)
 
@@ -58,7 +58,7 @@ Whenever `qdr(j) > 1.e-4` mm, [`swr_subwq.f90`](https://github.com/swat-model/sw
           chl_a(j) = .1 * tp                                ! assume chlorophyll a is 0.01 total p
 ```
 
-HRU hydrograph conversion then assigns surface chlorophyll a output mass in [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L73):
+HRU hydrograph conversion then assigns surface chlorophyll a output mass in [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L73), using `cnv_kg = hru(j)%area_ha` defined at [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L43):
 
 [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L73)
 
@@ -68,8 +68,8 @@ HRU hydrograph conversion then assigns surface chlorophyll a output mass in [`hr
 
 By source reading, this implementation contains multiple unit and variable discrepancies relative to Equations 4:5.1.1–4:5.1.4:
 
-* `tp` sums surface organic nitrogen and surface runoff nitrate (`sedorgn(j) + surqno3(j)`) in `mg/L` rather than phosphorus (`sedorgp`, `surqsolp`, `sedminpa`, `sedminps`), and scales by `0.1` despite its inline `0.01 total p` comment.
-* `swr_subwq` comments declare `chl_a` in `microgram/L` while `tp` is in `ppm` (`mg/L`), and `hru_hyds` multiplies `chl_a(j)` by `cnv_kg` (`hru(j)%area_ha`, designed for `kg/ha`) rather than flow volume (`hd(3)%flo`).
+* `tp` (declared as `kmoles P` at [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L48)) sums surface organic nitrogen and surface runoff nitrate (`sedorgn(j) + surqno3(j)`, `kg N/ha`, converted to `mg/L` via `100. / qdr(j)`) rather than phosphorus (`sedorgp`, `surqsolp`, `sedminpa`, `sedminps`), and scales by `0.1` despite its inline `0.01 total p` comment.
+* [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L21) declares `chl_a` in `microgram/L` while `tp` is computed in `ppm` (`mg/L`), and `hru_hyds` multiplies `chl_a(j)` by `cnv_kg` (`hru(j)%area_ha`, designed for `kg/ha`) rather than flow volume (`hd(3)%flo`).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -80,9 +80,10 @@ By source reading, this implementation contains multiple unit and variable discr
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces Equations 4:5.1.2–4:5.1.4 in `swr_subwq` with `0.1 * 100 * (sedorgn + surqno3) / qdr`, substituting nitrogen loadings for phosphorus and scaling `chl_a` by `cnv_kg` (`area_ha`) in `hru_hyds`.
+* In `swr_subwq`, SWAT+ replaces the flow- and nutrient-regime equations (Equations 4:5.1.2–4:5.1.4) with a daily linear concentration calculation triggered when HRU water yield exceeds $10^{-4}\,\text{mm}$ (setting `chl_a` to zero otherwise), rather than using the Cluis et al. (1988) exponential form.
+* In `hru_hyds`, SWAT+ writes the HRU chlorophyll a hydrograph load using `cnv_kg` (`hru(j)%area_ha`); the nitrogen-based input sum and unit-conversion issues are detailed under Source Code Implementation above.
 
 ### Related literature
 
 * Cluis, D., P. Couture, R. Bégin, and S. A. Visser. (1988). Potential eutrophication assessment in rivers; relationship between produced and exported loads. *Schweizerische Zeitschrift für Hydrologie*, 50, 166–181.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.1, Eqs. 4:5.1.1–4:5.1.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.1, Eqs. 4:5.1.1–4:5.1.4, p. 299. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=324)

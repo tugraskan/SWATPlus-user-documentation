@@ -1,46 +1,37 @@
 # Sediment
 
-Erosion is the wearing down of a landscape over time through the detachment, transport, and deposition of soil particles by raindrops and surface water flow. Raindrop impact detaches soil particles on unprotected land surfaces between rills and initiates transport into rills, ephemeral channels, and continuously flowing rivers, where entrainment and deposition can occur along the flow path. Geologic erosion occurs without human influence, whereas accelerated erosion results when human activity increases erosion rates.
+Erosion is the wearing down of a landscape over time. It includes the detachment, transport, and deposition of soil particles by the erosive forces of raindrops and surface flow of water.
 
-Erosion is a primary concern for watershed and reservoir management. Deposited sediment reduces reservoir water storage capacity, while detachment and removal of surface soil depletes organic matter and nutrients bound to fine particles. Severe erosion reduces plant productivity and can alter watershed water balance.
+A land area contains rills and channels. Raindrop impact can detach soil particles on unprotected land surfaces between rills and initiate transport of these particles to the rills. From the small rills, the particles move to larger rills, then into ephemeral channels, and then into continuously flowing rivers. Entrainment and deposition of particles can occur at any point along the path. When erosion occurs without human influence, it is called geologic erosion. Accelerated erosion occurs when human activity increases the rate of erosion.
 
-In SWAT+, daily upland erosion caused by rainfall and surface runoff is calculated with the Modified Universal Soil Loss Equation (MUSLE) (Williams, 1975b), a storm-based adaptation of the Universal Soil Loss Equation (USLE) (Wischmeier and Smith, 1965, 1978). Replacing USLE's rainfall energy factor with a surface runoff volume and peak rate factor accounts for antecedent soil moisture, eliminates the need for watershed sediment delivery ratios, and applies directly to daily events. SWAT+ also computes USLE erosion diagnostically for comparison, models overland detachment in sub-daily runs, lags surface sediment release, and routes sediment contributions in lateral and tile flow.
+Erosion is a matter of concern to watershed and natural resource managers. Two of the main reasons reservoirs are built are water supply and flood control. Erosion upstream of a reservoir deposits sediment in the bottom of the reservoir, which lowers the reservoir's water-holding capacity and consequently its usefulness for both of these purposes. The soil surface is the part of the soil profile highest in organic matter and nutrients. Organic matter forms complexes with soil particles so that erosion of the soil particles will also remove nutrients. Excessive erosion can deplete soil reserves of nitrogen and phosphorus needed by plants to grow, and extreme erosion can degrade the soil to the point that it is unable to support plant life. If erosion is severe and widespread enough, the water balance of a watershed can be altered, because most water is lost from a watershed via evapotranspiration.
 
-### Source Code Implementation
+Erosion caused by rainfall and runoff is computed with the Modified Universal Soil Loss Equation (MUSLE) (Williams, 1975b), a modified version of the Universal Soil Loss Equation (USLE) developed by Wischmeier and Smith (1965, 1978). USLE predicts average annual gross erosion as a function of rainfall energy. In MUSLE, the rainfall energy factor is replaced with a runoff factor. This improves sediment yield prediction, eliminates the need for delivery ratios, and allows the equation to be applied to individual storm events. Sediment yield prediction is improved because runoff is a function of antecedent moisture condition as well as rainfall energy. Delivery ratios (the sediment yield at any point along the channel divided by the source erosion above that point) are required by USLE because the rainfall factor represents energy used in detachment only. Delivery ratios are not needed with MUSLE because the runoff factor represents energy used in detaching and transporting sediment.
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Daily MUSLE sediment yield | 4:1.1.1 | Direct. Evaluates [`ero_cfactor`](musle/cover-and-management-factor.md) and [`ero_ysed`](musle/README.md) whenever `surfq(j) > 1.e-6` and `qp_cms > 1.e-6`. |
-| Daily USLE comparison | 4:1.2.1 | Direct. Evaluated inside `ero_ysed` using `ero_eiusle` (`usle_ei`) for reporting comparison only. |
-| Sub-daily splash/overland erosion | — | New in SWAT+. Calls `ero_ovrsed` when `qday > 1.e-6` and `qp_cms > 1.e-6` to populate sub-daily `hhsedy(j,k)` for lag routing. |
-| Snow cover protection | 4:1.3.1 | Divergent inside `ero_ysed`; see [Snow Cover Effects](snow-cover-effects.md). |
-| Surface sediment lag & lateral flow | 4:1.4.1, 4:1.5.1 | Direct dispatch in `hru_control` to `swr_latsed` and `stor_surfstor`; see [Sediment Lag](sediment-lag-in-surface-runoff.md) and [Lateral Flow Sediment](sediment-in-lateral-and-groundwater-flow.md). |
+This chapter covers:
 
-This chapter overview owns the upland erosion dispatch inside daily HRU surface calculations; individual process equations are owned by [MUSLE](musle/README.md), [USLE](usle/README.md), [Rainfall Erodibility Index](usle/rainfall-erodibility-index.md), [Snow Cover Effects](snow-cover-effects.md), [Sediment Lag in Surface Runoff](sediment-lag-in-surface-runoff.md), and [Sediment in Lateral and Groundwater Flow](sediment-in-lateral-and-groundwater-flow.md). Within HRU surface hydrology, [`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L69-L79) dispatches rainfall erosivity (`ero_eiusle`), sub-daily splash and shear overland detachment (`ero_ovrsed` into `hhsedy(j,k)`), daily cover factor calculation (`ero_cfactor`), and MUSLE/USLE yield (`ero_ysed`) using `surfq(j)` and `qp_cms` from [Chapter 2:1](../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) (note `qday` equals unlagged `surfq(j)` at [`surface.f90#L62`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L62) because `sq_surfst` is commented out):
+* [MUSLE](musle/README.md) — Modified Universal Soil Loss Equation and its erodibility, cover and management, support practice, topographic, and coarse fragment factors.
+* [USLE](usle/README.md) — Universal Soil Loss Equation diagnostic estimate and rainfall erodibility index.
+* [Snow Cover Effects](snow-cover-effects.md) — attenuation of erosion when snow cover is present.
+* [Sediment Lag in Surface Runoff](sediment-lag-in-surface-runoff.md) — storage and release lag for upland sediment yield.
+* [Sediment in Lateral & Groundwater Flow](sediment-in-lateral-and-groundwater-flow.md) — sediment carried in subsurface lateral and tile flow.
 
-[`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L69-L79)
+### Model Implementation
 
-```fortran
-      if (qday > 1.e-6 .and. qp_cms > 1.e-6) then
-        call ero_eiusle
+During each simulation day, for each hydrologic response unit (HRU) with positive surface runoff and peak runoff rate, SWAT+ calculates the rainfall erodibility index and, when the Green & Ampt infiltration option is enabled, evaluates raindrop splash and overland-flow detachment for each time step. On days with positive surface runoff and peak runoff rate, it then updates the cover and management factor and computes daily MUSLE sediment yield (along with the diagnostic USLE soil loss for comparison only). Later in the daily HRU step, SWAT+ adds sediment carried by lateral and tile flow and routes sediment yield through surface storage lag. Because surface runoff lag is deferred until after peak-rate and erosion calculations, those calculations operate on unlagged daily surface runoff.
 
-    !! calculate sediment erosion by rainfall and overland flow
-        call ero_ovrsed
-      end if
-
-      if (surfq(j) > 1.e-6 .and. qp_cms > 1.e-6) then
-        call ero_cfactor
-        call ero_ysed
-      end if
-```
+Known source-code issues affecting individual processes—including the snow-cover attenuation branch, sediment lag double subtraction, lateral and tile sediment double counting, and calibration disconnects for support practice, slope, and slope length—are documented on the corresponding process pages.
 
 ### Changes from SWAT 2009
 
-Daily MUSLE and diagnostic USLE routing remain similar in structure to SWAT 2009, while SWAT+ replaces the minimum-$C$ cover formula with an APEX-style residue and biomass cover formulation in `ero_cfactor`, adds explicit sub-daily overland detachment (`ero_ovrsed`), and sets `qday = surfq(j)` prior to peak-rate and erosion evaluation inside `surface`.
+* Replaces the single-species empirical cover and management factor relationship with an exponential residue-and-biomass formulation summed across the plants in an HRU plant community.
+* Adds raindrop splash and overland-flow detachment calculations when the Green & Ampt infiltration option is active (on both daily and sub-daily time steps).
+* Evaluates peak runoff rate, rainfall erodibility, and upland sediment yield using unlagged daily surface runoff before surface runoff lag is applied later in the HRU step.
+* Routes subsurface sediment contributions using lateral flow and tile drainage rather than lateral flow and groundwater flow.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1, pp. 251–252. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=276)
 * Williams, J. R. (1975b). Sediment-yield prediction with universal equation using runoff energy factor. In *Present and Prospective Technology for Predicting Sediment Yield and Sources*, ARS-S-40, USDA Agricultural Research Service, 244–252.
 * Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
 * Wischmeier, W. H., and D. D. Smith. (1965). *Predicting Rainfall-Erosion Losses from Cropland East of the Rocky Mountains*. Agriculture Handbook No. 282, USDA Agricultural Research Service.

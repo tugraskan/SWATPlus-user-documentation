@@ -2,13 +2,15 @@
 
 Dissolved pesticide may leave a soil layer with surface runoff, subsurface lateral flow, tile drainage, or vertical percolation. The rate of change of pesticide mass stored in a soil layer due to transport in mobile water is proportional to the solution concentration and the mobile flow volume:
 
-$$\frac{dpst_{s,ly}}{dt} = 0.01 \cdot C_{\text{solution}} \cdot w_{\text{mobile}} \qquad \text{4:3.2.1}$$
+$$\frac{dpst_{s,ly}}{dt} = 0.01\,C_{\text{solution}}\,w_{\text{mobile}} \qquad \text{4:3.2.1}$$
 
 where:
 
-* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ ($\text{kg pst/ha}$),
-* $C_{\text{solution}}$ is the dissolved pesticide concentration ($\text{mg/L}$ or $\text{g/ton}$), and
-* $w_{\text{mobile}}$ is the total mobile water leaving the layer on a given day ($\text{mm H}_{2}\text{O}$).
+* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ (kg pst/ha),
+* $C_{\text{solution}}$ is the dissolved pesticide concentration (mg/L or g/ton), and
+* $w_{\text{mobile}}$ is the total mobile water leaving the layer on a given day (mm H2O).
+
+### Mobile-Water Concentration
 
 In SWAT+, $w_{\text{mobile}}$ for soil layer 1 includes surface runoff, subsurface tile drainage (if present in layer 1), lateral flow, and vertical percolation:
 
@@ -16,11 +18,11 @@ $$w_{\text{mobile}} = Q_{\text{surf}} + Q_{\text{tile}} + Q_{\text{lat},1} + w_{
 
 where:
 
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer 1 ($\text{mm H}_{2}\text{O}$),
-* $Q_{\text{surf}}$ is daily surface runoff ($\text{mm H}_{2}\text{O}$),
-* $Q_{\text{tile}}$ is daily subsurface tile flow if the tile drain is in layer 1 ($\text{mm H}_{2}\text{O}$),
-* $Q_{\text{lat},1}$ is lateral flow from layer 1 ($\text{mm H}_{2}\text{O}$), and
-* $w_{\text{perc},1}$ is percolation out of layer 1 ($\text{mm H}_{2}\text{O}$).
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer 1 (mm H2O),
+* $Q_{\text{surf}}$ is daily surface runoff (mm H2O),
+* $Q_{\text{tile}}$ is daily subsurface tile flow if the tile drain is in layer 1 (mm H2O),
+* $Q_{\text{lat},1}$ is lateral flow from layer 1 (mm H2O), and
+* $w_{\text{perc},1}$ is percolation out of layer 1 (mm H2O).
 
 For lower soil layers ($ly > 1$), mobile water excludes surface runoff:
 
@@ -28,90 +30,90 @@ $$w_{\text{mobile}} = Q_{\text{tile}} + Q_{\text{lat},ly} + w_{\text{perc},ly} \
 
 where:
 
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $Q_{\text{tile}}$ is daily subsurface tile flow if the tile drain is in layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $Q_{\text{lat},ly}$ is lateral flow from layer $ly$ ($\text{mm H}_{2}\text{O}$), and
-* $w_{\text{perc},ly}$ is percolation to the underlying layer ($\text{mm H}_{2}\text{O}$).
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ (mm H2O),
+* $Q_{\text{tile}}$ is daily subsurface tile flow if the tile drain is in layer $ly$ (mm H2O),
+* $Q_{\text{lat},ly}$ is lateral flow from layer $ly$ (mm H2O), and
+* $w_{\text{perc},ly}$ is percolation to the underlying layer (mm H2O).
 
 The total mass of pesticide stored in layer $ly$ is the sum of dissolved and sorbed phases:
 
-$$pst_{s,ly} = 0.01 \cdot \left(C_{\text{solution}} \cdot SAT_{ly} + C_{\text{solidphase}} \cdot \rho_b \cdot depth_{ly}\right) \qquad \text{4:3.2.4}$$
+$$pst_{s,ly} = 0.01\left(C_{\text{solution}}\,SAT_{ly} + C_{\text{solidphase}}\,\rho_b\,depth_{ly}\right) \qquad \text{4:3.2.4}$$
 
 where:
 
-* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ ($\text{kg pst/ha}$),
-* $C_{\text{solution}}$ is the dissolved pesticide concentration ($\text{mg/L}$ or $\text{g/ton}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $C_{\text{solidphase}}$ is the sorbed concentration ($\text{mg/kg}$ or $\text{g/ton}$),
+* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ (kg pst/ha),
+* $C_{\text{solution}}$ is the dissolved pesticide concentration (mg/L or g/ton),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
+* $C_{\text{solidphase}}$ is the sorbed concentration (mg/kg or g/ton),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
-Substituting Equation 4:3.1.1 ($C_{\text{solidphase}} = K_p \cdot C_{\text{solution}}$) yields:
+Substituting Equation 4:3.1.1 ($C_{\text{solidphase}} = K_p\,C_{\text{solution}}$) yields:
 
-$$pst_{s,ly} = 0.01 \cdot \left(C_{\text{solution}} \cdot SAT_{ly} + C_{\text{solution}} \cdot K_p \cdot \rho_b \cdot depth_{ly}\right) \qquad \text{4:3.2.5}$$
+$$pst_{s,ly} = 0.01\left(C_{\text{solution}}\,SAT_{ly} + C_{\text{solution}}\,K_p\,\rho_b\,depth_{ly}\right) \qquad \text{4:3.2.5}$$
 
 where:
 
-* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ ($\text{kg pst/ha}$),
-* $C_{\text{solution}}$ is the dissolved pesticide concentration ($\text{mg/L}$ or $\text{g/ton}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
+* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ (kg pst/ha),
+* $C_{\text{solution}}$ is the dissolved pesticide concentration (mg/L or g/ton),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
 * $K_p$ is the soil adsorption coefficient ($\text{m}^{3}\text{/Mg}$),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
 Rearranging Equation 4:3.2.5 gives the dissolved concentration in soil water:
 
-$$C_{\text{solution}} = \frac{pst_{s,ly}}{0.01 \cdot \left(SAT_{ly} + K_p \cdot \rho_b \cdot depth_{ly}\right)} \qquad \text{4:3.2.6}$$
+$$C_{\text{solution}} = \frac{pst_{s,ly}}{0.01\left(SAT_{ly} + K_p\,\rho_b\,depth_{ly}\right)} \qquad \text{4:3.2.6}$$
 
 where:
 
-* $C_{\text{solution}}$ is the dissolved pesticide concentration ($\text{mg/L}$ or $\text{g/ton}$),
-* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ ($\text{kg pst/ha}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
+* $C_{\text{solution}}$ is the dissolved pesticide concentration (mg/L or g/ton),
+* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ (kg pst/ha),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
 * $K_p$ is the soil adsorption coefficient ($\text{m}^{3}\text{/Mg}$),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
 Combining Equations 4:3.2.6 and 4:3.2.1 gives the first-order removal rate:
 
-$$\frac{dpst_{s,ly}}{dt} = \frac{pst_{s,ly} \cdot w_{\text{mobile}}}{SAT_{ly} + K_p \cdot \rho_b \cdot depth_{ly}} \qquad \text{4:3.2.7}$$
+$$\frac{dpst_{s,ly}}{dt} = \frac{pst_{s,ly}\,w_{\text{mobile}}}{SAT_{ly} + K_p\,\rho_b\,depth_{ly}} \qquad \text{4:3.2.7}$$
 
 where:
 
-* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ ($\text{kg pst/ha}$),
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
+* $pst_{s,ly}$ is the amount of pesticide in soil layer $ly$ (kg pst/ha),
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ (mm H2O),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
 * $K_p$ is the soil adsorption coefficient ($\text{m}^{3}\text{/Mg}$),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
 Integrating Equation 4:3.2.7 over one day gives the remaining pesticide mass:
 
-$$pst_{s,ly,t} = pst_{s,ly,o} \cdot \exp\!\left[\frac{-w_{\text{mobile}}}{SAT_{ly} + K_p \cdot \rho_b \cdot depth_{ly}}\right] \qquad \text{4:3.2.8}$$
+$$pst_{s,ly,t} = pst_{s,ly,o}\exp\!\left[\frac{-w_{\text{mobile}}}{SAT_{ly} + K_p\,\rho_b\,depth_{ly}}\right] \qquad \text{4:3.2.8}$$
 
 where:
 
-* $pst_{s,ly,t}$ is the final pesticide mass in layer $ly$ after one day ($\text{kg pst/ha}$),
-* $pst_{s,ly,o}$ is the initial pesticide mass in layer $ly$ ($\text{kg pst/ha}$),
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
+* $pst_{s,ly,t}$ is the final pesticide mass in layer $ly$ after one day (kg pst/ha),
+* $pst_{s,ly,o}$ is the initial pesticide mass in layer $ly$ (kg pst/ha),
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ (mm H2O),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
 * $K_p$ is the soil adsorption coefficient ($\text{m}^{3}\text{/Mg}$),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
 Subtracting $pst_{s,ly,t}$ from $pst_{s,ly,o}$ gives the total mass mobilized into flowing water:
 
-$$pst_{\text{flow}} = pst_{s,ly,o} \cdot \left(1 - \exp\!\left[\frac{-w_{\text{mobile}}}{SAT_{ly} + K_p \cdot \rho_b \cdot depth_{ly}}\right]\right) \qquad \text{4:3.2.9}$$
+$$pst_{\text{flow}} = pst_{s,ly,o}\left(1 - \exp\!\left[\frac{-w_{\text{mobile}}}{SAT_{ly} + K_p\,\rho_b\,depth_{ly}}\right]\right) \qquad \text{4:3.2.9}$$
 
 where:
 
-* $pst_{\text{flow}}$ is the total pesticide mass mobilized into mobile water from layer $ly$ ($\text{kg pst/ha}$),
-* $pst_{s,ly,o}$ is the initial pesticide mass in layer $ly$ ($\text{kg pst/ha}$),
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ ($\text{mm H}_{2}\text{O}$),
-* $SAT_{ly}$ is the mobile water capacity of layer $ly$ ($\text{mm H}_{2}\text{O}$),
+* $pst_{\text{flow}}$ is the total pesticide mass mobilized into mobile water from layer $ly$ (kg pst/ha),
+* $pst_{s,ly,o}$ is the initial pesticide mass in layer $ly$ (kg pst/ha),
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ (mm H2O),
+* $SAT_{ly}$ is the mobile water capacity of layer $ly$ (mm H2O),
 * $K_p$ is the soil adsorption coefficient ($\text{m}^{3}\text{/Mg}$),
 * $\rho_b$ is layer bulk density ($\text{Mg/m}^{3}$), and
-* $depth_{ly}$ is layer thickness ($\text{mm}$).
+* $depth_{ly}$ is layer thickness (mm).
 
 SWAT+ computes the dissolved concentration in mobile water by dividing $pst_{\text{flow}}$ by total layer outflow $w_{\text{mobile}}$, capped by aqueous pesticide solubility:
 
@@ -119,62 +121,64 @@ $$conc_{\text{pst,flow}} = \min\!\left[\frac{pst_{\text{flow}}}{w_{\text{mobile}
 
 where:
 
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$),
-* $pst_{\text{flow}}$ is the total pesticide mass mobilized into mobile water ($\text{kg pst/ha}$),
-* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ ($\text{mm H}_{2}\text{O}$), and
-* $pst_{\text{sol}}$ is the water solubility of the pesticide ($\text{mg/L}$).
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)),
+* $pst_{\text{flow}}$ is the total pesticide mass mobilized into mobile water (kg pst/ha),
+* $w_{\text{mobile}}$ is the daily mobile water leaving layer $ly$ (mm H2O), and
+* $pst_{\text{sol}}$ is the water solubility of the pesticide (mg/L).
+
+### Pathway Extraction Fluxes
 
 SWAT+ applies Equation 4:3.2.10 uniformly across all soil layers and multiplies the resulting concentration by the pesticide percolation coefficient $\beta_{\text{pst}}$ when extracting surface runoff and layer-1 lateral flow. Vertical percolation out of layer $ly$ is calculated as:
 
-$$pst_{\text{perc},ly} = conc_{\text{pst,flow}} \cdot w_{\text{perc},ly} \qquad \text{4:3.2.11}$$
+$$pst_{\text{perc},ly} = conc_{\text{pst,flow}}\,w_{\text{perc},ly} \qquad \text{4:3.2.11}$$
 
 where:
 
-* $pst_{\text{perc},ly}$ is pesticide percolated to layer $ly + 1$ or leached from the bottom of the soil profile ($\text{kg pst/ha}$),
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$), and
-* $w_{\text{perc},ly}$ is percolation out of layer $ly$ ($\text{mm H}_{2}\text{O}$).
+* $pst_{\text{perc},ly}$ is pesticide percolated to layer $ly + 1$ or leached from the bottom of the soil profile (kg pst/ha),
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)), and
+* $w_{\text{perc},ly}$ is percolation out of layer $ly$ (mm H2O).
 
 Lateral flow pesticide loss from layer 1 is scaled by $\beta_{\text{pst}}$:
 
-$$pst_{\text{lat},1} = \beta_{\text{pst}} \cdot conc_{\text{pst,flow}} \cdot Q_{\text{lat},1} \qquad \text{4:3.2.12}$$
+$$pst_{\text{lat},1} = \beta_{\text{pst}}\,conc_{\text{pst,flow}}\,Q_{\text{lat},1} \qquad \text{4:3.2.12}$$
 
 where:
 
-* $pst_{\text{lat},1}$ is pesticide lost in lateral flow from layer 1 ($\text{kg pst/ha}$),
+* $pst_{\text{lat},1}$ is pesticide lost in lateral flow from layer 1 (kg pst/ha),
 * $\beta_{\text{pst}}$ is the pesticide percolation coefficient (dimensionless),
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$), and
-* $Q_{\text{lat},1}$ is lateral flow from layer 1 ($\text{mm H}_{2}\text{O}$).
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)), and
+* $Q_{\text{lat},1}$ is lateral flow from layer 1 (mm H2O).
 
 Lateral flow pesticide loss from underlying layers ($ly > 1$) uses the unscaled mobile concentration:
 
-$$pst_{\text{lat},ly} = conc_{\text{pst,flow}} \cdot Q_{\text{lat},ly} \qquad \text{4:3.2.13}$$
+$$pst_{\text{lat},ly} = conc_{\text{pst,flow}}\,Q_{\text{lat},ly} \qquad \text{4:3.2.13}$$
 
 where:
 
-* $pst_{\text{lat},ly}$ is pesticide lost in lateral flow from layer $ly$ ($\text{kg pst/ha}$),
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$), and
-* $Q_{\text{lat},ly}$ is lateral flow from layer $ly$ ($\text{mm H}_{2}\text{O}$).
+* $pst_{\text{lat},ly}$ is pesticide lost in lateral flow from layer $ly$ (kg pst/ha),
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)), and
+* $Q_{\text{lat},ly}$ is lateral flow from layer $ly$ (mm H2O).
 
 Surface runoff pesticide loss from layer 1 is scaled by $\beta_{\text{pst}}$:
 
-$$pst_{\text{surf}} = \beta_{\text{pst}} \cdot conc_{\text{pst,flow}} \cdot Q_{\text{surf}} \qquad \text{4:3.2.14}$$
+$$pst_{\text{surf}} = \beta_{\text{pst}}\,conc_{\text{pst,flow}}\,Q_{\text{surf}} \qquad \text{4:3.2.14}$$
 
 where:
 
-* $pst_{\text{surf}}$ is pesticide lost in surface runoff ($\text{kg pst/ha}$),
+* $pst_{\text{surf}}$ is pesticide lost in surface runoff (kg pst/ha),
 * $\beta_{\text{pst}}$ is the pesticide percolation coefficient (dimensionless),
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$), and
-* $Q_{\text{surf}}$ is daily surface runoff ($\text{mm H}_{2}\text{O}$).
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)), and
+* $Q_{\text{surf}}$ is daily surface runoff (mm H2O).
 
 When a soil layer contains a subsurface tile drain, tile-drainage pesticide loss is calculated as:
 
-$$pst_{\text{tile},ly} = conc_{\text{pst,flow}} \cdot Q_{\text{tile}}$$
+$$pst_{\text{tile},ly} = conc_{\text{pst,flow}}\,Q_{\text{tile}} \qquad \text{4:3.2.15}$$
 
 where:
 
-* $pst_{\text{tile},ly}$ is pesticide lost in subsurface tile drainage from layer $ly$ ($\text{kg pst/ha}$),
-* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration ($\text{kg pst/(ha}\cdot\text{mm H}_{2}\text{O)}$), and
-* $Q_{\text{tile}}$ is daily subsurface tile flow ($\text{mm H}_{2}\text{O}$).
+* $pst_{\text{tile},ly}$ is pesticide lost in subsurface tile drainage from layer $ly$ (kg pst/ha),
+* $conc_{\text{pst,flow}}$ is the mobile-water pesticide concentration (kg pst/(ha mm H2O)), and
+* $Q_{\text{tile}}$ is daily subsurface tile flow (mm H2O).
 
 Each withdrawal is sequentially capped by the remaining layer pool mass.
 
@@ -182,11 +186,11 @@ Each withdrawal is sequentially capped by the remaining layer pool mass.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Mobile-water pesticide mobilization | 4:3.2.1–4:3.2.10 | Modified (`pest_lch`). Uses drainable porosity `ul`, adds `+ 1.e-6` to `zdb1`, skips layers with `pest < 0.0001`, and uses unified `vf` denominator. |
-| Surface, lateral, and percolation extraction | 4:3.2.11–4:3.2.14 | Direct (`pest_lch`). Scales `surq` and layer-1 `latq` by `percop`; caps each sequential withdrawal at remaining pool mass. |
-| Tile drainage pesticide extraction | — | New in SWAT+ (`pest_lch`). Evaluates `co * qtile` when `ly == ldrain` and `qtile > 0.`. |
+| Mobile-water pesticide mobilization | 4:3.2.1–4:3.2.10 | Modified ([`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L50-L59)). Uses drainable porosity `ul`, adds `+ 1.e-6` to `zdb1`, skips layers with `pest < 0.0001`, and uses unified `vf` denominator. |
+| Surface, lateral, and percolation extraction | 4:3.2.11–4:3.2.14 | Direct ([`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L62-L95)). Scales `surq` and layer-1 `latq` by `percop`; caps each sequential withdrawal at remaining pool mass. |
+| Tile drainage pesticide extraction | 4:3.2.15 | New in SWAT+ ([`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L70-L75)). Evaluates `co * qtile` when `ly == ldrain` and `qtile > 0.`. |
 
-Layer partitioning (`kd` and `zdb1`, Equations 4:3.1.2 and 4:3.2.6) is documented in [Phase Distribution of Pesticide](phase-distribution-of-pesticide.md). Mobile flow volume (`vf`), solubility-capped concentration (`co`), surface runoff scaling (`csurf = percop * co`), and sequential extractions for `surq`, `tileq`, `latq`, and `perc` execute in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L50-L97):
+Layer partitioning (`kd` and `zdb1`, Equations 4:3.1.2 and 4:3.2.6) is documented in [Phase Distribution of Pesticide](phase-distribution-of-pesticide.md). Mobile flow volume (`vf`), solubility-capped concentration (`co`), surface runoff scaling (`csurf = percop * co`), and sequential extractions for `surq`, `tileq`, `latq`, and `perc` execute in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L50-L97) (daily `hpestb_d(j)%pest(ipest)` fields are zeroed before leaching in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L165)):
 
 [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L50-L97)
 
@@ -243,29 +247,38 @@ Layer partitioning (`kd` and `zdb1`, Equations 4:3.1.2 and 4:3.2.6) is documente
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $pst_{s,ly}$, $pst_{s,ly,o}$, $pst_{s,ly,t}$ | `cs_soil(j)%ly(ly)%pest(k)` | Layer pesticide mass ($\text{kg pst/ha}$) |
-| $C_{\text{solution}}$, $C_{\text{solidphase}}$ | Folded into `co` via `kd` and `zdb1` | Phase concentrations ($\text{mg/L}$, $\text{mg/kg}$); see [Phase Distribution](phase-distribution-of-pesticide.md) |
-| $w_{\text{mobile}}$ | `vf` (`prk + flat [+ surfq] [+ qtile]`) | Summed layer outflow ($\text{mm H}_{2}\text{O}$) |
-| $Q_{\text{surf}}$, $Q_{\text{tile}}$, $Q_{\text{lat},1}$, $Q_{\text{lat},ly}$, $w_{\text{perc},1}$, $w_{\text{perc},ly}$ | `surfq(j)`, `qtile`, `soil(j)%ly(ly)%flat`, `soil(j)%ly(ly)%prk` | Soil water fluxes ($\text{mm H}_{2}\text{O}$); see [Section 2](../../section-2-hydrology/README.md) |
-| $SAT_{ly}$ | `soil(j)%phys(ly)%ul` | Drainable porosity capacity (`(por - wp) * thick`, $\text{mm H}_{2}\text{O}$) |
-| $K_p$ | `kd` (`koc * cbn(ly) / 100.`) | Calculated in `pest_lch`; $K_{oc}$ from [soil\_ads](../../../introduction-1/databases/pesticide.pes/soil_ads.md) |
+| $pst_{s,ly}$, $pst_{s,ly,o}$, $pst_{s,ly,t}$ | `cs_soil(j)%ly(ly)%pest(k)` | Layer pesticide mass (kg pst/ha) |
+| $C_{\text{solution}}$, $C_{\text{solidphase}}$ | Folded into `co` via `kd` and `zdb1` | Phase concentrations (mg/L, mg/kg); see [Phase Distribution](phase-distribution-of-pesticide.md) |
+| $w_{\text{mobile}}$ | `vf` (`prk + flat [+ surfq] [+ qtile]`) | Summed layer outflow (mm H2O) |
+| $Q_{\text{surf}}$, $Q_{\text{tile}}$, $Q_{\text{lat},1}$, $Q_{\text{lat},ly}$, $w_{\text{perc},1}$, $w_{\text{perc},ly}$ | `surfq(j)`, `qtile`, `soil(j)%ly(ly)%flat`, `soil(j)%ly(ly)%prk` | Soil water fluxes (mm H2O); see [Section 2](../../section-2-hydrology/README.md) |
+| $SAT_{ly}$ | `soil(j)%phys(ly)%ul` | Drainable porosity capacity above wilting point (mm H2O) |
+| $K_p$ | `kd` (`koc * cbn(ly) / 100.`) | Calculated in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L44); $K_{oc}$ from [soil\_ads](../../../introduction-1/databases/pesticide.pes/soil_ads.md) |
 | $\rho_b$ | `soil(j)%phys(ly)%bd` | [bd](../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` ($\text{Mg/m}^{3}$) |
-| $depth_{ly}$ | `soil(j)%phys(ly)%thick` | Layer thickness derived from [dp](../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` ($\text{mm}$) |
-| $pst_{\text{flow}}$ | `xx` | Mobilized pesticide mass in `pest_lch` ($\text{kg pst/ha}$) |
-| $conc_{\text{pst,flow}}$ | `co` | Solubility-capped mobile concentration ($\text{kg pst/(ha mm)}$) |
-| $pst_{\text{sol}}$ | `pestdb(ipest_db)%solub` | [solub](../../../introduction-1/databases/pesticide.pes/solub.md) in `pesticide.pes` ($\text{mg/L}$) |
-| $\beta_{\text{pst}}$ | `bsn_prm%percop` | [pest\_perc](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md) in `parameters.bsn` |
-| $pst_{\text{surf}}$, $pst_{\text{tile},ly}$, $pst_{\text{lat},1}$, $pst_{\text{lat},ly}$, $pst_{\text{perc},ly}$ | `hpestb_d(j)%pest(k)%surq`, `%tileq`, `%latq`, `%perc` | Calculated daily in `pest_lch`; called via [Leaching](../../section-3-nutrients-pesticides/pesticides/leaching.md) |
+| $depth_{ly}$ | `soil(j)%phys(ly)%thick` | Layer thickness derived from [dp](../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` (mm) |
+| $pst_{\text{flow}}$ | `xx` | Mobilized pesticide mass in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L56) (kg pst/ha) |
+| $conc_{\text{pst,flow}}$ | `co` | Solubility-capped mobile concentration (kg pst/(ha mm H2O)) |
+| $pst_{\text{sol}}$ | `pestdb(ipest_db)%solub` | [solub](../../../introduction-1/databases/pesticide.pes/solub.md) in `pesticide.pes` (mg/L) |
+| $\beta_{\text{pst}}$ | `bsn_prm%percop` | [pest\_perc](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md) in `parameters.bsn` (default `0.5`) |
+| $pst_{\text{surf}}$, $pst_{\text{tile},ly}$, $pst_{\text{lat},1}$, $pst_{\text{lat},ly}$, $pst_{\text{perc},ly}$ | `hpestb_d(j)%pest(k)%surq`, `%tileq`, `%latq`, `%perc` | Calculated daily in [`pest_lch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_lch.f90#L62-L95); called via [Leaching](../../section-3-nutrients-pesticides/pesticides/leaching.md) |
 
 ### Changes from SWAT 2009
 
-* Evaluates surface runoff interaction on `soil(j)%phys(1)%thick` (split to 10 mm by `soils_init` when the input first layer exceeds 19.5 mm, or retained as-is otherwise).
-* Replaces SWAT 2009 Equation 4:3.2.10's $\beta_{\text{pst}}$-weighted denominator $w_{\text{perc,surf}} + \beta_{\text{pst}}(Q_{\text{surf}} + Q_{\text{lat,surf}})$ in layer 1 with Equation 4:3.2.10 (`co = xx / vf`, renumbering subsequent equations sequentially as 4:3.2.11–4:3.2.14), adds `+ 1.e-6` to `zdb1`, skips layers with pesticide mass `< 0.0001` kg/ha, and uses drainable porosity (`phys(ly)%ul`) rather than total saturation capacity.
-* Adds subsurface tile-drainage extraction (`hpestb_d(j)%pest(k)%tileq = co * qtile`) when `ly == ldrain` and `qtile > 0`.
+* Evaluates surface runoff interaction on the first HRU soil layer (split to 10 mm during initialization when the input first layer exceeds 19.5 mm).
+* Replaces SWAT 2009's weighted layer-1 concentration denominator (TR-406 Eq. 4:3.2.10) with a unified total-flow denominator (Equation 4:3.2.10, renumbering subsequent equations as 4:3.2.11–4:3.2.14), skips layers holding less than 0.0001 kg pst/ha, and uses drainable porosity above wilting point rather than total saturation capacity.
+* Adds subsurface tile-drainage pesticide extraction (Equation 4:3.2.15) when tile drainage occurs in a layer.
+* Moves the input parameters from legacy soil, pesticide, and basin files into the SWAT+ files summarized in Table 4:3-2.
+
+Table 4:3-2: SWAT+ input variables that pertain to pesticide transport in solution.
+
+| SWAT 2009 variable | SWAT+ field | Origin |
+| --- | --- | --- |
+| `SOL_BD` | `soil(j)%phys(ly)%bd` | [bd](../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` |
+| `WSOL` | `pestdb(ipest_db)%solub` | [solub](../../../introduction-1/databases/pesticide.pes/solub.md) in `pesticide.pes` |
+| `PERCOP` | `bsn_prm%percop` | [pest\_perc](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md) in `parameters.bsn` |
 
 ### Related literature
 
 * Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30(5), 1403–1418.
 * Leonard, R. A., and R. D. Wauchope. (1980). Chapter 5: The pesticide submodel. In W. G. Knisel (Ed.), *CREAMS: A field-scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 88–112). USDA Conservation Research Report No. 26.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:3.2, Eqs. 4:3.2.1–4:3.2.15. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:3.2, Eqs. 4:3.2.1–4:3.2.15, Table 4:3-2, pp. 282–285. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=307)
 * Williams, J. R. (1995). Chapter 25: The EPIC model. In V. P. Singh (Ed.), *Computer models of watershed hydrology* (pp. 909–1000). Water Resources Publications.

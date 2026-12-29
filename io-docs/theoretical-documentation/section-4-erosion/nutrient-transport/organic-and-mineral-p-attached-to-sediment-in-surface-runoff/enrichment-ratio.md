@@ -2,34 +2,16 @@
 
 As surface runoff flows over the soil surface, water energy preferentially detaches and transports fine clay particles that carry a disproportionate share of sorbed phosphorus. Consequently, eroded sediment has a higher phosphorus concentration than the bulk surface soil layer.
 
-The phosphorus enrichment ratio is defined as the ratio of the concentration of phosphorus transported with eroded sediment to the concentration of phosphorus in the top soil layer. By default, SWAT+ computes a daily CREAMS storm-event enrichment ratio from runoff sediment concentration (Menzel, 1980), unless the user provides a constant HRU override:
-
-$$\varepsilon_{\text{P:sed}} = 0.78\,\left(conc_{\text{sed,surq}}\right)^{-0.2468} \qquad \text{4:2.4.3}$$
-
-where:
-
-* $\varepsilon_{\text{P:sed}}$ is the phosphorus enrichment ratio (dimensionless), and
-* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$).
-
-Runoff sediment concentration is calculated from daily sediment yield and surface runoff:
-
-$$conc_{\text{sed,surq}} = \frac{sed}{10\,area_{hru}\,Q_{\text{surf}}} \qquad \text{4:2.4.4}$$
-
-where:
-
-* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$),
-* $sed$ is daily sediment yield (metric tons),
-* $area_{hru}$ is HRU area (ha), and
-* $Q_{\text{surf}}$ is daily surface runoff ($\text{mm H}_{2}\text{O}$).
+The phosphorus enrichment ratio, $\varepsilon_{\text{P:sed}}$, is defined as the ratio of the concentration of phosphorus transported with eroded sediment to the concentration of phosphorus in the top soil layer. By default, SWAT+ uses the shared daily storm-event CREAMS enrichment ratio calculated from runoff sediment concentration (Menzel, 1980), documented in Equations 4:2.2.6–4:2.2.7 on [Organic N Enrichment Ratio](../organic-n-in-surface-runoff/enrichment-ratio.md). When a user supplies a constant phosphorus enrichment ratio greater than $0.001$ for an HRU, that user-defined value replaces the calculated daily ratio for all storms in the simulation.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| CREAMS enrichment ratio and runoff sediment concentration | 4:2.4.3–4:2.4.4 | Direct (`pest_enrsb`). Evaluates shared `enratio` (capped at `3.0`); see [Organic N Enrichment Ratio](../organic-n-in-surface-runoff/enrichment-ratio.md). |
-| Phosphorus enrichment override | — | Direct (`nut_psed`). Replaces `enratio` with `hru(j)%hyd%erorgp` whenever `erorgp > 0.001`. |
+| CREAMS enrichment ratio and runoff sediment concentration | — | Cross-referenced process (owned in [Organic N Enrichment Ratio](../organic-n-in-surface-runoff/enrichment-ratio.md), Eqs. 4:2.2.6–4:2.2.7). Evaluates shared `enratio` (capped at `3.0`) in `pest_enrsb`. |
+| Phosphorus enrichment override | — | Direct ([`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L66-L70)). Replaces `enratio` with `hru(j)%hyd%erorgp` whenever `erorgp > 0.001`. |
 
-The daily CREAMS enrichment ratio `enratio` (Equations 4:2.4.3 and 4:2.4.4, capped at `3.0`) is computed once per storm event in `pest_enrsb` and documented in [Organic N Enrichment Ratio](../organic-n-in-surface-runoff/enrichment-ratio.md). Inside [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L66-L70), SWAT+ overrides `enratio` whenever `hru(j)%hyd%erorgp` exceeds `0.001`:
+The daily CREAMS enrichment ratio `enratio` is computed once per storm event in [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L25-L33) and owned by [Organic N Enrichment Ratio](../organic-n-in-surface-runoff/enrichment-ratio.md). Inside [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L66-L70), SWAT+ selects either the user override `hru(j)%hyd%erorgp` ([orgp\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgp_enrich.md) in `hydrology.hyd`) or the shared `enratio`:
 
 [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L66-L70)
 
@@ -43,17 +25,21 @@ The daily CREAMS enrichment ratio `enratio` (Equations 4:2.4.3 and 4:2.4.4, capp
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $\varepsilon_{\text{P:sed}}$ | `er` (`hru(j)%hyd%erorgp` if `> 0.001`, else `enratio`) | [orgp\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgp_enrich.md) in `hydrology.hyd`, or `pest_enrsb` |
-| $conc_{\text{sed,surq}}$ | `cy` | Runoff sediment concentration in `pest_enrsb` ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$) |
-| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
-| $area_{hru}$ | `hru(j)%area_ha` | HRU area (ha) |
-| $Q_{\text{surf}}$ | `surfq(j)` | Surface runoff depth ($\text{mm H}_{2}\text{O}$); see [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
+| $\varepsilon_{\text{P:sed}}$ | `er` (`hru(j)%hyd%erorgp` if `> 0.001`, else `enratio`) | [orgp\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgp_enrich.md) in `hydrology.hyd`, or [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L27-L33) |
 
 ### Changes from SWAT 2009
 
-Equations 4:2.4.3 and 4:2.4.4 are unchanged, with the phosphorus enrichment override `erorgp` moved from `.hru` to `hydrology.hyd` (`orgp_enrich`) and the CREAMS calculation shared through `pest_enrsb`.
+* Shares one daily CREAMS enrichment ratio calculation across organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon rather than defining separate duplicate equations (TR-406 Eqs. 4:2.4.3–4:2.4.4 now cross-reference Eqs. 4:2.2.6–4:2.2.7).
+* Moves the phosphorus enrichment ratio override and soil bulk density inputs into the SWAT+ files summarized in Table 4:2-4.
+
+Table 4:2-4: SWAT+ input variables that pertain to loading of P attached to sediment.
+
+| SWAT 2009 variable | SWAT+ field | Origin |
+| --- | --- | --- |
+| `SOL_BD` | `soil(j)%phys(1)%bd` | [bd](../../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` |
+| `ERORGP` | `hru(j)%hyd%erorgp` | [orgp\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgp_enrich.md) in `hydrology.hyd` |
 
 ### Related literature
 
 * Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A field scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 486–492). USDA Conservation Research Report No. 26.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2.4, Eqs. 4:2.4.3–4:2.4.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2.4.1, Eqs. 4:2.4.3–4:2.4.4, Table 4:2-4, pp. 274–275. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=299)

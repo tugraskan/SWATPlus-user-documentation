@@ -17,7 +17,7 @@ Water temperature is estimated from daily average air temperature using the line
 | --- | --- | --- |
 | Oxygen saturation concentration | 4:5.3.2 | Direct (`swr_subwq`). Evaluates the APHA / QUAL2E polynomial exponential from Kelvin `wtmp` and floors `soxy` at `0.`. |
 
-Water temperature estimation (`wtmp = 5.0 + 0.75 * w%tave`, floored at `0.1` °C and converted to Kelvin) executes in [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L68-L70) and is owned by [Water Temperature](../../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.4-water-temperature.md). Using `wtmp` (K), [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L95-L100) directly implements Equation 4:5.3.2 and floors negative values at `0.`:
+Water temperature estimation (`wtmp = 5.0 + 0.75 * w%tave`, floored at `0.1` °C and converted to Kelvin) executes in [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L68-L70) (called daily from [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L662)) and is owned by [Water Temperature](../../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.4-water-temperature.md). Using `wtmp` (K) whenever `qdr(j) > 1.e-4` mm ([`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L72)), [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L95-L100) directly implements Equation 4:5.3.2 and floors negative values at `0.`:
 
 [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L95-L100)
 
@@ -37,10 +37,10 @@ Water temperature estimation (`wtmp = 5.0 + 0.75 * w%tave`, floored at `0.1` °C
 
 ### Changes from SWAT 2009
 
-Equation 4:5.3.2 is unchanged in `swr_subwq` (`soxy`) and matches the channel re-aeration saturation equation in `ch_watqual4`.
+* Equation 4:5.3.2 is unchanged in `swr_subwq` (`soxy`), evaluated when daily water yield exceeds $10^{-4}\,\text{mm}$, and uses the same APHA / QUAL2E polynomial coefficients as [`ch_watqual4.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L141-L146) (which floors `soxy` at `1.e-6` rather than `0.`).
 
 ### Related literature
 
 * American Public Health Association. (1985). *Standard methods for the examination of water and wastewater* (16th ed.). American Public Health Association, Inc.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.3, Eq. 4:5.3.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.3.1, Eq. 4:5.3.2, pp. 301–302. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=326)
 * Stefan, H. G., and E. B. Preud'homme. (1993). Stream temperature estimation from air temperature. *Water Resources Bulletin*, 29(1), 27–45.

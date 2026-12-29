@@ -103,7 +103,7 @@ where:
 | Multi-layer tile nitrate | — | New in SWAT+ (`nut_nlch`). Pools `no3_sum` and `ul_sum` from `ldrain` downward, omits `-80.0` exponent guard, and overwrites `co`. |
 | Vertical percolation nitrate | 4:2.1.6 | Direct (`nut_nlch`). Uses overwritten tile `co` when `jj == ldrain` and `qtile > 0.`, flooring remaining `no3` at `0.0001` kg N/ha. |
 
-SWAT+ evaluates Equations 4:2.1.1 to 4:2.1.6 in `nut_nlch` (dispatched daily from `hru_control`; see [Nitrogen Leaching](../../section-3-nutrients-pesticides/chapter-3-1-nitrogen/3-1.8-leaching.md)). Layer `1` corresponds to the `10.` mm surface layer created by `soils_init` whenever the input first soil layer exceeds `19.5` mm (otherwise the input first layer is used directly). Unlike SWAT 2009 Equation 4:2.1.6, SWAT+ omits `nperco` from layer-1 lateral flow, adds optional `gwflow` aquifer-to-soil nitrate transfer, and includes multi-layer tile drainage extraction.
+SWAT+ evaluates Equations 4:2.1.1 to 4:2.1.6 in `nut_nlch` (dispatched daily from [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L545-L546)). Layer `1` corresponds to the `10.` mm surface layer created by `soils_init` whenever the input first soil layer exceeds `19.5` mm (otherwise the input first layer is used directly). Unlike SWAT 2009 Equation 4:2.1.6, SWAT+ omits `nperco` from layer-1 lateral flow, adds optional `gwflow` aquifer-to-soil nitrate transfer, and includes multi-layer tile drainage extraction.
 
 Before the layer loop, optional gridded groundwater-to-soil nitrate transfer is added in [`nut_nlch.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nlch.f90#L61-L66):
 

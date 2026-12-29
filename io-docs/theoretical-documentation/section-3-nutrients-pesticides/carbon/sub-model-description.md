@@ -168,7 +168,7 @@ where:
 | 5-pool turnover, N scaling & `nut_np_flow` | — | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
 | Soil respiration & carbon totals | — | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
 
-This page owns the active daily equations in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow`, and `cbn_zhang2` (environmental modifiers, 5-pool turnover, N limitation scaling, and $\text{CO}_{2}$/C totals). Denitrification is linked to [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md); post-scaling ammonification/immobilization and humus P mineralization are owned by [Changes from previous version](changes-from-previous-version.md); pool initialization is owned by [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md); and runoff organic C/N losses are owned by [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md).
+This page owns the active daily equations in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow`, and `cbn_zhang2` (environmental modifiers, 5-pool turnover, N limitation scaling, and $\text{CO}_{2}$/C totals). Denitrification is linked to [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md); the daily call order, tillage counter, post-scaling ammonification/immobilization, humus P mineralization, and runoff dispatch are shown at the end of this section; pool initialization is owned by [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md); and runoff organic C/N losses are owned by [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md).
 
 Surface residue photodegradation and decomposition into soil layer 1 execute in [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L121):
 
@@ -486,6 +486,99 @@ Daily layer $\text{CO}_{2}$ respiration and total and sequestered organic carbon
               soil1(j)%seq(k)%c = soil1(j)%hp(k)%c + soil1(j)%hs(k)%c + soil1(j)%microb(k)%c
 ```
 
+#### Daily call order, tillage counter, and mineral nitrogen exchange
+
+When dynamic carbon cycling is enabled (`bsn_cc%cswat == 2`, with tillage selector [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md)), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L404) invokes biological mixing and the three daily CENTURY transformation routines after grazing and before nitrification:
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L404)
+
+```fortran
+        if (bsn_cc%cswat == 2) then
+          if (bmix_eff > 1.e-6 ) call mgt_biomix (ihru, bmix_eff)
+          !! compute surface residue decomposition for each plant in community
+          call cbn_surfrsd_decomp
+          !! compute soil residue (roots and tilled in) decomposition
+          call cbn_rsd_transfer      ! added by JC and FG, modified from nut_minrln.f90 and modified by fg to transfer soil residue to meta, str, lig
+          !! compute mineralization and carbon pool transformations
+          call cbn_zhang2
+        end if
+```
+
+The daily tillage-persistence timer when `bsn_cc%cswat == 2` is updated in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L146-L159):
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L146-L159)
+
+```fortran
+      if (bsn_cc%cswat == 2) then
+        if (tillage_switch(ihru) .eq. 1) then
+          if (tillage_days(ihru) .ge. till_eff_days) then
+            ! no more tillage effect from last tillage.
+            tillage_switch(ihru) = 0
+            tillage_days(ihru) = 0
+            do ly = 1,soil(j)%nly
+              soil(j)%ly(ly)%tillagef_tillmix = 0.0
+            enddo
+          else
+            tillage_days(ihru) = tillage_days(ihru) + 1
+          end if
+        end if
+      end if
+```
+
+Net organic N mineralization to $\text{NH}_{4}^{+}$, preferential immobilization from $\text{NH}_{4}^{+}$ then $\text{NO}_{3}^{-}$, and CENTURY humus P mineralization are executed in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L708-L739):
+
+[`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L708-L739)
+
+```fortran
+              !! rnmn > 0 -> net mineralization: organic n is released to the mineral
+              !!             pool as ammonium (ammonification). no3 is not touched.
+              !! rnmn < 0 -> net immobilization: microbes assimilate ammonium
+              !!             preferentially, drawing no3 only after nh4 is exhausted
+              !!             (century/daycent convention), clipped at what is available.
+              !! NOTE on ordering: hru_control calls cbn_zhang2 BEFORE nut_nitvol, so
+              !! immobilization gets first claim on nh4 each day and nitrification only
+              !! sees what is left. That is a deliberate ordering choice, not a law.
+              !! The clips below should be unreachable - reduc (above) already limits
+              !! demand to wmin = no3 + nh4 + sum - but trnn is recomputed after reduc
+              !! is applied, so the bound is approximate. Kept as a safety net.
+              if (rnmn > 0.) then
+                soil1(j)%mn(k)%nh4 = soil1(j)%mn(k)%nh4 + rnmn
+              else
+                imm_dmd = -rnmn
+                imm_nh4 = Min(imm_dmd, soil1(j)%mn(k)%nh4)
+                soil1(j)%mn(k)%nh4 = soil1(j)%mn(k)%nh4 - imm_nh4
+                imm_no3 = Min(imm_dmd - imm_nh4, soil1(j)%mn(k)%no3)
+                soil1(j)%mn(k)%no3 = soil1(j)%mn(k)%no3 - imm_no3
+                !! rnmn reduced to the immobilization actually satisfied
+                rnmn = -(imm_nh4 + imm_no3)
+              end if
+
+	          ! calculate p flows
+              ! compute humus mineralization on active organic p
+              hmp_rate = 1.4 * (hsnta + hpnta) / (soil1(j)%hs(k)%n + soil1(j)%hp(k)%n + 1.e-6)
+
+              !hmp_rate = 1.4* (hsnta )/(soil1(j)%hs(k)%n + soil1(j)%hp(k)%n + 1.e-6)
+              hmp = hmp_rate * soil1(j)%hp(k)%p
+              hmp = min(hmp, soil1(j)%hp(k)%p)
+              soil1(j)%hp(k)%p = soil1(j)%hp(k)%p - hmp
+              soil1(j)%mp(k)%lab = soil1(j)%mp(k)%lab + hmp
+```
+
+On wet days with surface runoff and sediment transport, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537) dispatches organic N loss (`nut_orgn`) under static carbon or coupled organic C and N transport (`nut_orgnc2`) under CENTURY/SWAT-C:
+
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537)
+
+```fortran
+            if (bsn_cc%cswat == 0) then
+              call nut_orgn
+            end if
+
+            !! SWAT-C Xuesong -- c and organic n in runoff
+            if (bsn_cc%cswat == 2) then
+              call nut_orgnc2
+            end if
+```
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\Delta M_{\text{photo}}$, $f_{\text{photo}}$, $M_{\text{abg}}$ | `photo_decomp`, `photo_degrade_factor`, `pl_mass(j)%abg_rsd(ipl)` | Photodegradation loss using [`photo\_degrade\_factor`](../../../introduction-1/carbon/carbon.bsn/photo_degrade_factor.md) |
@@ -511,7 +604,7 @@ Daily layer $\text{CO}_{2}$ respiration and total and sequestered organic carbon
 
 * Hassink, J., and A. P. Whitmore. (1997). A model of the physical protection of organic matter in soils. *Soil Science Society of America Journal*, 61, 131–139.
 * Kemanian, A. R., and C. O. Stöckle. (2010). C-Farm: A simple model to estimate the carbon balance of soil profiles. *European Journal of Agronomy*, 32, 22–29.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.1, Eqs. 3:5.1.1a–3:5.1.8. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.1, Eqs. 3:5.1.1a–3:5.1.8, pp. 239–243. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=263)
 * Parton, W. J., J. W. B. Stewart, and C. V. Cole. (1988). Dynamics of C, N, P and S in grassland soils: A model. *Biogeochemistry*, 5, 109–131.
 * Six, J., R. T. Conant, E. A. Paul, and K. Paustian. (2002). Stabilization mechanisms of soil organic matter: Implications for C-saturation of soils. *Plant and Soil*, 241, 155–176.
 * Zhang, X., R. C. Izaurralde, J. G. Arnold, J. R. Williams, and R. Srinivasan. (2013). Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: Model development and initial evaluation. *Science of the Total Environment*, 463–464, 810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056)

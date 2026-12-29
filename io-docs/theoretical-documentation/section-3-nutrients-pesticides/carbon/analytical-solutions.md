@@ -1,5 +1,7 @@
 # Analytical Solutions
 
+SWAT+ does not run the one-pool model described on this page. The solutions are kept from the SWAT 2009 documentation to explain how saturating soil carbon behaves.
+
 Under the one-pool C-FARM soil organic carbon formulation of Kemanian and Stöckle (2010), if soil clay content, annual residue carbon input, environmental modifiers, and tillage factors are assumed constant, setting the exponents modulating humification and turnover to unity ($\alpha = \beta = 1$) reduces the single-layer organic carbon balance in [Sub-model Description](sub-model-description.md) to an ordinary differential equation with a closed-form solution. Assuming an annual time step in which all added residues decompose within the year ($k_{R} = k_{M} = 1$) and grouping all carbon inputs as residue carbon $R_{C}$, the simplified balance equation is:
 
 $$\frac{dS_{C}}{dt} = h_{x} R_{C} - \frac{h_{x} R_{C}}{S_{x}} S_{C} - \frac{k}{S_{x}} S_{C}^{2} \qquad \text{3:5.3.1}$$
@@ -62,7 +64,7 @@ Taking a reference soil layer with $S_{x} = 25\ \text{Mg C}\,\text{ha}^{-1}$, $h
 
 The analytical conditions above ($\alpha = \beta = 1$ with constant annual inputs) are restrictive compared with numerical daily multi-pool SOM models (Stewart et al., 2008).
 
-![](../../../.gitbook/assets/carbon.jpg)
+![Equilibrium soil organic carbon against residue carbon input](../../../.gitbook/assets/carbon.jpg)
 
 Figure 3:5-1. Equilibrium soil organic carbon ($S_{C}$, $\text{Mg C}\,\text{ha}^{-1}$) for the steady-state condition (Equation 3:5.3.3) with varying maximum humification ($h_{x}$, $\text{kg}\,\text{kg}^{-1}$), apparent SOM turnover rate ($k$, $\text{yr}^{-1}$), and saturation soil organic carbon ($S_{\text{CC}}$, $\text{Mg C}\,\text{ha}^{-1}$). The linear curve in Panel A shows the non-saturating equilibrium $S_{C} = h_{x} R_{C} / k$.
 
@@ -88,12 +90,12 @@ The dynamic carbon parameter reader [`carbon_bsn_read.f90`](https://github.com/s
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 documented these C-FARM analytical solutions under Equations 3:5.3.1 to 3:5.3.4. In current SWAT+, the single-pool C-FARM model (`cswat = 1`) is reserved and unimplemented, so these analytical expressions are not executed; active simulations use the numerical five-pool CENTURY/SWAT-C formulation (`cswat = 2`).
+* These solutions belong to the one-pool model, which SWAT+ does not implement. Dynamic soil carbon uses the five-pool model instead.
 
 ### Related literature
 
 * Hassink, J., and A. P. Whitmore. (1997). A model of the physical protection of organic matter in soils. *Soil Science Society of America Journal*, 61, 131–139.
 * Kemanian, A. R., and C. O. Stöckle. (2010). C-Farm: A simple model to estimate the carbon balance of soil profiles. *European Journal of Agronomy*, 32, 22–29.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.3, Eqs. 3:5.3.1–3:5.3.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.3, Eqs. 3:5.3.1–3:5.3.5, pp. 244–246. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=268)
 * Six, J., R. T. Conant, E. A. Paul, and K. Paustian. (2002). Stabilization mechanisms of soil organic matter: Implications for C-saturation of soils. *Plant and Soil*, 241, 155–176.
 * Stewart, C. E., A. F. Plante, K. Paustian, R. T. Conant, and J. Six. (2008). Soil carbon saturation: Linking concept and measurable carbon pools. *Soil Science Society of America Journal*, 72(2), 379–392.

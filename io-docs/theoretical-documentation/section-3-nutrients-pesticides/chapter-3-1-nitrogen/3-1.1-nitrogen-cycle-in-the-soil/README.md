@@ -26,11 +26,15 @@ In its default static-carbon configuration, SWAT+ monitors five different pools 
 
 Initial concentrations and pool partitioning are described in [Initialization of Soil Nitrogen Levels](3-1.1.1-initialization-of-soil-nitrogen-levels.md).
 
+### Model Implementation
+
+SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU). Residue on the soil surface is kept separately for each plant in the community.
+
 ### Changes from SWAT 2009
 
-* SWAT+ stores surface and subsurface fresh residue nitrogen per plant in the plant community and soil-layer residue pools rather than a single layer-averaged fresh organic N array.
-* Coupled multi-pool carbon–nitrogen cycling coexists alongside the classic five-pool nitrogen model.
+* Fresh residue nitrogen is stored per plant instead of as one value per layer.
+* A coupled multi-pool carbon-nitrogen model is available alongside the five-pool nitrogen model.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.1, pp. 183–186. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=207)

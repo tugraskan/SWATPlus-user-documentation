@@ -12,35 +12,16 @@ The complexity of the nitrogen cycle and nitrogen’s importance in plant growth
 * [3:1.8 Leaching](3-1.8-leaching.md)
 * [3:1.9 Nitrate in the Shallow Aquifer](3-1.9-nitrate-in-the-shallow-aquifer.md)
 
-### Source Code Implementation
+### Model Implementation
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Static-carbon N cycling (`bsn_cc%cswat == 0`) | — | Active dispatch. Calls `rsd_decomp` (surface residue decay) and `nut_nminrl` (subsurface humus/residue mineralization and denitrification) daily per HRU. |
-| Coupled C–N–P cycling (`bsn_cc%cswat == 2`) | — | Active dispatch. Calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../carbon/README.md)) daily per HRU. |
-| Shared mineral N processes | — | Active for both modes. Dispatches `nut_nitvol`, `nut_nrain`, `et_act`, `pl_nup` / `pl_nfix`, `nut_nlch`, and `aqu_1d_control`. |
-
-Daily HRU soil-nitrogen cycling in SWAT+ branches on the basin carbon option (`bsn_cc%cswat`, configured via [`carbon`](../../../introduction-1/basin-1/codes.bsn/carbon.md) in `codes.bsn`). In the daily landscape control routine [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), static-carbon simulations (`bsn_cc%cswat == 0`) run legacy surface and subsurface residue decay together with active/stable humus mineralization and inline denitrification:
-
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394)
-
-```fortran
-        if (bsn_cc%cswat == 0) then
-          !! compute surface residue decomposition for each plant in community
-          call rsd_decomp
-          !! compute soil residue (roots and tilled in) decomposition and nitrogen and phosphorus mineralization
-          call nut_nminrl
-          !call nut_nitvol
-        end if
-```
-
-When coupled carbon–nitrogen–phosphorus cycling is active (`bsn_cc%cswat == 2`), [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L406) calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../carbon/README.md)), and both modes then share `nut_nitvol` (plus `nut_nrain` at [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L543), `et_act`, `pl_nup` / `pl_nfix`, `nut_nlch`, and `aqu_1d_control`).
+SWAT+ updates the nitrogen pools of each hydrologic response unit (HRU) every day. The [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) determines how organic nitrogen is mineralized: with the static method, which uses the active, stable, and fresh organic pools, or with the five-pool carbon model. Nitrification, atmospheric deposition, plant uptake, and leaching work the same way with either choice. Initial values come from [nutrients.sol](../../../introduction-1/soils/nutrients.sol/README.md), and nitrate that reaches a shallow aquifer is tracked by that aquifer.
 
 ### Changes from SWAT 2009
 
-* SWAT+ organizes soil nitrogen cycling under the `cswat` carbon-model switch, preserving the five-pool SWAT 2009 formulation (`cswat == 0`) while also supporting coupled Century/Zhang organic pools (`cswat == 2`).
-* Soil nitrogen initialization moved from fixed concentration defaults into `nutrients.sol` and `plant.ini`, and shallow-aquifer groundwater objects now track nitrate in `aquifer.aqu` and `aqu_1d_control`.
+* The five-pool SWAT 2009 nitrogen cycle is kept, and a coupled carbon-nitrogen model is available as an alternative.
+* Initial soil nitrogen settings come from [nutrients.sol](../../../introduction-1/soils/nutrients.sol/README.md).
+* Each aquifer object tracks its own nitrate.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 3:1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 3:1, pp. 182–204. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=206)

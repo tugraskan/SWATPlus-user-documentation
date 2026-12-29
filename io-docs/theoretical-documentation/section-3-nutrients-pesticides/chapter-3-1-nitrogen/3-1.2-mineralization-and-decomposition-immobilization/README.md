@@ -103,10 +103,10 @@ Note that `soil(j)%phys(kk)%fc` stores available water capacity between wilting 
 
 ### Changes from SWAT 2009
 
-* SWAT+ replaces the SWAT 2009 linear soil-water factor $\gamma_{\text{sw},ly} = SW_{ly}/FC_{ly}$ (`3:1.2.2`) with `0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05`, and substitutes soil layer 2 temperature and water (`kk = 2`) when evaluating the added $10\ \text{mm}$ surface layer (`k = 1`).
-* Fixed the legacy $\text{C:N}$ inequality typo (immobilization occurs for $\text{C:N} > 30:1$, not $\text{C:N} < 30:1$) and balanced the glucose oxidation stoichiometry ($+ 6\text{O}_{2}$).
+* The soil-water factor (Eq. 3:1.2.2) is now $0.1 + 0.9\sqrt{SW/FC}$ rather than the simple ratio $SW/FC$ of SWAT 2009. Both are limited to at least $0.05$.
+* The thin surface layer takes its temperature and water from the second soil layer.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.2, Eqs. 3:1.2.1–3:1.2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.2, Eqs. 3:1.2.1–3:1.2.2, pp. 187–188. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=211)
 * Seligman, N. G., and H. van Keulen. (1981). PAPRAN: A simulation model of annual pasture production limited by rainfall and nitrogen. In M. J. Frissel and J. A. van Veen (eds.), *Simulation of Nitrogen Behaviour of Soil-Plant Systems*, Proc. Workshop, Wageningen, Jan.–Feb. 1980, pp. 192–221.

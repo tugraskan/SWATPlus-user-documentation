@@ -13,13 +13,13 @@ where:
 * $\text{CO}_{2}$ is carbon dioxide, and
 * $\text{H}_{2}\text{O}$ is water.
 
-The energy released by the oxidation of glucose is used for cell processes, including protein synthesis, which requires nitrogen. If the decomposing residue contains enough nitrogen to meet bacterial demand, excess nitrogen is released into soil solution; if residue nitrogen is insufficient, microbes immobilize inorganic $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ from soil solution. A general relationship between residue $\text{C:N}$ ratio and net mineralization/immobilization is:
+The energy released by the oxidation of glucose is used for cell processes, including protein synthesis, which requires nitrogen. If the decomposing residue contains enough nitrogen to meet bacterial demand, excess nitrogen is released into soil solution as $\text{NH}_{4}^{+}$; if residue nitrogen is insufficient, microbes immobilize inorganic $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ from soil solution. A general relationship between residue $\text{C:N}$ ratio and net mineralization/immobilization is:
 
 * $\text{C:N} > 30:1$: net immobilization occurs (net decrease in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
 * $20:1 \le \text{C:N} \le 30:1$: approximate equilibrium (little net change between immobilization and mineralization)
 * $\text{C:N} < 20:1$: net mineralization occurs (net gain in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
 
-In its default static-carbon mode, SWAT+ uses net mineralization algorithms adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two subsurface organic pools are considered: the active organic N pool associated with soil humus ([3:1.2.1 Humus Mineralization](3-1.2.1-humus-mineralization.md)) and the fresh organic N pool associated with subsurface crop residue ([3:1.2.2 Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md)), alongside surface residue decay. Mineralization and decomposition in a soil layer occur only when the regulating soil layer temperature is above $0\,^\circ\text{C}$ (for the thin $10\ \text{mm}$ surface layer, temperature and moisture are taken from the second soil layer). When coupled carbon–nitrogen cycling is enabled instead, multi-pool litter and humus transformations are simulated as documented in [Carbon](../../carbon/README.md).
+In its default static-carbon mode, SWAT+ uses net mineralization algorithms adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two subsurface organic pools are considered: the active organic N pool associated with soil humus ([3:1.2.1 Humus Mineralization](3-1.2.1-humus-mineralization.md)) and the fresh organic N pool associated with subsurface crop residue ([3:1.2.2 Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md)), alongside surface residue decay. Mineralization and decomposition in a soil layer occur only when its temperature is above $0\,^\circ\text{C}$. Soil in the thin $10\ \text{mm}$ surface layer takes its temperature and water from the second layer, while surface residue uses the surface layer itself. SWAT+ does not calculate immobilization as a separate step: residue poor in nitrogen or phosphorus decomposes more slowly, and mineralized nitrogen is added to nitrate. When coupled carbon–nitrogen cycling is enabled instead, multi-pool litter and humus transformations are simulated as documented in [Carbon](../../carbon/README.md).
 
 Two environmental factors account for temperature and moisture effects on mineralization and decomposition. The nutrient cycling temperature factor is calculated as:
 
@@ -42,7 +42,7 @@ where:
 
 These factors are combined into a composite environmental scaling factor:
 
-$$\gamma_{\text{csf},ly} = \sqrt{\gamma_{\text{tmp},ly}\, \gamma_{\text{sw},ly}} \qquad \text{3:1.2.3}$$
+$$\gamma_{\text{csf},ly} = \sqrt{\gamma_{\text{tmp},ly}\, \gamma_{\text{sw},ly}}$$
 
 where:
 
@@ -57,7 +57,7 @@ where:
 | Carbon-model dispatch (`cswat`) | — | SWAT+ switch. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L404) routes `bsn_cc%cswat == 0` through `rsd_decomp` + `nut_nminrl`, whereas `bsn_cc%cswat == 2` calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../../carbon/README.md)). |
 | Temperature factor | 3:1.2.1 | Direct (with layer-1 substitution and floor). Uses layer `kk = 2` for layer `k = 1` when `tmp > 0.` and floors `cdg = Max(0.1, cdg)`. |
 | Soil-water factor | 3:1.2.2 | Changed from SWAT 2009. Replaces linear `SW / FC` with `sut = 0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05` (with layer `kk = 2` for layer `1`). |
-| Combined factor | 3:1.2.3 | Direct. Computes `csf = Sqrt(cdg * sut)` with `xx = cdg * sut` clamped to `[0., 1.e6]`. |
+| Combined factor | — | Direct. Computes `csf = Sqrt(cdg * sut)` with `xx = cdg * sut` clamped to `[0., 1.e6]`. |
 
 Environmental temperature and soil-water factors for static-carbon mineralization are computed in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L91-L114):
 

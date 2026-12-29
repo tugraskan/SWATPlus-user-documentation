@@ -45,7 +45,7 @@ where:
 
 ### Environmental and tillage modifiers
 
-Within each active soil layer ($T > 0\,^\circ\text{C}$ and soil water above wilting zero-storage), daily organic matter decay is scaled by four environmental modifiers: soil moisture ($\gamma_{\text{sw}}$), soil temperature ($\gamma_{\text{tmp}}$), oxygen availability with depth ($\gamma_{\text{ox}}$), and tillage acceleration ($\gamma_{\text{till}}$).
+Within each active soil layer ($T > 0\,^\circ\text{C}$ and water held above the wilting point), daily organic matter decay is scaled by four environmental modifiers: soil moisture ($\gamma_{\text{sw}}$), soil temperature ($\gamma_{\text{tmp}}$), oxygen availability with depth ($\gamma_{\text{ox}}$), and tillage acceleration ($\gamma_{\text{till}}$).
 
 Two soil moisture options are supported. Under the standard SWAT moisture function, $\gamma_{\text{sw}}$ increases nonlinearly with soil water content; under the CENTURY moisture/aeration option, $\gamma_{\text{sw}} = w_{1}\,w_{2}$ combines a saturation-normalized water stress factor $w_{1}$ and a pore-space aeration factor $w_{2}$:
 
@@ -55,8 +55,8 @@ where:
 
 * $w_{1}$ is the moisture control function (dimensionless),
 * $w_{2}$ is the air-filled pore aeration factor (dimensionless),
-* $x_{1}$ is the scaled soil water between wilting point and field capacity (dimensionless), and
-* $x_{2}$ is the scaled air-filled porosity (dimensionless).
+* $x_{1}$ is the scaled soil water (dimensionless): it rises from $0$ to $0.4$ as water content goes from zero to the wilting point, from $0.4$ to $1$ between the wilting point and field capacity, and stays at $1$ above field capacity, and
+* $x_{2}$ is the scaled air-filled porosity (dimensionless): $0.2\,v/0.1$ when the air-filled fraction $v$ is below $0.1$, and rising from $0.2$ toward $1$ as $v$ approaches the total porosity.
 
 Three soil temperature modifier formulations are supported: the SWAT exponential function, the generalized cardinal beta temperature curve using minimum ($T_{n}$), optimum ($T_{\text{opt}}$), and maximum ($T_{x}$) temperatures, and the SWAT-N temperature equation:
 
@@ -69,7 +69,7 @@ where:
 * $T_{n}$, $T_{\text{opt}}$, and $T_{x}$ are the cardinal minimum, optimum, and maximum microbial temperatures ($^\circ\text{C}$), and
 * $q$ is the cardinal beta shape exponent (dimensionless).
 
-For option 1 above $35\,^\circ\text{C}$, $\gamma_{\text{tmp}}$ declines linearly to zero at $60\,^\circ\text{C}$.
+For option 1 above $35\,^\circ\text{C}$, $\gamma_{\text{tmp}}$ declines linearly to zero at $60\,^\circ\text{C}$. Option 2 is zero at or below $T_{n}$ and at or above $T_{x}$.
 
 Oxygen attenuation decreases biological activity with soil depth $z_{\text{mid}}$ ($\text{mm}$), tillage enhancement $\gamma_{\text{till}}$ scales activity after cultivation, and all factors combine multiplicatively:
 
@@ -118,7 +118,7 @@ where:
 
 Potential N decay from each pool is calculated proportionally to its C:N ratio.
 
-Each donor-to-receiver pool transformation imposes an N demand governed by the receiver C:N stoichiometry (microbial, slow, and passive N:C ratios). If total N demand ($D_{\text{N}}$) exceeds available mineral N plus internal N surplus ($S_{\text{N}}$), all N-limited transformations scale uniformly by $f_{\text{red}} = S_{\text{N}} / D_{\text{N}}$ (otherwise $f_{\text{red}} = 1$). Across each donor pool $A$ and receiver pool $B$, actual carbon transfer ($C_{A \rightarrow B}$) and associated $\text{CO}_{2}$ loss ($C_{\text{CO}_{2}, A}$) determine nitrogen flow ($N_{A \rightarrow B}$), mineralization ($M_{A \rightarrow B}$), or immobilization ($I_{A \rightarrow B}$):
+Each donor-to-receiver pool transformation imposes an N demand governed by the receiver C:N stoichiometry (microbial, slow, and passive N:C ratios). The N supply ($S_{\text{N}}$) is the available mineral N plus the N released by the transformations that have surplus. If total N demand ($D_{\text{N}}$) exceeds $S_{\text{N}}$, all N-limited transformations scale uniformly by $f_{\text{red}} = S_{\text{N}} / D_{\text{N}}$ (otherwise $f_{\text{red}} = 1$). Across each donor pool $A$ and receiver pool $B$, actual carbon transfer ($C_{A \rightarrow B}$) and associated $\text{CO}_{2}$ loss ($C_{\text{CO}_{2}, A}$) determine nitrogen flow ($N_{A \rightarrow B}$), mineralization ($M_{A \rightarrow B}$), or immobilization ($I_{A \rightarrow B}$):
 
 $$N_{A \rightarrow B} = N_{A}\frac{C_{A \rightarrow B}}{C_{A}}, \qquad N_{\text{CO}_{2}, A} = N_{A}\frac{C_{\text{CO}_{2}, A}}{C_{A}}$$
 

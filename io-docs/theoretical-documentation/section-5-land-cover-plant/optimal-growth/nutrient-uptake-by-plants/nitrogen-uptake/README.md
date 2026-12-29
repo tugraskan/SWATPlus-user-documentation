@@ -92,7 +92,7 @@ Depth-distributed soil nitrate extraction (Equations 5:2.3.6–5:2.3.8) executes
       if (nplnt(j) < 0.) nplnt(j) = 0.
 ```
 
-Following legume fixation (if `nfix_co > 1.e-6`, lines 91–93 owned in [Section 3 Fixation](../../../../section-3-nutrients-pesticides/chapter-3-1-nitrogen/3-1.6-fixation.md)), [`pl_nup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95-L100) adds fixed N to `nplnt(j)`, partitions total N uptake into above-ground and root pools, and logs HRU nutrient balance uptake:
+Following legume fixation (if `nfix_co > 1.e-6`, the call in [`pl_nup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L91-L93)), [`pl_nup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95-L100) adds fixed N to `nplnt(j)`, partitions total N uptake into above-ground and root pools, and logs HRU nutrient balance uptake:
 
 ```fortran
       nplnt(j) = nplnt(j) + fixn

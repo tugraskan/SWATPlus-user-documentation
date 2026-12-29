@@ -36,7 +36,7 @@ where $SW$ and $FC$ are profile soil water and field capacity ($\text{mm H}_{2}\
 
 **Classification: Modified implementation (`pl_nfix` adds `nfix_co` blend and `nfixmx` basin cap).**
 
-Symbiotic fixation executes when `pldb(idp)%nfix_co > 1.e-6` inside `pl_nup` (see [Section 3 Fixation](../../../../section-3-nutrients-pesticides/chapter-3-1-nitrogen/3-1.6-fixation.md) for the call site). Inside [`pl_nfix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nfix.f90#L48-L87), SWAT+ evaluates unmet demand `uno3l` and Equations 5:2.3.9–5:2.3.18, then blends `fixn` using `nfix_co` and applies `bsn_prm%nfixmx`:
+Symbiotic fixation executes when `pldb(idp)%nfix_co > 1.e-6` inside `pl_nup` (call site in [`pl_nup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L91-L93)). Inside [`pl_nfix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nfix.f90#L48-L87), SWAT+ evaluates unmet demand `uno3l` and Equations 5:2.3.9–5:2.3.18, then blends `fixn` using `nfix_co` and applies `bsn_prm%nfixmx`:
 
 ```fortran
       if (uno3d(ipl) > nplnt(j)) then

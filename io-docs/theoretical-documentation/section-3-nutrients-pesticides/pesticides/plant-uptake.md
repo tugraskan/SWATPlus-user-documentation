@@ -44,7 +44,7 @@ The amount taken up cannot exceed the amount in the layer, and it is removed fro
 
 What happens next is set for each pesticide. It can be treated as permanently lost from the system when the plant takes it up. Otherwise it is stored in the plant, where it does not degrade. Harvest operations remove part of this stored pesticide with the yield, a biomass harvest also returns the share in the clippings to the top soil layer, and killing the plant returns what is left there.
 
-The adsorption coefficient, uptake factor, blending factor, and fate of the pesticide are set in the pesticide database, pesticide.pes. No uptake occurs for a pesticide whose uptake factor is zero.
+The adsorption coefficient, uptake factor, blending factor, and fate of the pesticide are set in the pesticide database, [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md). No uptake occurs for a pesticide whose uptake factor is zero.
 
 ### Source Code Implementation
 

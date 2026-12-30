@@ -6,7 +6,7 @@ Most conceptual and quantitative SOM cycling models compartmentalize soil C and 
 
 SWAT+ offers static soil carbon and a dynamic five-pool sub-model based on CENTURY, as implemented in SWAT-C (Zhang et al., 2013). A one-pool design (Kemanian and Stöckle, 2010) is reserved but not implemented. This chapter covers:
 
-* [Sub-model Description](sub-model-description.md)
+* [Sub-model Description](sub-model-description.md), with [Residue Decomposition and Partitioning](residue-decomposition-and-partitioning.md) and [Environmental and Tillage Factors](environmental-and-tillage-factors.md)
 * [Changes from previous version](changes-from-previous-version.md)
 
 ### Model Implementation

@@ -6,7 +6,7 @@ This chapter describes the soil phosphorus pools and their transformations:
 
 * [Phosphorus Cycle](phosphorus-cycle/README.md) and [Initialization of Soil Phosphorus Levels](phosphorus-cycle/initialization-of-soil-phosphorus-levels.md)
 * [Mineralization, Decomposition and Immobilization](mineralization-and-decomposition-immobilization/README.md)
-* [Sorption of Inorganic P](sorption-of-inorganic-p.md)
+* [Sorption of Inorganic P](sorption-of-inorganic-p.md) and [Dynamic Sorption Model](sorption-of-inorganic-p-dynamic-model.md)
 * [Leaching](leaching.md)
 * [Phosphorus in the Shallow Aquifer](phosphorus-in-the-shallow-aquifer.md)
 

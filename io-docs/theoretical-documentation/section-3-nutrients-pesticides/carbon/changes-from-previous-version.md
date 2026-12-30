@@ -12,7 +12,7 @@ In the active CENTURY/SWAT-C mode, SWAT+ explicitly tracks surface plant residue
 
 ### Model Implementation
 
-The method is chosen with the [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md). How long tillage speeds up decomposition is set in [carbon.bsn](../../../introduction-1/carbon/carbon.bsn/README.md). The equations are on the [Sub-model Description](sub-model-description.md) page.
+The method is chosen with the [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md). How long tillage speeds up decomposition is set in [carbon.bsn](../../../introduction-1/carbon/carbon.bsn/README.md). The equations are on the [Sub-model Description](sub-model-description.md) page and its subpages.
 
 With the dynamic model, the organic carbon carried by lateral flow and percolation is calculated only on days with surface runoff, so losses on other days are not counted.
 

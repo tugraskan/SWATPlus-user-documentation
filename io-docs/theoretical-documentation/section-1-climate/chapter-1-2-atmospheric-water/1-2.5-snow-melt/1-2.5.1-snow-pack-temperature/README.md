@@ -19,7 +19,7 @@ The snow pack temperature enters the melt calculation, where it is averaged with
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Snow pack temperature | 1:2.5.1 | Modified — affected by a suspected source defect (`snotmp = 0.` reset before Eq. 1:2.5.1 in [`sq_snom.f90#L45-L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L52)) |
+| Snow pack temperature | 1:2.5.1 | Evaluated in [`sq_snom.f90#L45-L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L52); see known implementation issues below. |
 
 [`sq_snom.f90#L45-L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L52):
 
@@ -34,15 +34,21 @@ The snow pack temperature enters the melt calculation, where it is averaged with
         snotmp = snotmp * (1. - hru(j)%sno%timp) + w%tave * hru(j)%sno%timp
 ```
 
-1. **Snow pack temperature reset:** line 47 sets `snotmp` to `0.` on every call, before Equation 1:2.5.1 is evaluated on line 52. `snotmp` therefore reduces to `w%tave * hru(j)%sno%timp`, and the previous day's snow pack temperature never carries over. A smaller lag factor therefore pulls the estimate toward 0 °C, not toward yesterday's temperature. This appears to be a model defect.
-2. **Melt threshold check:** [`sq_snom.f90#L63`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L63) gates snow melt on the daily maximum air temperature (`w%tmax > hru(j)%sno%melttmp`, where `melttmp` is read from `melt_tmp` in [melt_tmp in snow.sno](../../../../../introduction-1/hydrology/snow.sno/melt_tmp.md)), not on the snow pack temperature. The melt calculation is described in [1:2.5.1.1 Snow Melt Equation](1-2.5.1.1-snow-melt-equation.md).
+**Melt threshold check:** [`sq_snom.f90#L63`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L63) gates snow melt on the daily maximum air temperature (`w%tmax > hru(j)%sno%melttmp`, where `melttmp` is read from [melt_tmp in snow.sno](../../../../../introduction-1/hydrology/snow.sno/melt_tmp.md)), not on the snow pack temperature. The melt calculation is described in [1:2.5.1.1 Snow Melt Equation](1-2.5.1.1-snow-melt-equation.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $T_{snow(d_n)}$: Snow pack temperature on the current day ($\text{°C}$) | `snotmp` (line 52, left side) | Computed local value |
-| $T_{snow(d_n-1)}$: Snow pack temperature on the previous day ($\text{°C}$) | `snotmp` (line 52, right side) | Always `0.` because of the reset on line 47 |
-| $\ell_{sno}$: Snow temperature lag factor | `hru(j)%sno%timp` | `tmp_lag` in [tmp_lag in snow.sno](../../../../../introduction-1/hydrology/snow.sno/tmp_lag.md) |
+| $T_{snow(d_n-1)}$: Snow pack temperature on the previous day ($\text{°C}$) | `snotmp` (line 52, right side) | Reset to `0.` on line 47 (see below) |
+| $\ell_{sno}$: Snow temperature lag factor | `hru(j)%sno%timp` | [tmp_lag in snow.sno](../../../../../introduction-1/hydrology/snow.sno/tmp_lag.md) |
 | $\overline{T}_{av}$: Mean daily air temperature ($\text{°C}$) | `w%tave` | Daily weather state |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Snow pack temperature reset every call:** Line 47 of [`sq_snom.f90#L45-L52`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L45-L52) sets `snotmp = 0.` before Equation 1:2.5.1 is evaluated on line 52. `snotmp` therefore reduces to `w%tave * hru(j)%sno%timp`, and the previous day's snow pack temperature never carries over; smaller lag factors pull the estimate toward 0 °C rather than yesterday's temperature (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

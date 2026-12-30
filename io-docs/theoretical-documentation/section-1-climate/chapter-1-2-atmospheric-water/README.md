@@ -20,9 +20,7 @@ At the start of each simulation day, SWAT+ prepares precipitation, relative humi
 * Dew point is calculated from air temperature and humidity.
 * The half-hour rainfall fraction is always generated.
 
-Snow accumulation and melt are calculated for each hydrologic response unit (HRU), using the parameters in [snow.sno](../../../introduction-1/hydrology/snow.sno/README.md). Simplified HRUs use a fixed rule instead: precipitation is snow when mean air temperature is below 0 °C, and otherwise up to 4.57 mm of snow water melts per day for each degree above 0 °C.
-
-Two calculations appear to be model defects: the dew point stays within 0.2 °C of mean air temperature, and the snow pack temperature does not carry over from one day to the next.
+Snow accumulation and melt are calculated for each standard hydrologic response unit (HRU), using the parameters in [snow.sno](../../../introduction-1/hydrology/snow.sno/README.md). Simplified HRUs use a fixed rule instead: precipitation is snow when mean air temperature is below 0 °C, and otherwise up to 4.57 mm of snow water melts per day for each degree above 0 °C.
 
 ### Changes from SWAT 2009
 
@@ -33,4 +31,4 @@ Two calculations appear to be model defects: the dew point stays within 0.2 °C 
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1, Chapter 2 (Atmospheric Water), pp. 51–62. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=73)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1, Chapter 2 (Atmospheric Water), pp. 51–61. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=73)

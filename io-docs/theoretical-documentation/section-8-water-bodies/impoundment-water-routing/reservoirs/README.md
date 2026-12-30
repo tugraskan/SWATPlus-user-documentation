@@ -30,7 +30,7 @@ A separate withdrawal for water supply reduces the water available for release a
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.1.1 Daily reservoir water balance | $V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}}$ | Applied in steps: inflow, any withdrawal, then precipitation, outflow, evaporation, and seepage; each loss is cut back so storage cannot fall below zero |
+| Daily reservoir water balance | 8:1.1.1 | Applied in steps: inflow, any withdrawal, then precipitation, outflow, evaporation, and seepage; each loss is cut back so storage cannot fall below zero |
 
 A reservoir is updated only when at least one object sends flow to it ([`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316)). One with no incoming connection is never updated: it receives no rain and has no evaporation, seepage, or release.
 
@@ -95,4 +95,4 @@ A water-allocation withdrawal, if any, is taken next ([`wallo_withdraw.f90`](htt
 ### Related literature
 
 - Ward, A. D., and W. J. Elliot, eds. (1995). *Environmental Hydrology*. CRC Press / Lewis Publishers. Source of the reservoir detention features illustrated above.
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 8:1.1, equation 8:1.1.1, p. 515. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=544)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 8:1.1, equation 8:1.1.1, p. 515. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=544)

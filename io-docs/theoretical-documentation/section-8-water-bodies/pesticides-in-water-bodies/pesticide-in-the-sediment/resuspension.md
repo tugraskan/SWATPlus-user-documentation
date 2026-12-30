@@ -6,10 +6,10 @@ $$pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{t
 
 where:
 
-- $pst_{\text{rsp,wtr}}$ is the mass of pesticide resuspended ($\text{mg pst}$),
+- $pst_{\text{rsp,wtr}}$ is the mass of pesticide resuspended ($\text{kg}$),
 - $v_r$ is the resuspension velocity ($\text{m/day}$),
 - $SA$ is the water body surface area ($\text{m}^2$),
-- $pst_{\text{lksed}}$ is the mass of pesticide in the sediment ($\text{mg pst}$), and
+- $pst_{\text{lksed}}$ is the mass of pesticide in the sediment ($\text{kg}$), and
 - $V_{\text{tot}}$ is the sediment-layer volume ($\text{m}^3$).
 
 The volume of the active sediment layer is defined as:
@@ -28,8 +28,8 @@ Mass resuspended from sediment is added to the water layer.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.2.11 Benthic pesticide resuspension | $pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}}$ | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `aq_resus * tpest2 / ben_act_dep` capped at `tpest2`, moving mass to `tpest1`, and logging `resus` (`#L111-L121`) |
-| 8:4.2.12 Active sediment volume | $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ | **Canceled algebraically in `res_pest`** (not stored separately; only `ben_act_dep` enters `#L112`) |
+| Benthic pesticide resuspension | 8:4.2.11 | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `aq_resus * tpest2 / ben_act_dep` capped at `tpest2`, moving mass to `tpest1`, and logging `resus` (`#L111-L121`) |
+| Active sediment volume | 8:4.2.12 | **Canceled algebraically in `res_pest`** (not stored separately; only `ben_act_dep` enters `#L112`) |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), substituting Equation 8:4.2.12 into Equation 8:4.2.11 cancels the surface area $SA$, leaving the daily fraction resuspended equal to the ratio of resuspension velocity to active sediment depth, capped at the available benthic mass `tpest2`:
 
@@ -67,9 +67,10 @@ By source reading, four code-level behaviors affect reservoir pesticide resuspen
 
 ### Changes from SWAT 2009
 
-SWAT+ retains Equations 8:4.2.11–8:4.2.12 (former SWAT 2009 Equations 8:4.2.10–8:4.2.11) (canceling $SA$ algebraically and capping daily resuspension at available benthic mass `tpest2`), moves the resuspension velocity and active sediment depth from per-reservoir `.lwq` inputs (`LKPST_RSP`, `LKSPST_ACT`) to the shared `pesticide.pes` database (`aq_resus`, `ben_act_dep`), and restricts execution to reservoirs with stored volume `> 1` cubic meter.
+- SWAT+ retains Equations 8:4.2.11–8:4.2.12 (former SWAT 2009 Equations 8:4.2.10–8:4.2.11), canceling $SA$ algebraically, carrying mass in `kg`, and capping daily resuspension at available benthic mass `tpest2`.
+- Resuspension velocity and active sediment depth moved from per-reservoir `.lwq` inputs (`LKPST_RSP`, `LKSPST_ACT`) to the shared `pesticide.pes` database (`aq_resus`, `ben_act_dep`), and execution applies to reservoirs with stored volume exceeding `1.` cubic meter.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.3, Eqs. 8:4.2.10–8:4.2.11. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=586)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.3, Eqs. 8:4.2.10–8:4.2.11, pp. 557–558. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=586)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

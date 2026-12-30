@@ -19,7 +19,13 @@ where:
 
 ### Source Code Implementation
 
-**Classification: Direct implementation without domain guard.** [`res_hydro.f90#L245-L251`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251) evaluates `case ("natlake")` without guarding `vol < so` (fractional exponent `1.50` on a negative `sto`) or `smax == so`, and without dividing by `nstep` inside the subdaily loop:
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Natural lake release | 8:1.1.22 | Direct in `res_hydro` (`case ("natlake")`), without guarding `vol < so` (fractional exponent `1.50` on a negative `sto`) or `smax == so`, and without dividing by `nstep` inside the subdaily loop |
+
+`case ("natlake")` evaluates equation 8:1.1.22 directly (note that `const` multiplies `pvol_m3` as a fraction, despite the inline `% of Pvol` comment):
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251)
 
 ```fortran
                 so    = dtbl_res(id)%act(iac)%const * pvol_m3                                   ! Inactive storage (% of Pvol)
@@ -43,7 +49,8 @@ where:
 
 ### Changes from SWAT 2009
 
-SWAT 2009 did not include a dedicated power-law natural lake outflow option. SWAT+ adds `natlake` as a `res_rel.dtl` action based on the Döll et al. (2003) lake-release formulation. See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), and [Broad-Crested Weir Outflow](broad-crested-weir.md).
+- SWAT 2009 did not include a dedicated power-law natural lake outflow option.
+- SWAT+ adds `natlake` as a `res_rel.dtl` action based on the Döll et al. (2003) lake-release formulation. See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), and [Broad-Crested Weir Outflow](broad-crested-weir.md).
 
 ### Related literature
 

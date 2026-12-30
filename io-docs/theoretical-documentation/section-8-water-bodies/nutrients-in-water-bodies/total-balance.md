@@ -34,12 +34,14 @@ The exported mass $M_{\text{out}}$ is then subtracted from $M_{\text{after}}$ to
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:3.2.1 Daily water-body nutrient balance | $M_{\text{end}} = M_{\text{start}} + M_{\text{in}} - M_{\text{settled}} - M_{\text{seep}} - M_{\text{out}}$ | **Sequential daily steps** across `res_control` or `wetland_control` and `res_nutrient` (zeroed when `wbody%flo < 1.e-6`; wetland seepage runs before `res_nutrient`) |
-| 8:3.2.2 Proportional outflow partitioning | $M_{\text{out}} = M_{\text{after}}\,V_{\text{out}} / (V + V_{\text{out}})$ | **Guarded in `res_nutrient`** (`flo_tot > 1.e-6`, `abs(ht2%flo) >= 1.e-6`, and `1.e-30` denormal guards; remaining storage floored at `0.`) |
+| Daily water-body nutrient balance | 8:3.2.1 | Sequential daily steps across `res_control` or `wetland_control` and `res_nutrient` (zeroed when `wbody%flo < 1.e-6`; wetland seepage runs before `res_nutrient`) |
+| Proportional outflow partitioning | 8:3.2.2 | Guarded in `res_nutrient` (`flo_tot > 1.e-6`, `abs(ht2%flo) >= 1.e-6`, and `1.e-30` denormal guards; remaining storage floored at `0.`) |
 
 Before `res_nutrient` runs, [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L39-L59) adds incoming `ht1` nutrients to `res(jres)` and completes the daily water balance before calling `res_nutrient(iob)` at [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L214). For wetlands and paddies, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L272-L283) and [`sd_channel_sediment3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L182-L205) add run-on and overbank loads, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L81) adds irrigation `no3`, and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L142-L165) transfers `seep_rto = seep / (seep + flo)` of `no3`, `nh3`, `orgn`, `solp`, and `sedp` into HRU soil layer 1 before calling `res_nutrient(j)` at [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L213). Afterward, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L262-L268) maps `ht2` exports of `orgn`, `sedp`, `no3`, and `solp` into HRU surface-runoff yields (leaving `nh3` and `no2` commented out at lines 265–266).
 
-When stored volume drops below `1.e-6` m³ (note the stale comment saying `1 m^3`), [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L33-L38) zeroes the entire water body record (`wbody = resz`) and exits without exporting nutrients:
+When stored volume drops below `1.e-6` m³ (note the stale comment saying `1 m^3`), `res_nutrient` zeroes the entire water body record (`wbody = resz`) and exits without exporting nutrients:
+
+[res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L33-L38)
 
 ```fortran
       !! if reservoir volume less than 1 m^3, set all nutrient levels to
@@ -50,7 +52,9 @@ When stored volume drops below `1.e-6` m³ (note the stale comment saying `1 m^3
       end if
 ```
 
-Before concentration divides, [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L50-L56) snaps nutrient masses below `1.e-30` kg to `0.` to prevent floating-point underflow traps:
+Before concentration divides, nutrient masses below `1.e-30` kg are snapped to `0.` to prevent floating-point underflow traps:
+
+[res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L50-L56)
 
 ```fortran
       if (wbody%orgn < 1.e-30) wbody%orgn = 0.
@@ -62,7 +66,9 @@ Before concentration divides, [`res_nutrient.f90`](https://github.com/swat-model
       if (wbody%chla < 1.e-30) wbody%chla = 0.
 ```
 
-After settling, chlorophyll updates, and a non-negativity check ([`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L111-L117)), [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L124-L146) computes the outflow fraction `rto = ht2%flo / (wbody%flo + ht2%flo)` (gated at `1.e-6` m³), transfers `rto * wbody%<nutrient>` to outgoing hydrograph `ht2`, and subtracts `ht2` from `wbody`:
+After settling, chlorophyll updates, and a non-negativity check ([`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L111-L117)), the outflow fraction `rto = ht2%flo / (wbody%flo + ht2%flo)` (gated at `1.e-6` m³) transfers `rto * wbody%<nutrient>` to outgoing hydrograph `ht2` and subtracts `ht2` from `wbody`:
+
+[res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L124-L146)
 
 ```fortran
       flo_tot = wbody%flo + ht2%flo
@@ -104,9 +110,10 @@ After settling, chlorophyll updates, and a non-negativity check ([`res_nutrient.
 
 ### Changes from SWAT 2009
 
-SWAT 2009 summarized the water-body nutrient balance as a continuous steady-volume ODE with area-based settling ($V\,dc/dt = W(t) - Q\,c - v\,c\,A_s$, formerly equation 8:3.2.1). SWAT+ instead evaluates sequential discrete daily updates—combining inflow, wetland nutrient seepage to soil, concentration-excess settling, and proportional outflow partitioning (`ht2%flo / (wbody%flo + ht2%flo)`)—with empty-volume (`< 1.e-6` m³) and denormal (`< 1.e-30` kg) guards.
+- SWAT 2009 summarized the water-body nutrient balance as a continuous steady-volume ODE with area-based settling ($V\,dc/dt = W(t) - Q\,c - v\,c\,A_s$, formerly Eq. 8:3.2.1).
+- SWAT+ evaluates sequential discrete daily updates—inflow, wetland nutrient seepage to soil, concentration-excess settling, and proportional outflow partitioning (`ht2%flo / (wbody%flo + ht2%flo)`)—with empty-volume (`< 1.e-6` m³) and denormal (`< 1.e-30` kg) guards.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.2, Eq. 8:3.2.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=573)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.2, Eq. 8:3.2.1, p. 544. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=573)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

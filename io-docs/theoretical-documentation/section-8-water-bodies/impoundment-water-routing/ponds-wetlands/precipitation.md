@@ -33,12 +33,14 @@ A 12 mm event on a 5 ha wetland HRU therefore adds 600 cubic meters and 0.012 m 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.10 Precipitation volume | $V_{\text{pcp}} = 10 R_{\text{day}} A_{\text{H}}$ | **Exact match** (`wet_wat_d(j)%precip = w%precip * wsa1` over full HRU area `wsa1`) |
-| 8:1.2.11 Mean depth increment | $\Delta H_{\text{pcp}} = R_{\text{day}} / 1000$ | **Exact match** (`wet_ob(j)%depth = wet_ob(j)%depth + w%precip / 1000.`) |
+| Precipitation volume | 8:1.2.10 | Direct in `wetland_control` (`wet_wat_d(j)%precip = w%precip * wsa1` over full HRU area `wsa1`) |
+| Mean depth increment | 8:1.2.11 | Direct in `wetland_control` (`wet_ob(j)%depth = wet_ob(j)%depth + w%precip / 1000.`) |
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L116-L133) copies the assigned weather station's data; when `bsn_cc%lapse == 1`, it adds the HRU elevation-lapse adjustment and floors `w%precip` at zero. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L334-L342) then invokes the wetland balance when an impoundment is active.
 
-In [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L57-L59), `wsa1 = hru(j)%area_ha * 10.` sets the full-HRU conversion factor before any wetted-area update. [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L74-L77) adds precipitation volume and depth increment directly:
+In [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L57-L59), `wsa1 = hru(j)%area_ha * 10.` sets the full-HRU conversion factor before any wetted-area update. Precipitation volume and depth increment are then added directly:
+
+[wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L74-L77)
 
 ```fortran
       !! add precipitation - mm*ha*10.=m3 (used same area for infiltration and soil evap)
@@ -58,20 +60,10 @@ The routine subsequently adds applied irrigation, updates variable wetted area (
 
 ### Changes from SWAT 2009
 
-Equation 8:1.2.7 multiplies precipitation depth by the water surface area and the same unit conversion. SWAT+ uses the full HRU footprint, so the historical equation gives the same volume whenever the wetted area equals the full HRU area, as in the flat paddy representation.
-
-$$
-V_{\text{pcp}} = 10 R_{\text{day}} SA
-$$
-
-where:
-
-- $V_{\text{pcp}}$ is daily precipitation volume ($\text{m}^3$).
-- $R_{\text{day}}$ is daily precipitation depth ($\text{mm}$).
-- $SA$ is the water surface area ($\text{ha}$).
-- $10$ converts millimeters over hectares to cubic meters.
+- SWAT 2009 Eq. 8:1.2.7 multiplied precipitation depth by the variable water surface area (the same form as [reservoir precipitation](../reservoirs/precipitation.md)).
+- SWAT+ applies direct precipitation over the full HRU footprint for both paddies and non-paddy wetlands (Eq. 8:1.2.10), matching SWAT 2009 whenever the wetted area equals the full HRU area, and records the immediate depth increment (Eq. 8:1.2.11).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.2.2, Eq. 8:1.2.7. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.2.2, Eq. 8:1.2.7, p. 523. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=552)
 - Sakaguchi, A., S. Eguchi, T. Kato, M. Kasuya, K. Ono, A. Miyata, and N. Tase. (2014b). Development and evaluation of a paddy module for improving hydrological simulation in SWAT. *Agricultural Water Management*, 137, 116–122. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009)

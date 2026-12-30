@@ -61,14 +61,16 @@ After settling updates are applied, outflow nutrient masses are partitioned prop
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:3.1.1 Mixed pool concentration | $c_p = 1000\,M_p / V$ | **Exact match in `res_nutrient`** using post-water-balance `wbody%flo` (skipped and zeroed when `wbody%flo < 1.e-6`; pool masses `< 1.e-30` snapped to `0.`) |
-| 8:3.1.2 Temperature-adjusted removal factor | $f_{\text{stl},p} = (c_p - c_{\min,p})\,k_{20,p}\,\theta_p^{(T_{\text{ave}} - 20)}$ | **Clamped to `[0., 1.]` in `res_nutrient`** via `Theta`; negative rates cannot generate internal nutrient release |
-| 8:3.1.3 Particulate nutrient settling | $M_{p,\text{after}} = M_p\,(1 - f_{\text{stl},p})$ | **Exact match in `res_nutrient`** for `wbody%orgn` and `wbody%sedp` |
-| 8:3.1.4 Soluble nutrient settling | $M_{p,\text{after}} = M_p\,(1 - \alpha_{\text{sol},p}\,f_{\text{stl},p})$ | **Exact match in `res_nutrient`** for `wbody%solp`, `wbody%no3`, `wbody%nh3`, and `wbody%no2` |
+| Mixed pool concentration | 8:3.1.1 | Direct in `res_nutrient` using post-water-balance `wbody%flo` (skipped and zeroed when `wbody%flo < 1.e-6`; pool masses `< 1.e-30` snapped to `0.`) |
+| Temperature-adjusted removal factor | 8:3.1.2 | Clamped to `[0., 1.]` in `res_nutrient` via `Theta`; negative rates cannot generate internal nutrient release |
+| Particulate nutrient settling | 8:3.1.3 | Direct in `res_nutrient` for `wbody%orgn` and `wbody%sedp` |
+| Soluble nutrient settling | 8:3.1.4 | Direct in `res_nutrient` for `wbody%solp`, `wbody%no3`, `wbody%nh3`, and `wbody%no2` |
 
 Before entering settling calculations, [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L35-L38) zeroes `wbody = resz` and returns whenever `wbody%flo < 1.e-6` m³, and [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L50-L56) snaps pool masses below `1.e-30` kg to `0.` to prevent denormal underflow. Because [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L168-L214) calls `res_nutrient(iob)` after precipitation, outflow, evaporation, seepage, and surface-area updates (on both decision-table and `ctbl_*` branches), and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L75-L213) calls `res_nutrient(j)` after evaporation, rainfall, irrigation, seepage, and outflow deductions, `wbody%flo` represents post-water-balance storage in both callers. Note that [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L213) passes HRU index `j` rather than object index `icmd`, while `res_nutrient` reads `ob(iob)%wst` at line 77 for `tave`.
 
-Seasonal settling period boundaries are set by [`mid_start`](../../../introduction-1/reservoirs/nutrients.res/mid_start.md) (`ires1`) and [`mid_end`](../../../introduction-1/reservoirs/nutrients.res/mid_end.md) (`ires2`) in [`nutrients.res`](../../../introduction-1/reservoirs/nutrients.res/README.md). [`res_nutrient.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L58-L98) selects seasonal rates, evaluates concentrations and `[0., 1.]`-clamped removal factors, and updates all six nutrient pools:
+Seasonal settling period boundaries are set by [`mid_start`](../../../introduction-1/reservoirs/nutrients.res/mid_start.md) (`ires1`) and [`mid_end`](../../../introduction-1/reservoirs/nutrients.res/mid_end.md) (`ires2`) in [`nutrients.res`](../../../introduction-1/reservoirs/nutrients.res/README.md). `res_nutrient` selects seasonal rates, evaluates concentrations and `[0., 1.]`-clamped removal factors, and updates all six nutrient pools:
+
+[res_nutrient.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_nutrient.f90#L58-L98)
 
 ```fortran
       !! if reservoir volume greater than 1 m^3, perform nutrient calculations
@@ -114,13 +116,17 @@ Seasonal settling period boundaries are set by [`mid_start`](../../../introducti
       wbody%no2 = wbody%no2 * (1. - nitrosolk * wbody_prm%soln_stl_fr)
 ```
 
-Temperature adjustment is evaluated by [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17):
+Temperature adjustment is evaluated by `theta`:
+
+[theta.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17)
 
 ```fortran
       theta = r20 * thk ** (tmp - 20.)
 ```
 
-At input time, [`res_read_nut.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_nut.f90#L64-L71) divides all six annual rate inputs by `365.` (note that the `chla_co` and `secchi_co` columns in `nutrients.res` map to `nsolr` and `psolr`):
+At input time, `res_read_nut` divides all six annual rate inputs by `365.` (note that the `chla_co` and `secchi_co` columns in `nutrients.res` map to `nsolr` and `psolr`):
+
+[res_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_nut.f90#L64-L71)
 
 ```fortran
       do ires = 1, imax
@@ -150,9 +156,11 @@ Default soluble settling fractions `soln_stl_fr = 0.2` and `solp_stl_fr = 0.2` a
 
 ### Changes from SWAT 2009
 
-SWAT 2009 simulated water-body nutrient settling via separate pond, wetland, and reservoir routines using an apparent settling velocity across the sediment-water interface ($M_{\text{settling}} = v \cdot c \cdot A_s \cdot dt$, formerly equation 8:3.1.3), where negative settling velocities could represent internal sediment release. SWAT+ replaces that area-flux model with a unified concentration-excess fractional loss formulation (`res_nutrient`) with minimum concentration thresholds (`conc_nmin`, `conc_pmin`), Arrhenius temperature adjustment (`theta_n`, `theta_p`), `[0, 1]` clamping (preventing internal release from negative rates), and soluble N and P loss factors scaled by `soln_stl_fr` and `solp_stl_fr` using the repurposed `chla_co` and `secchi_co` columns in `nutrients.res`.
+- SWAT 2009 simulated water-body nutrient settling via separate pond, wetland, and reservoir routines using an apparent settling velocity across the sediment-water interface ($M_{\text{settling}} = v \cdot c \cdot A_s \cdot dt$, formerly Eq. 8:3.1.3), where negative settling velocities could represent internal sediment release.
+- SWAT+ replaces that area-flux model with a unified concentration-excess fractional loss formulation (`res_nutrient`) with minimum concentration thresholds (`conc_nmin`, `conc_pmin`), Arrhenius temperature adjustment (`theta_n`, `theta_p`), and `[0, 1]` clamping (preventing internal release from negative rates).
+- Soluble N and P loss factors are scaled by `soln_stl_fr` and `solp_stl_fr` using the repurposed `chla_co` and `secchi_co` columns in `nutrients.res`.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.1, Eqs. 8:3.1.1–8:3.1.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=569)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.1, Eqs. 8:3.1.1–8:3.1.3, pp. 540–541. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=569)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

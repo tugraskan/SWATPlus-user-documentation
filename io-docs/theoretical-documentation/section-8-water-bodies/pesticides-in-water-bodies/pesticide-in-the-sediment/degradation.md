@@ -25,17 +25,17 @@ $$pst_{\text{deg,sed}} = pst_{\text{lksed}} \cdot \left(1 - \exp(-k_{p,\text{sed
 
 where:
 
-- $pst_{\text{deg,sed}}$ is the amount of pesticide removed from the sediment via degradation during the day ($\text{mg pst}$),
-- $pst_{\text{lksed}}$ is the amount of pesticide in the sediment before degradation ($\text{mg pst}$), and
+- $pst_{\text{deg,sed}}$ is the amount of pesticide removed from the sediment via degradation during the day ($\text{kg}$),
+- $pst_{\text{lksed}}$ is the amount of pesticide in the sediment before degradation ($\text{kg}$), and
 - $k_{p,\text{sed}}$ is the sediment degradation rate constant from Equation 8:4.2.9 ($\text{day}^{-1}$).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.2.8 Linearized daily benthic decay | $pst_{\text{deg,sed}} = k_{p,\text{sed}}\,pst_{\text{lksed}}$ | **Replaced by exponential survival in `res_pest`** (evaluated when `tpest2 > 1.e-12`) |
-| 8:4.2.9 Rate constant from half-life | $k_{p,\text{sed}} = 0.693 / t_{1/2,\text{sed}}$ | **Precomputed inside `decay_b` in `pest_parm_read`** (`exp_w(-.693 / ben_hlife)` when `ben_hlife > 0.`, else `0.`; not recomputed if `pst_ben_hlife` is calibrated) |
-| 8:4.2.10 Exponential daily benthic decay | $pst_{\text{deg,sed}} = pst_{\text{lksed}}\,(1 - \exp(-k_{p,\text{sed}}))$ | **Exact match in `res_pest`** (`pest_end = tpest2 * decay_b`, `react_bot = pest_init - pest_end`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
+| Linearized daily benthic decay | 8:4.2.8 | **Replaced by exponential survival in `res_pest`** (evaluated when `tpest2 > 1.e-12`) |
+| Rate constant from half-life | 8:4.2.9 | **Precomputed inside `decay_b` in `pest_parm_read`** (`exp_w(-.693 / ben_hlife)` when `ben_hlife > 0.`, else `0.`; not recomputed if `pst_ben_hlife` is calibrated) |
+| Exponential daily benthic decay | 8:4.2.10 | **Exact match in `res_pest`** (`pest_end = tpest2 * decay_b`, `react_bot = pest_init - pest_end`), without temperature adjustment; daughter metabolite loop has multiple wiring defects |
 
 During database initialization, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90) precomputes the daily benthic survival factor `pestcp(ip)%decay_b` from [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) (`pestdb(ip)%ben_hlife`) in `pesticide.pes`, setting `decay_b = 0.` (100% removal in one day) whenever `ben_hlife <= 0.`:
 
@@ -88,9 +88,10 @@ By source reading, four code-level behaviors and suspected defects affect benthi
 
 ### Changes from SWAT 2009
 
-SWAT 2009 used the linearized benthic decay loss $k_{p,\text{sed}} \cdot pst_{\text{lksed}}$ (Equation 8:4.2.8) from a per-reservoir `.lwq` sediment reaction rate constant. SWAT+ replaces that linear step with exact daily exponential survival `exp_w(-.693 / ben_hlife)` read from the shared `pesticide.pes` database (`0.` survival when `ben_hlife <= 0.`), skips decay when `tpest2 <= 1.e-12`, and adds a daughter metabolite transfer loop (whose reservoir benthic branch currently exhibits the wiring defects noted above).
+- SWAT 2009 (§8:4.2.2, Eqs. 8:4.2.8–8:4.2.9) used the linearized benthic decay loss $k_{p,\text{sed}} \cdot pst_{\text{lksed}}$ from a per-reservoir `.lwq` sediment reaction rate constant and expressed pesticide masses in mg.
+- SWAT+ replaces that linear step with exact daily exponential survival `exp_w(-.693 / ben_hlife)` read from the shared `pesticide.pes` database (`0.` survival when `ben_hlife <= 0.`), skips decay when `tpest2 <= 1.e-12`, carries mass in `kg`, and adds a daughter-metabolite transfer loop.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.2, Eqs. 8:4.2.8–8:4.2.9. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=586)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.2, Eqs. 8:4.2.8–8:4.2.9, p. 557. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=586)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

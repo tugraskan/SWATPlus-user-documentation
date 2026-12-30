@@ -47,11 +47,13 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.25 Below-normal rule release | $V_{\text{out}} = 0$ ($V < V_{\text{nor}}$) | **Exact match** when `res_rel.dtl` selects no actions below `pvol` |
-| 8:1.2.26 Ten-day drawdown rule | $V_{\text{out}} = (V - V_{\text{nor}}) / 10$ ($V_{\text{nor}} \le V \le V_{\text{mx}}$) | **Exact match in `res_hydro`** (`days` action with `file_pointer = pvol`, `const2 = 1`, `const = 10`, daily step) |
-| 8:1.2.27 Emergency spill rule | $V_{\text{out}} = V - V_{\text{mx}}$ ($V > V_{\text{mx}}$) | **Exact match in `res_hydro`** (`ab_emer` action on a daily step when `evol` equals $V_{\text{mx}}$) |
+| Below-normal rule release | 8:1.2.25 | Direct when `res_rel.dtl` selects no actions below `pvol` |
+| Ten-day drawdown rule | 8:1.2.26 | Direct in `res_hydro` (`days` action with `file_pointer = pvol`, `const2 = 1`, `const = 10`, daily step) |
+| Emergency spill rule | 8:1.2.27 | Direct in `res_hydro` (`ab_emer` action on a daily step when `evol` equals $V_{\text{mx}}$) |
 
-[`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L78-L93) resolves the wetland's `res_rel.dtl` table by name ([rel](../../../../../introduction-1/wetlands/wetland.wet/rel.md)) when hydrology type ([hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md)) is not `"paddy"`. For non-paddy wetlands, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L185-L193) evaluates `conditions` and calls `res_hydro` with `pvol_m3` and `evol_m3`, then floors remaining `wet(j)%flo` at zero without capping `ht2%flo` against available storage (see also [Impounded and Depressional Areas](../../../../section-6-management-practices/water-management/impounded-depressional-areas.md)):
+[`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L78-L93) resolves the wetland's `res_rel.dtl` table by name ([rel](../../../../../introduction-1/wetlands/wetland.wet/rel.md)) when hydrology type ([hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md)) is not `"paddy"`. For non-paddy wetlands, `wetland_control` evaluates `conditions` and calls `res_hydro` with `pvol_m3` and `evol_m3`, then floors remaining `wet(j)%flo` at zero without capping `ht2%flo` against available storage (see also [Impounded and Depressional Areas](../../../../section-6-management-practices/water-management/impounded-depressional-areas.md)):
+
+[wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L185-L193)
 
 ```fortran
         !! discharge (ht2) by decision tables
@@ -76,8 +78,9 @@ With one applicable `days` action ([option](../../../../../introduction-1/decisi
 
 ### Changes from SWAT 2009
 
-SWAT 2009 documented separate pond target-storage rules (flood-season and soil-water-dependent target volume with `NDTARG` drawdown, Eqs. 8:1.2.11–8:1.2.13) and wetland rules (no release below normal storage, ten-day drawdown between normal and maximum storage, and emergency spill above maximum storage, Eqs. 8:1.2.14–8:1.2.16). SWAT+ replaces both fixed formulations with configurable `res_rel.dtl` decision tables evaluated by `res_hydro`; matching conditions and actions reproduce the historical wetland cases. [SWAT 2009 theoretical documentation, pp. 524–525](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=553)
+- SWAT 2009 documented separate pond target-storage rules (flood-season and soil-water-dependent target volume with `NDTARG` drawdown, Eqs. 8:1.2.11–8:1.2.13) and wetland rules (no release below normal storage, ten-day drawdown between normal and maximum storage, and emergency spill above maximum storage, Eqs. 8:1.2.14–8:1.2.16).
+- SWAT+ replaces both fixed formulations with configurable `res_rel.dtl` decision tables evaluated by `res_hydro`; matching conditions and actions reproduce the historical wetland cases (Eqs. 8:1.2.25–8:1.2.27).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.2.6, Eqs. 8:1.2.11–8:1.2.16. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=553)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.2.6, Eqs. 8:1.2.11–8:1.2.16, pp. 524–525. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=553)

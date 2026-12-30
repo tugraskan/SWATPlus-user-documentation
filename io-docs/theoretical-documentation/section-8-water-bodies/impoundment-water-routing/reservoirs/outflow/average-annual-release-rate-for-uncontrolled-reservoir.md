@@ -54,14 +54,16 @@ where:
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 8:1.1.11 Fixed discharge ($V_{\text{fixed}}$) | Direct in `res_hydro` (`case ("rate")`), without dividing by `nstep`. |
-| 8:1.1.12 Percentage of principal volume ($V_{\text{percent}}$) | Direct in `res_hydro` (`case ("rate_pct")`), without dividing by `nstep`. |
-| 8:1.1.13 Inflow with offset and minimum ($V_{\text{offset}}$) | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`), contrary to the inline comment, without dividing by `nstep`. |
-| 8:1.1.14 Inflow fraction ($V_{\text{fraction}}$) | Direct in `res_hydro` (`case ("inflo_frac")`), without dividing by `nstep`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Fixed discharge | 8:1.1.11 | Direct in `res_hydro` (`case ("rate")`), without dividing by `nstep` |
+| Percentage of principal volume | 8:1.1.12 | Direct in `res_hydro` (`case ("rate_pct")`), without dividing by `nstep` |
+| Inflow with offset and minimum | 8:1.1.13 | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`), contrary to the inline comment, without dividing by `nstep` |
+| Inflow fraction | 8:1.1.14 | Direct in `res_hydro` (`case ("inflo_frac")`), without dividing by `nstep` |
 
-[`res_hydro.f90#L104-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L104-L118) evaluates all four actions inside the `nstep` loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)) without dividing by `nstep`:
+All four actions are evaluated inside the `nstep` loop ([`res_hydro.f90#L85-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L85-L99)) without dividing by `nstep`:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L104-L118)
 
 ```fortran
             case ("rate")
@@ -92,8 +94,9 @@ where:
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 average annual release method (`IRESCO = 0`, Eqs. 8:1.1.9–8:1.1.12) combined an average release rate with excess storage above the principal and emergency spillways. SWAT+ splits those behaviors into independent decision-table actions: fixed-rate and inflow-based rules here, [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), [Broad-Crested Weir Outflow](broad-crested-weir.md), and [Natural Lake Release](natural-lake-release.md).
+- The SWAT 2009 average annual release method (`IRESCO = 0`, Eqs. 8:1.1.9–8:1.1.12) combined an average release rate with excess storage above the principal and emergency spillways.
+- SWAT+ splits those behaviors into independent decision-table actions: fixed-rate and inflow-based rules here, [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), [Broad-Crested Weir Outflow](broad-crested-weir.md), and [Natural Lake Release](natural-lake-release.md).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5, Eqs. 8:1.1.9–8:1.1.12. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=549)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5.3, Eqs. 8:1.1.9–8:1.1.12, p. 518. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=547)

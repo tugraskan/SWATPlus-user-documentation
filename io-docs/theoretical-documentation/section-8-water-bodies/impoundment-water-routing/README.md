@@ -22,4 +22,4 @@ SWAT+ updates each impoundment once a day, applying gains and losses one after a
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Chapter 8:1, equation 8:1.1.1 (p. 515) and equation 8:1.2.1 (p. 521). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=543)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 8:1 (p. 514), equation 8:1.1.1 (p. 515), and equation 8:1.2.1 (p. 521). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=543)

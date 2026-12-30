@@ -27,13 +27,15 @@ A spatial groundwater model can instead calculate lateral exchange across connec
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 8:1.1.8 Potential bed seepage $V_{\text{pot}}$ | Direct in `res_control` when `bsn_cc%gwflow == 0`, acting on water volume only. |
-| 8:1.1.9 Availability cap $V_{\text{seep}}$ | Direct. Positive net seepage is deducted and floored at zero storage after precipitation, outflow, and evaporation. |
-| Gridded groundwater exchange (`gwflow == 1`) | Optional cell-level exchange in `gwflow_reservoir` when `gw_res_flag == 1`, returning signed `res_wat_d%seep`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Potential bed seepage | 8:1.1.8 | Direct in `res_control` when `bsn_cc%gwflow == 0`, acting on water volume only |
+| Availability cap | 8:1.1.9 | Direct in `res_control`: positive net seepage is deducted and floored at zero storage after precipitation, outflow, and evaporation |
+| Gridded groundwater exchange | — | Optional cell-level exchange in `gwflow_reservoir` when `gwflow == 1` and `gw_res_flag == 1`, returning signed `res_wat_d%seep` |
 
-[`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175) evaluates equation 8:1.1.8 when [`bsn_cc%gwflow`](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) `== 0` and otherwise calls `gwflow_reservoir`:
+Equation 8:1.1.8 is evaluated when [`bsn_cc%gwflow`](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) `== 0`; otherwise `gwflow_reservoir` is called:
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L171-L175)
 
 ```fortran
         if(bsn_cc%gwflow == 0) then !if gwflow active, seepage calculated via gwflow_reservoir (rtb gwflow)
@@ -43,7 +45,9 @@ A spatial groundwater model can instead calculate lateral exchange across connec
         endif
 ```
 
-After precipitation, outflow, and evaporation, [`res_control.f90#L195-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L195-L199) deducts `seep` and caps positive seepage at remaining storage:
+After precipitation, outflow, and evaporation, `seep` is deducted and positive seepage is capped at remaining storage:
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L195-L199)
 
 ```fortran
         res(jres)%flo = res(jres)%flo - res_wat_d(jres)%seep
@@ -53,7 +57,9 @@ After precipitation, outflow, and evaporation, [`res_control.f90#L195-L199`](htt
         end if
 ```
 
-When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90#L64-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L64-L67) computes Darcy exchange across each connected cell (configured in [`rescell.gw`](../../../../introduction-1/gwflow/rescell.gw/README.md)) using cell elevation `elev(k)` rather than reservoir stage (and multiplying by `res_thick` while dividing by `res_thick`, so bed thickness cancels):
+When `gwflow == 1` and `gw_res_flag == 1`, Darcy exchange is computed across each connected cell (configured in [`rescell.gw`](../../../../introduction-1/gwflow/rescell.gw/README.md)) using cell ground elevation `elev(k)` rather than reservoir stage (and multiplying by `res_thick` while dividing by `res_thick`, so bed thickness cancels):
+
+[gwflow_reservoir.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L64-L67)
 
 ```fortran
               head_diff = gw_resv_info(res_id)%elev(k) - gw_state(cell_id)%head
@@ -62,7 +68,7 @@ When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90#L64-L67`](http
               Q = res_K * (head_diff / res_thick) * (res_thick * conn_length)
 ```
 
-[`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L70-L76) skips an outward transfer exceeding current storage and limits inward transfer by cell storage, transfers dissolved mass when enabled ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L103-L205)), and stores signed net exchange in `res_wat_d%seep` ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L210-L217)). Because cell updates occur before `res_control` deducts outflow and evaporation, capping positive seepage at line 197 can leave reservoir and groundwater balances using different volumes.
+[`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L70-L81) skips an outward transfer exceeding current storage and limits inward transfer by cell storage, transfers dissolved mass when enabled ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L103-L205)), and stores signed net exchange in `res_wat_d%seep` ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L215)). Because cell updates occur before `res_control` deducts outflow and evaporation, capping positive seepage at line 197 can leave reservoir and groundwater balances using different volumes.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -75,8 +81,9 @@ When `gwflow == 1` and `gw_res_flag == 1`, [`gwflow_reservoir.f90#L64-L67`](http
 
 ### Changes from SWAT 2009
 
-SWAT 2009 used the bed-conductivity loss in equation 8:1.1.7. SWAT+ retains this calculation and offers a groundwater option for head-driven exchange across connected cells. [SWAT 2009 theoretical documentation, §8:1.1.4](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=547)
+- SWAT 2009 used the bed-conductivity loss in equation 8:1.1.7; SWAT+ retains this calculation as equation 8:1.1.8 and caps it at remaining storage in equation 8:1.1.9.
+- SWAT+ adds a spatial groundwater option for head-driven exchange across connected cells.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, §8:1.1.4, Eq. 8:1.1.7. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=547)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.4, Eq. 8:1.1.7, p. 517. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=546)

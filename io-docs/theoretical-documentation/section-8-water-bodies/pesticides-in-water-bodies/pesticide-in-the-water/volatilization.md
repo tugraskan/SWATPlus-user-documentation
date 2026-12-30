@@ -1,6 +1,6 @@
 # Volatilization
 
-Pesticide in the dissolved phase is available for volatilization across the air-water interface. SWAT+ requires the volatilization mass-transfer coefficient $v_v$ directly as a compound property (whereas two-film resistance theory estimates it externally from liquid and gas film velocities, Henry's constant, temperature, and wind speed) and evaluates the surface-area-to-volume ratio $SA / V$ through the mean water depth $\text{depth} = V / SA$.
+Pesticide in the dissolved phase is available for volatilization across the air-water interface. SWAT+ requires the volatilization mass-transfer coefficient $v_v$ directly as a compound property (whereas two-film resistance theory estimates it externally from liquid and gas film velocities, Henry's constant, temperature, and wind speed; Whitman, 1923; Lewis and Whitman, 1924; Chapra, 1997) and evaluates the surface-area-to-volume ratio $SA / V$ through the mean water depth $\text{depth} = V / SA$.
 
 The amount of pesticide removed from the water via volatilization is:
 
@@ -19,7 +19,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.1.7 Volatilization loss | $pst_{\text{vol,wtr}} = v_v \cdot SA \cdot (F_d \cdot pst_{\text{lkwtr}}) / V$ | **Implemented with sequential update and total-pool cap in `res_pest`** (`aq_volat * fd1 * tpest1 / depth`, capped at post-degradation `tpest1`, with `depth = V / SA`); two-film Eqs. 8:4.1.9–8:4.1.12 are omitted |
+| Volatilization loss | 8:4.1.7 | **Implemented with sequential update and total-pool cap in `res_pest`** (`aq_volat * fd1 * tpest1 / depth`, capped at post-degradation `tpest1`, with `depth = V / SA`); two-film Eqs. 8:4.1.9–8:4.1.12 are omitted |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), mean reservoir depth `depth` is computed from stored volume and surface area (`SA / V = 1 / depth`), after which volatilization evaluates `pestdb(ipest_db)%aq_volat * fd1 * tpest1 / depth`, caps the loss against remaining `tpest1`, and records `respst_d(jres)%pest(ipst)%volat`:
 
@@ -62,9 +62,12 @@ By source reading, four code-level behaviors govern reservoir volatilization in 
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.1.3, former Equation 8:4.1.8, renumbered here to 8:4.1.7) included two-film resistance theory Equations 8:4.1.9–8:4.1.12 to estimate $v_v$ from liquid and gas film velocities, Henry's constant, temperature, and wind speed, obtained $v_v$ from per-reservoir `.lwq` inputs (`LKPST_VOL`), and evaluated daily volatilization from start-of-day water-column pesticide mass (expressed as $\text{mg pst}$). SWAT+ omits the two-film estimation equations, reads `aq_volat` directly from the shared `pesticide.pes` database (calibratable via `pst_aq_volat`), evaluates `aq_volat * fd1 * tpest1 / depth` on sequentially updated post-degradation `tpest1` (in `kg`, though inline comments retain `mg pst`), and caps the loss against total remaining `tpest1` rather than only the dissolved phase.
+- SWAT 2009 (§8:4.1.3, former Equation 8:4.1.8, renumbered here to 8:4.1.7) included two-film resistance theory Equations 8:4.1.9–8:4.1.12 to estimate $v_v$ from liquid and gas film velocities, Henry's constant, temperature, and wind speed, obtained $v_v$ from per-reservoir `.lwq` inputs (`LKPST_VOL`), and evaluated daily volatilization from start-of-day water-column pesticide mass in mg.
+- SWAT+ omits the two-film estimation equations, reads `aq_volat` directly from the shared `pesticide.pes` database (calibratable via `pst_aq_volat`), evaluates `aq_volat * fd1 * tpest1 / depth` sequentially on post-degradation `tpest1` in `kg`, and caps the loss against remaining `tpest1`.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.1.3, Eqs. 8:4.1.8–8:4.1.12. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=582)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.1.3, Eqs. 8:4.1.8–8:4.1.12, pp. 553–554. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=582)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Lewis, W. K., and W. G. Whitman. (1924). Principles of gas absorption. *Industrial and Engineering Chemistry*, 16:1215–1220.
+- Whitman, W. G. (1923). The two-film theory of gas adsorption. *Chemical and Metallurgical Engineering*, 29:146–148.

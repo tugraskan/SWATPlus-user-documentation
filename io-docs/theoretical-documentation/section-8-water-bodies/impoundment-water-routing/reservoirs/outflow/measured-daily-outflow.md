@@ -20,11 +20,32 @@ A reservoir can release less than prescribed on days when it runs short of water
 
 ### Source Code Implementation
 
-**Classification: Direct implementation.** The `meas` decision-table action reads daily, monthly, or annual volumes directly in $\text{m}^3/\text{d}$ (divided by `nstep`) without multiplying by `86400`, and `res_control` caps actual outflow at available storage.
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Measured release volume | 8:1.1.10 | Direct via the `meas` decision-table action in `res_hydro` (reads daily, monthly, or annual volumes directly in $\text{m}^3/\text{d}$ divided by `nstep`, without multiplying by `86400`), floored at `0.` and capped at available storage in `res_control` |
 
-For [`rel`](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) selecting a release table with [`option = "meas"`](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md), [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_res_read.f90#L90-L96) resolves [`file_pointer`](../../../../../introduction-1/decision-tables/res_rel.dtl/file_pointer.md) against [`recall_db.rec`](../../../../../introduction-1/point-sources-and-inlets/recall_db.rec/README.md) names and stores the matching row index as `act_typ`, which indexes the `recall.rec` array directly (so the `recall.rec` numeric ID must match that row position). [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/recall_read.f90#L163-L172) loads daily, monthly, and annual records into `recall%hd` without rate-to-volume conversion, and [`res_hydro.f90#L229-L240`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L229-L240) adds the daily (`typ=1`), monthly (`typ=2`), or annual (`typ=3`) volume (divided by `nstep`) to `ht2%flo` and floors `ht2%flo` at `0.`.
+For [`rel`](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) selecting a release table with [`option = "meas"`](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md), [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_res_read.f90#L90-L96) resolves [`file_pointer`](../../../../../introduction-1/decision-tables/res_rel.dtl/file_pointer.md) against [`recall_db.rec`](../../../../../introduction-1/point-sources-and-inlets/recall_db.rec/README.md) names and stores the matching row index as `act_typ`, which indexes the `recall.rec` array directly (so the `recall.rec` numeric ID must match that row position). [`recall_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/recall_read.f90#L163-L172) loads daily, monthly, and annual records into `recall%hd` without rate-to-volume conversion, and `res_hydro` adds the daily (`typ = 1`), monthly (`typ = 2`), or annual (`typ = 3`) volume (divided by `nstep`) to `ht2%flo` and floors `ht2%flo` at `0.`:
 
-After optional lag smoothing ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L146-L161)), [`res_control.f90#L181-L185`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L181-L185) deducts outflow and bounds it to available water after precipitation:
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L229-L240)
+
+```fortran
+            case ("meas")
+              !! measured outflow or release
+              irel = int(d_tbl%act_typ(iac))
+              select case (recall(irel)%typ)
+              case (1)    !daily
+                ht2%flo = ht2%flo + recall(irel)%hd(time%day,time%yrs)%flo / nstep
+              case (2)    !monthly
+                ht2%flo = ht2%flo + recall(irel)%hd(time%mo,time%yrs)%flo / nstep
+              case (3)    !annual
+                ht2%flo = ht2%flo + recall(irel)%hd(1,time%yrs)%flo / nstep
+              end select
+              ht2%flo = max(0.,ht2%flo)
+```
+
+After optional lag smoothing ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L147-L159)), outflow is deducted and bounded to available water after precipitation:
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L181-L185)
 
 ```fortran
         res(jres)%flo = res(jres)%flo - ht2%flo
@@ -42,8 +63,9 @@ After optional lag smoothing ([`res_control.f90`](https://github.com/swat-model/
 
 ### Changes from SWAT 2009
 
-SWAT 2009 Eq. 8:1.1.8 configured separate daily and monthly measured-release methods and converted input discharge from cubic meters per second using `86400`. SWAT+ uses the `meas` decision-table action to read daily volumes directly from `recall` records without applying a rate-to-volume conversion.
+- SWAT 2009 Eq. 8:1.1.8 configured separate daily and monthly measured-release methods and converted input discharge from cubic meters per second using `86400`.
+- SWAT+ uses the `meas` decision-table action to read daily, monthly, or annual volumes directly from `recall` records without applying a rate-to-volume conversion, and explicitly bounds outflow by available storage.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5, Eq. 8:1.1.8. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=548)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5.1–8:1.1.5.2, Eq. 8:1.1.8, pp. 517–518. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=546)

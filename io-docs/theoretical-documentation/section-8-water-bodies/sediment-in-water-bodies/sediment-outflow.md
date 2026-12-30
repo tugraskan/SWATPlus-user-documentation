@@ -17,9 +17,11 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:2.3.1 Outgoing suspended sediment load | $M_{\text{out}} = C_f V_{\text{out}} / 10^6$ | **Guarded and storage-capped in `res_sediment`** (`abs(ht2%flo) >= 1.e-30` and `Min(wbody%sed, ...)`; reservoir uses pre-capped `ht2%flo` and skips on `ctbl_*`; wetland dry flush overwrites via MUSLE) |
+| Outgoing suspended sediment load | 8:2.3.1 | Guarded and storage-capped in `res_sediment` (`abs(ht2%flo) >= 1.e-30` and `Min(wbody%sed, ...)`; reservoir uses pre-capped `ht2%flo` and skips on `ctbl_*`; wetland dry flush overwrites via MUSLE) |
 
-Outgoing load is driven by the [reservoir release](../impoundment-water-routing/reservoirs/outflow/README.md) or [wetland outlet](../impoundment-water-routing/ponds-wetlands/outflow/README.md) volume `ht2%flo` and post-settling concentration `sed_ppm`. [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L55-L59) computes `ht2%sed` (setting `0.` when outflow is below `1.e-30` m³), caps it at `wbody%sed`, and subtracts it from storage (the storage cap can bind when `sed_ppm` hits its `1.e-6` mg/L floor, when reservoir `ht2%flo` is uncapped, or when wetland `wet(j)%flo` was already reduced by `ht2%flo` before `res_sediment` runs):
+Outgoing load is driven by the [reservoir release](../impoundment-water-routing/reservoirs/outflow/README.md) or [wetland outlet](../impoundment-water-routing/ponds-wetlands/outflow/README.md) volume `ht2%flo` and post-settling concentration `sed_ppm`. `res_sediment` computes `ht2%sed` (setting `0.` when outflow is below `1.e-30` m³), caps it at `wbody%sed`, and subtracts it from storage (the storage cap can bind when `sed_ppm` hits its `1.e-6` mg/L floor, when reservoir `ht2%flo` is uncapped, or when wetland `wet(j)%flo` was already reduced by `ht2%flo` before `res_sediment` runs):
+
+[res_sediment.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L55-L59)
 
 ```fortran
         !! compute sediment leaving reservoir - ppm -> t, above and at or below nsed, not more than is stored
@@ -39,8 +41,9 @@ In [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df
 
 ### Changes from SWAT 2009
 
-SWAT+ retains SWAT 2009 equation 8:2.3.1 (scaling concentration in mg/L by $10^{-6}$ to metric tons per $\text{m}^3$) and adds a denormal outflow guard (`abs(ht2%flo) >= 1.e-30`) and storage cap (`Min(wbody%sed, ...)`). Unlike SWAT 2009's uniform water-body calculation, SWAT+ evaluates sediment outflow before reservoir release capping on the decision-table path, skips it on the `ctbl_*` condition-table path, and overrides it with a MUSLE dry-flush calculation in initially dry wetlands.
+- SWAT+ retains SWAT 2009 Eq. 8:2.3.1 (scaling concentration in mg/L by $10^{-6}$ to metric tons per $\text{m}^3$) and adds a denormal outflow guard (`abs(ht2%flo) >= 1.e-30`) and storage cap (`Min(wbody%sed, ...)`).
+- Unlike SWAT 2009's uniform water-body calculation, SWAT+ evaluates sediment outflow before reservoir release capping on the decision-table path and overrides it with a MUSLE dry-flush calculation in initially dry wetlands.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:2.3, Eq. 8:2.3.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=566)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:2.3, Eq. 8:2.3.1, p. 537. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=566)

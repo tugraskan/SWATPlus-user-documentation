@@ -46,10 +46,12 @@ The same volume produces shallower ponding on a larger field, so field area affe
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.1 Daily wetland water balance | $V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}}$ | **Sequential HRU/channel steps** (`et_act` runs before `wetland_control`; run-on has unit mismatch; dry-day fluxes can skip zeroing) |
-| 8:1.2.2 Flat paddy mean ponding depth | $d = V_{\text{pond}} / (10^4 A_{\text{field}})$ | **Exact match in `wetland_control`** (`dep = wet(j)%flo / wsa1 / 1000.` where `wsa1 = 10 * area_ha`) |
+| Daily wetland water balance | 8:1.2.1 | Sequential HRU and channel steps (`et_act` runs before `wetland_control`; run-on has unit mismatch; dry-day fluxes can skip zeroing) |
+| Flat paddy mean ponding depth | 8:1.2.2 | Direct in `wetland_control` (`dep = wet(j)%flo / wsa1 / 1000.`, where `wsa1 = 10 * area_ha`) |
 
-**Daily execution order.** After initialization ([Surface Area](surface-area.md)), [`hru_control.f90#L269-L307`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) adds routed run-on ([Inflow](inflow.md)), [`et_act.f90#L139-L205`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L205) deducts standing-water evaporation ([Evaporation](evaporation.md)), and [`wetland_control.f90#L69-L193`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L193) applies rainfall ([Precipitation](precipitation.md)), irrigation, seepage ([Seepage](seepage.md)), and outflow ([Outflow](outflow/README.md)); soil saturation excess can return later via [`swr_satexcess.f90#L71-L92`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92). Prior to outlet routing, [`wetland_control.f90#L169-L173`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L169-L173) computes mean ponding depth over `wsa1 = hru(j)%area_ha * 10.`:
+**Daily execution order.** After initialization ([Surface Area](surface-area.md)), [`hru_control.f90#L269-L307`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L269-L307) adds routed run-on ([Inflow](inflow.md)), [`et_act.f90#L139-L205`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L139-L205) deducts standing-water evaporation ([Evaporation](evaporation.md)), and [`wetland_control.f90#L69-L193`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L69-L193) applies rainfall ([Precipitation](precipitation.md)), irrigation, seepage ([Seepage](seepage.md)), and outflow ([Outflow](outflow/README.md)); soil saturation excess can return later via [`swr_satexcess.f90#L71-L92`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92). Prior to outlet routing, mean ponding depth is computed over `wsa1 = hru(j)%area_ha * 10.`:
+
+[wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L169-L173)
 
 ```fortran
       if (hru(j)%area_ha > 1.e-6) then
@@ -74,9 +76,11 @@ The same volume produces shallower ponding on a larger field, so field area affe
 
 ### Changes from SWAT 2009
 
-SWAT 2009 used a fraction of subbasin drainage to supply ponds and wetlands, and a power law to give their wetted area. It used a seasonal target for ponds and fixed storage-threshold rules for wetlands. In SWAT+, named HRU storage receives routed inflows, uses a storage-dependent wetland area or full field area for paddies, and couples seepage to the HRU soil profile. Non-paddy outflow uses configurable release rules. Paddy management can adjust the weir crest and schedule irrigation to maintain ponding.
+- SWAT 2009 used a fraction of subbasin drainage to supply ponds and wetlands, a power law for wetted area, a seasonal target for ponds, and fixed storage-threshold rules for wetlands, sending seepage to the shallow aquifer.
+- SWAT+ attaches named surface storage to an HRU, routes inflows to it, uses a storage-dependent quadratic wetland area or full field area for paddies, and couples seepage to the HRU soil profile.
+- Non-paddy outflow uses configurable decision tables; paddy management can adjust weir crest height and schedule irrigation to maintain ponding.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 8:1.2 gives the original pond and wetland balance and routing rules. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=550)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.2, Eq. 8:1.2.1, p. 521. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=550)
 - Sakaguchi, A., S. Eguchi, T. Kato, M. Kasuya, K. Ono, A. Miyata, and N. Tase. (2014b). Development and evaluation of a paddy module for improving hydrological simulation in SWAT. *Agricultural Water Management*, 137, 116–122. The evaporation routine credits this study for its treatment of canopy shading over ponded water. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009)

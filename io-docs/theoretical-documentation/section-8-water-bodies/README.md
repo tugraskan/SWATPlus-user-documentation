@@ -27,4 +27,4 @@ Reservoirs and HRU stores share the sediment and nutrient calculations. Pesticid
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 8 introduction and Chapter 8:1 introduction, p. 514. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=542)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 8 (Water Bodies) divider page. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=542)

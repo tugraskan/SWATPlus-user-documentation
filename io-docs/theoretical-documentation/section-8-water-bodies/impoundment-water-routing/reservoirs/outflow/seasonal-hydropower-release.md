@@ -40,10 +40,10 @@ where:
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 8:1.1.31 Seasonal factor ($F_{\text{season}}$) | Transformed in `res_hydro` (`case ("hydrop")`): omits the `sin()` call, growing linearly with day of year before flooring at zero. |
-| 8:1.1.32–8:1.1.33 Storage factor & turbine release ($F_{\text{storage}}$, $V_{\text{power}}$) | Direct in `res_hydro` (`case ("hydrop")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L75-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L75-L99)). |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Seasonal factor | 8:1.1.31 | Transformed in `res_hydro` (`case ("hydrop")`): omits the `sin()` call, growing linearly with day of year before flooring at zero |
+| Storage factor and turbine release | 8:1.1.32, 8:1.1.33 | Direct in `res_hydro` (`case ("hydrop")`), without dividing by `nstep` inside the subdaily loop ([`res_hydro.f90#L85-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L85-L99)) |
 
 The active SWAT+ seasonal factor omits the sine function:
 
@@ -58,7 +58,9 @@ where:
 - $d$ is the day-of-year number (`time%day`).
 - $B$ is `b_phase` from `const2`.
 
-[`res_hydro.f90#L332-L343`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L332-L343) evaluates `case ("hydrop")`:
+The `case ("hydrop")` block evaluates the storage and seasonal factors and adds their product times `I_mean` to `ht2%flo`:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L332-L343)
 
 ```fortran
                 a_amp       = dtbl_res(id)%act(iac)%const
@@ -88,7 +90,8 @@ where:
 
 ### Changes from SWAT 2009
 
-SWAT 2009 did not include a seasonal hydropower release rule. SWAT+ adds `option = "hydrop"` in `res_rel.dtl` based on the HYPE-style formulation described by Gharari et al. (2024). See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Hanasaki Irrigation and Non-Irrigation Rules](hanasaki-irrigation-and-non-irrigation-rules.md), and [Rising and Receding Outflow Lag](outflow-smoothing-lag.md).
+- SWAT 2009 did not include a seasonal hydropower release rule.
+- SWAT+ adds `option = "hydrop"` in `res_rel.dtl` based on the HYPE-style formulation described by Gharari et al. (2024). See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Hanasaki Irrigation and Non-Irrigation Rules](hanasaki-irrigation-and-non-irrigation-rules.md), and [Rising and Receding Outflow Lag](outflow-smoothing-lag.md).
 
 ### Related literature
 

@@ -92,12 +92,14 @@ where:
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 8:1.1.25–8:1.1.27, 8:1.1.29–8:1.1.30 Non-irrigation rule (`nonirr-h06`) | Direct in `res_hydro`; overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`, and does not divide by `nstep`. |
-| 8:1.1.28 Irrigation rule (`irr-h06`) | Transformed in `res_hydro`: high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, uses `beta * I_mean` threshold, overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`/`alpha`/`d_mean`, and does not divide by `nstep`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Non-irrigation rule (`nonirr-h06`) | 8:1.1.25–8:1.1.27, 8:1.1.29–8:1.1.30 | Direct in `res_hydro`; overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean` and `alpha`, and does not divide by `nstep` |
+| Irrigation rule (`irr-h06`) | 8:1.1.28 | Transformed in `res_hydro`: high-demand branch adds `0.9 * (d_mon / d_mean)` without `I_mean`, uses `beta * I_mean` threshold, overwrites `ht2%flo` when `c_ratio < 0.5`, omits zero guards on `I_mean`, `alpha`, and `d_mean`, and does not divide by `nstep` |
 
-[`res_initial.f90#L37-L55`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to `max(pvol, evol)` and zeroes the 60-month rolling history arrays. [`res_control.f90#L61-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L61-L124) updates the rolling histories at month end before release calculation, weighting all 60 entries equally (including initial zeros). For `nonirr-h06`, after refreshing `S_ini` on day 1 of the month ([`res_hydro.f90#L253-L275`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L275)), [`res_hydro.f90#L277-L287`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L277-L287) computes the fill coefficient and release:
+[`res_initial.f90#L37-L55`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to `max(pvol, evol)` and zeroes the 60-month rolling history arrays. [`res_control.f90#L71-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L71-L124) updates the rolling histories at month end before release calculation, weighting all 60 entries equally (including initial zeros); note that `irrig_track_b = 0` at [`res_control.f90#L37`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L37) has implicit Fortran `SAVE` semantics and is therefore shared across all reservoirs rather than tracked per reservoir. For `nonirr-h06`, after refreshing `S_ini` on day 1 of the month ([`res_hydro.f90#L253-L275`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L275)), the fill coefficient and release are computed as:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L277-L287)
 
 ```fortran
                 er = res_ob(jres)%S_ini/(alpha*smax)
@@ -113,7 +115,9 @@ where:
                 end if
 ```
 
-For `irr-h06`, after refreshing `S_ini` ([`res_hydro.f90#L289-L310`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L289-L310)), [`res_hydro.f90#L312-L328`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L312-L328) adds the dimensionless demand ratio scaled by `0.9` directly to `0.10 * I_mean` without an inflow-rate factor:
+For `irr-h06`, after refreshing `S_ini` ([`res_hydro.f90#L289-L310`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L289-L310)), the high-demand branch adds the dimensionless demand ratio scaled by `0.9` directly to `0.10 * I_mean` without an inflow-rate factor:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L312-L328)
 
 ```fortran
                 er = res_ob(jres)%S_ini/(alpha*smax)
@@ -156,7 +160,7 @@ where:
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Capacity ratio $c$, reference year $T_y$ | `res_ob(jres)%c_ratio`, `365.25` | `smax / (I_mean * 365.25)` |
-| Principal and emergency capacity $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es-1](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³; `smax = max(pvol_m3, evol_m3)`) |
+| Principal and emergency capacity $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³; `smax = max(pvol_m3, evol_m3)`) |
 | Long-term & monthly inflow $\bar I, I_m$ | `res_ob(jres)%I_mean`, `I_mon` | 60-month mean and latest entry in `I_mon_past` ($\text{m}^3/\text{d}$) |
 | Long-term & monthly demand $\bar D, D_m$ | `res_ob(jres)%d_mean`, `d_mon` | 60-month mean and latest entry in `d_mon_past` ($\text{m}^3/\text{d}$) |
 | Release coefficient $k_r$, start storage $S_{\text{start}}$, fill factor $a$ | `er`, `res_ob(jres)%S_ini`, `alpha` | `S_ini / (alpha * smax)` using [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) (`nonirr-h06`, `irr-h06`) |
@@ -166,7 +170,8 @@ where:
 
 ### Changes from SWAT 2009
 
-SWAT 2009 did not include the Hanasaki et al. (2006) irrigation and non-irrigation reservoir rules. SWAT+ adds `nonirr-h06` and `irr-h06` as `res_rel.dtl` actions driven by 60-month rolling inflow and demand histories. See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Seasonal Hydropower Release](seasonal-hydropower-release.md), and [Rising and Receding Outflow Lag](outflow-smoothing-lag.md).
+- SWAT 2009 did not include the Hanasaki et al. (2006) irrigation and non-irrigation reservoir rules.
+- SWAT+ adds `nonirr-h06` and `irr-h06` as `res_rel.dtl` actions driven by 60-month rolling inflow and demand histories. See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Seasonal Hydropower Release](seasonal-hydropower-release.md), and [Rising and Receding Outflow Lag](outflow-smoothing-lag.md).
 
 ### Related literature
 

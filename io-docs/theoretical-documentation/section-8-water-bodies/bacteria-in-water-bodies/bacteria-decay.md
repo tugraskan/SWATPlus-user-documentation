@@ -42,10 +42,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:5.1.1 Less-persistent bacteria die-off | $bact_{\text{lpres},i} = bact_{\text{lpres},i-1} \cdot \exp(-\mu_{\text{lpres,die}})$ | **Not implemented for water bodies** (`res_water%path` and `res_benthic%path` are initialized in `res_initial` and never updated in `res_control` or `wetland_control`) |
-| 8:5.1.2 Persistent bacteria die-off | $bact_{\text{pres},i} = bact_{\text{pres},i-1} \cdot \exp(-\mu_{\text{pres,die}})$ | **Not implemented for water bodies** (SWAT+ replaces fixed persistent and less-persistent pools with generalized multi-pathogen arrays, unexecuted in reservoirs and wetlands) |
-| 8:5.1.3 Less-persistent die-off temperature adjustment | $\mu_{\text{lpres,die}} = \mu_{\text{lpres,die,20}} \cdot \theta_{\text{bact}}^{(T_{\text{water}} - 20)}$ | **Not implemented for water bodies** (`path_db(:)%do_res` and `path_db(:)%t_adj` are parsed from `pathogens.pth`, but never evaluated in reservoirs or wetlands) |
-| 8:5.1.4 Persistent die-off temperature adjustment | $\mu_{\text{pres,die}} = \mu_{\text{pres,die,20}} \cdot \theta_{\text{bact}}^{(T_{\text{water}} - 20)}$ | **Not implemented for water bodies** (no water-body routine calls `Theta` for pathogens) |
+| Less-persistent bacteria die-off | 8:5.1.1 | **Not implemented for water bodies** (`res_water%path` and `res_benthic%path` are initialized in `res_initial` and never updated in `res_control` or `wetland_control`) |
+| Persistent bacteria die-off | 8:5.1.2 | **Not implemented for water bodies** (SWAT+ replaces fixed persistent and less-persistent pools with generalized multi-pathogen arrays, unexecuted in reservoirs and wetlands) |
+| Less-persistent die-off temperature adjustment | 8:5.1.3 | **Not implemented for water bodies** (`path_db(:)%do_res` and `path_db(:)%t_adj` are parsed from `pathogens.pth`, but never evaluated in reservoirs or wetlands) |
+| Persistent die-off temperature adjustment | 8:5.1.4 | **Not implemented for water bodies** (no water-body routine calls `Theta` for pathogens) |
 
 In the current SWAT+ code, the only executable reservoir pathogen code loads initial water and benthic pathogen counts during reservoir initialization in [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90):
 
@@ -76,15 +76,16 @@ By source reading, water-body pathogen storage, parameter parsing, and execution
 
 ### Changes from SWAT 2009
 
-SWAT 2009 simulated daily reservoir die-off for persistent and less-persistent bacteria (Equations 8:5.1.1–8:5.1.4) using basin-wide `.bsn` parameters (legacy Table 8:5-1). SWAT+ replaces those two fixed classes with a generalized multi-pathogen database (`pathogens.pth`, adding `gr_res` alongside `do_res` and `t_adj`) and allocates and initializes `res_water%path` and `res_benthic%path` storage, but leaves reservoir and wetland pathogen decay, routing, and reservoir pathogen output unimplemented.
+- SWAT 2009 (§8:5.1, Eqs. 8:5.1.1–8:5.1.4) simulated daily reservoir die-off for persistent and less-persistent bacteria using basin-wide `.bsn` parameters (legacy Table 8:5-1); the printed equations omitted the minus sign in $\exp(-\mu)$.
+- SWAT+ replaces those two fixed classes with a generalized multi-pathogen database (`pathogens.pth`, adding `gr_res` alongside `do_res` and `t_adj`) and allocates and initializes `res_water%path` and `res_benthic%path` storage.
 
 | SWAT 2009 `.bsn` variable | SWAT+ Fortran / input mapping | SWAT+ input file |
 | --- | --- | --- |
-| `WDPRES` | [do\_res](../../../introduction-1/databases/pathogens.pth/do_res.md) (`path_db(:)%do_res`, unexecuted) | `pathogens.pth` |
-| `WDLPRES` | [do\_res](../../../introduction-1/databases/pathogens.pth/do_res.md) (`path_db(:)%do_res`, unexecuted) | `pathogens.pth` |
-| `THBACT` | [t\_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) (`path_db(:)%t_adj`, unexecuted for water bodies) | `pathogens.pth` |
+| `WDPRES` | [do\_res](../../../introduction-1/databases/pathogens.pth/do_res.md) (`path_db(:)%do_res`) | `pathogens.pth` |
+| `WDLPRES` | [do\_res](../../../introduction-1/databases/pathogens.pth/do_res.md) (`path_db(:)%do_res`) | `pathogens.pth` |
+| `THBACT` | [t\_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) (`path_db(:)%t_adj`) | `pathogens.pth` |
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:5.1, Eqs. 8:5.1.1–8:5.1.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=593)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:5.1, Eqs. 8:5.1.1–8:5.1.4, p. 564. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=593)
 - Bowie, G. L., W. B. Mills, D. B. Porcella, C. L. Campbell, J. R. Pagenkopf, G. L. Rupp, K. M. Johnson, P. W. H. Chan, and S. A. Gherini. (1985). *Rates, Constants, and Kinetic Formulations in Surface Water Quality Modeling* (2nd ed.). EPA/600/3-85/040, U.S. Environmental Protection Agency, Athens, GA.

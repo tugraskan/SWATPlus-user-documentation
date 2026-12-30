@@ -63,13 +63,15 @@ where:
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 8:1.1.15 Drawdown ($V_{\text{draw}}$) | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`. |
-| 8:1.1.16–8:1.1.17 Combined drawdown and rate ($V_{\text{draw+rate}}$, $V_{\text{ref}}$) | Direct in `res_hydro` (`dyrt`, `dyrt1`); divides only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3. |
-| 8:1.1.18 Emergency spill ($V_{\text{spill}}$) | Direct in `res_hydro` (`case ("ab_emer")`), without dividing by `nstep`. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Drawdown | 8:1.1.15 | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep` |
+| Combined drawdown and rate | 8:1.1.16, 8:1.1.17 | Direct in `res_hydro` (`dyrt`, `dyrt1`); divides only the percentage term by `nstep`, and `dyrt1` uses hardcoded condition rows 5, 4, and 3 |
+| Emergency spill | 8:1.1.18 | Direct in `res_hydro` (`case ("ab_emer")`), without dividing by `nstep` |
 
-[`res_hydro.f90#L120-L122`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L120-L122) releases all volume above emergency storage:
+All volume above emergency storage is released when `wbody%flo > evol_m3`:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L120-L122)
 
 ```fortran
             case ("ab_emer")
@@ -77,7 +79,9 @@ where:
               if (wbody%flo > evol_m3) ht2%flo = ht2%flo + (wbody%flo - evol_m3)
 ```
 
-[`res_hydro.f90#L124-L135`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L124-L135) computes `days` drawdown above `b_lo` (from `null`, `pvol`, or `evol` scaled by `const2`), divided by `const * nstep`:
+For `days`, drawdown above `b_lo` (from `null`, `pvol`, or `evol` scaled by `const2`) is divided by `const * nstep`, and the running `ht2%flo` total is floored at zero:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L124-L135)
 
 ```fortran
             case ("days")
@@ -94,21 +98,55 @@ where:
               ht2%flo = max(0.,ht2%flo)
 ```
 
-Similarly, `dyrt` ([`res_hydro.f90#L139-L152`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L139-L152)) adds drawdown above full `null`/`pvol`/`evol` to `const2 * pvol_m3 / 100. / nstep` (without dividing the drawdown term by `nstep`), and `dyrt1` ([`res_hydro.f90#L154-L180`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L154-L180)) derives `b_lo` from hardcoded condition rows 5, 4, and 3 (`con1`, `con2`, `con3`) with operators `=`, `*`, `+`, `-`, and `/`.
+Similarly, `dyrt` ([`res_hydro.f90#L139-L152`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L139-L152)) adds drawdown above full `null`, `pvol`, or `evol` to `const2 * pvol_m3 / 100. / nstep` (without dividing the drawdown term by `nstep`). For `dyrt1`, `b_lo` is derived from hardcoded condition rows 5, 4, and 3 (`con1`, `con2`, `con3`) using `lim_const` with operators `=`, `*`, `+`, `-`, and `/` (again without dividing the drawdown term by `nstep`):
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L154-L180)
+
+```fortran
+            case ("dyrt1")
+              !for base volume for drawdown days, use condition associated with action
+              select case (d_tbl%act(iac)%file_pointer)
+                case ("con1")
+                  ic = 5    !NAM setup
+                case ("con2")
+                  ic = 4    !NAM setup
+                case ("con3")
+                  ic = 3    !NAM setup
+              end select
+              !perform operation on target variable to get target
+              select case ((d_tbl%cond(ic)%lim_op))
+              case ('=')
+                b_lo = pvol_m3 + (evol_m3 - pvol_m3) * d_tbl%cond(ic)%lim_const
+              case ("*")
+                b_lo = (evol_m3 - pvol_m3) * d_tbl%cond(ic)%lim_const
+              case ("+")
+                b_lo = (evol_m3 - pvol_m3) + d_tbl%cond(ic)%lim_const
+              case ("-")
+                b_lo = (evol_m3 - pvol_m3) - d_tbl%cond(ic)%lim_const
+              case ("/")
+                b_lo = (evol_m3 - pvol_m3) / d_tbl%cond(ic)%lim_const
+              end select
+              b_lo = max (0., b_lo)
+              ht2%flo = ht2%flo + (wbody%flo - b_lo) / d_tbl%act(iac)%const +           &
+                                         d_tbl%act(iac)%const2 * pvol_m3 / 100. / nstep
+              ht2%flo = max(0.,ht2%flo)
+```
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Requested releases $V_{\text{draw}}, V_{\text{draw+rate}}, V_{\text{spill}}$ | `ht2%flo` increment | Computed in `res_hydro` per selected [option](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md) via [rel](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) (m³) |
 | Current storage $V$ | `wbody%flo` | Reservoir storage including inflow less withdrawals (m³) |
-| Principal and emergency storage $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es-1](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³) |
+| Principal and emergency storage $V_{\text{pr}}, V_{\text{em}}$ | `pvol_m3`, `evol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) and [vol_es](../../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (m³) |
 | Reference storage $V_{\text{ref}}$ | `b_lo` | Built from `null`/`pvol`/`evol` ([file_pointer](../../../../../introduction-1/decision-tables/res_rel.dtl/file_pointer.md)) and `const2` (`days`) or condition rows 5/4/3 (`dyrt1`) |
 | Drawdown time $N_d$ | `d_tbl%act(iac)%const` | [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) (d) |
-| Secondary factor / rate $x, P$ | `d_tbl%act(iac)%const2` | [const2](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) (also `days` `b_lo` multiplier) |
+| Condition factor $x$ | `d_tbl%cond(ic)%lim_const` | [lim_const](../../../../../introduction-1/decision-tables/res_rel.dtl/lim_const.md) of condition row 5, 4, or 3 (`dyrt1`) |
+| Secondary rate $P$ | `d_tbl%act(iac)%const2` | [const2](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) (percent of $V_{\text{pr}}$ for `dyrt`/`dyrt1`; also `days` base multiplier) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009's uncontrolled method (`IRESCO = 0`, Eqs. 8:1.1.9–8:1.1.12) released excess above emergency storage immediately and capped principal-spillway release at an average annual rate. SWAT+ separates emergency spill (`ab_emer`) from configurable drawdown actions (`days`, `dyrt`, `dyrt1`). See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Broad-Crested Weir Outflow](broad-crested-weir.md), and [Natural Lake Release](natural-lake-release.md).
+- SWAT 2009's uncontrolled method (`IRESCO = 0`, Eqs. 8:1.1.9–8:1.1.12) released excess above emergency storage immediately and capped principal-spillway release at an average annual rate.
+- SWAT+ separates emergency spill (`ab_emer`) from configurable drawdown actions (`days`, `dyrt`, `dyrt1`). See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Broad-Crested Weir Outflow](broad-crested-weir.md), and [Natural Lake Release](natural-lake-release.md).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5, Eqs. 8:1.1.9–8:1.1.12. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=549)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5.3, Eqs. 8:1.1.9–8:1.1.12, p. 518. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=547)

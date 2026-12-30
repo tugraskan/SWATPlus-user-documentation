@@ -99,15 +99,17 @@ On a dry day the routine retains the full HRU area placeholder and skips the pos
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.3 Principal storage (depth basis) | $V_{\text{pr}} = 10 A_{\text{H}} D_{\text{pr}}$ | **Exact match** in `wet_initial` when no weir is linked (`wet_hyd%pdep * hru%area_ha * 10.`) |
-| 8:1.2.4 Emergency storage (depth basis) | $V_{\text{em}} = 10 A_{\text{H}} D_{\text{em}}$ | **Exact match** in `wet_initial` (`wet_hyd%edep * hru%area_ha * 10.`, floored at `1.2 * pvol` on weir init) |
-| 8:1.2.5 Principal storage (weir basis) | $V_{\text{pr}}^{(\text{weir})} = 10^4 A_{\text{H}} H_{\text{w}}$ | **Exact match** in `wet_initial` when `db_mx%res_weir > 0` and `wet_ob%iweir > 0` |
-| 8:1.2.6 Basin-shape discriminant | $\Delta = b^2 + 4c(1 - V / V_{\text{pr}})$ | **Modified with numerical guard** (`+ 1.e-9` added to `pvol` in `wetland_control`) |
-| 8:1.2.7 Dimensionless depth index | $z = b + (-b - \sqrt{\Delta}) / (2c)$ | **Modified with numerical guards** (`wet_h = 0.` when `x1 < 1.e-6`; `+ 1.e-9` on `2 * ccoef`) |
-| 8:1.2.8 Wetted area fraction | $f = 1 + az$ | **Clamped in code** (`wet_fr` bounded to `[0.01, 1.]` in `wetland_control`; `1.` cap only in `wet_initial`) |
-| 8:1.2.9 Daily surface area | $SA = A_{\text{H}} f$ (non-paddy, $V>0$) or $A_{\text{H}}$ | **Exact match in `wetland_control`** (`hyd == 'paddy'` keeps full HRU area; omits `psa` & `frac`) |
+| Principal storage (depth basis) | 8:1.2.3 | Direct in `wet_initial` when no weir is linked (`wet_hyd%pdep * hru%area_ha * 10.`) |
+| Emergency storage (depth basis) | 8:1.2.4 | Direct in `wet_initial` (`wet_hyd%edep * hru%area_ha * 10.`, floored at `1.2 * pvol` on weir init) |
+| Principal storage (weir basis) | 8:1.2.5 | Direct in `wet_initial` when `db_mx%res_weir > 0` and `wet_ob%iweir > 0` |
+| Basin-shape discriminant | 8:1.2.6 | Modified with numerical guard (`+ 1.e-9` added to `pvol` in `wetland_control`) |
+| Dimensionless depth index | 8:1.2.7 | Modified with numerical guards (`wet_h = 0.` when `x1 < 1.e-6`; `+ 1.e-9` on `2 * ccoef`) |
+| Wetted area fraction | 8:1.2.8 | Clamped in code (`wet_fr` bounded to `[0.01, 1.]` in `wetland_control`; `1.` cap only in `wet_initial`) |
+| Daily surface area | 8:1.2.9 | Direct in `wetland_control` (`hyd == 'paddy'` keeps full HRU area; omits `psa` and `frac`) |
 
-[`wet_initial.f90#L133-L149`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L133-L149) calculates `pvol` and `evol` from `pdep` and `edep` over the full HRU area (`hru(iihru)%area_ha`), and stores `wet_ob%psa` and `wet_ob%esa`. When `db_mx%res_weir > 0` and `wet_ob(iihru)%iweir > 0`, it takes the crest height and width from `weir.res`, replaces `pvol`, and raises `evol` to at least `1.2 * pvol` without a positive-height check; otherwise crest height defaults to `pdep / 1000.` m and width to `2.5` m:
+`wet_initial` calculates `pvol` and `evol` from `pdep` and `edep` over the full HRU area (`hru(iihru)%area_ha`), and stores `wet_ob%psa` and `wet_ob%esa`. When `db_mx%res_weir > 0` and `wet_ob(iihru)%iweir > 0`, it takes the crest height and width from `weir.res`, replaces `pvol`, and raises `evol` to at least `1.2 * pvol` without a positive-height check; otherwise crest height defaults to `pdep / 1000.` m and width to `2.5` m:
+
+[wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L133-L149)
 
 ```fortran
         wet_ob(iihru)%evol = hru(iihru)%area_ha * wet_hyd(iihru)%edep * 10.  ! * wet_hyd(iihru)%esa
@@ -131,7 +133,9 @@ On a dry day the routine retains the full HRU area placeholder and skips the pos
 
 The wetland weir index starts at `1` ([`reservoir_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_module.f90#L53-L61)). A scheduled `weir` operation in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L523) can select a named row and separately update crest height and `pvol` with a 110% `evol` floor, and an HRU area change in [`hru_fr_change.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_fr_change.f90#L104-L116) can recalculate both capacities from `pdep` and `edep`. Note that [`wet_hyd%frac`](../../../../introduction-1/wetlands/hydrology.wet/hru_frac.md) is parsed by [`wet_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L53-L63) but is unused in capacity and daily area calculations.
 
-For positive initial storage, [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L203-L217) evaluates the quadratic without denominator offsets, caps `wet_fr` only at `1.`, and multiplies by `wet_hyd(iihru)%psa` as well as HRU area (which divides by zero if `ccoef == 0` and the discriminant is at least `1.e-6`). Daily updates in [`wetland_control.f90#L85-L97`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L85-L97) add numerical guards (`+ 1.e-9` on both denominators, `x1 < 1.e-6` branch setting `wet_h = 0.`), clamp `wet_fr` to `[0.01, 1.]`, omit `psa`, and update `wet_wat_d(j)%area_ha` only when `hyd` is not `'paddy'`:
+For positive initial storage, [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L203-L217) evaluates the quadratic without denominator offsets, caps `wet_fr` only at `1.`, and multiplies by `wet_hyd(iihru)%psa` as well as HRU area (which divides by zero if `pvol == 0`, or if `ccoef == 0` and the discriminant is at least `1.e-6`). Daily updates add numerical guards (`+ 1.e-9` on both denominators, `x1 < 1.e-6` branch setting `wet_h = 0.`), clamp `wet_fr` to `[0.01, 1.]`, omit `psa`, and update `wet_wat_d(j)%area_ha` only when `hyd` is not `'paddy'`:
+
+[wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L85-L97)
 
 ```fortran
         x1 = wet_hyd(j)%bcoef ** 2 + 4. * wet_hyd(j)%ccoef * (1. - wet(j)%flo / (wet_ob(j)%pvol + 1.e-9))
@@ -167,9 +171,10 @@ Release depth is subsequently computed over full HRU area in [`wetland_control.f
 
 ### Changes from SWAT 2009
 
-SWAT 2009 fitted a power law to two area–volume points at the principal and emergency spillways for ponds, or at normal and maximum levels for wetlands. Equations 8:1.2.2–8:1.2.6 describe that historical fit. The wetland calculation in SWAT+ uses an inverted quadratic and a bounded area fraction for positive daily storage, with fixed full-area geometry for paddies.
+- SWAT 2009 fitted a power law to two area–volume points at the principal and emergency spillways for ponds, or at normal and maximum levels for wetlands (Eqs. 8:1.2.2–8:1.2.6).
+- SWAT+ uses an inverted quadratic and a bounded area fraction for positive daily wetland storage, with fixed full-HRU area for paddies.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.2.1, Eqs. 8:1.2.2–8:1.2.6. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=551)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.2.1, Eqs. 8:1.2.2–8:1.2.6, p. 522. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=551)
 - Sakaguchi, A., S. Eguchi, T. Kato, M. Kasuya, K. Ono, A. Miyata, and N. Tase. (2014b). Development and evaluation of a paddy module for improving hydrological simulation in SWAT. *Agricultural Water Management*, 137, 116–122. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009)

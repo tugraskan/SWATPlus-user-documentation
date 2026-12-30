@@ -33,8 +33,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.3.1 Water-column mass balance | $\Delta pst_{\text{lkwtr}} = pst_{\text{in}} - (pst_{\text{sol,o}} + pst_{\text{sorb,o}}) - pst_{\text{deg,wtr}} - pst_{\text{vol,wtr}} - pst_{\text{stl,wtr}} + pst_{\text{rsp,wtr}} \pm pst_{\text{dif}}$ | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_water` |
-| 8:4.3.2 Benthic sediment mass balance | $\Delta pst_{\text{lksed}} = -pst_{\text{deg,sed}} + pst_{\text{stl,wtr}} - pst_{\text{rsp,wtr}} - pst_{\text{bur}} \mp pst_{\text{dif}}$ | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_benthic` |
+| Water-column mass balance | 8:4.3.1 | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_water` |
+| Benthic sediment mass balance | 8:4.3.2 | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_benthic` |
 
 When stored reservoir volume exceeds 1 cubic meter, [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) loops over every simulated pesticide, records incoming load, and initializes the working water (`tpest1`) and benthic (`tpest2`) pools:
 
@@ -80,7 +80,7 @@ Four implementation details affect overall mass closure and reporting:
 - **Initialization, dry-reservoir skip, and unit comments:** [`res_initial.f90#L106-L111`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L106-L111) copies `pest_water_ini` values directly into `res_water` and `res_benthic` without volume/mass scaling. When `res(jres)%flo <= 1.` cubic meters ([`res_pest.f90#L40`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L40)), `res_pest` skips the entire loop without zeroing `respst_d(jres)`, leaving prior-day diagnostics in memory while `hcs2%pest` stays `0.` ([`res_control.f90#L41`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L41)). Inline comments in `res_pest` retain `mg pst`, whereas routed constituent hydrographs and `res_pesticide_module` outputs use unscaled `kg`.
 - **Daughter-metabolite mass additions:** Equations 8:4.3.1–8:4.3.2 show single-compound flux terms without parent-to-daughter transfers; in `res_pest`, parent decay adds daughter mass directly into `res_water` and `res_benthic`, subject to the cumulative `%metab` re-add, benthic water-`%react`, `soil_fr`, and loop-order defects documented on the water and sediment [degradation](pesticide-in-the-water/degradation.md) pages.
 - **Residual truncation:** Floor checks at [`res_pest.f90#L193-L194`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L193-L194) snap remaining `tpest1` and `tpest2` below `1.e-10` to `0.0`.
-- **Output aggregation caveats:** By source reading, the reservoir pesticide averaging operator (`respest_ave`) is a no-op and yearly accumulators (`respst_y`, `brespst_y`) are never reset between years, so printed monthly, yearly, and average-annual storage columns report sums rather than daily means.
+- **Output aggregation caveats:** By source reading, the reservoir pesticide averaging operator (`respest_ave` at [`res_pesticide_module.f90#L118-L136`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pesticide_module.f90#L118-L136)) is a no-op and yearly accumulators (`respst_y`, `brespst_y`) are never reset between years ([`res_pesticide_output.f90#L64-L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pesticide_output.f90#L64-L84)), so printed monthly, yearly, and average-annual storage columns report sums rather than daily means.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -99,9 +99,10 @@ Four implementation details affect overall mass closure and reporting:
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.3, Eqs. 8:4.3.1–8:4.3.2) wrote the water and sediment balances in `mg pst` from simultaneous daily fluxes (with a sign typo writing $+pst_{\text{deg,sed}}$ instead of $-pst_{\text{deg,sed}}$ in Eq. 8:4.3.2). SWAT+ tracks mass in unscaled `kg` (though inline comments retain `mg pst`), evaluates all processes sequentially on `tpest1` and `tpest2` with non-negativity caps, subtracts benthic degradation correctly, adds parent-to-daughter metabolite transfers inside the loop, zeroes residual pools below `1.e-10`, skips `res_pest` when stored volume is `<= 1.` cubic meter, and applies the opposite sign convention (`difus > 0.` sediment to water) across the two compartments.
+- SWAT 2009 (§8:4.3, Eqs. 8:4.3.1–8:4.3.2) wrote the water and sediment balances in `mg pst` from simultaneous daily fluxes (with a sign typo writing $+pst_{\text{deg,sed}}$ instead of $-pst_{\text{deg,sed}}$ in Eq. 8:4.3.2).
+- SWAT+ tracks mass in unscaled `kg`, evaluates all processes sequentially on `tpest1` and `tpest2` with non-negativity caps, subtracts benthic degradation, adds parent-to-daughter metabolite transfers inside the loop, zeroes residual pools below `1.e-10`, skips `res_pest` when stored volume is `<= 1.` cubic meter, and applies the opposite sign convention (`difus > 0.` sediment to water) across the two compartments.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.3, Eqs. 8:4.3.1–8:4.3.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.3, Eqs. 8:4.3.1–8:4.3.2, pp. 559–560. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

@@ -48,10 +48,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.1.1 Dissolved pesticide fraction | $F_d = 1 / (1 + K_d \cdot conc_{\text{sed}})$ | **Upper-clamped in `res_pest`** (`fd1 = amin1 (1., fd1)`) using dynamic `kd` and sediment-volume-adjusted `sedmass_watervol` |
-| 8:4.1.2 Particulate pesticide fraction | $F_p = (K_d \cdot conc_{\text{sed}}) / (1 + K_d \cdot conc_{\text{sed}}) = 1 - F_d$ | **Exact complement in `res_pest`** (`fp1 = 1. - fd1`) |
-| 8:4.1.3 Partition coefficient from organic carbon | $K_d = K_{\text{oc}} \cdot \text{OC}_{\text{sed}} / 100$ | **Active in `res_pest`** from `pestdb%koc` (`soil_ads`) and `res_sed%carbon` (`carbon`); replaces SWAT 2009 $K_{\text{ow}}$/solubility correlations |
-| 8:4.1.4 Sediment-volume-adjusted concentration | $conc_{\text{sed}} = m_{\text{sed}} / (V - m_{\text{sed}} / \rho_s)$ | **Active in `res_pest`** (`sedmass_watervol` with $\rho_s = 2.65\;\text{metric tons/m}^3$); denominator has no zero/negative guard |
+| Dissolved pesticide fraction | 8:4.1.1 | Upper-clamped in `res_pest` (`fd1 = amin1 (1., fd1)`) using dynamic `kd` and sediment-volume-adjusted `sedmass_watervol` |
+| Particulate pesticide fraction | 8:4.1.2 | Exact complement in `res_pest` (`fp1 = 1. - fd1`) |
+| Partition coefficient from organic carbon | 8:4.1.3 | Active in `res_pest` from `pestdb%koc` (`soil_ads`) and `res_sed%carbon` (`carbon`); replaces SWAT 2009 $K_{\text{ow}}$/solubility correlations |
+| Sediment-volume-adjusted concentration | 8:4.1.4 | Active in `res_pest` (`sedmass_watervol` with $\rho_s = 2.65\;\text{metric tons/m}^3$); denominator has no zero or negative guard |
 
 When stored reservoir volume exceeds 1 cubic meter ([res_pest.f90#L40](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L40)), [res_pest.f90#L53-L60](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L53-L60) computes the suspended-sediment-to-liquid-water ratio `sedmass_watervol`, partition coefficient `kd`, upper-clamped dissolved fraction `fd1`, and sorbed fraction `fp1`:
 
@@ -88,9 +88,11 @@ Three code details apply:
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.1.1, Eqs. 8:4.1.1–8:4.1.5) expressed $K_d$ in cubic meters per gram and $conc_{\text{sed}}$ in grams per cubic meter, and presented Chapra (1997) empirical correlations estimating $K_d$ from the octanol-water partition coefficient and water solubility (Eqs. 8:4.1.3–8:4.1.5). SWAT+ omits those octanol-water and solubility correlations, computes $K_d$ directly from the pesticide organic-carbon adsorption coefficient (`soil_ads`) and reservoir sediment organic carbon (`carbon`), subtracts solid sediment volume using a particle density of 2.65 metric tons per cubic meter when computing $conc_{\text{sed}}$, and caps the dissolved fraction at 1.
+- SWAT 2009 (§8:4.1.1, Eqs. 8:4.1.1–8:4.1.5) expressed $K_d$ in cubic meters per gram and $conc_{\text{sed}}$ in grams per cubic meter, and estimated $K_d$ from the octanol-water partition coefficient and water solubility (Eqs. 8:4.1.3–8:4.1.5).
+- SWAT+ omits those octanol-water and solubility correlations and computes $K_d$ directly from `soil_ads` (`pesticide.pes`) and reservoir sediment organic carbon `carbon` (`sediment.res`).
+- SWAT+ subtracts solid sediment volume using a particle density of 2.65 metric tons per cubic meter when computing $conc_{\text{sed}}$ and caps the dissolved fraction at 1.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.1.1, Eqs. 8:4.1.1–8:4.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=580)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.1.1, Eqs. 8:4.1.1–8:4.1.5, pp. 551–552. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=580)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

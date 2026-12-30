@@ -6,17 +6,17 @@ $$pst_{\text{bur}} = v_b \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}
 
 where:
 
-- $pst_{\text{bur}}$ is the amount of pesticide removed from sediment via burial ($\text{mg pst}$),
+- $pst_{\text{bur}}$ is the amount of pesticide removed from sediment via burial ($\text{kg}$),
 - $v_b$ is the burial velocity ($\text{m/day}$),
 - $SA$ is the water body surface area ($\text{m}^2$),
-- $pst_{\text{lksed}}$ is the pesticide mass in sediment ($\text{mg pst}$), and
+- $pst_{\text{lksed}}$ is the pesticide mass in sediment ($\text{kg}$), and
 - $V_{\text{tot}}$ is the active sediment-layer volume ($\text{m}^3$), defined in [resuspension](resuspension.md) as the product of surface area and active sediment depth.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.2.15 Benthic pesticide burial | $pst_{\text{bur}} = v_b \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}}$ | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `ben_bury * tpest2 / ben_act_dep` capped at `tpest2`, deducting from `tpest2`, and logging `bury` (`#L162-L170`) |
+| Benthic pesticide burial | 8:4.2.15 | **Directly implemented in `res_pest`** after substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ (canceling $SA$), evaluating `ben_bury * tpest2 / ben_act_dep` capped at `tpest2`, deducting from `tpest2`, and logging `bury` (`#L162-L170`) |
 
 In [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90), substituting $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ into Equation 8:4.2.15 cancels $SA$, leaving daily burial as the ratio of burial velocity to active sediment depth times remaining benthic mass `tpest2`, capped at `tpest2`:
 
@@ -51,7 +51,8 @@ By source reading, four code-level behaviors affect reservoir pesticide burial:
 
 ### Changes from SWAT 2009
 
-SWAT+ retains Equation 8:4.2.15 (former SWAT 2009 Equation 8:4.2.14) (canceling $SA$ via $V_{\text{tot}} = SA \cdot D_{\text{sed}}$ and capping daily burial at `tpest2`) while replacing the SWAT 2009 per-reservoir `.lwq` sediment pesticide inputs (legacy Table 8:4-2) with shared `pesticide.pes` database parameters and `sediment.res` properties, gated to reservoirs with stored volume `> 1` cubic meter. In particular, `LKPST_MIX` supplied $v_d$ directly in `.lwq`, whereas SWAT+ computes `aq_mix` from `mol_wt` and `bd`.
+- SWAT+ retains Equation 8:4.2.15 (former SWAT 2009 Equation 8:4.2.14), canceling $SA$ via $V_{\text{tot}} = SA \cdot D_{\text{sed}}$, carrying mass in `kg`, capping daily burial at `tpest2`, and executing for reservoirs with stored volume exceeding `1.` cubic meter.
+- Per-reservoir `.lwq` sediment pesticide inputs (legacy Table 8:4-2) are replaced by shared `pesticide.pes` database parameters and `sediment.res` properties; in particular, `LKPST_MIX` supplied $v_d$ directly in `.lwq`, whereas SWAT+ computes `aq_mix` from `mol_wt` and `bd`.
 
 | SWAT 2009 `.lwq` variable | SWAT+ Fortran / input mapping | SWAT+ input file(s) |
 | --- | --- | --- |
@@ -64,5 +65,5 @@ SWAT+ retains Equation 8:4.2.15 (former SWAT 2009 Equation 8:4.2.14) (canceling 
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.5, Eq. 8:4.2.14. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.2.5, Eq. 8:4.2.14, p. 559. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

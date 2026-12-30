@@ -51,7 +51,7 @@ The wash-off routine loops over simulated pesticides and plants in the HRU, retu
       end do
 ```
 
-The upper cap on `pest_soil` has no effect for $0 \le fr_{wsh} \le 1$ and prevents negative foliar mass if a wash-off fraction above 1 is entered. The `>= 0.` guard accepts any non-negative foliar mass, and washed-off mass is added to surface soil layer 1 (`cs_soil(j)%ly(1)%pest(k)`). Note that the daily output diagnostic `hpestb_d(j)%pest(k)%wash` is assigned (`=`) rather than accumulated (`+`) inside the plant loop, so in a multi-plant HRU it holds only the last qualifying plant's wash-off rather than the HRU total (from source reading).
+The upper cap on `pest_soil` has no effect for $0 \le fr_{wsh} \le 1$ and prevents negative foliar mass if a wash-off fraction above 1 is entered. The `>= 0.` guard accepts any non-negative foliar mass, and washed-off mass is added to surface soil layer 1 (`cs_soil(j)%ly(1)%pest(k)`). Note that the daily output diagnostic `hpestb_d(j)%pest(k)%wash` is assigned (`=`) rather than accumulated (`+`) inside the plant loop, so in a multi-plant HRU it holds only the last qualifying plant's wash-off rather than the HRU total (a suspected model defect, from source reading).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -65,5 +65,4 @@ The upper cap on `pest_soil` has no effect for $0 \le fr_{wsh} \le 1$ and preven
 
 ### Related literature
 
-* Leonard, R. A., and R. D. Wauchope. (1980). Chapter 5: The pesticide submodel. In W. G. Knisel (ed.), *CREAMS: A field-scale model for chemicals, runoff, and erosion from agricultural management systems* (Conservation Research Report No. 26, pp. 88–112). U.S. Department of Agriculture.
 * Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.1, Eq. 3:3.1.1, pp. 222–223. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=246)

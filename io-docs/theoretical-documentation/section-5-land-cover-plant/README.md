@@ -1,70 +1,32 @@
 # Section 5: Land Cover/Plant
 
-The plant growth component of SWAT+ is derived from the EPIC crop growth model. Phenological development is driven by accumulated heat units or temperature/moisture triggers, potential daily biomass accumulation follows Monteith's radiation-use efficiency approach, and daily growth can be constrained by temperature, water, aeration, nitrogen, phosphorus, or optional salinity stress. Unlike simplified single-crop formulations, SWAT+ simulates a multi-species plant community within each HRU with dedicated leaf, stem, seed/fruit, and root mass pools, while omitting detailed root-architecture mechanics and micronutrient toxicity responses.
+<figure><img src="../../.gitbook/assets/image (2).png" alt="Puzzle pieces showing a wooded landscape, a wheat field being harvested, a marsh pond below a hill, and a flowering meadow"><figcaption></figcaption></figure>
 
-Section 5 is organized into three chapters matching the daily HRU plant execution sequence:
+The plant growth component of SWAT+ is a simplified version of the EPIC plant growth model. As in EPIC, phenological plant development is based on daily accumulated heat units, potential biomass is based on a method developed by Monteith, a harvest index is used to calculate yield, and plant growth can be inhibited by temperature, water, nitrogen, or phosphorus stress. SWAT+ can also reduce growth because of excess soil water or, when salts are simulated, salinity. Portions of the EPIC plant growth model that were not incorporated into SWAT+ include detailed root growth and micronutrient toxicity responses. Several plant species can grow at the same time in one hydrologic response unit (HRU).
 
-- [Chapter 5:1: Growth Cycle](growth-cycle/README.md) — dormancy, heat-unit accumulation, and phenological leaf/canopy stages.
-- [Chapter 5:2: Potential Growth](optimal-growth/README.md) — radiation interception, potential biomass, root/leaf/seed growth, soil water uptake, nutrient uptake, nitrogen fixation, and crop yield.
-- [Chapter 5:3: Actual Growth](actual-growth/README.md) — daily environmental growth stresses, growth scaling, and harvested grain/tuber/residue adjustments.
+The chapters of this section cover:
 
-### Source Code Implementation
+* [Chapter 5:1 Growth Cycle](growth-cycle/README.md): heat units, dormancy, and plant types.
+* [Chapter 5:2 Optimal Growth](optimal-growth/README.md): potential biomass, canopy and root development, maturity, water and nutrient uptake, and crop yield.
+* [Chapter 5:3 Actual Growth](actual-growth/README.md): growth constraints, actual biomass growth, and actual yield.
 
-**Classification: Structural evolution (multi-species community `pl_grow` dispatch and HRU stress-average reporting in `hru_control`).**
+### Model Implementation
 
-Daily HRU plant community growth (`pl_grow`), annual yield resets, and community-averaged stress indicators (`1. - strsx`) for active pre-maturity crops execute in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L445-L478):
+SWAT+ updates plant growth daily for each plant in an HRU's plant community. The community is defined in [plant.ini](../../introduction-1/landuse-and-management/plant.ini/README.md), and the properties of each species come from [plants.plt](../../introduction-1/databases/plants.plt/README.md). Simplified HRUs use a separate, much simpler growth calculation.
 
-```fortran
-        !! compute plant biomass, leaf, root and seed growth
-        call pl_grow
-
-        !! reset harvested biomass and number of harvests for yearly yield output
-        if (time%end_yr == 1) then
-          do ipl = 1, pcom(j)%npl
-            pl_mass(j)%yield_yr(ipl) = plt_mass_z
-            pcom(j)%plcur(ipl)%harv_num_yr = 0
-          end do
-        end if
-
-        !! compute total parms for all plants in the community
-        strsw_av = 0.; strsa_av = 0.; strsn_av = 0.; strsp_av = 0.; strstmp_av = 0.
-        strss_av = 0.
-        npl_gro = 0
-        do ipl = 1, pcom(j)%npl
-          if (pcom(j)%plcur(ipl)%gro == 'y' .and. pcom(j)%plcur(ipl)%idorm == 'n'       &
-                                            .and. pcom(j)%plcur(ipl)%phuacc <= 1.) then
-            npl_gro = npl_gro + 1
-            strsw_av = strsw_av + (1. - pcom(j)%plstr(ipl)%strsw)
-            strsa_av = strsa_av + (1. - pcom(j)%plstr(ipl)%strsa)
-            strsn_av = strsn_av + (1. - pcom(j)%plstr(ipl)%strsn)
-            strsp_av = strsp_av + (1. - pcom(j)%plstr(ipl)%strsp)
-            strss_av = strss_av + (1. - pcom(j)%plstr(ipl)%strss)
-            strstmp_av = strstmp_av + (1. - pcom(j)%plstr(ipl)%strst)
-          end if
-        end do
-        if (npl_gro > 0) then
-          strsw_av = strsw_av / npl_gro
-          strsa_av = strsa_av / npl_gro
-          strsn_av = strsn_av / npl_gro
-          strsp_av = strsp_av / npl_gro
-          strstmp_av = strstmp_av / npl_gro
-        end if
-```
-
-Notice `strss_av` is summed across active community plants at line 468 but omitted when dividing the other community averages by `npl_gro` at lines 473–477. Within `pl_grow`, active non-dormant plants run `pl_biomass_gro`, `pl_root_gro`, `pl_leaf_gro`, `pl_leaf_senes`, `pl_seed_gro`, and `pl_partition` in sequence (and `pl_mortality` at `time%end_yr == 1`).
-
-Table: SWAT+ source modules governing Section 5 plant growth processes.
-
-| Process | Routine | Origin |
-| --- | --- | --- |
-| HRU daily plant call | `hru_control`, `pl_grow` | Daily landscape loop dispatching each community plant `ipl` |
-| Potential growth and uptake | `pl_community`, `pl_waterup`, `pl_nup`, `pl_pup`, `pl_nfix` | [Chapter 5:2](optimal-growth/README.md) |
-| Growth stresses and harvest | `pl_tstr`, `nuts`, `pl_biomass_gro`, `pl_seed_gro`, `mgt_harv*` | [Chapter 5:3](actual-growth/README.md) |
-
-### Related literature
-
-The underlying EPIC-based crop growth, radiation-use efficiency, stress-response, and harvest index framework follows Neitsch et al. (2011) and Williams et al. (1984).
+* Each plant accumulates its own heat units and has its own leaf, stem, seed, and root mass.
+* Plants in a community draw on the same soil water and nutrients. Light interception is calculated for each plant on its own, so one plant does not shade another.
+* The most limiting stress reduces the day's potential growth. Salinity applies when salts are listed in [constituents.cs](../../introduction-1/constituents/constituents.cs.md) and salt effects on plants are switched on; it can be set to act as an additional multiplier.
+* The [nostress](../../introduction-1/basin-1/codes.bsn/nostress.md) setting in [codes.bsn](../../introduction-1/basin-1/codes.bsn/README.md) can remove the growth reduction from all stresses, or from nitrogen and phosphorus stress only.
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces single-crop HRU plant state with multi-species communities (`pcom(j)%plcur(ipl)`), organ-resolved mass pools (`pl_mass`), aeration (`strsa`) and optional salinity (`strss`) growth constraints, and continuous daily seed/tuber partitioning.
+* Several plant species can grow together in one HRU.
+* Leaf, stem, seed, and root mass are tracked separately, and seed or tuber mass builds up during the growing season.
+* Excess soil water and salinity are added to the growth constraints.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5 introduction. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=329)
+* Monteith, J. L. (1977). Climate and the efficiency of crop production in Britain. *Philosophical Transactions of the Royal Society of London, Series B*, 281, 277–329.
+* Williams, J. R., C. A. Jones, and P. T. Dyke. (1984). A modeling approach to determining the relationship between erosion and soil productivity. *Transactions of the ASAE*, 27(1), 129–144.

@@ -1,19 +1,27 @@
 # Burial
 
-Pesticide in the active benthic sediment layer can be permanently lost from the modeled stream system via deep burial beneath accreting sediment. Daily burial removal depends on burial velocity $v_b$ ($\text{m/day}$), active sediment layer thickness $D_{\text{sed}}$ ($\text{m}$), and current benthic pesticide mass $pst_{\text{rchsed}}$ ($\text{mg pst}$):
+Pesticide in the active sediment layer can be buried below it as more sediment accumulates, and is then no longer available to the stream. The amount buried in a day is:
 
 $$pst_{\text{bur}} = \frac{v_b}{D_{\text{sed}}}\,pst_{\text{rchsed}} \qquad \text{7:4.2.13}$$
 
-where $pst_{\text{bur}}$ is pesticide mass permanently buried per day ($\text{mg pst}$), capped at available active benthic pesticide mass.
+where:
+
+- $pst_{\text{bur}}$ is the pesticide removed by burial (mg).
+- $v_b$ is the burial velocity (m/day).
+- $D_{\text{sed}}$ is the depth of the active sediment layer (m).
+- $pst_{\text{rchsed}}$ is the pesticide in the sediment before burial (mg).
 
 ### Source Code Implementation
 
-**Classification: Direct implementation (`ch_rtpest` computes daily burial using compound `ben_bury` and `ben_act_dep` from `pesticide.pes`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Burial | 7:4.2.13 | Direct, limited to the pesticide in the sediment. |
 
-Daily active-bed burial removal (`bury`), bounded by available `sedpstmass`, executes in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L192-L199):
+After diffusion, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L193-L199) removes the buried amount:
+
+[ch_rtpest.f90#L193-L199](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L193-L199)
 
 ```fortran
-          !! calculate removal of pesticide from active sediment layer by burial
           chpst%pest(ipest)%bury = pestdb(jpst)%ben_bury * sedpstmass / pestdb(jpst)%ben_act_dep
           if (chpst%pest(ipest)%bury > sedpstmass) then
             chpst%pest(ipest)%bury = sedpstmass
@@ -23,24 +31,32 @@ Daily active-bed burial removal (`bury`), bounded by available `sedpstmass`, exe
           end if
 ```
 
-Notice that because `ben_act_dep` is read from `pesticide.pes` without a `> 0.` guard here, entering zero active sediment thickness would divide by zero.
+Burial is a full day's amount, whatever the travel time, and is calculated only on days with channel inflow. The buried pesticide leaves the simulation.
 
-Table 7:4-2: SWAT+ input variables that pertain to pesticide in the sediment layer.
+The active layer depth is used as a divisor with no lower limit. Enter a positive [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) for every simulated pesticide; if it is zero, the result is invalid, even when the burial velocity is also zero.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $K_{oc}$ (soil organic-carbon partitioning) | `pestdb(jpst)%koc` | [soil\_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md) in `pesticide.pes` |
-| $t_{1/2,\text{sed}}$ (benthic half-life, $\text{d}$) | `pestdb(jpst)%ben_hlife` | [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) in `pesticide.pes` |
-| $v_r$ (resuspension velocity, $\text{m/d}$) | `pestdb(jpst)%aq_resus` | [aq\_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) in `pesticide.pes` |
-| $D_{\text{sed}}$ (active bed thickness, $\text{m}$) | `pestdb(jpst)%ben_act_dep` | [ben\_act\_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) in `pesticide.pes` |
-| $v_d$ (diffusion mixing velocity, $\text{m/d}$) | `sd_ch%aq_mix` (from `mol_wt`, `ch_bd`) | [mol\_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` |
-| $v_b$ (burial velocity, $\text{m/d}$) | `pestdb(jpst)%ben_bury` | [ben\_bury](../../../../introduction-1/databases/pesticide.pes/ben_bury.md) in `pesticide.pes` |
-
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.5 (Equation 7:4.2.13).
+| $pst_{\text{bur}}$ | `chpst%pest(ipest)%bury` | Calculated above |
+| $v_b$ | `pestdb(jpst)%ben_bury` | [ben_bury](../../../../introduction-1/databases/pesticide.pes/ben_bury.md) |
+| $D_{\text{sed}}$ | `pestdb(jpst)%ben_act_dep` | [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) |
+| $pst_{\text{rchsed}}$ | `sedpstmass` | Sediment pesticide after diffusion |
 
 ### Changes from SWAT 2009
 
-SWAT+ moves burial velocity (`sedpst_bry`) and active sediment depth (`sedpst_act`) from per-reach `.swq` inputs into per-compound `pesticide.pes` parameters (`ben_bury`, `ben_act_dep`), retaining Equation 7:4.2.13 without a travel-time multiplier.
+- The burial equation is unchanged.
+- The SWAT 2009 channel inputs for sediment pesticide are now set for each pesticide or calculated:
+
+| SWAT 2009 (.swq) | SWAT+ |
+| --- | --- |
+| CHPST_KOC | [soil_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md), with the sediment carbon content |
+| SEDPST_REA | [ben_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) |
+| CHPST_RSP | [aq_resus](../../../../introduction-1/databases/pesticide.pes/aq_resus.md) |
+| SEDPST_ACT | [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) |
+| CHPST_MIX | Calculated from [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) and porosity |
+| SEDPST_BRY | [ben_bury](../../../../introduction-1/databases/pesticide.pes/ben_bury.md) |
+
+### Related literature
+
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.2.5, equation 7:4.2.13 and Table 7:4-2, p. 501. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=529)

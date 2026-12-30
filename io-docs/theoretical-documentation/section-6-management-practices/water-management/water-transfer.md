@@ -1,60 +1,92 @@
 # Water Transfer
 
-A managed transfer moves water from a source to a place of use or a downstream receiving point. For example, a reservoir can supply a demand elsewhere in the watershed, or a channel can receive a managed return. Demand can be set by a rule based on current model conditions. Supply depends on the source and applicable withdrawal limits.
+A managed transfer moves water from a source to a place of use or a downstream receiving point—for example, from a reservoir to meet an off-site demand, or into a channel as a managed return flow. Demand can be set by a rule based on current watershed conditions, and actual delivery depends on source availability and applicable withdrawal limits.
 
-The maximum delivery rate can be converted to a daily volume and used to limit the demand.
+The maximum delivery rate is converted to a daily volume to bound the daily demand:
 
 $$
-D = \min(D_{\mathrm{rule}},\,86400\,q_{\mathrm{max}})
+D = \min\!\left(D_{\text{rule}},\, 86400\,q_{\text{max}}\right)
 $$
 
-where $D$ is the daily demand after the rate limit (m³), $D_{\mathrm{rule}}$ is the requested daily volume from the rule (m³), and $q_{\mathrm{max}}$ is the maximum rate (m³/s). The factor 86400 is the number of seconds in a day. With no demand rule, the maximum rate gives the daily demand.
+where:
 
-Each source can be assigned a share of that demand.
+* $D$ is the daily demand after applying the maximum rate limit ($\text{m}^3$),
+* $D_{\text{rule}}$ is the requested daily volume from the demand rule ($\text{m}^3$),
+* $q_{\text{max}}$ is the maximum delivery rate ($\text{m}^3/\text{s}$), and
+* $86400$ is the number of seconds per day.
+
+When no demand rule is specified, the maximum rate alone defines the daily demand. Each assigned source receives a share of that demand:
 
 $$
 D_i = f_i D
 $$
 
-where $D_i$ is the daily withdrawal target for source $i$ (m³), $f_i$ is the dimensionless share assigned to that source, and $D$ is the total daily demand after the rate limit (m³).
+where:
 
-For an eligible reservoir source, withdrawal is limited by the available volume. Ineligible sources supply zero for this withdrawal.
+* $D_i$ is the daily withdrawal target for source $i$ ($\text{m}^3$),
+* $f_i$ is the share of daily demand assigned to source $i$ (dimensionless), and
+* $D$ is the total daily demand after the rate limit ($\text{m}^3$).
+
+For an eligible reservoir source, withdrawal is limited by available storage; ineligible sources supply zero:
 
 $$
 W_i =
 \begin{cases}
-\min(V_i,\,\max(0,D_i)), & V_i > V_{\mathrm{min},i}\\
-0, & V_i \le V_{\mathrm{min},i}
+\min\!\left(V_i,\, \max(0, D_i)\right), & V_i > V_{\text{min},i} \\
+0, & V_i \le V_{\text{min},i}
 \end{cases}
 $$
 
-where $W_i$ is the ordinary daily withdrawal from reservoir $i$ (m³), $V_i$ is its available storage (m³), $D_i$ is its daily withdrawal target (m³), and $V_{\mathrm{min},i}$ is the reservoir storage threshold for eligibility (m³). The threshold determines whether withdrawal begins. This rule can leave storage below the threshold after withdrawal.
+where:
 
-A receiving point can take a share of the volume available to return after use or conveyance.
+* $W_i$ is the ordinary daily withdrawal from reservoir $i$ ($\text{m}^3$),
+* $V_i$ is the available storage in reservoir $i$ ($\text{m}^3$),
+* $D_i$ is the daily withdrawal target for source $i$ ($\text{m}^3$), and
+* $V_{\text{min},i}$ is the reservoir storage threshold for withdrawal eligibility ($\text{m}^3$).
 
-$$
-R_j = g_j V_{\mathrm{ret}}
-$$
-
-where $R_j$ is the daily volume assigned to receiving point $j$ (m³), $g_j$ is that point's dimensionless return fraction, and $V_{\mathrm{ret}}$ is the daily volume available for return (m³).
-
-Ordinary routing also moves water between objects. It sends a specified fraction of a selected outflow hydrograph along each connection. It can operate alongside managed transfers.
+After use or conveyance, each ordinary receiving point receives a fraction of the volume available for return:
 
 $$
-V_{\mathrm{in},j} = \sum_i a_{ij} V_{\mathrm{out},i}
+R_j = g_j V_{\text{ret}}
 $$
 
-where $V_{\mathrm{in},j}$ is the daily volume arriving at receiving object $j$ by ordinary routing (m³), $a_{ij}$ is the dimensionless routing fraction for the connection from source $i$ to receiver $j$, and $V_{\mathrm{out},i}$ is the daily volume in the selected outflow from source $i$ (m³). See the companion section on [Water Allocation Balance and Conveyance Losses](water-allocation-balance.md).
+where:
+
+* $R_j$ is the daily volume assigned to receiving point $j$ ($\text{m}^3$),
+* $g_j$ is the return fraction for receiving point $j$ (dimensionless), and
+* $V_{\text{ret}}$ is the daily volume available for return ($\text{m}^3$).
+
+Alongside managed transfers, ordinary object routing directs a specified fraction of an outflow hydrograph along each watershed connection:
+
+$$
+V_{\text{in},j} = \sum_i a_{ij} V_{\text{out},i}
+$$
+
+where:
+
+* $V_{\text{in},j}$ is the daily volume arriving at non-HRU receiving object $j$ via ordinary routing ($\text{m}^3$),
+* $a_{ij}$ is the routing fraction for the connection from source $i$ to receiver $j$ (dimensionless), and
+* $V_{\text{out},i}$ is the daily volume in the selected outflow hydrograph from source $i$ ($\text{m}^3$).
+
+See [Water Allocation Balance and Conveyance Losses](water-allocation-balance.md) for the broader allocation balance across sources, uses, and conveyance objects.
 
 ### Source Code Implementation
 
-#### Demand, withdrawal and delivery
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Rate-limited daily demand $D$ | Unnumbered | Direct in [`wallo_start_day.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L150-L162). |
+| Source share of demand $D_i$ | Unnumbered | Direct in [`wallo_start_day.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L167-L185); fixed or decision-table fraction (compensation uses unmet demand in `wallo_withdraw`). |
+| Reservoir withdrawal $W_i$ | Unnumbered | Direct in [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109); `const_min * pvol` acts only as a pre-withdrawal eligibility threshold, not a post-withdrawal reserve. |
+| Receiving-point return $R_j$ | Unnumbered | Modified in [`wallo_return.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L24-L28); `wtp` places of use bypass `por%frac` and deliver precomputed per-POR hydrographs. |
+| Ordinary hydrograph routing $V_{\text{in},j}$ | Unnumbered | Direct for non-HRU receivers in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L109-L114) and [`command.f90#L184-L189`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L189); HRUs split incoming components separately (`#L118-L182`). |
 
-The `water_rights` record in `file.cio` supplies separate place-of-use and point-of-diversion files, with defaults `place_of_use.wro` and `point_of_diver.wro`. The place-of-use file associates source and receiving-point records with a destination. The point-of-diversion file identifies the source object and the places it supplies. [readcio_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/readcio_read.f90#L63-L65) [input_file_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/input_file_module.f90#L144-L147) [water_allocation_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L38-L49) [water_allocation_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L93-L107) [water_allocation_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L211-L224)
+#### Demand, withdrawal, delivery, and balance concerns
 
-Daily setup takes a configured maximum rate or evaluates a demand table and caps its result by that rate. A `wallo_dmd` action can set a constant volume or compute a positive reservoir fill deficit from a target fraction of principal or emergency storage. Daily source targets use fixed or table-driven fractions. Reservoir sources invoke allocation after adding routed inflow. Simplified channel sources invoke allocation against routed outflow before publishing that outflow. [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L149-L185) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L189-L221) [res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L53-L69) [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L330-L338)
+[`readcio_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/readcio_read.f90#L63-L65) reads the `water_rights` filenames (defaulting to `place_of_use.wro` and `point_of_diver.wro` in [`input_file_module.f90#L144-L148`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/input_file_module.f90#L144-L148)), parsed by [`water_allocation_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L38-L49) (`#L93-L108`, `#L192-L226`). Each day, [`wallo_start_day.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L149-L186) initializes daily demand (optionally calling `wallo_dmd` in [`actions.f90#L190-L221`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L190-L221)), caps it by `rate_max * 86400.`, and allocates source targets.
 
-[wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109)
+Reservoir sources invoke `wallo_control` after adding routed inflow ([`res_control.f90#L58-L69`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L58-L69)), while simplified channels invoke it against `ht2` before publishing `ob(icmd)%hd(1)` ([`sd_channel_control3.f90#L332-L338`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L332-L338)). For reservoirs, [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109) tests storage strictly above `const_min * pvol` without reserving that floor:
+
+[`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109)
 
 ```fortran
       case ("res")
@@ -69,9 +101,9 @@ Daily setup takes a configured maximum rate or evaluates a demand table and caps
         end if
 ```
 
-The controller calls delivery and return for completed places of use. Direct reservoir delivery adds the combined withdrawal hydrograph to storage. Direct channel delivery and channel returns add to a transfer buffer consumed when the channel next processes inflow. Returns for ordinary places of use use the receiving-point fraction. Treatment plants use the receiving-point hydrographs computed in treatment. The ordinary connectivity path comes from the outgoing connection fraction and incoming hydrograph type. For a non-HRU receiver, the routing loop accumulates the apportioned inflows. [wallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_control.f90#L59-L68) [wallo_pou_deliv.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L103-L114) [wallo_return.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L16-L45) [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L80-L89) [hyd_connect.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hyd_connect.f90#L367-L381) [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L109-L118) [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L188)
+[`wallo_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_control.f90#L59-L68) calls [`wallo_pou_deliv.f90#L103-L145`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L103-L145) and [`wallo_return.f90#L16-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L16-L48) for completed places of use. Channel deliveries and returns accumulate in `ob(iob)%trans` and enter inflow when `trans%flo > 1.e-6` ([`sd_channel_control3.f90#L80-L90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L80-L90)). Ordinary returns apportion `poud_om(ipou)%pors` by `por%frac`:
 
-[wallo_return.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L23-L28)
+[`wallo_return.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L23-L28)
 
 ```fortran
           !! water transfer to POR
@@ -82,13 +114,9 @@ The controller calls delivery and return for completed places of use. Direct res
           end if
 ```
 
-Pipe-loss scaling appears in [wallo_transfer.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_transfer.f90#L21-L31). Its only call site is commented out, so the displayed delivery and return paths do not apply that scaling. Canals are a separate active delivery case with a canal storage balance. [wallo_return.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L16-L25) [wallo_pou_deliv.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L137-L141)
+Pipe-loss scaling exists in [`wallo_transfer.f90#L21-L34`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_transfer.f90#L21-L34), but its only call site at [`wallo_return.f90#L21`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L21) is commented out. Ordinary object connectivity is resolved in [`hyd_connect.f90#L365-L384`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hyd_connect.f90#L365-L384) and routed in [`command.f90#L109-L139`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L109-L139) (`#L176-L189`).
 
-#### Source-level balance concerns
-
-In the current SWAT+ source, the channel withdrawal reduces the published water volume after copying the withdrawn hydrograph, but leaves the other fields of the remaining hydrograph unscaled in that block. The aquifer branch computes delivered volume from storage after it has already been reduced. These are suspected mass-balance bugs. [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85) [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L330-L338) [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L111-L124)
-
-A completed place of use can be visited again by later source calls on the same day. The controller scans all completed places and leaves their completion flags and accumulated hydrographs set after delivery and return, which can deliver the same water again. Daily setup also calls allocation for outside sources, towers and unlimited sources before it resets completion flags and sets the new day's targets. [wallo_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_control.f90#L30-L68) [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L33-L48) [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L87-L92) [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L110-L152)
+Known defects in these routines are recorded in [MODEL_ISSUES.md](../../../../MODEL_ISSUES.md): channel withdrawal scales `ht2%flo` without scaling sediment or nutrient masses ([`wallo_withdraw.f90#L73-L85`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L73-L85)); aquifer withdrawal reduces `aqu_d` before computing `outflo_om` ([`wallo_withdraw.f90#L112-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L112-L124)); completed places of use are re-delivered on later source calls ([`wallo_control.f90#L59-L68`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_control.f90#L59-L68)); `wallo_start_day` runs early-day sources before setting daily targets ([`wallo_start_day.f90#L33-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L33-L48), [`#L87-L92`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L87-L92)); `water_allocation_read` reads POR `num` twice instead of `typ_num` ([`water_allocation_read.f90#L103-L108`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L103-L108)); and reservoir `const_min` acts only as an eligibility check.
 
 #### Input parameter mapping
 
@@ -101,26 +129,23 @@ A completed place of use can be visited again by later source calls on the same 
 | Canal conveyance and pipe loss fraction | Canal balance parameters; `loss_fr` (transfer routine uncalled) | Input ([water_canal.wal](../../../introduction-1/water-allocation/water_canal.wal/README.md), [loss_fr](../../../introduction-1/water-allocation/water_pipe.wal/loss_fr.md)) |
 | Ordinary object connectivity fractions | Outgoing connection `frac` and hydrograph type | Input ([connectivity](../../../introduction-1/connectivity/README.md), [frac](../../../introduction-1/connectivity/hru.con/frac.md)) |
 
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| Rate-limited daily demand | Direct | Applies the daily rate conversion and cap. [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L149-L163) |
-| Source share of daily demand | Direct | Multiplies demand by a fixed or table-driven fraction. Compensation uses a separate withdrawal target. [wallo_start_day.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_start_day.f90#L166-L185) [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L26-L37) |
-| Ordinary reservoir withdrawal | Direct | Tests against a fraction of principal storage and bounds the removed share between zero and one. [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109) |
-| Reservoir minimum as a post-withdrawal reserve | Not implemented | The minimum is tested before withdrawal and is not subtracted from the available volume. [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109) |
-| Receiving-point fraction | Modified | Ordinary return multiplies by the receiving fraction. Treatment delivery uses the already-computed hydrograph for each receiving point. [wallo_return.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L23-L41) |
-| Ordinary hydrograph routing | Direct | Non-HRU receivers sum the specified fractions of incoming hydrographs. HRUs route incoming components separately. [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L109-L137) [command.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L176-L188) |
-| Small channel-transfer buffer cutoff | Code-only safeguard | The channel adds and clears the transfer buffer when its volume exceeds $10^{-6}$ m³. [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L80-L89) |
-| Pipe-loss scaling in the active delivery and return path | Not implemented | The routine is present and its only call is inactive. [wallo_transfer.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_transfer.f90#L21-L31) [wallo_return.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_return.f90#L16-L25) |
-| Legacy daily watershed transfer command | Not implemented | Allocation uses place-of-use and diversion inputs, with ordinary flow routed over object connections. [water_allocation_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L38-L49) [water_allocation_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/water_allocation_read.f90#L192-L205) [hyd_connect.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hyd_connect.f90#L367-L381) |
-
 ### Changes from SWAT 2009
 
-SWAT 2009 used a `.fig` watershed configuration command for daily water transfers between reaches and reservoirs. It could request a source fraction, a volume to leave in the source, or a fixed transfer volume. It recorded monthly consumptive withdrawals in `.wus` for ponds, reaches and aquifers, and in `.res` for reservoirs. SWAT+ reads separate place-of-use and point-of-diversion files for managed movements rather than a single `water_allocation.wlo` input. An ordinary routing connection can also pass a share of an object's outflow downstream.
+* SWAT 2009 used a watershed configuration transfer command (.fig) to move a source fraction, a volume above a retained floor, or a fixed daily volume between reaches and reservoirs.
+* SWAT 2009 also represented monthly consumptive withdrawals from ponds, reaches, and aquifers in .wus and from reservoirs in .res (section 6:2.5, Table 6:2-4, p. 379).
+* SWAT+ replaces those commands with separate place-of-use and point-of-diversion allocation files, alongside fractional outflow connections for ordinary routing.
+* Legacy SWAT 2009 transfer variables from Table 6:2-3 (Neitsch et al., 2011, p. 378) are preserved below for reference:
+
+| Variable Name | Definition | Input File |
+| --- | --- | --- |
+| DEP_TYPE | Water source type | .fig |
+| DEP_NUM | Water source location | .fig |
+| DEST_TYPE | Destination type | .fig |
+| DEST_NUM | Destination location | .fig |
+| TRANS_AMT | Amount of water transferred | .fig |
+| TRANS_CODE | Rule code governing water transfer | .fig |
 
 ### Related literature
 
-- Neitsch et al. (2011), sections 6:2.4 and 6:2.5, describes the legacy transfer and consumptive-use rules in prose without numbered equations. Included in the [theory references](../../references.md). [SWAT 2009 Theoretical Documentation, pp. 378–379](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=405).
-- Bieger et al. (2017) describes spatial objects, flow connections and the connection of managed flow systems to the stream network. The allocation rules above follow the pinned source. Included in the [theory references](../../references.md). [Introduction to SWAT+](https://doi.org/10.1111/1752-1688.12482).
-- Implementation safeguards: Withdrawal fraction bounds and the channel-buffer cutoff are details of the pinned source.
+* Neitsch et al. (2011), Sections 6:2.4 and 6:2.5, Tables 6:2-3 and 6:2-4, pp. 378–379, describes the legacy transfer and consumptive-use rules in prose without numbered equations. Included in the [theory references](../../references.md). [SWAT 2009 Theoretical Documentation, pp. 378–379](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=405).
+* Bieger et al. (2017), *J. Am. Water Resour. Assoc.* 53(1):115–130, describes spatial objects, flow connections, and managed flow systems in SWAT+ (included in the [theory references](../../references.md)). [Introduction to SWAT+](https://doi.org/10.1111/1752-1688.12482).

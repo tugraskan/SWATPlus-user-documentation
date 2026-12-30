@@ -1,70 +1,100 @@
 # Harvest Operation
 
-Harvest exports crop material as yield. Cutting forage removes part of the standing leaves, stems, and seed while leaving the crop available to regrow. Grain harvest removes the accumulated seed pool, tuber harvest uses the root pool and clears the standing plant mass, and stover harvest removes material already in surface residue. Carbon, nitrogen, and phosphorus move with the material in each pool.
+The harvest operation removes plant biomass or surface residue as yield without explicitly ending the plant's life cycle. It is most commonly used to cut hay or grass, collect grain from standing crops, lift tubers, or bale stover left on the soil surface. Carbon, nitrogen, and phosphorus move with the harvested mass from each plant or residue pool.
 
-#### Standing forage and regrowth
+### Standing Forage and Regrowth
 
-The harvest index specified for the cut and the collection efficiency together determine the potential yield from standing forage.
-
-$$
-Y_{\text{pot}} = h e A
-$$
-
-where $Y_{\text{pot}}$ is potential yield (kg/ha), $h$ is the dimensionless harvest index specified for the cutting operation, $e$ is the dimensionless collection efficiency, and $A$ is standing seed, leaf, and stem mass before harvest (kg/ha). A cut proceeds only if the plant's total biomass exceeds the minimum and the aboveground biomass left after subtracting potential yield also exceeds that minimum.
+For standing-forage harvest (including biomass, tree, and stripper harvest types), the operation harvest index and collection efficiency combine to determine potential yield from standing seed, leaf, and stem mass:
 
 $$
-Y = (1-s)Y_{\text{pot}}
-$$
-
-where $Y$ is yield after pest stress (kg/ha), $s$ is the dimensionless pest-stress fraction, and $Y_{\text{pot}}$ is potential yield (kg/ha). For standing forage the model credits clippings equal to the uncollected fraction of this already efficiency-scaled yield. Consequently, the credited clippings and reported yield need not agree with the loss from the standing pools.
-
-$$
-L' = (1-0.5he)L
-$$
-
-where $L'$ and $L$ are the post-cut and pre-cut leaf area index (m² of leaf per m² of ground), $h$ is the dimensionless operation harvest index, and $e$ is dimensionless collection efficiency. The same multiplier sets back the accumulated fraction of potential heat units.
-
-#### Grain, tubers, and stover
-
-$$
-Y = (1-s)eB
-$$
-
-where $Y$ is harvested yield (kg/ha), $s$ is the dimensionless pest-stress fraction, $e$ is the dimensionless collection efficiency, and $B$ is the preharvest seed pool for grain or root pool for tubers (kg/ha). The uncollected grain goes to a top-layer soil organic pool. Uncollected root material from tuber harvest is distributed among soil layers, and the aboveground material goes to surface residue.
-
-$$
-S = \min\!\left(heR,\ \max(0,R-R_{\min})\right)
+Y_{\text{pot}} = h\,e\,A
 $$
 
 where:
 
-- $S$ is stover removed (kg/ha).
-- $h$ is the dimensionless harvest index for residue removal.
-- $e$ is the dimensionless effective collection efficiency.
-- $R$ is the targeted crop's surface residue before removal (kg/ha).
-- $R_{\min}$ is the minimum residue to retain (kg/ha).
+* $Y_{\text{pot}}$ is the potential harvested biomass yield (kg/ha),
+* $h$ is the harvest index specified for the cutting operation (dimensionless),
+* $e$ is the harvest collection efficiency (dimensionless), and
+* $A$ is the standing aboveground seed, leaf, and stem mass before harvest (kg/ha).
 
-The calculation applies to a positive residue pool above the model's small-mass cutoff and to nonnegative input fractions.
+A forage cut proceeds only when total plant biomass exceeds the operation's minimum biomass threshold and the aboveground biomass remaining after subtracting potential yield also exceeds that minimum. Pest stress then reduces the harvested yield:
 
-![](../../../.gitbook/assets/gm2.jpg)
+$$
+Y_{\text{for}} = (1 - s)\,Y_{\text{pot}}
+$$
+
+where:
+
+* $Y_{\text{for}}$ is the forage yield after pest stress (kg/ha),
+* $s$ is the pest-stress fraction (dimensionless), and
+* $Y_{\text{pot}}$ is the potential harvested biomass yield (kg/ha).
+
+After forage is removed, the plant's leaf area index and accumulated fraction of potential heat units are set back to shift development toward an earlier, faster-growing stage:
+
+$$
+L' = (1 - 0.5\,h\,e)\,L
+$$
+
+where:
+
+* $L'$ is the post-cut leaf area index ($\text{m}^{2}\text{/m}^{2}$),
+* $L$ is the pre-cut leaf area index ($\text{m}^{2}\text{/m}^{2}$),
+* $h$ is the harvest index specified for the cutting operation (dimensionless), and
+* $e$ is the harvest collection efficiency (dimensionless).
+
+The same factor $(1 - 0.5\,h\,e)$ sets back the plant's accumulated heat-unit fraction when remaining total plant biomass exceeds $0.001\ \text{kg/ha}$.
+
+### Grain, Tubers, and Stover
+
+For grain (and picker) harvests, yield is drawn from the seed pool; for tuber (and peanut) harvests, yield is drawn from the root pool. In both cases, harvest efficiency and pest stress determine exported yield:
+
+$$
+Y_{\text{gt}} = (1 - s)\,e\,B
+$$
+
+where:
+
+* $Y_{\text{gt}}$ is the harvested grain or tuber yield (kg/ha),
+* $s$ is the pest-stress fraction (dimensionless),
+* $e$ is the harvest collection efficiency (dimensionless), and
+* $B$ is the preharvest seed mass for grain or root mass for tubers (kg/ha).
+
+Uncollected grain is transferred to the top soil layer's active humus pool. Uncollected root mass from tuber harvest is distributed among soil layers according to root depth fractions, aboveground biomass is moved to surface residue, and all live plant mass pools are zeroed.
+
+For stover (surface residue) removal, SWAT+ removes residue from the targeted plant's surface residue pool while maintaining a minimum retained residue threshold:
+
+$$
+S = \min\!\left(h\,e_{\text{rsd}}\,R,\;\max(0,\,R - R_{\min})\right)
+$$
+
+where:
+
+* $S$ is the stover mass removed (kg/ha),
+* $h$ is the harvest index for residue removal (dimensionless),
+* $e_{\text{rsd}}$ is the effective collection efficiency (dimensionless),
+* $R$ is the targeted plant's surface residue mass before removal (kg/ha), and
+* $R_{\min}$ is the minimum residue mass to retain on the surface (kg/ha).
+
+Residue removal applies when the targeted plant's surface residue exceeds $10^{-6}\ \text{kg/ha}$.
 
 ### Source Code Implementation
 
-#### Scheduling and operation inputs
-
-In [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md), [mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L71) runs the current operation on a matching month and day or when a positive threshold is strictly exceeded. The heat-unit comparison uses the selected plant’s accumulated fraction while it is growing and the HRU base fraction otherwise. The plant slot defaults to the first when no slot is resolved. For [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190) evaluates conditions, and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109) runs an action when a satisfied alternative enables it. Scheduled grain, tuber, and biomass harvests use the growing-plant branch. Scheduled residue collection can also run for a matching non-growing crop via [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L221-L232). The decision-table harvest applies its biomass threshold to all types, including residue, and has no separate non-growing residue branch. Both routes dispatch on harvest type in [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L154-L185) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L517-L561).
-
-| Term or result | Source-code value | Origin |
+| Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Scheduled harvest timing | `op_typ` (`harv`), `mon`, `day`, `hu_sch` | Input ([`op_typ`](../../../introduction-1/landuse-and-management/management.sch/op_typ.md), [`mon`](../../../introduction-1/landuse-and-management/management.sch/mon.md), [`day`](../../../introduction-1/landuse-and-management/management.sch/day.md), [`hu_sch`](../../../introduction-1/landuse-and-management/management.sch/hu_sch.md)) |
-| Scheduled harvest target and record | `op_data1` (plant/`all`), `op_data2` (harvest record), `op_data3` (residue efficiency override) | Input ([`op_data1`](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [`op_data2`](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [`op_data3`](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) via [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L70-L76) |
-| Decision-table harvest action | `act_typ` (`harvest`), `option`, `fp`, `const`, `const2` | Input ([`act_typ`](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [`option`](../../../introduction-1/decision-tables/lum.dtl/option.md), [`fp`](../../../introduction-1/decision-tables/lum.dtl/fp.md), [`const`](../../../introduction-1/decision-tables/lum.dtl/const.md), [`const2`](../../../introduction-1/decision-tables/lum.dtl/const2.md)) via [dtbl_lum_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_lum_read.f90#L114-L120) |
-| Harvest operation parameters | `harv_typ`, `hi_ovr`, `eff`, `bm_min` | Input ([name_harvops](../../../introduction-1/management-practices/harv.ops/name_harvops.md), [`harv_typ`](../../../introduction-1/management-practices/harv.ops/harv_typ.md), [`harv_idx`](../../../introduction-1/management-practices/harv.ops/harv_idx.md), [`harv_eff`](../../../introduction-1/management-practices/harv.ops/harv_eff.md), [`harv_bm_min`](../../../introduction-1/management-practices/harv.ops/harv_bm_min.md)) |
-| Plant seed growth and nutrient fractions | Harvest index and `cnyld` (seed P currently also uses `cnyld`) | Input ([`plants.plt`](../../../introduction-1/databases/plants.plt/README.md), [`harv_idx_ws`](../../../introduction-1/databases/plants.plt/harv_idx_ws.md), [`frac_n_yld`](../../../introduction-1/databases/plants.plt/frac_n_yld.md), [`frac_p_yld`](../../../introduction-1/databases/plants.plt/frac_p_yld.md)) via [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L334-L339), [pl_seed_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L28-L45), [pl_partition.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L81-L89), [pl_partition.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L106-L116), [pl_partition.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L144-L154) |
+| Standing-forage potential and pest-adjusted yield | Unnumbered | Direct in [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L41-L52); component/total mass accounting diverges under pest stress and clippings use already-scaled `pl_yield`. |
+| Post-cut leaf area and heat-unit setback | Unnumbered | Modified from SWAT 2009: uses `1. - 0.5 * hi_tot` when `tot%m > 0.001` in [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L124-L133). |
+| Grain and tuber yield | Unnumbered | Direct in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L45-L60) and [`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L61); `mgt_harvgrain` pesticide export divides by post-removal mass, and `mgt_harvtuber` leaves `gro = "y"` and zeroes `seed` without transfer. |
+| Stover removal and retention floor | Unnumbered | Direct in [`mgt_harvresidue.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L62-L79), with efficiency override from `op3` / `const` when `>= 1.e-5`. |
 
-#### Cutting, grain, tuber, and stover removal
+#### Dispatch and scheduling
 
-[mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L37-L52) forms potential yield and applies the remaining-biomass check. The component removals are computed before pest stress, as shown in [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L41-L46).
+Scheduled `harv` operations in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L154-L240) and decision-table `harvest` actions in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L517-L578) read harvest parameters from [harv.ops](../../../introduction-1/management-practices/harv.ops/README.md) ([harv_typ](../../../introduction-1/management-practices/harv.ops/harv_typ.md)) and dispatch `biomass`, `tree`, and `stripper` to `mgt_harvbiomass`; `grain` and `picker` to `mgt_harvgrain`; `tuber` and `peanuts` to `mgt_harvtuber`; and `residue` to `mgt_harvresidue`. Scheduled `residue` harvest can also run on a non-growing plant ([`#L221-L232`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L221-L232)), whereas decision-table `harvest` gates all types on `biomass > bm_min` ([`#L540`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L540)).
+
+Both callers exhibit bookkeeping defects logged in [Model issues](../../../../MODEL_ISSUES.md): `mgt_sched` adds the shared `pl_yield` even after a failed `bm_min` check or a `residue` call ([`#L164-L196`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L164-L196), and [`mgt_harvbiomass.f90#L46`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L46) leaves `pl_yield` set when [`#L49`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L49) fails); `actions` `harvest` doubles `harv_num_yr` (`#L566-L567`), adds uninitialized local `yield` (`0.`) to `bsn_crop_yld` (`#L572`), and matches soft-calibration names against `mgt%op_char` rather than the action option (`#L578`).
+
+#### Biomass, grain, tuber, and residue excerpts
+
+[`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L41-L52)
 
 ```fortran
       !! remove yield from seed, leaf, and stem - using hi_ovr for all parts
@@ -73,9 +103,17 @@ In [management.sch](../../../introduction-1/landuse-and-management/management.sc
       harv_leaf = hi_tot * pl_mass(j)%leaf(ipl)
       harv_stem = hi_tot * pl_mass(j)%stem(ipl)
       pl_yield = harv_seed + harv_leaf + harv_stem
+
+      !! check if above ground > minimum biomass to cut
+      if (pl_mass(j)%ab_gr(ipl)%m - pl_yield%m > harvop_db(iharvop)%bm_min) then
+
+      !! apply pest stress to harvest index - mass lost due to pests - don't add to residue
+      pl_yield = (1. - pcom(j)%plcur(ipl)%pest_stress) * pl_yield
 ```
 
-[mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L104-L114) subtracts the original amounts from seed, leaf, and stem but subtracts pest-adjusted yield from the total and aboveground pools. It adds clippings from that adjusted yield. These updates give different answers for aggregate and component losses under pest stress. Even at zero stress, adding clippings after deducting the same yield that is reported as export can over-credit residue. These are suspected mass-accounting bugs.
+In [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L104-L114), component pools subtract the pre-stress amounts (`harv_seed`, `harv_leaf`, `harv_stem`), whereas `tot` and `ab_gr` subtract pest-stressed `pl_yield`, and surface clippings add `(1. - harveff) * pl_yield` even though `pl_yield` is already multiplied by `harveff`. These accounting discrepancies are tracked in [Model issues](../../../../MODEL_ISSUES.md).
+
+[`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L104-L114)
 
 ```fortran
       !! update remaining plant organic pools
@@ -91,23 +129,123 @@ In [management.sch](../../../introduction-1/landuse-and-management/management.sc
       pl_mass(j)%abg_rsd(ipl) = harv_left + pl_mass(j)%abg_rsd(ipl)
 ```
 
-| Equation or behavior | Status | Implementation |
+[`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L124-L133)
+
+```fortran
+      if (pl_mass(j)%tot(ipl)%m > 0.001) then
+        !! assume the lai biomass relationship - 0.5 lai decline for biomass removal
+        pcom(j)%plg(ipl)%lai = pcom(j)%plg(ipl)%lai * (1. - 0.5 * hi_tot)
+        pcom(j)%plcur(ipl)%phuacc = pcom(j)%plcur(ipl)%phuacc * (1. - 0.5 * hi_tot)
+        pcom(j)%plg(ipl)%root_frac = pl_mass(j)%root(ipl)%m / pl_mass(j)%tot(ipl)%m
+      else
+        pl_mass(j)%tot(ipl)%m = 0.
+        pcom(j)%plg(ipl)%lai = 0.
+        pcom(j)%plcur(ipl)%phuacc = 0.
+      end if
+```
+
+[`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L45-L60) routes uncollected seed into `soil1(j)%hact(1)` (the active humus pool, although the source comment calls it slow humus). At [`#L63-L70`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L63-L70), the pesticide export fraction divides `pl_yield%m` by post-removal `pl_mass(j)%tot(ipl)%m`, which can overstate export and clamp `yld_rto` at `1.`.
+
+[`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L45-L60)
+
+```fortran
+      !! remove seed mass from total plant mass and calculate yield
+      pl_mass(j)%tot(ipl) = pl_mass(j)%tot(ipl) - pl_mass(j)%seed(ipl)
+      pl_mass(j)%ab_gr(ipl) = pl_mass(j)%ab_gr(ipl) - pl_mass(j)%seed(ipl)
+      pl_yield = harveff * pl_mass(j)%seed(ipl)
+
+      !! apply pest stress to harvest index - mass lost due to pests - don't add to residue
+      pl_yield = (1. - pcom(j)%plcur(ipl)%pest_stress) * pl_yield
+      !! add plant carbon for printing
+      hpc_d(j)%harv_abgr_c = hpc_d(j)%harv_abgr_c + pl_yield%c
+
+      !! add seed mass from harv efficiency to slow humus pool of soil - to preserve balances
+      harveff1 = 1. - harveff
+      soil1(j)%hact(1) = harveff1 * pl_mass(j)%seed(ipl) + soil1(j)%hact(1)
+
+      !! zero seed mass
+      pl_mass(j)%seed(ipl) = plt_mass_z
+```
+
+[`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L61) subtracts pre-stress `pl_yield` from `root` before applying pest stress, then distributes remaining roots across soil layers and transfers `ab_gr` to `abg_rsd` while zeroing all live pools at [`#L98-L107`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L98-L107) without clearing `gro` or transferring tuber `seed` mass.
+
+[`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L61)
+
+```fortran
+      !! multiply root biomass by harvest efficiency
+      pl_yield = harveff * pl_mass(j)%root(ipl)
+
+      !! remove harvested root mass from existing root mass
+      pl_mass(j)%root(ipl) = pl_mass(j)%root(ipl) - pl_yield
+
+      !! update root fractions in each layer
+      call pl_rootfr(j)
+
+      !! allocate remaining dead roots, N, P to soil layers
+      do ly = 1, soil(j)%nly
+        soil1(j)%pl(ipl)%rsd(ly)%blg = soil1(j)%pl(ipl)%rsd(ly)%blg + pcom(j)%plg(ipl)%rtfr(ly) *  &
+                                                                      pl_mass(j)%root(ipl)
+      end do
+
+      !! apply pest stress to harvest index - mass lost due to pests - don't add to residue
+      pl_yield = (1. - pcom(j)%plcur(ipl)%pest_stress) * pl_yield
+```
+
+[`mgt_harvresidue.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L46-L53) substitutes `harvop_db(iharvop)%eff` whenever the passed override `harveff < .00001`. Note that pesticide partitioning in `mgt_harvbiomass` (`#L58-L102`) and `mgt_harvtuber` (`#L64-L95`) accounts for `harvest_sink` separately from dry mass.
+
+[`mgt_harvresidue.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L62-L79)
+
+```fortran
+      if (pl_mass(j)%abg_rsd(ipl)%m > 1.e-6) then
+
+        rsd_removed = net_eff * pl_mass(j)%abg_rsd(ipl)
+
+        ! Check to see if more residue was removed than allowed
+        if ((pl_mass(j)%abg_rsd(ipl)%m - rsd_removed%m) < bm_min) then
+            !! floor at zero: residue already below bm_min gives a negative fraction,
+            !! which would ADD mass rather than remove it and pin the pool at bm_min
+            reduction_frac = max (0., (pl_mass(j)%abg_rsd(ipl)%m - bm_min) /            &
+                                       pl_mass(j)%abg_rsd(ipl)%m)
+            rsd_removed = reduction_frac * pl_mass(j)%abg_rsd(ipl)
+        endif
+
+        pl_mass(j)%abg_rsd(ipl) = pl_mass(j)%abg_rsd(ipl) - rsd_removed
+        pl_mass(j)%abg_rsd_tot = pl_mass(j)%abg_rsd_tot - rsd_removed
+        if (pl_mass(j)%abg_rsd_tot%m < 1.e-6) then
+          pl_mass(j)%abg_rsd_tot = orgz
+        endif
+```
+
+| Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Standing-forage potential yield and pest-adjusted yield | Modified | [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L37-L52) uses the operation index times efficiency on each aboveground component. `tree` and `stripper` also use this routine for harvest-only. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L166-L183), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L542-L560) |
-| Clippings, leaf area, and heat-unit setback | Modified | [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L104-L133) uses `(1 - harveff) * pl_yield` for clippings and the half-rate setback for both leaf area and heat units. It updates the root fraction when total biomass exceeds 0.001 kg/ha. Otherwise it zeroes total dry mass, leaf area, and accumulated heat-unit fraction. |
-| Grain yield | Modified | [mgt_harvgrain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L39-L60) subtracts the entire seed pool from standing mass, credits the uncollected seed to the top-layer humus record `hact(1)`, and clears seed. The harvest-index floor changes the stored index. The current operation still takes yield from the existing seed pool. `picker` uses the same branch. |
-| Tuber yield and plant mass | Modified | [mgt_harvtuber.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L40-L61) takes the efficient fraction of the root pool for potential yield, reduces reported yield for pest stress, and distributes the uncollected root pool by layer. [mgt_harvtuber.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L97-L107) transfers aboveground mass to surface residue and zeros all live mass pools. `peanuts` uses the same routine. The routine leaves growth, dormancy, and heat-unit state as they were, a suspected omission for this terminal mass transfer. For tuber plants whose seed pool is partitioned outside aboveground and root mass, clearing seed without routing it is a suspected loss of that pool. [pl_partition.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L51-L59), [pl_partition.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L81-L101) |
-| Stover removal and retention floor | Direct | [mgt_harvresidue.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L39-L81) takes the efficiency override when it is at least 0.00001 and otherwise uses the database efficiency. It removes residue only above 0.000001 kg/ha and floors removal at zero if the pool is already below the minimum. It updates the crop and community surface pools and sets the stover carbon diagnostic for that call. |
-| Harvest index fallback and zero-efficiency override from SWAT 2009 | Not implemented | [mgt_read_harvops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_read_harvops.f90#L36-L46) reads whole records. The index and efficiency default to zero in [mgt_operations_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L110-L117) and the biomass, grain, and tuber routines use their applicable record fields directly. Residue alone has the action-level efficiency fallback described above. |
-| Minimum biomass and conditional dispatch | Code-only safeguard | [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L158-L185) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L535-L561) require total live dry mass above the operation minimum in their main harvest branches. [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L41-L49) adds the remaining-aboveground check. |
-| Yield bookkeeping | Modified | Suspected bugs. In [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L163-L196) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L539-L572), yield and harvest counters can be credited after a skipped harvest or a residue call, reusing `pl_yield` from a previous operation. The residue routine uses its own local removed mass. A failed remaining-biomass check also leaves potential yield assigned. The automatic harvest increments the annual count twice and adds local `yield`, initialized to zero, to basin yield. [mgt_harvresidue.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L58-L85), [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L41-L49), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L88-L90), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L846-L848) |
-| Pesticide in harvested tissue | Modified | [mgt_harvbiomass.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L57-L102) splits pesticide among export, retained plant pools, and clippings. [mgt_harvtuber.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L63-L95) routes the remaining foliar pool to the surface and handles remaining internal pesticide according to `harvest_sink`. [mgt_harvgrain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L45-L48) removes seed before [mgt_harvgrain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L62-L80) computes the pesticide yield fraction using the post-removal denominator. A small remaining plant mass can therefore overstate the fraction capped at one or trigger zero export at the cutoff, a suspected bug. |
-| Trace amount rounding | Code-only safeguard | Organic mass multiplication applies the same coefficient to dry mass, C, N, and P and zeros any input component with magnitude below $10^{-30}$. [organic_mineral_mass_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L488-L496), [organic_mineral_mass_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/organic_mineral_mass_module.f90#L387-L394) |
+| $Y_{\text{pot}}$, $Y_{\text{for}}$ | `pl_yield%m` (before and after pest stress) | Computed in [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L46-L52) |
+| $Y_{\text{gt}}$ | `pl_yield%m` | Computed in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L48-L51) or [`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L46-L61) |
+| $S$ | `rsd_removed%m` | Computed in [`mgt_harvresidue.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L64-L73) |
+| $h$ | `harvop_db(iharvop)%hi_ovr` | [harv_idx](../../../introduction-1/management-practices/harv.ops/harv_idx.md) in `harv.ops` |
+| $e$ | `harvop_db(iharvop)%eff` | [harv_eff](../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops` |
+| $e_{\text{rsd}}$ | `eff` (`harveff` if `>= 1.e-5`, else `harvop_db(iharvop)%eff`) | [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md) or [harv_eff](../../../introduction-1/management-practices/harv.ops/harv_eff.md) |
+| $A$ | `seed + leaf + stem` dry mass | Standing aboveground plant pools (`pl_mass(j)`) |
+| $B$ | `pl_mass(j)%seed(ipl)%m` or `pl_mass(j)%root(ipl)%m` | Preharvest seed (grain) or root (tuber) pool |
+| $R$ | `pl_mass(j)%abg_rsd(ipl)%m` | Targeted plant surface residue pool |
+| $R_{\min}$ | `harvop_db(iharvop)%bm_min` | [harv_bm_min](../../../introduction-1/management-practices/harv.ops/harv_bm_min.md) in `harv.ops` |
+| $s$ | `pcom(j)%plcur(ipl)%pest_stress` | Plant pest-stress fraction |
+| $L$, $L'$ | `pcom(j)%plg(ipl)%lai` (before and after setback) | Plant leaf area index |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 described a single cut that left the plant growing, used the plant database index unless overridden, treated a zero or blank efficiency as full collection, and set back leaf area and accumulated heat units by the fraction removed. SWAT+ dispatches by tissue or residue type. The cutting branch uses the product of the entered harvest index and efficiency, with half that product controlling regrowth. Grain, tuber, and residue harvest have their own pool transfers. [SWAT 2009 Theoretical Documentation, pp. 357–358](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=384).
+* Splits the single legacy harvest-only cutting operation into type-specific routines for standing forage, grain, tubers, and surface residue.
+* Removes the fallback to the plant database harvest index and the zero-efficiency full-collection convention; biomass, grain, and tuber routines read the harvest operation fields directly (only residue harvest falls back to the operation efficiency when the schedule override is below $10^{-5}$).
+* Applies a half-rate regrowth setback $(1 - 0.5\,h\,e)$ to leaf area index and accumulated heat units in forage cuts instead of the full removed fraction.
+
+Table 6:1-2: SWAT 2009 harvest variables mapped to SWAT+ equivalents (replaces legacy Table 6:1-2 image).
+
+| SWAT 2009 variable (`.mgt`) | SWAT+ field | Origin |
+| --- | --- | --- |
+| `MONTH/DAY` or `HUSC` | `mon`/`day` or `hu_sch` | `management.sch` (`mgt_operatn`) |
+| `MGT_OP = 7` | `op_typ = harv` (or `harvest` action) | `management.sch` or `lum.dtl` |
+| `HI_OVR` | `harvop_db%hi_ovr` | [harv_idx](../../../introduction-1/management-practices/harv.ops/harv_idx.md) in `harv.ops` |
+| `HARVEFF` | `harvop_db%eff` (and `op_data3` for residue) | [harv_eff](../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops` |
 
 ### Related literature
 
-Neitsch et al. (2011), §6:1.2, describes the original cutting and regrowth rules. The section gives these rules in prose, so the equations above carry no historical equation numbers. [References](../../references.md) · [TR-406, pp. 357–358](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=384).
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.2, Table 6:1-2, pp. 357–358. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=384)

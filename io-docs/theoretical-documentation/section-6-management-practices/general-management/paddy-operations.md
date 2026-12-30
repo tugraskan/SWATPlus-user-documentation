@@ -1,116 +1,132 @@
 # Paddy Irrigation, Puddling and Weirs
 
-A bunded rice paddy stores water over the field surface. Puddling works the upper soil while it is wet and can reduce seepage from the ponded layer. A weir sets the elevation at which the field can begin draining. Irrigation replenishes ponded water when its depth falls below the management threshold. The [ponds and wetlands chapter](../../section-8-water-bodies/impoundment-water-routing/ponds-wetlands/README.md) explains the rest of the water balance and outlet routing.
+A bunded rice paddy stores water over the field surface. Puddling works the upper soil while wet and can reduce seepage out of the ponded layer. A weir sets the crest elevation above which excess ponded water can drain, and continuous irrigation replenishes ponded storage whenever water depth drops below a management threshold. The [ponds and wetlands chapter](../../section-8-water-bodies/impoundment-water-routing/ponds-wetlands/README.md) describes the remaining impoundment water balance and outlet routing.
 
-#### Puddling and wet tillage
+### Puddling and Wet Tillage
 
-The puddling operation can assign a positive replacement value for the effective saturated hydraulic conductivity of the upper layer. The value controls the initial daily seepage estimate before adjustment for water already in the soil profile. With the standard soil seepage calculation, the estimate is limited by the ponded volume.
-
-$$
-V_{\text{seep,pot}}=\min(V_{\text{pond}},\,10 A_{\text{wet}}K_{\text{puddle}}\Delta t)
-$$
-
-where:
-
-- $V_{\text{seep,pot}}$ is the potential daily seepage volume (m³).
-- $V_{\text{pond}}$ is ponded volume available for seepage (m³).
-- $A_{\text{wet}}$ is wetted area (ha), equal to field area for a paddy.
-- $K_{\text{puddle}}$ is the current effective upper-layer conductivity (mm/h).
-- $\Delta t$ is the daily time step (24 h). The factor 10 converts mm over ha to m³.
-
-Puddling also sets the mass of sediment suspended in the ponded water from a specified concentration.
+Puddling may replace the effective saturated hydraulic conductivity of the puddled upper soil layer, which caps potential daily seepage before soil-profile saturation checks:
 
 $$
-M_{\text{sed}}=10^{-6} C_{\text{sed}}V_{\text{pond}}
-$$
-
-where $M_{\text{sed}}$ is the replacement suspended-sediment mass (t), $C_{\text{sed}}$ is the specified concentration (ppm, treated as mg/L), and $V_{\text{pond}}$ is water volume at the time of puddling (m³).
-
-With ponding deeper than 1 mm, wet tillage takes a fraction of the material in each worked soil layer into a mixed pool. The unworked part of a partly intersected layer contributes no mass.
-
-$$
-f_i=e_{\text{mix}}\frac{L_{\text{worked},i}}{L_i}, \qquad M_{\text{mix}}=\sum_i f_i M_i
+V_{\text{seep,pot}} = \min\!\left(V_{\text{pond}},\;10\,A_{\text{wet}}\,K_{\text{puddle}}\,\Delta t\right)
 $$
 
 where:
 
-- $i$ indexes the soil layers.
-- $f_i$ is the dimensionless fraction mixed from layer $i$.
-- $e_{\text{mix}}$ is the dimensionless mixing efficiency of the implement.
-- $L_{\text{worked},i}$ and $L_i$ are the intersected and total thicknesses of layer $i$ (mm).
-- $M_i$ and $M_{\text{mix}}$ are the initial soil stock in layer $i$ and the combined mixed stock for the constituent (kg/ha).
+* $V_{\text{seep,pot}}$ is the potential daily seepage volume ($\text{m}^{3}$),
+* $V_{\text{pond}}$ is the ponded water volume available for seepage ($\text{m}^{3}$),
+* $A_{\text{wet}}$ is the wetted surface area (ha; equal to HRU area for a paddy),
+* $K_{\text{puddle}}$ is the effective saturated hydraulic conductivity of the puddled layer (mm/h), and
+* $\Delta t$ is the daily time step (24 h), with factor 10 converting mm over ha to $\text{m}^{3}$.
 
-For constituents shared with the ponded water, the fraction assigned to that water is its depth divided by the combined water and tillage depth. Redistribution to the soil uses layer-specific depth weights. Soil-only constituents are redistributed using soil depth weights.
-
-$$
-M_{\text{pond,new}}=A\,M_{\text{mix}}\frac{h}{D+h}
-$$
-
-where $M_{\text{pond,new}}$ is the resulting constituent mass in the ponded water (kg), $A$ is field area (ha), $M_{\text{mix}}$ is the mixed stock for that constituent (kg/ha), and $h$ and $D$ are ponding and tillage depths (mm). This is a depth-weighted representation. See the implementation notes for the affected nutrient stocks and shallow-depth handling.
-
-#### Weir and spillway settings
-
-Raising the weir increases the volume that can be held below its crest. A scheduled crest adjustment and a decision-table crest adjustment impose different minimum emergency storage volumes.
+Puddling also resets the suspended-sediment mass in ponded water from a specified concentration:
 
 $$
-V_{\text{principal}}=10 A H_{\text{crest}}, \qquad
-V_{\text{emergency,new}}=\max(V_{\text{emergency,old}},\,\alpha V_{\text{principal}})
+M_{\text{sed}} = 10^{-6}\,C_{\text{sed}}\,V_{\text{pond}}
 $$
 
 where:
 
-- $V_{\text{principal}}$ is storage at the weir crest (m³).
-- $A$ is the field area (ha).
-- $H_{\text{crest}}$ is the crest height above the bottom (mm).
-- $V_{\text{emergency,new}}$ and $V_{\text{emergency,old}}$ are the emergency storage thresholds (m³).
-- $\alpha$ is the dimensionless minimum emergency-to-principal ratio, 1.1 for a scheduled adjustment and 1.2 for the wetland decision-table adjustment.
+* $M_{\text{sed}}$ is the suspended-sediment mass in ponded water (metric tons),
+* $C_{\text{sed}}$ is the target suspended-sediment concentration (ppm, treated as mg/L), and
+* $V_{\text{pond}}$ is the ponded water volume at puddling ($\text{m}^{3}$).
 
-The paddy outlet can release water above the crest. When discharge is active, storage above the emergency threshold spills first, then the weir drains the remaining water above the crest over hourly increments.
-
-#### Continuous irrigation
-
-Under a continuous irrigation schedule, the refill check starts when stored ponding depth falls below 90% of the target. Precipitation for the day reduces the requested refill, with a lower bound of zero.
+When ponding exceeds 1 mm, wet tillage mixes soil layers within the tillage depth using the implement mixing efficiency:
 
 $$
-V_{\text{request}}=10 A \max(0,\,H_{\text{target}}-h-P)
-$$
-
-where $V_{\text{request}}$ is requested irrigation volume (m³), $A$ is field area (ha), and $H_{\text{target}}$, $h$ and $P$ are the target depth, stored ponding depth and daily precipitation (mm).
-
-Application efficiency and runoff fraction determine how much of the withdrawn water is available for ponding.
-
-$$
-I_{\text{applied}}=\frac{V_{\text{withdrawn}}}{10A}\eta(1-f_{\text{runoff}}), \qquad
-I_{\text{runoff}}=\frac{V_{\text{withdrawn}}}{10A}\eta f_{\text{runoff}}
+f_i = e_{\text{mix}}\,\frac{L_{\text{worked},i}}{L_i}, \qquad M_{\text{mix}} = \sum_i f_i\,M_i
 $$
 
 where:
 
-- $I_{\text{applied}}$ and $I_{\text{runoff}}$ are the calculated application and runoff depths (mm).
-- $V_{\text{withdrawn}}$ is the withdrawal (m³).
-- $A$ is field area (ha).
-- $\eta$ is the dimensionless application efficiency.
-- $f_{\text{runoff}}$ is the dimensionless fraction assigned to runoff.
+* $f_i$ is the fraction of soil layer $i$ mixed (dimensionless),
+* $e_{\text{mix}}$ is the implement mixing efficiency (dimensionless),
+* $L_{\text{worked},i}$ is the thickness of layer $i$ inside the tillage depth (mm),
+* $L_i$ is the total thickness of layer $i$ (mm),
+* $M_i$ is the initial soil stock of the constituent in layer $i$ (kg/ha), and
+* $M_{\text{mix}}$ is the combined mixed soil stock across worked layers (kg/ha).
 
-The applied depth is converted back to volume over the field and added to surface storage.
+For constituents shared between ponded water and soil, the ponded share equals the ratio of ponding depth to combined ponding and tillage depth:
+
+$$
+M_{\text{pond,new}} = A\,M_{\text{mix}}\,\frac{h}{D + h}
+$$
+
+where:
+
+* $M_{\text{pond,new}}$ is the constituent mass assigned to ponded water (kg),
+* $A$ is the HRU area (ha),
+* $M_{\text{mix}}$ is the mixed constituent stock (kg/ha),
+* $h$ is the ponded water depth (mm), and
+* $D$ is the tillage mixing depth (mm).
+
+### Weir and Spillway Settings
+
+Adjusting the weir crest height updates the principal spillway storage volume and imposes a minimum emergency spillway storage volume:
+
+$$
+V_{\text{principal}} = 10\,A\,H_{\text{crest}}, \qquad V_{\text{emergency,new}} = \max\!\left(V_{\text{emergency,old}},\;\alpha\,V_{\text{principal}}\right)
+$$
+
+where:
+
+* $V_{\text{principal}}$ is the storage volume at the weir crest ($\text{m}^{3}$),
+* $A$ is the HRU area (ha),
+* $H_{\text{crest}}$ is the weir crest height above the bottom (mm),
+* $V_{\text{emergency,new}}$ and $V_{\text{emergency,old}}$ are the updated and previous emergency storage volumes ($\text{m}^{3}$), and
+* $\alpha$ is the minimum emergency-to-principal storage ratio (dimensionless; 1.1 for scheduled adjustments and 1.2 for decision-table wetland adjustments).
+
+### Continuous Paddy Irrigation
+
+Under continuous paddy irrigation, refill activates when ponding depth falls below 90% of the target depth. Daily precipitation offsets the requested volume, floored at zero:
+
+$$
+V_{\text{request}} = 10\,A\,\max\!\left(0,\;H_{\text{target}} - h - P\right)
+$$
+
+where:
+
+* $V_{\text{request}}$ is the requested daily irrigation volume ($\text{m}^{3}$),
+* $A$ is the HRU area (ha),
+* $H_{\text{target}}$ is the target ponding depth (mm),
+* $h$ is the current ponded water depth (mm), and
+* $P$ is daily precipitation (mm).
+
+Withdrawn water is partitioned into applied irrigation depth and surface runoff depth using irrigation efficiency and the runoff fraction:
+
+$$
+I_{\text{applied}} = \frac{V_{\text{withdrawn}}}{10\,A}\,\eta\,(1 - f_{\text{runoff}}), \qquad I_{\text{runoff}} = \frac{V_{\text{withdrawn}}}{10\,A}\,\eta\,f_{\text{runoff}}
+$$
+
+where:
+
+* $I_{\text{applied}}$ is the applied irrigation depth added to ponding (mm),
+* $I_{\text{runoff}}$ is the irrigation surface runoff depth (mm),
+* $V_{\text{withdrawn}}$ is the withdrawn water volume ($\text{m}^{3}$),
+* $A$ is the HRU area (ha),
+* $\eta$ is the irrigation application efficiency (dimensionless), and
+* $f_{\text{runoff}}$ is the fraction of applied irrigation lost to runoff (dimensionless).
 
 ### Source Code Implementation
 
-#### Inputs
-
-| Term or result | Source-code value | Origin |
+| Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Scheduled paddy operations | `pudl`, `weir`, `irrp` (`op_typ`, `op_data1`–`op_data3`) | Input ([op_typ](../../../introduction-1/landuse-and-management/management.sch/op_typ.md), [op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) via [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L27-L33), [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105), [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L561), [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L589-L617) |
-| Puddling conductivity and sediment | `wet_hc`, `sed` | Input ([wet_hc](../../../introduction-1/landuse-and-management/puddle.ops/wet_hc.md), [sed](../../../introduction-1/landuse-and-management/puddle.ops/sed.md)) via [mgt_read_puddle.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_read_puddle.f90#L41-L44), [mgt_operations_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L17-L27), [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L589-L610), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L959-L985) |
-| Tillage depth and mixing efficiency | `deptil`, `effmix` (dry fallback if depth $\le 1$ mm) | Input ([mix_dp](../../../introduction-1/databases/tillage.til/mix_dp.md), [mix_eff](../../../introduction-1/databases/tillage.til/mix_eff.md)) via [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L66-L74), [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L609-L617), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L984-L992) |
-| Decision-table paddy actions | `act_typ`, `name`, `option`, `const`, `const2` | Input ([act_typ](../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [name](../../../introduction-1/decision-tables/lum.dtl/name.md), [option](../../../introduction-1/decision-tables/lum.dtl/option.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md), [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md)) via [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L125-L141), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L242-L278), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L938-L993) |
-| Wetland hydrology and depths | `hyd` (`paddy` selects outlet), `k`, `dp_ps`, `dp_es` | Input ([hyd](../../../introduction-1/wetlands/wetland.wet/hyd.md), [k](../../../introduction-1/wetlands/hydrology.wet/k.md), [dp_ps](../../../introduction-1/wetlands/hydrology.wet/dp_ps.md), [dp_es](../../../introduction-1/wetlands/hydrology.wet/dp_es.md)) via [wet_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read.f90#L62-L68), [wet_read_hyd.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read_hyd.f90#L53-L63), [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L78-L84), [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L130-L149), [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L174-L193) |
-| Weir outlet coefficients and crest | `weir.res` parameters | Input ([weir.res](../../../introduction-1/reservoirs/weir.res/README.md)) via [wet_initial.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L137-L149), [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L523), [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L100-L108) |
-| Irrigation depth, efficiency, and runoff | `irr_amt`, `irr_eff`, `surq_rto` | Input ([irr_amt](../../../introduction-1/management-practices/irr.ops/irr_amt.md), [irr_eff](../../../introduction-1/management-practices/irr.ops/irr_eff.md), [surq_rto](../../../introduction-1/management-practices/irr.ops/surq_rto.md)) via [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L548) |
+| Potential seepage $V_{\text{seep,pot}}$ | Unnumbered | Direct in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L105) (before saturation checks at `#L110-L135`). |
+| Puddling sediment mass $M_{\text{sed}}$ | Unnumbered | Direct in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L597-L600) and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L971-L974). |
+| Wet tillage mixing and pond stock | Unnumbered | Modified in [`mgt_newtillmix_wet.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L74-L190); clears initial pond pool, uses `mp%act` for `solp`, and misweights partial layer. |
+| Weir crest and emergency floor | Unnumbered | Direct in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L515) ($\alpha = 1.1$) and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L939-L953) ($\alpha = 1.2$). |
+| Refill demand and delivery | Unnumbered | Direct in [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L25-L28) and [`#L109-L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L109-L110); `irrig%eff` reset and `irr_isc` overwrite disrupt multi-day refills. |
 
-#### Wet mixing and outlet control
+#### Puddling, wet tillage, and weir excerpts
 
-The mixed fraction is calculated from the part of each layer inside the tillage depth. For redistribution into water, nitrate, ammonium, organic N and sediment-bound P are taken from the corresponding mixed soil stocks. The ponded soluble-P assignment draws on the mixed active soil P stock. The following excerpt is from [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L169-L174).
+[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L105)
+
+```fortran
+          wet_wat_d(j)%seep = min(wet(j)%flo, hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.) !m3
+```
+
+Scheduled `pudl` ([`mgt_sched.f90#L589-L619`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L589-L619)) and decision-table `puddle` ([`actions.f90#L959-L995`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L959-L995)) overwrite `hru(j)%wet_hc` when `wet_hc > 0`, compute `wet(j)%sed`, and call `mgt_newtillmix_wet` whenever `wet_ob(j)%depth > 0.001` m (falling back to dry tillage otherwise). Inside [`mgt_newtillmix_wet.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L74-L190), `smix` is loaded from ponded water (`#L77-L81`) and then zeroed (`#L88`); `dtil < 10.` is raised to `11.` after `tdep` was already calculated (`#L74`, `#L92`); the partial-layer branch uses `tdep - phys(l-1)%d` instead of `dtil - phys(l-1)%d` and indexes `phys(0)%d` if layer 1 exceeds `dtil` (`#L102-L106`); and ponded `solp` draws from `smix(7)` (`mp%act`) instead of `smix(4)` (`mp%lab`, [`#L119-L122`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L119-L122)):
+
+[`mgt_newtillmix_wet.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L169-L174)
 
 ```fortran
         ! update nutreint amount in the ponding water
@@ -121,15 +137,33 @@ The mixed fraction is calculated from the part of each layer inside the tillage 
         wet(jj)%sedp = smix(9) * wet_ob(jj)%depth * 1000. / tdep * hru(jj)%area_ha
 ```
 
-Three suspected wet-mixing bugs are visible in the current SWAT+ source. The routine loads existing pond-water nutrients into `smix` and then clears it before mixing soil, so the final assignments can overwrite existing nutrient mass. For the partly tilled layer, the pond-water redistribution weight uses combined water and tillage depth in its numerator, thereby including the ponding depth again. A first layer thicker than the working depth also sends the routine to a branch that references layer zero. The depth substitution from below 10 mm to 11 mm occurs after the combined depth is calculated. [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L74-L106) [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L169-L190)
+[`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L510-L515)
 
-The `paddy` outlet calls the dedicated weir routine. It checks for head above the crest and a positive weir index, spills water above the emergency threshold and limits hourly release to water above the crest. Other wetlands go through the release decision table, which has a separate weir calculation. The dedicated outlet assumes a valid weir row when the index is positive. An empty weir database combined with the default index of 1 is an already-tracked suspected bug. [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L174-L193) [res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L205-L221) [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L37-L51) [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L67-L79) [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L100-L127) [reservoir_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_module.f90#L53-L55)
+```fortran
+            !! set weir height and adjust principal spillway storage and depth
+            wet_ob(j)%weir_hgt = mgt%op3 / 1000. !weir height, m
+            wet_ob(j)%pvol = hru(j)%area_ha * wet_ob(j)%weir_hgt * 10000. !m3
+            if (wet_ob(j)%evol < wet_ob(j)%pvol*1.1) then
+              wet_ob(j)%evol = wet_ob(j)%pvol * 1.1
+            endif
+```
 
-#### Refill routing
+For `hyd == "paddy"`, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L180-L183) dispatches outflow to `res_weir_release`.
 
-The HRU checks the continuous-irrigation flag and depth threshold after management and before wetland routing. For a resolved channel or reservoir, refill draws up to 99% of storage, with no withdrawal at or below 0.001 m³. If the recognized source branch has no usable object, the routine can assign the requested volume directly, as it does for an unlimited source. The withdrawal and application are separate steps. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L309-L339) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L58) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L105)
+#### Continuous paddy irrigation excerpts
 
-The application calculation is shown below. [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L107-L110)
+[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L328-L332) triggers `wet_irrp` when `paddy_irr > 0` and `wet_ob(j)%depth < irr_hmin / 1000.`. Finite channel and reservoir withdrawals are capped at `0.99` of storage (`0.` if storage `<= 0.001` $\text{m}^{3}$, [`wet_irrp.f90#L61-L86`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L86)), falling back to unlimited demand when `isrc == 0`:
+
+[`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L25-L28)
+
+```fortran
+      wsa1 = hru(j)%area_ha * 10.
+
+      !! store initial values
+      irrig(j)%demand = max(0., hru(j)%irr_hmax - wet_ob(j)%depth*1000. - w%precip) * wsa1 !m3
+```
+
+[`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L107-L110)
 
 ```fortran
       !irrig(j)%eff = irrop_db(mgt%op1)%eff
@@ -138,32 +172,35 @@ The application calculation is shown below. [wet_irrp.f90](https://github.com/sw
       irrig(j)%runoff = irrig(j)%water%flo / wsa1 * irrig(j)%eff * irrig(j)%frac_surq !mm
 ```
 
-Two suspected refill bugs affect the current SWAT+ source. The daily reset clears efficiency and the refill routine does not reload it. On a later refill day, a finite source can therefore lose water while application and irrigation runoff both calculate as zero. The aquifer branch also uses stored depth in mm as though it were a volume in m³ when calculating the withdrawal. In the separate decision-table irrigation path, the aquifer storage is explicitly converted to volume. [time_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L529-L536) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L88-L110) [aquifer_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aquifer_module.f90#L37-L41) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L285-L291)
+Four suspected defects affect continuous paddy irrigation (tracked in [Model issues](../../../../MODEL_ISSUES.md)):
 
-The decision-table `irr_demand` action named `ponding` uses its own threshold and accounts for irrigation already applied when updating depth. The `irr_wallo` and `irrigate` ponding branches calculate the target deficit without subtracting daily rain and use the selected record's efficiency directly. The scheduled `irpm` dispatcher has a fixed-amount paddy application, but the schedule reader resolves the irrigation record for `irrm` and `irrp` only, leaving the `irpm` record index at its default zero. This is a suspected schedule lookup bug in the current SWAT+ source. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L125-L141) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L242-L278) [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L580) [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105) [mgt_operations_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L164-L170)
+1. [`mgt_sched.f90#L531`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L531) copies target ponding depth `mgt%op3` into `hru(j)%irr_isc`, which `wet_irrp` reads as the source object index whenever `> 0` ([`wet_irrp.f90#L44-L55`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L44-L55)).
+2. [`time_control.f90#L238`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L238) zeroes `irrig(:)%eff` daily while [`wet_irrp.f90#L107-L108`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L107-L108) leaves the reload commented out, so subsequent refill days withdraw source water while applying `0.` mm.
+3. [`wet_irrp.f90#L88-L97`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L88-L97) compares and deducts demand ($\text{m}^{3}$) directly against aquifer storage `aqu_d(isrc)%stor` (mm).
+4. Scheduled `irpm` ([`mgt_sched.f90#L572-L580`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L580)) has no crosswalk in [`read_mgtops.f90#L94-L105`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105) (leaving `op1 == 0`) and omits `eff` from `irrig(j)%runoff`.
 
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
+| Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Puddling conductivity and potential seepage | SWAT+ addition | A positive puddling value replaces wetland conductivity. The standard path estimates seepage and adjusts it for profile storage. With GWFlow enabled, the conductivity is converted to m/day for groundwater exchange. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L597-L600) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L971-L974) [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L99-L139) [gwflow_wetland.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_wetland.f90#L60-L72) |
-| Suspended sediment mass | SWAT+ addition | Scheduled and decision-table puddling both set ponded sediment mass from concentration and stored volume. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L597-L600) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L971-L974) |
-| Mixed soil fraction, pooled stock and pond allocation | Modified | Wet tillage extends soil mixing to selected pond-water constituents. The pinned implementation has the stock and depth problems described above. [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L90-L124) [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L169-L190) |
-| Shallow tillage depth and wet/dry dispatch | Code-only safeguard | A positive tillage depth below 10 mm is replaced with 11 mm within the wet mixer. The management paths fall back to soil-only mixing at ponded depths of 1 mm or less. [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L74-L93) [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L609-L617) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L984-L992) |
-| Crest height and emergency storage floor | SWAT+ addition | The scheduled operation floors emergency storage at 110% of principal storage. The decision-table wetland action floors it at 120%. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L523) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L938-L949) |
-| Paddy outlet and emergency release | SWAT+ addition | The dedicated outlet spills excess emergency storage first, then applies a capped hourly weir release. [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L174-L190) [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L67-L79) [res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L100-L127) |
-| Refill threshold and demand | SWAT+ addition | Continuous refill triggers below 90% of target and requests only the positive deficit after rainfall. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L537-L555) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L332) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L28) |
-| Withdrawal cap and source fallback | Code-only safeguard | The finite channel and reservoir branches cap withdrawal at 99% of volume and use an availability threshold. Unresolved sources can use the full request. [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L30-L58) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L105) |
-| Applied and runoff depths, addition to ponded storage | SWAT+ addition | The refill routine partitions withdrawal using application efficiency and runoff fraction. Wetland routing adds the applied depth as volume. The daily efficiency reset can suppress delivery. [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L107-L110) [wetland_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L74-L81) [time_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L235-L239) |
-| Other paddy irrigation entry points | SWAT+ addition | Decision-table ponding actions have their own depth and demand rules. The fixed-amount scheduled branch has the record lookup defect described above. [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L125-L141) [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L242-L278) [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L580) [read_mgtops.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105) |
+| $V_{\text{seep,pot}}$ | `wet_wat_d(j)%seep` | Computed in [`wetland_control.f90#L105`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L105) |
+| $V_{\text{pond}}$ | `wet(j)%flo` | Ponded water volume ($\text{m}^{3}$) |
+| $A_{\text{wet}}$, $A$ | `wet_wat_d(j)%area_ha`, `hru(j)%area_ha` | Paddy/HRU area (ha) |
+| $K_{\text{puddle}}$ | `hru(j)%wet_hc` | Set from [wet_hc](../../../introduction-1/landuse-and-management/puddle.ops/wet_hc.md) in `puddle.ops` when `> 0` |
+| $\Delta t$ | `24.` | Hours per day (built-in) |
+| $M_{\text{sed}}$ | `wet(j)%sed` | Set at puddling (metric tons) |
+| $C_{\text{sed}}$ | `pudl_db(ipud)%sed` | [sed](../../../introduction-1/landuse-and-management/puddle.ops/sed.md) in `puddle.ops` |
+| $f_i$, $e_{\text{mix}}$, $L_{\text{worked},i}$, $L_i$, $M_i$, $M_{\text{mix}}$ | `frac_mixed`, `emix`, intersected/`thick`, `smix` | [mix_eff](../../../introduction-1/databases/tillage.til/mix_eff.md) and soil layer pools in `mgt_newtillmix_wet` |
+| $M_{\text{pond,new}}$, $h$, $D$ | `wet%no3`/`nh3`/`solp`/`orgn`/`sedp`, `depth*1000.`, `dtil` | [mix_dp](../../../introduction-1/databases/tillage.til/mix_dp.md) in `tillage.til`; `tdep = depth*1000. + dtil` |
+| $V_{\text{principal}}$, $V_{\text{emergency}}$, $H_{\text{crest}}$, $\alpha$ | `wet_ob%pvol`, `%evol`, `op3` / `const`, `1.1` / `1.2` | Scheduled `weir` or decision-table `weir_height` |
+| $V_{\text{request}}$, $H_{\text{target}}$, $P$ | `irrig(j)%demand`, `irr_hmax`, `w%precip` | [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md) in `management.sch` and daily precipitation |
+| $I_{\text{applied}}$, $I_{\text{runoff}}$, $V_{\text{withdrawn}}$, $\eta$, $f_{\text{runoff}}$ | `irrig%applied`, `%runoff`, `%water%flo`, `%eff`, `%frac_surq` | Computed in [`wet_irrp.f90#L109-L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L109-L110) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 documents conventional tillage, manual and automatic irrigation, and impoundment or release of pothole storage. SWAT+ adds a named puddling operation, wet tillage coupled to ponded constituents, adjustable weir crests and depth-based paddy refills. The legacy pothole chapter describes overflow, scheduled release and tile flow. The dedicated paddy outlet calculates drawdown above a weir crest.
+* Adds named puddling operations reducing upper-layer seepage conductivity and resetting ponded suspended sediment, alongside wet tillage coupling soil and ponded water nutrients.
+* Adds adjustable paddy weir crest heights (with 1.1× or 1.2× emergency storage floors) and continuous refill irrigation triggered below 90% of target ponding depth.
 
 ### Related literature
 
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, sections 6:1.6, 6:2 and 8:1.3, documents legacy tillage, water management and pothole routing. [References](../../references.md) · [TR-406, pothole outflow, p. 529](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=558)
-- Choi, Jeong and Kim (2017), section 2, describes puddling, controlled ponding and weir release in APEX-Paddy. It provides background for the physical processes. [References](../../references.md) · [Water 9, 869](https://doi.org/10.3390/w9110869)
-- Arnold et al. (2018), section 2.1, documents decision-table management in SWAT+. The operation-specific constants and rules above follow the pinned implementation. [Water 10, 713](https://doi.org/10.3390/w10060713)
-- Implementation safeguards: The small-depth tillage substitution and finite-source withdrawal cap are implementation rules. [mgt_newtillmix_wet.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_wet.f90#L90-L93) [wet_irrp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L61-L83)
+* Arnold, J. G., K. Bieger, M. J. White, R. Srinivasan, J. D. Dunbar, and P. M. Allen. (2018). Use of decision tables to simulate management in SWAT+. *Water*, 10(6), 713. [DOI](https://doi.org/10.3390/w10060713)
+* Choi, S. K., J. Jeong, and M. K. Kim. (2017). Simulating the effects of agricultural management on water quality dynamics in rice paddies for sustainable rice production: Model development and validation. *Water*, 9(11), 869. [DOI](https://doi.org/10.3390/w9110869)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.6 (p. 360), §6:2 (p. 374), and §8:1.3 (p. 529). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=558)

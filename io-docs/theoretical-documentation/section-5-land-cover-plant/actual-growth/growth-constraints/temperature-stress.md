@@ -21,7 +21,7 @@ Figure 5:3-1 shows the fraction of optimal growth, one minus the stress, for a p
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature stress | 5:3.1.7 | Sine curve in place of SWAT 2009 equations 5:3.1.2 to 5:3.1.5. |
+| Temperature stress | 5:3.1.7 | Sine curve in place of SWAT 2009 equations 5:3.1.2 to 5:3.1.5; see known implementation issues below |
 
 SWAT+ stores one minus the stress, so that 1 means no stress. The routine `pl_tstr` first [calculates the SWAT 2009 exponential curve](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L48-L66), including a check for very low minimum temperatures, and then replaces that result with the sine curve in [`pl_tstr.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L69-L77). The earlier result, including the low-temperature check, has no effect:
 
@@ -37,14 +37,19 @@ SWAT+ stores one minus the stress, so that 1 means no stress. The routine `pl_ts
       pcom(j)%plstr(ipl)%strst = amin1 (1., pcom(j)%plstr(ipl)%strst)
 ```
 
-By source reading, the condition is true for every value, so the sine is evaluated at all temperatures and then limited to the range 0 to 1. The result matches the equation above for ordinary temperatures. Because the sine repeats, it becomes positive again far outside that range: for temperatures below the base by more than twice the difference between the optimum and the base, the model allows growth.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $tstrs$ | `1 - pcom(j)%plstr(ipl)%strst` | Calculated in `pl_tstr` |
 | $\overline{T}_{\text{av}}$ | `w%tave` | Daily weather for the HRU |
 | $T_{\text{base}}$ | `pldb(idp)%t_base` | [tmp\_base](../../../../introduction-1/databases/plants.plt/tmp_base.md) in `plants.plt` |
 | $T_{\text{opt}}$ | `pldb(idp)%t_opt` | [tmp\_opt](../../../../introduction-1/databases/plants.plt/untitled-6.md) in `plants.plt` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Growth allowed far below the base temperature:** The condition that should limit the sine curve is true for every value, so the sine is evaluated at all temperatures and then limited to the range 0 to 1 ([`pl_tstr.f90#L69-L77`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L69-L77)). The result matches the equation above for ordinary temperatures. Because the sine repeats, it becomes positive again far outside that range: for temperatures below the base by more than twice the difference between the optimum and the base, the model allows growth (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -113,8 +113,8 @@ The leaf area added is reduced when the plant is short of [water](../../actual-g
 | Heat unit fraction | 5:2.1.10 | Implemented as a running total |
 | Shape coefficients | 5:2.1.11, 5:2.1.12 | Implemented once for each plant at startup |
 | Canopy height | 5:2.1.13 | Implemented; perennials use the lifetime fraction |
-| Lifetime heat unit fraction | 5:2.1.14 | SWAT+ equation for perennials; SWAT 2009 equation 5:2.1.15 is not used |
-| Daily leaf area | 5:2.1.15, 5:2.1.17 | Implemented |
+| Lifetime heat unit fraction | 5:2.1.14 | SWAT+ equation for perennials; SWAT 2009 equation 5:2.1.15 is not used; see known implementation issues below |
+| Daily leaf area | 5:2.1.15, 5:2.1.17 | Implemented; see known implementation issues below |
 | Age-limited maximum leaf area | 5:2.1.16 | SWAT+ power form, in place of SWAT 2009 equation 5:2.1.17 |
 
 | Term or result | Source-code value | Origin |
@@ -197,8 +197,6 @@ The lifetime value uses the same curve. [pl_leaf_gro.f90](https://github.com/swa
             end if
 ```
 
-Nothing [resets the lifetime heat unit fraction](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_killop.f90#L71-L74) when a perennial is killed, so a replanted perennial keeps its earlier canopy development. This appears to be a model defect.
-
 **Daily leaf area.** The increase is multiplied by the square root of the water stress factor. [pl_leaf_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L140-L142):
 
 ```fortran
@@ -207,7 +205,7 @@ Nothing [resets the lifetime heat unit fraction](https://github.com/swat-model/s
             deltalai = ff * laimax * (1.0 - Exp(5.0 * (pcom(j)%plg(ipl)%lai - laimax))) * Sqrt(pcom(j)%plstr(ipl)%strsw)
 ```
 
-In a mixed community the increase is then [scaled by the plant's share of canopy height](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L143-L153); the sum behind that share uses the plant's own leaf area for every neighbor, which appears to be a coding error. The result is added to the plant. [pl_leaf_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L154-L158):
+In a mixed community the increase is then [scaled by the plant's share of canopy height](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L143-L153). The result is added to the plant. [pl_leaf_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L154-L158):
 
 ```fortran
             pcom(j)%plg(ipl)%lai = pcom(j)%plg(ipl)%lai + deltalai
@@ -216,6 +214,14 @@ In a mixed community the increase is then [scaled by the plant's share of canopy
             pcom(j)%plg(ipl)%olai = pcom(j)%plg(ipl)%lai
             pcom(j)%plg(ipl)%dphu = pcom(j)%plcur(ipl)%phuacc
 ```
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Lifetime heat units survive a kill:** Killing a perennial does not reset its lifetime heat unit fraction ([`mgt_killop.f90#L71-L74`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_killop.f90#L71-L74)), so a replanted perennial keeps its earlier canopy development (from source reading).
+* **Canopy share in mixed communities:** The sum behind a plant's share of canopy height uses that plant's own leaf area for every neighbor ([`pl_leaf_gro.f90#L144-L153`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L144-L153)). The share therefore depends on canopy height alone, whatever the leaf area of the other plants (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

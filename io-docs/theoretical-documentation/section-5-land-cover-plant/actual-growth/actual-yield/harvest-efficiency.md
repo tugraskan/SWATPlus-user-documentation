@@ -37,7 +37,7 @@ For cutting harvests (biomass), the efficiency is multiplied by the specified ha
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Yield removed | 5:3.3.3 | Same, followed by the pest loss. |
-| Biomass left behind | 5:3.3.4 | Same amount, sent to soil pools. |
+| Biomass left behind | 5:3.3.4 | Same amount, sent to soil pools; see known implementation issues below |
 
 Grain harvest is in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L48-L57):
 
@@ -73,14 +73,19 @@ Tuber harvest is in [`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus
       end do
 ```
 
-For cutting harvests, [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L111-L114) adds the uncollected share of the yield to surface residue after the full yield has already been removed from the plant and counted as harvested. By source reading, this counts that share twice.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $yld_{\text{act}}$ | `pl_yield` | Calculated in each harvest routine |
 | $yld$ | `pl_mass(j)%seed(ipl)` or `%root(ipl)` | Plant part harvested |
 | $harv_{\text{eff}}$ | `harvop_db(iharvop)%eff` | [harv\_eff](../../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops` |
 | $\Delta rsd$ | `harveff1 * seed`, remaining root mass | Calculated in each harvest routine |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Cut material counted twice:** For cutting harvests, the uncollected share of the yield is added to surface residue after the full yield has already been removed from the plant and counted as harvested ([`mgt_harvbiomass.f90#L111-L114`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L111-L114)), so that share is counted twice (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

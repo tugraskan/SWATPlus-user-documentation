@@ -47,8 +47,8 @@ At harvest, the yield is taken from the biomass held in the harvested plant part
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Potential harvest index | 5:2.4.1 | Same curve. |
-| Tuber mass | 5:2.4.2 | New daily partitioning target. |
+| Potential harvest index | 5:2.4.1 | Same curve; see known implementation issues below |
+| Tuber mass | 5:2.4.2 | New daily partitioning target; see known implementation issues below |
 
 [`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L31-L32) evaluates the curve daily:
 
@@ -84,14 +84,6 @@ For all other crops, [`pl_partition.f90`](https://github.com/swat-model/swatplus
         seed_mass_frac = pcom(j)%plg(ipl)%hi_adj
 ```
 
-The following behaviors were found by reading the source and have not been confirmed by a model run:
-
-- **Harvest index limit.** [`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L37-L38) replaces any database harvest index above 0.7 with 0.02. The comment says this is for trees and grasses, but it applies to every plant, including the 0.76 default. A harvest index above 1.0 therefore cannot occur, and calibration cannot raise the running index above the database value.
-- **Basis of the seed target.** The seed fraction for non-tuber crops is applied to [total plant mass](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L82-L83), roots included, although the harvest index is defined on aboveground biomass.
-- **Index between seasons.** The running index is reset to zero [when a plant is planted](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_plantop.f90#L60) or killed, but not after a harvest that leaves it growing or at the start of a new growing season. A perennial can therefore start its next season with the previous season's index.
-- **Seed phosphorus.** The seed phosphorus target uses the [nitrogen yield fraction](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L147-L148).
-- **Tuber harvest.** The yield comes from the [root pool](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L46), not the tuber mass built above, which goes to surface residue with the [aboveground mass](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L97-L99).
-
 Yield removal for each harvest type is described under [Harvest Operation](../../section-6-management-practices/general-management/harvest-operation.md).
 
 | Term or result | Source-code value | Origin |
@@ -103,6 +95,17 @@ Yield removal for each harvest type is described under [Harvest Operation](../..
 | $fr_{\text{root}}$ | `pcom(j)%plg(ipl)%root_frac` | Calculated root fraction |
 | $HI_{\text{act}}$ | `pcom(j)%plg(ipl)%hi_adj` | Accumulated in `pl_seed_gro` |
 | $bio$ | `pl_mass(j)%tot(ipl)%m` | Current plant biomass |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (5)</summary>
+
+* **Harvest index limit:** Any database harvest index above 0.7 is replaced with 0.02 ([`plantparm_init.f90#L37-L38`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L37-L38)). The comment says this is for trees and grasses, but it applies to every plant, including the 0.76 default. A harvest index above 1.0 therefore cannot occur, and calibration cannot raise the running index above the database value (from source reading).
+* **Basis of the seed target:** The seed fraction for non-tuber crops is applied to total plant mass, roots included ([`pl_partition.f90#L82-L83`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L82-L83)), although the harvest index is defined on aboveground biomass (from source reading).
+* **Index between seasons:** The running index is reset to zero when a plant is planted ([`mgt_plantop.f90#L60`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_plantop.f90#L60)) or killed, but not after a harvest that leaves it growing or at the start of a new growing season. A perennial can therefore start its next season with the previous season's index (from source reading).
+* **Seed phosphorus:** The seed phosphorus target uses the nitrogen yield fraction ([`pl_partition.f90#L147-L148`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L147-L148)) (from source reading).
+* **Tuber harvest:** The yield comes from the root pool ([`mgt_harvtuber.f90#L45-L46`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L46)), not the tuber mass built above, which goes to surface residue with the aboveground mass ([`mgt_harvtuber.f90#L97-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L97-L99)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -48,7 +48,7 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Daily heat units | 5:1.1.1 | Implemented; each day's value is added as a fraction of the heat units to maturity |
-| Potential heat units | 5:1.1.2 | Estimated at initialization from long-term monthly temperatures |
+| Potential heat units | 5:1.1.2 | Estimated at initialization from long-term monthly temperatures; see known implementation issues below |
 | Potential heat units, days to maturity of zero | 5:1.1.3 | SWAT+ estimate: 95% of the heat units of a whole year |
 
 | Term or result | Source-code value | Origin |
@@ -113,7 +113,7 @@ The fraction returns to zero when a plant is [planted](https://github.com/swat-m
                 end if
 ```
 
-Plant types `null` and `null1` instead start at the [end of day-length dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L212-L241). No start day is set for other types, such as `herb_perennial`, so their sum starts at the beginning of the year. The daily values are then summed from the start day through the start day plus the days to maturity, which is one more day than $m$. [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L244-L263):
+Plant types `null` and `null1` instead start at the [end of day-length dormancy](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L212-L241). The daily values are then summed from the start day through the start day plus the days to maturity, which is one more day than $m$. [plant_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L244-L263):
 
 ```fortran
             phutot = 0.
@@ -138,7 +138,15 @@ Plant types `null` and `null1` instead start at the [end of day-length dormancy]
             pcom(j)%plcur(ipl)%phumat = phutot
 ```
 
-A negative days to maturity [does not supply heat units](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L168-L170): the stored value stays zero and the plant accumulates none. The `phu_mat` [calibration parameter](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_conditions.f90#L182-L189) can change the heat units to maturity.
+The `phu_mat` [calibration parameter](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_conditions.f90#L182-L189) can change the heat units to maturity.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Herbaceous perennials start at January 1:** A start day is set only for annuals and the types `perennial`, `null`, and `null1` ([`plant_init.f90#L174-L241`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L174-L241)). For other types, such as `herb_perennial`, the heat units to maturity are summed from the beginning of the year (from source reading).
+* **Negative days to maturity:** A negative value does not supply heat units: the stored value stays zero and the plant accumulates none ([`plant_init.f90#L168-L170`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L168-L170)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -61,7 +61,7 @@ Roots of any plant never extend below the bottom of the soil profile, which is t
 | --- | --- | --- |
 | Root fraction of annuals | 5:2.1.22 | Implemented with each species' two root fractions |
 | Root fraction of perennials | 5:2.1.23 | SWAT+ equation based on plant age |
-| Root depth of perennials | 5:2.1.24 | SWAT+ equation based on plant age; SWAT 2009 equation 5:2.1.22 is not used |
+| Root depth of perennials | 5:2.1.24 | SWAT+ equation based on plant age; SWAT 2009 equation 5:2.1.22 is not used; see known implementation issues below |
 | Root depth of annuals | 5:2.1.25, 5:2.1.26 | Implemented, then limited to the soil profile |
 
 | Term or result | Source-code value | Origin |
@@ -113,8 +113,6 @@ The result is limited to the plant maximum and the soil depth, with a floor of 2
 
 The soil depth is [set from the deepest layer](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L127), which replaces the [dp_tot](../../../../introduction-1/soils/soils.sol/dp_tot.md) value read from the soils file.
 
-Plant age is [never greater than the years to full development](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L349-L351), so a perennial's roots stop deepening at that age, short of the species maximum. With 2 years to full development and a coefficient of 0.4, as for some grasses in the example databases, they reach 55% of it. This may not be intended.
-
 **Root fraction of perennials.** [pl_root_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_root_gro.f90#L42-L48):
 
 ```fortran
@@ -135,6 +133,13 @@ Plant age is [never greater than the years to full development](https://github.c
 ```
 
 The root fraction is a target: new biomass [goes to roots first](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L71-L76) while the roots are below it. The depth is then used to [divide the roots among the soil layers](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_root_gro.f90#L58).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Perennial roots stop short of the maximum:** Plant age is never greater than the years to full development ([`time_control.f90#L349-L351`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L349-L351)), so a perennial's roots stop deepening at that age, short of the species maximum. With 2 years to full development and a coefficient of 0.4, as for some grasses in the example databases, they reach 55% of it. This may not be intended (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

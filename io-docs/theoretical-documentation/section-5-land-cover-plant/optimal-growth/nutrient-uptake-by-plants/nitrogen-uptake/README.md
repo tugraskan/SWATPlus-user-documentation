@@ -103,8 +103,8 @@ where:
 | Shape coefficients | 5:2.3.2, 5:2.3.3 | Implemented once for each plant at startup |
 | Optimal nitrogen mass | 5:2.3.4 | Implemented |
 | Demand | 5:2.3.5 | Implemented |
-| Depth distribution | 5:2.3.6, 5:2.3.7 | Implemented, with the root depth extended to the bottom of its layer |
-| Actual uptake | 5:2.3.8 | Implemented |
+| Depth distribution | 5:2.3.6, 5:2.3.7 | Implemented, with the root depth extended to the bottom of its layer; see known implementation issues below |
+| Actual uptake | 5:2.3.8 | Implemented; see known implementation issues below |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -197,11 +197,16 @@ The second limit of equation 5:2.3.5 follows. [pl_biomass_gro.f90](https://githu
         uno3l = Min(unmx - nplnt(j), soil1(j)%mn(l)%no3)
 ```
 
-The amount is [removed from the layer's nitrate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L84-L85). The total, with any [fixed nitrogen](nitrogen-fixation.md), is [added to the plant](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95-L100) and divided between roots and aboveground parts by the root fraction. The daily partitioning step then [adds the same uptake to the organs again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L106-L142), including the roots, so the root share is counted twice. This appears to be a model defect.
+The amount is [removed from the layer's nitrate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L84-L85). The total, with any [fixed nitrogen](nitrogen-fixation.md), is [added to the plant](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95-L100) and divided between roots and aboveground parts by the root fraction.
 
-**Communities with several plants.** The running uptake total, `nplnt`, is reset [once a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sim_initday.f90#L59), not for each plant. A second plant therefore starts from the first plant's uptake: the soil loses only the difference, or gains nitrate back, while the plant is credited with the whole running total. If two plants take 2 and 1 kg N/ha, the soil loses 1 and the plants gain 3. This appears to be a model defect.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
 
-**Calibrating the distribution parameter.** The denominator of equation 5:2.3.6 is [calculated before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L56) and is not updated when `n_updis` is calibrated. The difference is negligible for values near the default.
+* **Root nitrogen counted twice:** The uptake routine adds the root share to the roots, and the daily partitioning step then adds the same uptake to the organs again, including the roots ([`pl_partition.f90#L106-L142`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L106-L142)) (from source reading).
+* **Uptake total shared between plants:** The running uptake total, `nplnt`, is reset once a day ([`sim_initday.f90#L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sim_initday.f90#L59)), not for each plant. A second plant therefore starts from the first plant's uptake: the soil loses only the difference, or gains nitrate back, while the plant is credited with the whole running total. If two plants take 2 and 1 kg N/ha, the soil loses 1 and the plants gain 3. The same total is used in the [nitrogen stress](../../../actual-growth/growth-constraints/nitrogen-stress.md) ratio, so a plant processed later can appear better supplied than it is (from source reading).
+* **Calibrating the distribution parameter:** The denominator of equation 5:2.3.6 is calculated before calibration and is not updated when `n_updis` is calibrated ([`basin_prm_default.f90#L56`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L56)). The difference is negligible for values near the default (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

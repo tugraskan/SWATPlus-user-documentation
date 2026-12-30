@@ -45,7 +45,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Compensation | 5:2.2.3 | Implemented differently: the potential uptake of all overlying layers is used in place of the unmet demand |
+| Compensation | 5:2.2.3 | Implemented differently: the potential uptake of all overlying layers is used in place of the unmet demand; see known implementation issues below |
 | Layer uptake | 5:2.2.4 | Implemented |
 | Total uptake | 5:2.2.5 | Implemented, limited to the plant's potential transpiration |
 | Transpiration | 5:2.2.6 | Implemented |
@@ -69,8 +69,6 @@ where:
             wuse = sum - sump * (1. - pcom(j)%plcur(ipl)%epco)
           end if
 ```
-
-Water is therefore drawn from higher in the profile than equation 5:2.2.1 gives, even when no layer is short. For example, take a well-watered soil with layers ending at 10, 300, 600, and 1500 mm, a root depth of 1500 mm, and 5 mm of potential transpiration. The second layer supplies 4.32 mm instead of its 4.00 mm share, and the deepest layer supplies nothing. This appears to be a model defect.
 
 **Limits.** Each layer is limited to its water above wilting point, and the running total to the plant's potential transpiration. [pl_waterup.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L138-L150):
 
@@ -104,6 +102,13 @@ Water is therefore drawn from higher in the profile than equation 5:2.2.1 gives,
 ```
 
 Plants in a community take water one after another from the same layers, in the order they are listed.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Compensation moves uptake upward without a shortage:** Because the potential uptake of the overlying layers is added whether or not it was met ([`pl_waterup.f90#L129-L133`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L129-L133)), water is drawn from higher in the profile than equation 5:2.2.1 gives, even when no layer is short. For example, take a well-watered soil with layers ending at 10, 300, 600, and 1500 mm, a root depth of 1500 mm, and 5 mm of potential transpiration. The second layer supplies 4.32 mm instead of its 4.00 mm share, and the deepest layer supplies nothing (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

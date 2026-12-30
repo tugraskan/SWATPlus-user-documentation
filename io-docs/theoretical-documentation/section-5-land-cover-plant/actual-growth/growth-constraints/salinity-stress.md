@@ -27,7 +27,7 @@ The layer with the greatest stress sets the salinity stress of the plant.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Salinity stress | 5:3.1.5–5:3.1.6 | New in SWAT+. |
+| Salinity stress | 5:3.1.5–5:3.1.6 | New in SWAT+; see known implementation issues below |
 
 SWAT+ stores the stress as one minus its value, so that 1 means no stress. It is calculated for each plant in `pl_waterup`.
 
@@ -61,8 +61,6 @@ Salinity stress is calculated only when the `salt_plants` file turns it on and s
             endif
 ```
 
-By source reading, the plant rows in `salt_plants` are [matched by position](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/salt_plant_read.f90#L45-L47), not by name. They must be listed in the same order as the plants in `plants.plt`.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $EC_e$ | `soil_ECe` | Calculated in `pl_waterup` |
@@ -70,6 +68,13 @@ By source reading, the plant rows in `salt_plants` are [matched by position](htt
 | $k_{\text{TDS}}$ | `salt_tds_ec` | `salt_plants` |
 | $a_s$, $b_s$ | `salt_stress_a`, `salt_stress_b` | `salt_plants` |
 | $sstrs$ | `1 - reduc_salt` | Calculated in `pl_waterup` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Salinity parameters matched by position:** The plant rows in `salt_plants` are matched by position, not by name ([`salt_plant_read.f90#L41-L43`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/salt_plant_read.f90#L41-L43)). They must be listed in the same order as the plants in `plants.plt` (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -871,7 +871,7 @@
     * [name (plants.plt)](introduction-1/databases/plants.plt/untitled.md)
     * [plnt\_typ](introduction-1/databases/plants.plt/untitled-21.md)
     * [gro\_trig](introduction-1/databases/plants.plt/untitled-20.md)
-    * [nfix\_co](introduction-1/databases/plants.plt/untitled-19.md)
+    * [nfix\_co](introduction-1/databases/plants.plt/nfix_co.md)
     * [days\_mat](introduction-1/databases/plants.plt/untitled-18.md)
     * [bm\_e](introduction-1/databases/plants.plt/untitled-17.md)
     * [harv\_idx](introduction-1/databases/plants.plt/untitled-16.md)

@@ -96,9 +96,9 @@ Leaf area uses the water stress factor alone, in [`pl_leaf_gro.f90`](https://git
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\gamma_{\text{reg}}$ | `pcom(j)%plstr(ipl)%reg` | Calculated in `pl_biomass_gro` |
-| $wstrs$, $tstrs$, $astrs$ | `1 - strsw`, `1 - strst`, `1 - strsa` | [Water](../growth-constraints/water-stress.md) and [temperature](../growth-constraints/temperature-stress.md) stress pages |
+| $wstrs$, $tstrs$, $astrs$ | `1 - strsw`, `1 - strst`, `1 - strsa` | [Water](../growth-constraints/water-stress.md), [temperature](../growth-constraints/temperature-stress.md), and [aeration](../growth-constraints/aeration-stress.md) stress pages |
 | $nstrs$, $pstrs$ | `1 - strsn`, `1 - strsp` | [Nitrogen](../growth-constraints/nitrogen-stress.md) and [phosphorus](../growth-constraints/phosphorus-stress.md) stress pages |
-| $sstrs$ | `1 - strss` | [Water Stress](../growth-constraints/water-stress.md) |
+| $sstrs$ | `1 - strss` | [Salinity Stress](../growth-constraints/salinity-stress.md) |
 | $\Delta bio$ | `bioday` | Potential biomass increase |
 | $\Delta bio_{\text{act}}$ | `pl_mass_up%m` | Calculated in `pl_biomass_gro` |
 | $\Delta LAI_i$, $\Delta LAI_{\text{act},i}$ | `deltalai` | Before and after the water stress factor |

@@ -2,7 +2,9 @@
 
 Plant growth may be reduced due to extreme temperatures and insufficient water, nitrogen, or phosphorus. The amount of stress from each of these is calculated on a daily basis. Each stress is 0.0 under optimal conditions and approaches 1.0 as conditions depart from the optimum.
 
-- [Water Stress](water-stress.md): too little or too much soil water, and soil salinity.
+- [Water Stress](water-stress.md): too little soil water.
+- [Aeration Stress](aeration-stress.md): too much soil water.
+- [Salinity Stress](salinity-stress.md): dissolved salts in the soil water.
 - [Temperature Stress](temperature-stress.md): air temperatures away from the plant's optimum.
 - [Nitrogen Stress](nitrogen-stress.md): too little nitrogen in the plant biomass.
 - [Phosphorus Stress](phosphorus-stress.md): too little phosphorus in the plant biomass.

@@ -3894,6 +3894,8 @@
   * [Actual Growth](theoretical-documentation/section-5-land-cover-plant/actual-growth/README.md)
     * [Growth Constraints](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/README.md)
       * [Water Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/water-stress.md)
+      * [Aeration Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/aeration-stress.md)
+      * [Salinity Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/salinity-stress.md)
       * [Temperature Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/temperature-stress.md)
       * [Nitrogen Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/nitrogen-stress.md)
       * [Phosphorus Stress](theoretical-documentation/section-5-land-cover-plant/actual-growth/growth-constraints/phosphorus-stress.md)

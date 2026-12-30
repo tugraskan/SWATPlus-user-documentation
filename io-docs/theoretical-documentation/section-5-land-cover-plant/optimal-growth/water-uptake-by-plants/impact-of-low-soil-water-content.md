@@ -8,7 +8,7 @@ As the water content of the soil decreases, the water in the soil is held more a
 
 * The compensation factor is [epco](../../../../introduction-1/hydrology/hydrology.hyd/epco.md) in [hydrology.hyd](../../../../introduction-1/hydrology/hydrology.hyd/README.md).
 * Uptake from a layer is limited only by the water that layer holds above the wilting point.
-* When salts are simulated and salt effects on plants are switched on, the salinity of the root-zone soil water is checked during uptake. The most saline layer sets the plant's [salinity stress](../../actual-growth/growth-constraints/water-stress.md), which reduces growth but not the water taken up.
+* When salts are simulated and salt effects on plants are switched on, the salinity of the root-zone soil water is checked during uptake. The most saline layer sets the plant's [salinity stress](../../actual-growth/growth-constraints/salinity-stress.md), which reduces growth but not the water taken up.
 
 ### Changes from SWAT 2009
 

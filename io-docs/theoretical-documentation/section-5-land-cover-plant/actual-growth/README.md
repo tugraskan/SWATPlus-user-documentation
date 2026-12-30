@@ -1,39 +1,26 @@
 # Actual Growth
 
-Actual daily plant growth departs from potential growth whenever temperature, soil water deficit, excess soil water (aeration), nutrient deficiency, or salinity stress limits assimilation, and harvest removals can further reflect crop-specific water stress and harvest efficiency. This chapter documents:
+Actual growth varies from potential growth due to extreme temperatures, water deficiencies, and nutrient deficiencies. This chapter reviews the growth constraints, the settings that can be used to ignore them, and the effects on crop yield.
 
-- [Growth Constraints](growth-constraints/README.md) — daily stress factor evaluation and basin stress bypass options.
-- [Actual Growth](actual-growth/README.md) — combining individual stresses into the daily growth regulation factor and scaling potential biomass and leaf area.
-- [Actual Yield](actual-yield/README.md) — water-deficit adjustments to harvest index, harvest efficiency, and harvest index overrides.
+- [Growth Constraints](growth-constraints/README.md): the daily water, temperature, nitrogen, and phosphorus stresses.
+- [Actual Growth](actual-growth/README.md): how the stresses reduce potential growth.
+- [Actual Yield](actual-yield/README.md): the effects of water deficits and harvest settings on yield.
 
-### Source Code Implementation
+### Model Implementation
 
-**Classification: Direct implementation with additional stress terms (`pl_biomass_gro` accumulates seasonal stress-days for all active stresses).**
+Each day, SWAT+ calculates the stresses on each growing plant from water, temperature, nitrogen, phosphorus, and excess soil water (poor aeration). Salinity is added when salts are simulated. The stresses reduce the day's potential biomass increase. Usually the most limiting one sets the reduction, although salinity can instead be applied as a further reduction on top of the others.
 
-After computing the daily growth factor `reg` and actual biomass increment (owned in [Actual Growth](actual-growth/README.md)), [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L154-L159) accumulates seasonal stress-day totals (`1 - strsx`) for each crop in the HRU community:
+A basin setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/nostress.md) can switch off all growth stresses, or only the nitrogen and phosphorus stresses. It does not switch off the effect of water deficits on the harvest index.
 
-```fortran
-          !! sum plant stresses
-          pcom(j)%plstr(ipl)%sum_w = pcom(j)%plstr(ipl)%sum_w + (1. - pcom(j)%plstr(ipl)%strsw)
-          pcom(j)%plstr(ipl)%sum_tmp = pcom(j)%plstr(ipl)%sum_tmp + (1.-pcom(j)%plstr(ipl)%strst)
-          pcom(j)%plstr(ipl)%sum_n = pcom(j)%plstr(ipl)%sum_n + (1. - pcom(j)%plstr(ipl)%strsn)
-          pcom(j)%plstr(ipl)%sum_p = pcom(j)%plstr(ipl)%sum_p + (1. - pcom(j)%plstr(ipl)%strsp)
-          pcom(j)%plstr(ipl)%sum_a = pcom(j)%plstr(ipl)%sum_a + (1. - pcom(j)%plstr(ipl)%strsa)
-```
+SWAT+ also keeps a running total of stress days for each plant, for water, temperature, nitrogen, phosphorus, and aeration. The totals are reported with harvest and kill operations in the management output, and they start again when the plant is planted or killed.
 
-Note that `sum_w`, `sum_tmp`, `sum_n`, `sum_p`, and `sum_a` convert each SWAT+ satisfaction factor (`strsx`, where `1` means no stress) back into a stress fraction (`1 - strsx`), matching the `[0, 1]` stress definition (`0` = no stress) used in the theoretical equations below.
-
-Table: SWAT+ actual growth and yield control variables.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Cumulative stress days | `sum_w`, `sum_tmp`, `sum_n`, `sum_p`, `sum_a` | Accumulated daily as `1 - strsx` in `pl_biomass_gro` |
-| Community stress-bypass code | `bsn_cc%nostress` | [nostress](../../../introduction-1/basin-1/codes.bsn/nostress.md) in `codes.bsn` |
-
-### Related literature
-
-Daily plant stress factors, growth regulation, and harvest adjustments follow Neitsch et al. (2011).
+SWAT+ has no setting that forces a plant to reach a target biomass.
 
 ### Changes from SWAT 2009
 
-SWAT+ stores individual stress factors as satisfaction fractions (`0` = full stress, `1` = no stress) and extends the legacy four-stress formulation with soil aeration (`strsa`) and optional soil salinity (`strss`).
+- Aeration and salinity stresses are added to the water, temperature, nitrogen, and phosphorus stresses.
+- The biomass target override is not available. See [Biomass Override](actual-growth/biomass-override.md).
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. Chapter 5:3, pp. 346–353. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=372)

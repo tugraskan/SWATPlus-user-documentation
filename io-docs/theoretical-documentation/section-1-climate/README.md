@@ -15,15 +15,14 @@ The chapters of this section cover:
 
 ### Model Implementation
 
-SWAT+ prepares the weather for every weather station at the start of each simulation day, using measured records or the weather generator. Each of the watershed [spatial objects](../../introduction/basin/spatial-objects.md) then uses the weather from its assigned station to drive its energy, hydrology, and water-quality calculations. Processes such as snowmelt and soil temperature are calculated afterward for the individual objects.
+SWAT+ prepares the weather for every weather station at the start of each simulation day, using measured records or the weather generator. Each weather-dependent [spatial object](../../introduction/basin/spatial-objects.md) (standard HRUs, simplified HRU-LTEs, channels, and reservoirs) then uses the weather from its assigned station to drive its energy, hydrology, and water-quality calculations. Processes such as snowmelt and soil temperature are calculated afterward for the individual objects.
 
 ### Changes from SWAT 2009
 
 * Weather is prepared for each weather station and used by the spatial objects assigned to it, instead of being organized by subbasin.
-* [Elevation lapse adjustments](chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md) replace the subbasin elevation bands. When switched on, they are applied to each hydrologic response unit (HRU); channels, reservoirs, and simplified HRUs use the station weather unadjusted.
+* [Elevation lapse adjustments](chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md) replace the subbasin elevation bands.
 * [Atmospheric $\text{CO}_{2}$](chapter-1-4-climate-customization/1-4.2-climate-change.md) can vary by year.
-* The [monthly climate adjustment factors](chapter-1-4-climate-customization/1-4.2-climate-change.md) currently have no effect because no input fills them.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1 introduces climatic inputs and weather generation. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=50)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 1 introduces climatic inputs and weather generation, p. 28 (unnumbered). [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=50)

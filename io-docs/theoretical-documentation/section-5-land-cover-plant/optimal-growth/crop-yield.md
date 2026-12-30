@@ -1,82 +1,121 @@
 # Crop Yield
 
-When a harvest or harvest-and-kill operation occurs, a portion of the plant biomass is removed from the HRU as economic yield and exported from the watershed system, while remaining stover and unharvested biomass enter soil or surface residue pools. In contrast, a kill operation transfers all living plant mass into residue.
+When a harvest or harvest-and-kill operation is performed, a portion of the plant biomass is removed from the HRU as yield. The plant material and nutrients contained in the yield are assumed to be lost from the system (the watershed) and are not added to the residue and organic nutrient pools in the soil with the remainder of the plant material. In contrast, a kill operation converts all biomass to residue.
 
-In the legacy SWAT 2009 formulation (Neitsch et al., 2011), potential daily harvest index ($HI$) increases sigmoidally across thermal time toward $HI_{\text{opt}}$ (Figure 5:2-5):
+The fraction of the aboveground plant dry biomass removed as dry economic yield is called the harvest index. For most crops, the harvest index is between 0.0 and 1.0. However, plants whose roots are harvested, such as sweet potatoes, may have a harvest index greater than 1.0.
+
+The economic yield of most commercial crops is the reproductive portion of the plant. Decades of crop breeding have led to cultivars and hybrids with maximized harvest indices. Often, the harvest index is relatively stable across a range of environmental conditions.
+
+### Potential Harvest Index
+
+SWAT+ calculates the harvest index each day of the plant's growing season:
 
 $$HI = HI_{\text{opt}}\,\frac{100\,fr_{\text{PHU}}}{100\,fr_{\text{PHU}} + \exp\!\left(11.1 - 10\,fr_{\text{PHU}}\right)} \qquad \text{5:2.4.1}$$
 
-where $HI$ is potential harvest index on a given day, $HI_{\text{opt}}$ is potential harvest index at maturity under ideal conditions, and $fr_{\text{PHU}}$ is the accumulated heat unit fraction. Above-ground biomass $bio_{\text{ag}}$ ($\text{kg/ha}$) is partitioned from total biomass $bio$ via root fraction $fr_{\text{root}}$ (Equation 5:2.4.4), and legacy harvest yield was evaluated at harvest as:
+where:
 
-$$yld = bio_{\text{ag}} \cdot HI \qquad \text{when } HI \le 1.00 \qquad \text{5:2.4.2}$$
+- $HI$ is the potential harvest index for a given day.
+- $HI_{\text{opt}}$ is the potential harvest index for the plant at maturity under ideal growing conditions.
+- $fr_{\text{PHU}}$ is the fraction of potential heat units accumulated on that day.
 
-$$yld = bio\,\left(1 - \frac{1}{1 + HI}\right) \qquad \text{when } HI > 1.00 \qquad \text{5:2.4.3}$$
+The variation of the harvest index during the growing season is shown in Figure 5:2-5.
 
-$$bio_{\text{ag}} = \left(1 - fr_{\text{root}}\right)\,bio \qquad \text{5:2.4.4}$$
+![Figure 5:2-5: The harvest index as a fraction of its optimal value stays near zero until about 40 percent of the growing season, then rises along an S-shaped curve to nearly one at maturity](../../../.gitbook/assets/og5.jpg)
 
-Nutrient removal in harvested yield follows crop yield nutrient fractions $fr_{\text{N,yld}}$ and $fr_{\text{P,yld}}$ (or whole-biomass fractions $fr_N$ and $fr_P$ when a harvest index override removes non-grain biomass):
+SWAT+ does not wait for harvest day to form the yield. Once the plant has passed half of its potential heat units, it adds each day's change in the harvest index to a running value, and that value sets how much biomass is moved into the seed or tuber. Water deficits lower the daily index; see [Actual Yield](../actual-growth/actual-yield/README.md).
 
-$$yld_N = fr_{\text{N,yld}} \cdot yld \qquad \text{5:2.4.5}$$
+### Tuber Mass
 
-$$yld_P = fr_{\text{P,yld}} \cdot yld \qquad \text{5:2.4.6}$$
+For tuber crops, the tuber is sized relative to the rest of the aboveground biomass:
 
-$$yld_N = fr_N \cdot yld \qquad \text{5:2.4.7}$$
+$$bio_{\text{tub}} = \left(1 - fr_{\text{root}}\right)\left(1 - \frac{1}{1 + HI_{\text{act}}}\right) bio \qquad \text{5:2.4.2}$$
 
-$$yld_P = fr_P \cdot yld \qquad \text{5:2.4.8}$$
+where:
 
-![Figure 5:2-5: Variation in optimal harvest index with fraction of growing season](../../../.gitbook/assets/og5.jpg)
+- $bio_{\text{tub}}$ is the target tuber mass (kg/ha).
+- $fr_{\text{root}}$ is the fraction of total biomass in the roots.
+- $HI_{\text{act}}$ is the accumulated daily harvest index.
+- $bio$ is the total plant biomass (kg/ha).
 
-In SWAT+, rather than computing Equations 5:2.4.2–5:2.4.8 from total plant biomass only on the day of harvest, daily seed and tuber growth explicitly builds reproductive (seed) and root pools throughout the growing season using the adjusted harvest index.
+For other crops, the accumulated harvest index sets the target size of the seed pool.
+
+### Yield and Nutrients Removed
+
+At harvest, the yield is taken from the biomass held in the harvested plant part, adjusted for the harvest efficiency and pest losses. The nitrogen and phosphorus removed are those contained in that material.
 
 ### Source Code Implementation
 
-**Classification: Structural change (`pl_seed_gro` tracks daily `ajhi`; `pl_partition` partitions reproductive seed vs. tuber mass explicitly; `plantparm_init` caps `hvsti > 0.7`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Potential harvest index | 5:2.4.1 | Same curve. |
+| Tuber mass | 5:2.4.2 | New daily partitioning target. |
 
-Optimal harvest index `ajhi` (Equation 5:2.4.1, starting from `pcom(j)%plcur(ipl)%harv_idx`) is evaluated daily in [`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L31-L32):
+[`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L31-L32) evaluates the curve daily:
 
 ```fortran
       ajhi = pcom(j)%plcur(ipl)%harv_idx * 100. * pcom(j)%plcur(ipl)%phuacc /          &
                 (100. * pcom(j)%plcur(ipl)%phuacc + Exp(11.1 - 10. * pcom(j)%plcur(ipl)%phuacc))
 ```
 
-Using water-adjusted `hi_adj`, [`pl_partition.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L52-L67) calculates daily target fractions for roots, above-ground vegetation, and reproductive/tuber yield pools (tuber mass subtracted from total mass excluding `root_frac`, while grain `seed_mass_frac` equals `hi_adj`):
+While the heat unit fraction is above 0.5, the daily change is added to the running index, which is kept between zero and the database maximum, in [`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L73-L76):
 
 ```fortran
-      if (pldb(idp)%typ == "warm_annual_tuber" .or. pldb(idp)%typ == "cold_annual_tuber") then
+        pcom(j)%plg(ipl)%hi_adj = pcom(j)%plg(ipl)%hi_adj + dhi !* temp_adj  ! * etr
+        pcom(j)%plg(ipl)%hi_adj = amin1 (pldb(idp)%hvsti, pcom(j)%plg(ipl)%hi_adj)
+        pcom(j)%plg(ipl)%hi_adj = max (0., pcom(j)%plg(ipl)%hi_adj)
+        pcom(j)%plg(ipl)%hi_prev = ajhi
+```
+
+The tuber target is set in [`pl_partition.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L53-L57):
+
+```fortran
         root_frac = pcom(j)%plg(ipl)%root_frac
         !! for tubers, the tuber (or seed) is not part of ab_gr --> tot = root + ab_gr + seed
         !! 1. = root + ab_gr + hi * ab_gr --> solve for ab_gr
         ab_gr_frac = (1. - root_frac) / (1. + pcom(j)%plg(ipl)%hi_adj)
         seed_mass_frac = 1. - root_frac - ab_gr_frac
-        leaf_mass_frac = leaf_mass_frac_veg * ab_gr_frac
-        stem_mass_frac = (1. - leaf_mass_frac_veg) * ab_gr_frac
-      else
-      !! partition root and above ground biomass for all other annuals (above ground grain)
+```
+
+For all other crops, [`pl_partition.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L62-L64) uses the index itself as the seed fraction:
+
+```fortran
         root_frac = pcom(j)%plg(ipl)%root_frac
         ab_gr_frac = 1. - root_frac
         seed_mass_frac = pcom(j)%plg(ipl)%hi_adj
-        leaf_mass_frac = leaf_mass_frac_veg * (1. - seed_mass_frac)
-        stem_mass_frac = 1. - (leaf_mass_frac_veg + seed_mass_frac)
-      end if
 ```
 
-By source reading, two important nuances govern SWAT+ yields:
+The following behaviors were found by reading the source and have not been confirmed by a model run:
 
-- In `plantparm_init`, any crop with `hvsti > 0.7` (such as the `0.76` default or tuber crops above `1.0`) is reset to `pldb(ic)%hvsti = 0.02`.
-- Actual grain (`mgt_harvgrain`), tuber (`mgt_harvtuber`), and biomass harvest (`mgt_harvbiomass`) harvest explicit plant organ pools (`seed`, `root`, or `ab_gr`) rather than multiplying Equation 5:2.4.2–5:2.4.3 on harvest day; note `pl_partition` sets phosphorus seed target (`L148`) using `cnyld` instead of `cpyld`. See [Harvest Efficiency](../actual-growth/actual-yield/harvest-efficiency.md) and [Harvest Operation](../../section-6-management-practices/general-management/harvest-operation.md).
+- **Harvest index limit.** [`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L37-L38) replaces any database harvest index above 0.7 with 0.02. The comment says this is for trees and grasses, but it applies to every plant, including the 0.76 default. A harvest index above 1.0 therefore cannot occur, and calibration cannot raise the running index above the database value.
+- **Basis of the seed target.** The seed fraction for non-tuber crops is applied to [total plant mass](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L82-L83), roots included, although the harvest index is defined on aboveground biomass.
+- **Index between seasons.** The running index is reset to zero [when a plant is planted](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_plantop.f90#L60) or killed, but not after a harvest that leaves it growing or at the start of a new growing season. A perennial can therefore start its next season with the previous season's index.
+- **Seed phosphorus.** The seed phosphorus target uses the [nitrogen yield fraction](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L147-L148).
+- **Tuber harvest.** The yield comes from the [root pool](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L46), not the tuber mass built above, which goes to surface residue with the [aboveground mass](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L97-L99).
 
-Table 5:2-4: SWAT+ input variables that pertain to crop yield.
+Yield removal for each harvest type is described under [Harvest Operation](../../section-6-management-practices/general-management/harvest-operation.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $HI_{\text{opt}}$ | `pldb(idp)%hvsti` (`plcur%harv_idx`) | Optimal harvest index in [plants.plt](../../../introduction-1/databases/plants.plt/README.md) (capped to `0.02` if `> 0.7` in `plantparm_init`) |
-| $fr_{\text{N,yld}}$, $fr_{\text{P,yld}}$ | `pldb(idp)%cnyld`, `%cpyld` | [frac\_n\_yld](../../../introduction-1/databases/plants.plt/frac_n_yld.md), [frac\_p\_yld](../../../introduction-1/databases/plants.plt/frac_p_yld.md) in `plants.plt` |
-| Daily adjusted harvest index | `ajhi`, `pcom(j)%plg(ipl)%hi_adj` | Updated daily in `pl_seed_gro` and partitioned in `pl_partition` |
-
-### Related literature
-
-Sigmoidal harvest index progression and yield nutrient removal follow Neitsch et al. (2011).
+| $HI$ | `ajhi` | Calculated in `pl_seed_gro` |
+| $HI_{\text{opt}}$ | `pcom(j)%plcur(ipl)%harv_idx`, from `pldb(idp)%hvsti` | [harv\_idx](../../../introduction-1/databases/plants.plt/untitled-16.md) in `plants.plt` |
+| $fr_{\text{PHU}}$ | `pcom(j)%plcur(ipl)%phuacc` | Accumulated heat units |
+| $bio_{\text{tub}}$ | `seed_mass_frac * pl_mass(j)%tot(ipl)%m` | Calculated in `pl_partition` |
+| $fr_{\text{root}}$ | `pcom(j)%plg(ipl)%root_frac` | Calculated root fraction |
+| $HI_{\text{act}}$ | `pcom(j)%plg(ipl)%hi_adj` | Accumulated in `pl_seed_gro` |
+| $bio$ | `pl_mass(j)%tot(ipl)%m` | Current plant biomass |
 
 ### Changes from SWAT 2009
 
-SWAT+ partitions reproductive (`seed`) and tuber biomass and nutrient pools continuously during growth (`pl_seed_gro`, `pl_partition`), exports harvested organs directly in `mgt_harvgrain` / `mgt_harvtuber` / `mgt_harvbiomass`, and resets `hvsti > 0.7` to `0.02` during `plantparm_init`.
+- Yield is built into the seed or tuber pool day by day during the second half of the season, instead of being calculated from total biomass on the day of harvest (SWAT 2009 equations 5:2.4.2 to 5:2.4.4).
+- The nitrogen and phosphorus removed are those held in the harvested material, instead of yield multiplied by a fraction (SWAT 2009 equations 5:2.4.5 to 5:2.4.8). The harvest index override is covered under [Harvest Index Override](../actual-growth/actual-yield/harvest-index-override.md).
+- The SWAT 2009 inputs from the plant database file map to `plants.plt` as follows:
+
+| SWAT 2009 variable | Definition | SWAT+ column |
+| --- | --- | --- |
+| HVSTI | $HI_{\text{opt}}$: potential harvest index at maturity under ideal conditions | [harv\_idx](../../../introduction-1/databases/plants.plt/untitled-16.md) |
+| CNYLD | Fraction of nitrogen in the yield | [frac\_n\_yld](../../../introduction-1/databases/plants.plt/frac_n_yld.md) |
+| CPYLD | Fraction of phosphorus in the yield | [frac\_p\_yld](../../../introduction-1/databases/plants.plt/frac_p_yld.md) |
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. §5:2.4, equations 5:2.4.1–5:2.4.8, pp. 338–340. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=364)

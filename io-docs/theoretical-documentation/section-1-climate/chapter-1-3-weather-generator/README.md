@@ -20,13 +20,7 @@ Monthly statistics for each generator station are supplied in [weather-wgn.cli](
 
 The generator statistics are prepared once at the start of the run. Each simulation day, SWAT+ then prepares precipitation (one day ahead), temperature, solar radiation, relative humidity, wind speed, and the maximum half-hour rainfall fraction.
 
-Every generator station starts from the same random-number seeds, so stations that are simulated in the same way draw the same random numbers, and their daily values are closely related. The [igen](../../../introduction-1/basin-1/parameters.bsn/igen.md) setting in parameters.bsn changes the random number sequences.
-
-Three behaviors appear to be defects:
-
-* The wet or dry status used to generate a day's rain comes from two days earlier, not the previous day.
-* Generated solar radiation equals the monthly average every day, so the wet-day and random adjustments have no effect.
-* In sub-daily runs, a station with simulated precipitation receives no rain.
+When [igen in parameters.bsn](../../../introduction-1/basin-1/parameters.bsn/igen.md) is 0, every generator station starts from the same fixed random-number seeds, so stations that are simulated in the same way draw the same random numbers and their daily values are closely related. A nonzero setting advances the seed sequence and shuffles the seed assignments across variables.
 
 ### Changes from SWAT 2009
 

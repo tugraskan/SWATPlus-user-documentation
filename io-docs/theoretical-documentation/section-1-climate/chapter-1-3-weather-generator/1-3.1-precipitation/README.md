@@ -11,11 +11,6 @@ SWAT+ generates precipitation when [weather-sta.cli](../../../../introduction-1/
 
 Precipitation is prepared one day ahead. A monthly correction factor, calculated at the start of the run, keeps the generated wet-day amounts close to the monthly average.
 
-Two behaviors appear to be defects:
-
-* The wet or dry status used to generate a day's rain comes from two days earlier, not the previous day.
-* In sub-daily runs, a station with simulated precipitation receives no rain.
-
 ### Changes from SWAT 2009
 
 * Daily amounts always use the skewed distribution; the exponential distribution option was removed.

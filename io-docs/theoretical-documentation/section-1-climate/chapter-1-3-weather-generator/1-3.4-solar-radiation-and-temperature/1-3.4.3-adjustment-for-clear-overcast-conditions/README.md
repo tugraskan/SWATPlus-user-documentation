@@ -9,8 +9,6 @@ Maximum temperature and solar radiation are lower on overcast or wet days than o
 
 SWAT+ applies the adjustment only to values it generates, not to measured records. A day counts as wet for this purpose when it has any precipitation. The share of wet days in each month comes from the statistics in [weather-wgn.cli](../../../../../introduction-1/climate/weather-wgn.cli/README.md).
 
-The solar radiation adjustment appears to be defective in source code: generated solar radiation equals the monthly average every day.
-
 ### Changes from SWAT 2009
 
 * The maximum temperature adjustment is unchanged.

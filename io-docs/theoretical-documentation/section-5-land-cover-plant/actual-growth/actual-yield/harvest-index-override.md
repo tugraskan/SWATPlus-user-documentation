@@ -1,56 +1,31 @@
 # Harvest Index Override
 
-In harvest operations, the user can supply an explicit target harvest index to specify the fraction of standing biomass or residue targeted by the harvest operation instead of relying solely on the phenological harvest index:
+SWAT 2009 allowed the user to specify a target harvest index in planting and harvest-only operations. The target was then used in place of the harvest index calculated by the model, and no adjustments for growth stage or water deficiency were made.
 
-$$HI_{\text{act}} = HI_{\text{trg}} \qquad \text{5:3.3.3}$$
+SWAT+ keeps a user-specified harvest index, but uses it only when cutting plants or removing residue.
 
-where $HI_{\text{act}}$ is actual harvest index and $HI_{\text{trg}}$ is the user-specified harvest index override.
+### Model Implementation
 
-In SWAT+, this override is stored in the harvest operation database and used specifically by whole-biomass harvests and surface-residue harvests, rather than grain or tuber harvests (which directly harvest accumulated seed or root organ pools).
+The value is set for each harvest type in [harv.ops](../../../../introduction-1/management-practices/harv.ops/harv_idx.md). A planting operation takes no harvest index target.
 
-### Source Code Implementation
+| Harvest type | Effect of the specified harvest index |
+| --- | --- |
+| Biomass | The index, multiplied by the harvest efficiency, is the fraction of seed, leaf, and stem removed. |
+| Tree and stripper, harvest only | Treated as biomass. |
+| Tree, harvest and kill | Not used. The plant is killed without a harvest. |
+| Stripper, harvest and kill | Not used. The harvest is treated as a grain harvest. |
+| Residue | The index, multiplied by the harvest or operation efficiency, sets the fraction of surface residue removed, without going below the minimum to retain. |
+| Grain, picker, tuber, and peanuts | Not used. The yield comes from the plant material that has accumulated during growth. |
 
-**Classification: Structural scoping (`hi_ovr` defined in `mgt_operations_module` applies to `mgt_harvbiomass` and `mgt_harvresidue`, not `mgt_harvgrain`/`mgt_harvtuber`).**
+No growth-stage or water-deficiency adjustment is applied to the specified value. A value of zero is not replaced by the calculated harvest index, so a cut or residue removal with zero removes nothing.
 
-The unified `harvest_operation` database record storing `typ`, `hi_ovr` (replacing both legacy `HI_TARG` and `HI_OVR`), `eff`, and `bm_min` is declared in [`mgt_operations_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L110-L117):
-
-```fortran
-      type harvest_operation
-        character (len=40) :: name = ""
-        character (len=40) :: typ = ""!none              |grain;biomass;residue;tree;tuber
-        real :: hi_ovr = 0.         !(kg/ha)/(kg/ha)   |harvest index target specified at harvest
-        real :: eff = 0.            !none              |harvest efficiency: fraction of harvested yield that is removed
-                                                       !the remainder becomes residue on the soil surface
-        real :: bm_min = 0          !kg/ha             |minimum biomass to allow harvest
-      end type harvest_operation
-```
-
-For surface residue removal, [`mgt_harvresidue.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvresidue.f90#L45-L53) reads `harvop_db(iharvop)%hi_ovr` and multiplies it with equipment harvest efficiency `eff` to obtain `net_eff = eff * harv_idx` (while `mgt_harvbiomass`, owned in [Harvest Operation](../../../section-6-management-practices/general-management/harvest-operation.md), uses `hi_ovr` uniformly across seed, leaf, and stem):
-
-```fortran
-      !! prevent the harvest efficiency from being too small
-      if (harveff < .00001) then
-            eff = harvop_db(iharvop)%eff
-      else
-            eff = harveff
-      endif
-      harv_idx = harvop_db(iharvop)%hi_ovr
-      bm_min = harvop_db(iharvop)%bm_min
-      net_eff = eff * harv_idx
-```
-
-Table: SWAT+ harvest index override variables in `harv.ops`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Harvest operation type | `harvop_db(iharvop)%typ` | [harv\_typ](../../../../introduction-1/management-practices/harv.ops/harv_typ.md) in `harv.ops` |
-| $HI_{\text{trg}}$ | `harvop_db(iharvop)%hi_ovr` | [harv\_idx](../../../../introduction-1/management-practices/harv.ops/harv_idx.md) in `harv.ops` (applied in `mgt_harvbiomass`, `mgt_harvresidue`) |
-| Minimum residual biomass ($\text{kg/ha}$) | `harvop_db(iharvop)%bm_min` | [harv\_bm\_min](../../../../introduction-1/management-practices/harv.ops/harv_bm_min.md) in `harv.ops` |
-
-### Related literature
-
-Harvest index override semantics (Equation 5:3.3.3) follow Neitsch et al. (2011).
+The full calculation is described under [Harvest Operation](../../../section-6-management-practices/general-management/harvest-operation.md). The calculated harvest index is described under [Crop Yield](../../optimal-growth/crop-yield.md).
 
 ### Changes from SWAT 2009
 
-SWAT+ consolidates `HI_TARG` and `HI_OVR` into `harv.ops` (`harvop_db%hi_ovr`) and restricts its use to `biomass` (`mgt_harvbiomass`) and `residue` (`mgt_harvresidue`) harvests, whereas `grain` and `tuber` harvests remove partitioned `seed` and `root` organ pools directly.
+- There is one harvest index setting, held with the harvest type. The separate target in the planting operation is removed.
+- It does not override the harvest index for grain or tuber harvests. SWAT 2009 equation 5:3.3.3 therefore does not apply to them.
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. §5:3.3.1, equation 5:3.3.3, pp. 351–352. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=377)

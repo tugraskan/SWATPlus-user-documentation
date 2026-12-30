@@ -1,53 +1,31 @@
 # Temperature Stress
 
-Temperature stress reflects how far daily mean air temperature diverges from the crop's optimal temperature for growth. In the legacy SWAT 2009 formulation (Neitsch et al., 2011), symmetric temperature stress is computed around $T_{\text{opt}}$ between $T_{\text{base}}$ and $2\,T_{\text{opt}} - T_{\text{base}}$:
+Temperature stress is a function of the daily average air temperature and the optimal temperature for plant growth. Near the optimal temperature the plant will not experience temperature stress. However, as the air temperature diverges from the optimum, the plant will begin to experience stress.
 
-$$tstrs = 1 \qquad \text{when } \overline{T}_{\text{av}} \le T_{\text{base}} \qquad \text{5:3.1.2}$$
+Stress is zero at the optimal temperature and rises along a sine curve on both sides of it. It reaches 1.0 at the base temperature and at the same distance above the optimum:
 
-$$tstrs = 1 - \exp\!\left[\frac{-0.1054\,\left(T_{\text{opt}} - \overline{T}_{\text{av}}\right)^2}{\left(\overline{T}_{\text{av}} - T_{\text{base}}\right)^2}\right] \qquad \text{when } T_{\text{base}} < \overline{T}_{\text{av}} \le T_{\text{opt}} \qquad \text{5:3.1.3}$$
+$$tstrs = \begin{cases} 1 - \sin\!\left(1.5707\,\dfrac{\overline{T}_{\text{av}} - T_{\text{base}}}{T_{\text{opt}} - T_{\text{base}}}\right) & \text{when } T_{\text{base}} < \overline{T}_{\text{av}} < 2\,T_{\text{opt}} - T_{\text{base}} \\[2ex] 1 & \text{otherwise} \end{cases} \qquad \text{5:3.1.7}$$
 
-$$tstrs = 1 - \exp\!\left[\frac{-0.1054\,\left(T_{\text{opt}} - \overline{T}_{\text{av}}\right)^2}{\left(2\,T_{\text{opt}} - \overline{T}_{\text{av}} - T_{\text{base}}\right)^2}\right] \qquad \text{when } T_{\text{opt}} < \overline{T}_{\text{av}} \le 2\,T_{\text{opt}} - T_{\text{base}} \qquad \text{5:3.1.4}$$
+where:
 
-$$tstrs = 1 \qquad \text{when } \overline{T}_{\text{av}} > 2\,T_{\text{opt}} - T_{\text{base}} \qquad \text{5:3.1.5}$$
+- $tstrs$ is the temperature stress for a given day.
+- $\overline{T}_{\text{av}}$ is the mean air temperature for the day (°C).
+- $T_{\text{base}}$ is the plant's base, or minimum, temperature for growth (°C).
+- $T_{\text{opt}}$ is the plant's optimal temperature for growth (°C).
 
-where $tstrs$ is daily temperature stress ($0\text{--}1$), $\overline{T}_{\text{av}}$ is mean daily air temperature ($^{\circ}\text{C}$), $T_{\text{base}}$ is the plant base temperature for growth ($^{\circ}\text{C}$), and $T_{\text{opt}}$ is the plant optimal growth temperature ($^{\circ}\text{C}$). Figure 5:3-1 shows the legacy exponential response curve for $T_{\text{base}} = 0\,^{\circ}\text{C}$ and $T_{\text{opt}} = 15\,^{\circ}\text{C}$.
+Figure 5:3-1 shows the fraction of optimal growth, one minus the stress, for a plant with a base temperature of 0 °C and an optimal temperature of 15 °C.
 
-![Figure 5:3-1: Impact of mean air temperature on plant growth for a plant with T_base = 0 C and T_opt = 15 C](../../../../.gitbook/assets/ag1.jpg)
-
-In SWAT+, however, the legacy exponential curve is unconditionally overwritten by a sine-based APEX temperature stress equation before returning the daily temperature satisfaction factor, which replaces Equations 5:3.1.2–5:3.1.5 at runtime:
-
-$$1 - tstrs = \max\!\left(0,\,\min\!\left(1,\,\sin\!\left[1.5707\,\frac{\overline{T}_{\text{av}} - T_{\text{base}}}{T_{\text{opt}} - T_{\text{base}}}\right]\right)\right)$$
+![Figure 5:3-1: Fraction of optimal growth rises along a sine curve from zero at 0 degrees Celsius to one at 15 degrees, then falls back to zero at 30 degrees](../../../../.gitbook/assets/Figure_5-3-1.svg)
 
 ### Source Code Implementation
 
-**Classification: Replaced with suspected defect (`pl_tstr` overwrites Equations 5:3.1.2–5:3.1.5 with the APEX sine curve using a `.or.` condition that is always true).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Temperature stress | 5:3.1.7 | Sine curve in place of SWAT 2009 equations 5:3.1.2 to 5:3.1.5. |
 
-Both the legacy exponential stress calculation and the subsequent APEX sine overwrite execute in [`pl_tstr.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L46-L77):
+SWAT+ stores one minus the stress, so that 1 means no stress. The routine `pl_tstr` first [calculates the SWAT 2009 exponential curve](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L48-L66), including a check for very low minimum temperatures, and then replaces that result with the sine curve in [`pl_tstr.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L69-L77). The earlier result, including the low-temperature check, has no effect:
 
 ```fortran
-      tgx = w%tave - pldb(idp)%t_base
-
-      if (tgx <= 0.) then
-        pcom(j)%plstr(ipl)%strst = 0.
-      else
-        if (w%tave > pldb(idp)%t_opt) then
-         tgx = 2. * pldb(idp)%t_opt - pldb(idp)%t_base - w%tave
-        end if
-
-        rto = 0.
-        rto = ((pldb(idp)%t_opt - w%tave) / (tgx + 1.e-6)) ** 2
-
-        if (rto <= 200. .and. tgx > 0.) then
-          pcom(j)%plstr(ipl)%strst = Exp(-0.1054 * rto)
-        else
-          pcom(j)%plstr(ipl)%strst = 0.
-        end if
-
-        if(w%tmin <= wgn_pms(iwgen)%tmp_an - 15.) pcom(j)%plstr(ipl)%strst = 0.
-
-      end if
-
-      !! APEX temperature stress equation
       rto = (w%tave - pldb(idp)%t_base) / (pldb(idp)%t_opt - pldb(idp)%t_base)
       if (rto > 0. .or. rto < 2.) then
         pcom(j)%plstr(ipl)%strst = Sin(1.5707 * rto)
@@ -59,20 +37,19 @@ Both the legacy exponential stress calculation and the subsequent APEX sine over
       pcom(j)%plstr(ipl)%strst = amin1 (1., pcom(j)%plstr(ipl)%strst)
 ```
 
-By source reading, lines 69–77 completely overwrite the legacy exponential values (including the frost kill check at line 64); moreover, `rto > 0. .or. rto < 2.` at line 70 is a tautology for all real `rto`, so the `else` branch at line 73 cannot be reached (clamped afterward to `[0, 1]` at lines 76–77, so periodic behavior occurs when `rto` lies outside `[0, 2]`).
-
-Table: SWAT+ input variables that pertain to temperature stress.
+By source reading, the condition is true for every value, so the sine is evaluated at all temperatures and then limited to the range 0 to 1. The result matches the equation above for ordinary temperatures. Because the sine repeats, it becomes positive again far outside that range: for temperatures below the base by more than twice the difference between the optimum and the base, the model allows growth.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $T_{\text{base}}$ ($^{\circ}\text{C}$) | `pldb(idp)%t_base` | [tmp\_base](../../../../introduction-1/databases/plants.plt/tmp_base.md) in `plants.plt` |
-| $T_{\text{opt}}$ ($^{\circ}\text{C}$) | `pldb(idp)%t_opt` | Optimal temperature in [plants.plt](../../../../introduction-1/databases/plants.plt/README.md) |
-| $1 - tstrs$ | `pcom(j)%plstr(ipl)%strst` | Computed via APEX sine overwrite in `pl_tstr` |
-
-### Related literature
-
-Equations 5:3.1.2–5:3.1.5 follow Neitsch et al. (2011).
+| $tstrs$ | `1 - pcom(j)%plstr(ipl)%strst` | Calculated in `pl_tstr` |
+| $\overline{T}_{\text{av}}$ | `w%tave` | Daily weather for the HRU |
+| $T_{\text{base}}$ | `pldb(idp)%t_base` | [tmp\_base](../../../../introduction-1/databases/plants.plt/tmp_base.md) in `plants.plt` |
+| $T_{\text{opt}}$ | `pldb(idp)%t_opt` | [tmp\_opt](../../../../introduction-1/databases/plants.plt/untitled-6.md) in `plants.plt` |
 
 ### Changes from SWAT 2009
 
-`pl_tstr` evaluates the legacy SWAT 2009 exponential temperature stress curves (Equations 5:3.1.2–5:3.1.5) and frost threshold, then unconditionally overwrites `strst` with the APEX sine equation (`Sin(1.5707 * rto)`).
+- Stress follows a sine curve instead of the exponential curve of equations 5:3.1.2 to 5:3.1.5, so it rises more gradually on each side of the optimum.
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. §5:3.1.2, equations 5:3.1.2–5:3.1.5, pp. 347–348. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=373)

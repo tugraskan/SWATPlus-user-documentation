@@ -10,11 +10,6 @@ Maximum temperature, minimum temperature, and solar radiation drive snow melt, e
 
 SWAT+ generates temperature and solar radiation for a weather station when [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md) marks them as simulated, or when a measured value is missing. The monthly means and standard deviations come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md).
 
-Two behaviors appear to be defects:
-
-* Generated solar radiation equals the monthly average every day, so the wet-day and random adjustments have no effect.
-* The daily residuals are limited to between -1 and 1, so generated temperatures stay within one standard deviation of the monthly mean adjusted for wet or dry days.
-
 ### Changes from SWAT 2009
 
 * Values are generated for each weather station instead of each subbasin.

@@ -1,57 +1,30 @@
 # Optimal Growth
 
-For each day of simulation, SWAT+ computes potential plant growth—the biomass accumulation, leaf expansion, canopy height, root extension, and potential water and nutrient demands that would occur under adequate water, nutrients, soil aeration, and temperature. Species-specific growth responses are governed by parameters in the plant growth database.
+For each day of simulation, potential plant growth, i.e. plant growth under ideal growing conditions, is calculated. Ideal growing conditions consist of adequate water and nutrient supply and a favorable climate. Differences in growth between plant species are defined by the parameters contained in the plant growth database.
 
-In SWAT+, an HRU hosts a community of one or more plant species. Daily community state variables—including summed leaf area index, total community biomass pools by plant organ, and maximum canopy height—are aggregated before individual species intercept solar radiation and execute transpiration and growth.
+This chapter covers:
 
-This chapter reviews [Potential Growth](potential-growth/README.md), [Water Uptake by Plants](water-uptake-by-plants/README.md), [Nutrient Uptake by Plants](nutrient-uptake-by-plants/README.md), and [Crop Yield](crop-yield.md).
+* [Potential Growth](potential-growth/README.md): biomass production, canopy cover and height, root development, and maturity
+* [Water Uptake by Plants](water-uptake-by-plants/README.md)
+* [Nutrient Uptake by Plants](nutrient-uptake-by-plants/README.md), including nitrogen fixation
+* [Crop Yield](crop-yield.md)
 
-### Source Code Implementation
+How stresses reduce potential growth is covered in [Chapter 5:3](../actual-growth/README.md).
 
-**Classification: Direct community aggregation (`pl_community`).**
+### Model Implementation
 
-Prior to running daily growth in `pl_grow`, [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L61-L65) computes the summed community leaf area index `lai_sum` (followed by maximum plant water demand allocation at lines 66–73, owned in [Transpiration](../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md)):
+SWAT+ calculates growth each day for every plant in an HRU's plant community, using the species parameters in [plants.plt](../../../introduction-1/databases/plants.plt/README.md). The community is defined in [plant.ini](../../../introduction-1/landuse-and-management/plant.ini/README.md).
 
-```fortran
-      !! calc total lai for plant community
-      pcom(j)%lai_sum = 0.
-      do ipl = 1, pcom(j)%npl
-        pcom(j)%lai_sum = pcom(j)%lai_sum + pcom(j)%plg(ipl)%lai
-      end do
-```
-
-Community organ biomass totals (`tot_com`, `ab_gr_com`, `leaf_com`, `stem_com`, `seed_com`, `root_com`) are then accumulated across all species in [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L75-L89):
-
-```fortran
-      !! sum total masses for plant community
-      pl_mass(j)%tot_com = orgz
-      pl_mass(j)%ab_gr_com = orgz
-      pl_mass(j)%leaf_com = orgz
-      pl_mass(j)%stem_com = orgz
-      pl_mass(j)%seed_com = orgz
-      pl_mass(j)%root_com = orgz
-      do ipl = 1, pcom(j)%npl
-        pl_mass(j)%tot_com = pl_mass(j)%tot_com + pl_mass(j)%tot(ipl)
-        pl_mass(j)%ab_gr_com = pl_mass(j)%ab_gr_com + pl_mass(j)%ab_gr(ipl)
-        pl_mass(j)%leaf_com = pl_mass(j)%leaf_com + pl_mass(j)%leaf(ipl)
-        pl_mass(j)%stem_com = pl_mass(j)%stem_com + pl_mass(j)%stem(ipl)
-        pl_mass(j)%seed_com = pl_mass(j)%seed_com + pl_mass(j)%seed(ipl)
-        pl_mass(j)%root_com = pl_mass(j)%root_com + pl_mass(j)%root(ipl)
-      end do
-```
-
-Table 5:2-0: SWAT+ community state variables aggregated in `pl_community`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Summed community LAI | `pcom(j)%lai_sum` | Aggregated across `pcom(j)%npl` in `pl_community` |
-| Community plant organ masses (kg/ha) | `pl_mass(j)%tot_com`, `%ab_gr_com`, `%leaf_com`, `%stem_com`, `%seed_com`, `%root_com` | Summed daily across active HRU species in `pl_community` |
-| Potential plant water demand allocation | `epmax(ipl)` | See [Transpiration](../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md) |
-
-### Related literature
-
-Potential growth and community radiation-use principles follow Monteith (1977) and Neitsch et al. (2011).
+* Leaf area and plant mass are summed over the community, and the tallest plant sets the community canopy height.
+* The potential water use of the community is divided among its plants in proportion to their leaf area. Water uptake is calculated before the day's growth.
+* Each plant intercepts solar radiation according to its own leaf area. In a mixed community, the only competition for light is that each plant's new leaf area is scaled by its share of the total canopy height.
+* Nutrient uptake is calculated as part of the daily growth step.
 
 ### Changes from SWAT 2009
 
-SWAT+ aggregates multi-species community leaf area, canopy height, and organ masses in `pl_community` prior to daily potential and actual plant growth calculations.
+* Growth is calculated for several plants in one HRU instead of one.
+* Potential water use is shared among plants by leaf area.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5, Chapter 2 introduction, p. 316. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=342)

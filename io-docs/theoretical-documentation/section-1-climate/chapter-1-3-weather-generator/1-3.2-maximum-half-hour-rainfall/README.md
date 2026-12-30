@@ -7,9 +7,7 @@ The [maximum half-hour rainfall fraction](../../chapter-1-2-atmospheric-water/1-
 
 ### Model Implementation
 
-The monthly fractions are calculated once for each generator station at the start of the run. The extreme half-hour rainfall and the number of years of record come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md), and the adjustment factor [adj_pkrt](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt.md) from parameters.bsn. The daily value is drawn for every weather station on every simulation day. The [sed_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) setting in codes.bsn, which in SWAT 2009 chose between the daily and monthly values, now chooses the peak runoff rate method.
-
-Changing adj_pkrt through calibration appears to have no effect, because the monthly fractions are not recalculated afterward.
+The monthly fractions are calculated once for each generator station at the start of the run. The extreme half-hour rainfall and the number of years of record come from [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md), and the adjustment factor [adj_pkrt in parameters.bsn](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt.md). The daily value is drawn for every weather station on every simulation day. The [sed_det in codes.bsn](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) setting, which in SWAT 2009 chose between the daily and monthly values, now chooses the peak runoff rate method.
 
 ### Changes from SWAT 2009
 

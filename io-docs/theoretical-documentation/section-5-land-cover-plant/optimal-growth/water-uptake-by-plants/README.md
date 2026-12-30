@@ -1,32 +1,53 @@
 # Water Uptake by Plants
 
-Potential plant water uptake from the soil surface down to any depth $z$ ($\text{mm}$) within the root zone is modeled with an exponential depth-distribution function:
+The potential water uptake from the soil surface to any depth in the root zone is estimated with the function:
 
 $$w_{\text{up},z} = \frac{E_t}{1 - \exp(-\beta_w)}\,\left[1 - \exp\!\left(-\beta_w\,\frac{z}{z_{\text{root}}}\right)\right] \qquad \text{5:2.2.1}$$
 
-where $w_{\text{up},z}$ is the potential water uptake from the soil surface to depth $z$ ($\text{mm H}_{2}\text{O}$), $E_t$ is the maximum plant transpiration rate on a given day ($\text{mm H}_{2}\text{O}$), $\beta_w$ is the water-use distribution parameter, $z$ is depth below the soil surface ($\text{mm}$), and $z_{\text{root}}$ is the plant rooting depth ($\text{mm}$).
+where:
 
-For each soil layer $ly$, potential water uptake equals the cumulative uptake to the bottom boundary minus the cumulative uptake to the top boundary:
+- $w_{\text{up},z}$ is the potential water uptake from the soil surface to a specified depth, $z$, on a given day (mm H₂O)
+- $E_t$ is the maximum plant transpiration on a given day (mm H₂O)
+- $\beta_w$ is the water-use distribution parameter
+- $z$ is the depth from the soil surface (mm)
+- $z_{\text{root}}$ is the depth of root development in the soil (mm)
+
+The potential water uptake from any soil layer can be calculated by solving equation 5:2.2.1 for the depth at the top and bottom of the soil layer and taking the difference:
 
 $$w_{\text{up},ly} = w_{\text{up},zl} - w_{\text{up},zu} \qquad \text{5:2.2.2}$$
 
-where $w_{\text{up},ly}$ is potential water uptake from layer $ly$ ($\text{mm H}_{2}\text{O}$), and $w_{\text{up},zl}$ and $w_{\text{up},zu}$ are cumulative potential water uptakes to the lower and upper layer boundaries ($\text{mm H}_{2}\text{O}$). Because root density concentrates near the surface, SWAT+ sets $\beta_w = 10$ by default (so $50\%$ of potential demand originates in the top $6\%$ of the root zone, as illustrated in Figure 5:2-3).
+where:
+
+- $w_{\text{up},ly}$ is the potential water uptake for layer $ly$ (mm H₂O)
+- $w_{\text{up},zl}$ is the potential water uptake for the profile to the lower boundary of the soil layer (mm H₂O)
+- $w_{\text{up},zu}$ is the potential water uptake for the profile to the upper boundary of the soil layer (mm H₂O)
+
+Since root density is greatest near the soil surface and decreases with depth, the water uptake from the upper layers is assumed to be much greater than that in the lower layers. The water-use distribution parameter, $\beta_w$, is set to 10 in SWAT+. With this value, 50% of the water uptake will occur in the upper 7% of the root zone. Figure 5:2-3 graphically displays the uptake of water at different depths in the root zone.
 
 ![Figure 5:2-3: Depth distribution of water uptake](../../../../.gitbook/assets/og3.jpg)
 
-Actual layer water uptake depends on overlying demand compensation ([Actual Water Uptake](actual-water-uptake.md)) and soil water or salinity limits ([Impact of Low Soil Water Content](impact-of-low-soil-water-content.md)).
+The amount of water uptake that occurs on a given day is a function of the amount of water required by the plant for transpiration, $E_t$, and the amount of water available in the soil, $SW$. Equations 5:2.2.1 and 5:2.2.2 calculate potential water uptake solely as a function of water demand for transpiration and the depth distribution defined in equation 5:2.2.1. SWAT+ modifies the initial potential water uptake from a given soil layer to reflect [soil water availability](impact-of-low-soil-water-content.md) and compensation between layers, which gives the [actual water uptake](actual-water-uptake.md).
 
 ### Source Code Implementation
 
-**Classification: Direct implementation (`basin_prm_default` and `pl_waterup`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Uptake to a depth | 5:2.2.1 | Implemented |
+| Uptake from a layer | 5:2.2.2 | Implemented together with the compensation between layers |
 
-The depth normalization denominator $1 - \exp(-\beta_w)$ is precomputed once during basin parameter initialization in [`basin_prm_default.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L55):
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $w_{\text{up},z}$, $w_{\text{up},zl}$ | `sum` | Calculated for each root-zone layer in `pl_waterup` |
+| $w_{\text{up},zu}$ | `sump` | The value for the layer above |
+| $w_{\text{up},ly}$ | `wuse` | Before soil water limits |
+| $E_t$ | `epmax(ipl)` | The plant's share of potential [transpiration](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md) |
+| $\beta_w$ | `uptake%water_dis` | Built-in value of 10 |
+| $z$ | `gx` | Bottom of the layer, or the root depth in the deepest rooted layer |
+| $z_{\text{root}}$ | `pcom(j)%plg(ipl)%root_dep` | See [Root Development](../potential-growth/root-development.md) |
 
-```fortran
-         uptake%water_norm = 1. - exp(-uptake%water_dis)
-```
+The value of $\beta_w$ [cannot be changed by the user](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L54-L55). The calculation is repeated for each growing plant in the community, and is skipped when a plant's transpiration demand is near zero.
 
-Inside [`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L111-L126), SWAT+ loops downward through soil layers until reaching `root_dep` and evaluates cumulative potential uptake `sum` using `uptake%water_dis` (`10.` default) and `uptake%water_norm`:
+**Uptake to a depth.** [pl_waterup.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L111-L126):
 
 ```fortran
         do k = 1, soil(j)%nly
@@ -47,19 +68,21 @@ Inside [`pl_waterup.f90`](https://github.com/swat-model/swatplus/blob/43ce545661
           end if
 ```
 
-Table: SWAT+ input variables that pertain to potential root water uptake distribution.
+**Uptake from a layer.** The difference of equation 5:2.2.2 is obtained when the plant's compensation factor is zero; a larger factor moves unmet demand to deeper layers, and the second layer always receives full compensation (see [Actual Water Uptake](actual-water-uptake.md)). [pl_waterup.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_waterup.f90#L128-L133):
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| $E_t$ ($\text{mm H}_{2}\text{O}$) | `epmax(ipl)` | Plant share of potential transpiration in `pl_community`; see [Transpiration](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.2-transpiration.md) |
-| $\beta_w$, $1 - \exp(-\beta_w)$ | `uptake%water_dis`, `uptake%water_norm` | Basin water uptake distribution (`10.`) initialized in `basin_prm_default` |
-| $z_{\text{root}}$ (mm) | `pcom(j)%plg(ipl)%root_dep` | Computed in `pl_root_gro`; see [Root Development](../potential-growth/root-development.md) |
-| Cumulative potential uptake ($\text{mm}$) | `sum` | Evaluated per root-zone layer in `pl_waterup` |
-
-### Related literature
-
-Exponential depth weighting of potential root water uptake follows Neitsch et al. (2011).
+```fortran
+          !! let second layer compensate - 10 mm layer causes problems when root depth is shallow
+          if (k == 2) then
+            wuse = sum      !epco is always 1.0 for second layer
+          else
+            wuse = sum - sump * (1. - pcom(j)%plcur(ipl)%epco)
+          end if
+```
 
 ### Changes from SWAT 2009
 
-SWAT+ moves `ubw` / `uobw` into `uptake%water_dis` / `uptake%water_norm` (`basin_prm_default`), skips the legacy $0.25\,AWC$ low-soil-water exponential throttle, and forces layer-2 uptake compensation inside `pl_waterup`.
+- Potential uptake is calculated separately for each plant in the community, from its share of transpiration and its own root depth.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5:2.2, Equations 5:2.2.1–5:2.2.2, pp. 326–327. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=352)

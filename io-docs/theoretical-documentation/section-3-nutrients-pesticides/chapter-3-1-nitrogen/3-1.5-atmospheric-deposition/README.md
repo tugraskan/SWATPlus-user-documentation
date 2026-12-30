@@ -8,7 +8,7 @@ A number of regional and local monitoring networks operate in the U.S. mainly to
 
 The U.S. EPA Clean Air Status and Trends Network (CASTNET), developed from the National Dry Deposition Network (NDDN), operates 86 sites (as of December 2007) located in or near rural areas and sensitive ecosystems to collect data on ambient pollutant levels where urban influences are minimal (CASTNET, 2007). As part of an interagency agreement, the National Park Service (NPS) sponsors 27 sites located in national parks and other Class-I areas designated as deserving special protection from air pollution.
 
-In SWAT+, atmospheric nitrogen deposition is specified per atmospheric deposition station and linked to each hydrologic response unit (HRU) through its assigned weather station, replacing the legacy basin-wide rainfall nitrate concentration parameter. Each station supplies wet rainfall concentrations and dry deposition masses for both nitrate and ammonium under one of three temporal modes—average annual, yearly, or monthly—and SWAT+ adds the combined daily wet and dry nitrogen fluxes to the top 10 mm surface soil layer:
+The following pages describe the two ways nitrogen is deposited:
 
 * [3:1.5.1 Nitrogen in Rainfall](3-1.5.1-nitrogen-in-rainfall.md)
 * [3:1.5.2 Nitrogen Dry Deposition](3-1.5.2-nitrogen-dry-deposition.md)
@@ -16,6 +16,10 @@ In SWAT+, atmospheric nitrogen deposition is specified per atmospheric depositio
 ### Model Implementation
 
 SWAT+ reads deposition for one or more deposition stations from [atmo.cli](../../../../introduction-1/climate/atmo.cli/README.md), and each weather station is assigned to one of them in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/atmo_dep.md). The series can be average annual, yearly, or monthly. Each day the wet and dry nitrate and ammonium are added to the top 10 mm of soil. If the simulation runs past the end of a yearly or monthly series, deposition stops.
+
+If a monthly series begins in a month other than January and the simulation starts partway through it, SWAT+ can start reading at the wrong month.
+
+With a yearly or monthly series, give every weather station a deposition station. Entering "null" can make the model read data that does not exist.
 
 ### Changes from SWAT 2009
 

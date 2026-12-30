@@ -2,7 +2,7 @@
 
 Phosphorus mineralized from the humus fraction comes from its active share. That share of the humus organic phosphorus is taken to be in the same proportion as active organic nitrogen is to total humus organic nitrogen. The phosphorus is mineralized along with the nitrogen:
 
-$$P_{\text{mina},ly} = 1.4\, N_{\text{mina},ly}\, \frac{\text{orgP}_{\text{hum},ly}}{\text{orgN}_{\text{act},ly} + \text{orgN}_{\text{sta},ly}}$$
+$$P_{\text{mina},ly} = 1.4\, N_{\text{mina},ly}\, \frac{\text{orgP}_{\text{hum},ly}}{\text{orgN}_{\text{act},ly} + \text{orgN}_{\text{sta},ly}} \qquad \text{3:2.2.1}$$
 
 where:
 
@@ -18,7 +18,7 @@ Phosphorus mineralized from the humus pool is added to the labile (solution) P p
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Humus P mineralization ($P_{\text{mina},ly}$) | — | Combines SWAT 2009 Eqs. 3:2.2.3 and 3:2.2.5, with a different phosphorus pool. SWAT+ reads and deducts only one humic organic P pool, `hsta%p`, scaling mineralized humus N (`hmn`) by `1.4 * hsta%p / (hsta%n + hact%n)` whenever `hsta%n + hact%n > 1.e-6` and capping `hmp` at `hsta%p`. |
+| Humus P mineralization ($P_{\text{mina},ly}$) | 3:2.2.1 | Combines SWAT 2009 Eqs. 3:2.2.3 and 3:2.2.5, with a different phosphorus pool. SWAT+ reads and deducts only one humic organic P pool, `hsta%p`, scaling mineralized humus N (`hmn`) by `1.4 * hsta%p / (hsta%n + hact%n)` whenever `hsta%n + hact%n > 1.e-6` and capping `hmp` at `hsta%p`. |
 
 In static-carbon mode (`bsn_cc%cswat == 0`), `hmp` is computed from `hmn` and capped at `soil1(j)%hsta(k)%p` in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L130-L137):
 

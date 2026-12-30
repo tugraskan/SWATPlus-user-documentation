@@ -12,7 +12,7 @@ The daily calculation is described in three parts:
 
 Potential daily carbon decomposition from structural litter ($C_{\text{str,p}}$), metabolic litter ($C_{\text{met,p}}$), microbial biomass ($C_{\text{bm,p}}$), slow humus ($C_{\text{hs,p}}$), and passive humus ($C_{\text{hp,p}}$) is proportional to pool size, base transformation rate, and $c_{s}$ (with structural decay further attenuated by lignin fraction $r_{\text{L}}$ and microbial turnover scaled by surface/sand texture factor $x_{\text{bm}}$):
 
-$$C_{\text{str,p}} = k_{\text{str}}\,c_{s}\,\exp(-3\,r_{\text{L}})\,C_{\text{str}}, \qquad C_{\text{met,p}} = k_{\text{met}}\,c_{s}\,C_{\text{met}}$$
+$$C_{\text{str,p}} = k_{\text{str}}\,c_{s}\,\exp(-3\,r_{\text{L}})\,C_{\text{str}}, \qquad C_{\text{met,p}} = k_{\text{met}}\,c_{s}\,C_{\text{met}} \qquad \text{3:5.1.1}$$
 
 where:
 
@@ -22,7 +22,7 @@ where:
 * $r_{\text{L}}$ is the structural lignin fraction (dimensionless), and
 * $C_{\text{str}}$ and $C_{\text{met}}$ are the structural and metabolic litter carbon masses ($\text{kg C}\,\text{ha}^{-1}$).
 
-$$C_{\text{bm,p}} = k_{\text{bm}}\,x_{\text{bm}}\,c_{s}\,C_{\text{bm}}, \qquad C_{\text{hs,p}} = k_{\text{hs}}\,c_{s}\,C_{\text{hs}}, \qquad C_{\text{hp,p}} = k_{\text{hp}}\,c_{s}\,C_{\text{hp}}$$
+$$C_{\text{bm,p}} = k_{\text{bm}}\,x_{\text{bm}}\,c_{s}\,C_{\text{bm}}, \qquad C_{\text{hs,p}} = k_{\text{hs}}\,c_{s}\,C_{\text{hs}}, \qquad C_{\text{hp,p}} = k_{\text{hp}}\,c_{s}\,C_{\text{hp}} \qquad \text{3:5.1.2}$$
 
 where:
 
@@ -36,7 +36,7 @@ Potential N decay from each pool is calculated proportionally to its C:N ratio.
 
 Each donor-to-receiver pool transformation imposes an N demand governed by the receiver C:N stoichiometry (microbial, slow, and passive N:C ratios). The N supply ($S_{\text{N}}$) is the available mineral N plus the N released by the transformations that have surplus. If total N demand ($D_{\text{N}}$) exceeds $S_{\text{N}}$, all N-limited transformations scale uniformly by $f_{\text{red}} = S_{\text{N}} / D_{\text{N}}$ (otherwise $f_{\text{red}} = 1$). Across each donor pool $A$ and receiver pool $B$, actual carbon transfer ($C_{A \rightarrow B}$) and associated $\text{CO}_{2}$ loss ($C_{\text{CO}_{2}, A}$) determine nitrogen flow ($N_{A \rightarrow B}$), mineralization ($M_{A \rightarrow B}$), or immobilization ($I_{A \rightarrow B}$):
 
-$$N_{A \rightarrow B} = N_{A}\frac{C_{A \rightarrow B}}{C_{A}}, \qquad N_{\text{CO}_{2}, A} = N_{A}\frac{C_{\text{CO}_{2}, A}}{C_{A}}$$
+$$N_{A \rightarrow B} = N_{A}\frac{C_{A \rightarrow B}}{C_{A}}, \qquad N_{\text{CO}_{2}, A} = N_{A}\frac{C_{\text{CO}_{2}, A}}{C_{A}} \qquad \text{3:5.1.3}$$
 
 where:
 
@@ -45,7 +45,7 @@ where:
 * $N_{A}$ and $C_{A}$ are the nitrogen and carbon masses in donor pool $A$ ($\text{kg}\,\text{ha}^{-1}$), and
 * $C_{A \rightarrow B}$ and $C_{\text{CO}_{2}, A}$ are the actual transformed carbon and mineralized $\text{CO}_{2}$ carbon ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$).
 
-$$I_{A \rightarrow B} = \max\!\left(0,\,\frac{C_{A \rightarrow B}}{\text{C:N}_{B}} - N_{A \rightarrow B}\right), \qquad M_{A \rightarrow B} = N_{\text{CO}_{2}, A} + \max\!\left(0,\,N_{A \rightarrow B} - \frac{C_{A \rightarrow B}}{\text{C:N}_{B}}\right)$$
+$$I_{A \rightarrow B} = \max\!\left(0,\,\frac{C_{A \rightarrow B}}{\text{C:N}_{B}} - N_{A \rightarrow B}\right), \qquad M_{A \rightarrow B} = N_{\text{CO}_{2}, A} + \max\!\left(0,\,N_{A \rightarrow B} - \frac{C_{A \rightarrow B}}{\text{C:N}_{B}}\right) \qquad \text{3:5.1.4}$$
 
 where:
 
@@ -58,7 +58,7 @@ Resulting net N mineralization/immobilization updates mineral $\text{NH}_{4}^{+}
 
 Daily soil $\text{CO}_{2}$ respiration ($R_{\text{CO}_{2}}$), total organic carbon ($C_{\text{tot}}$), and sequestered humic carbon ($C_{\text{seq}}$) per layer are summed across active flows and updated pools:
 
-$$R_{\text{CO}_{2}} = 0.3\,C_{\text{lsl,a}} + \alpha_{1,\text{CO}_{2}}\left(C_{\text{lsln,a}} + C_{\text{met,a}}\right) + \alpha_{\text{bm,CO}_{2}}\,C_{\text{bm,a}} + \alpha_{\text{hs,CO}_{2}}\,C_{\text{hs,a}} + \alpha_{\text{hp,CO}_{2}}\,C_{\text{hp,a}}$$
+$$R_{\text{CO}_{2}} = 0.3\,C_{\text{lsl,a}} + \alpha_{1,\text{CO}_{2}}\left(C_{\text{lsln,a}} + C_{\text{met,a}}\right) + \alpha_{\text{bm,CO}_{2}}\,C_{\text{bm,a}} + \alpha_{\text{hs,CO}_{2}}\,C_{\text{hs,a}} + \alpha_{\text{hp,CO}_{2}}\,C_{\text{hp,a}} \qquad \text{3:5.1.5}$$
 
 where:
 
@@ -66,7 +66,7 @@ where:
 * $C_{\text{lsl,a}}$, $C_{\text{lsln,a}}$, $C_{\text{met,a}}$, $C_{\text{bm,a}}$, $C_{\text{hs,a}}$, and $C_{\text{hp,a}}$ are the actual daily decomposed carbon fluxes from lignin structural, non-lignin structural, metabolic, microbial, slow, and passive pools ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$), and
 * $\alpha_{1,\text{CO}_{2}}$, $\alpha_{\text{bm,CO}_{2}}$, $\alpha_{\text{hs,CO}_{2}}$, and $\alpha_{\text{hp,CO}_{2}}$ are the respired carbon fractions of each pathway (dimensionless).
 
-$$C_{\text{tot}} = C_{\text{str}} + C_{\text{met}} + C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}}, \qquad C_{\text{seq}} = C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}}$$
+$$C_{\text{tot}} = C_{\text{str}} + C_{\text{met}} + C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}}, \qquad C_{\text{seq}} = C_{\text{bm}} + C_{\text{hs}} + C_{\text{hp}} \qquad \text{3:5.1.6}$$
 
 where:
 
@@ -78,8 +78,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 5-pool turnover, N scaling & `nut_np_flow` | — | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
-| Soil respiration & carbon totals | — | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
+| 5-pool turnover, N scaling & `nut_np_flow` | 3:5.1.1–3:5.1.4 | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
+| Soil respiration & carbon totals | 3:5.1.5, 3:5.1.6 | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
 
 The equations above are in `nut_np_flow` and `cbn_zhang2`. Denitrification is described in [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md), pool initialization in [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md), and runoff losses of organic carbon and nitrogen in [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md). The daily calling order, mineral nitrogen exchange, humus phosphorus mineralization and runoff calls are shown at the end of this section.
 

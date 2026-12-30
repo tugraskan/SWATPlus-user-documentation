@@ -50,7 +50,7 @@ where:
 
 SWAT+ advances the pesticide pools in daily steps. For $t = 1$ day, the fraction of the pesticide that survives one day follows from equations 3:3.2.1 to 3:3.2.4:
 
-$$f_{surv}=\exp\left[-\frac{0.693}{t_{1/2}}\right]$$
+$$f_{surv}=\exp\left[-\frac{0.693}{t_{1/2}}\right] \qquad \text{3:3.2.5}$$
 
 where:
 
@@ -63,7 +63,7 @@ The amount that degrades during the day is $pst_{o}\,(1 - f_{surv})$.
 
 Microbial and chemical degradation rates increase with temperature. When the temperature adjustment is switched on, the entered half-life is taken to be the half-life at 25 °C and is adjusted with a $Q_{10}$ relationship:
 
-$$t_{1/2}(T) = t_{1/2,25}\,Q_{10}^{\,(25-T)/10}$$
+$$t_{1/2}(T) = t_{1/2,25}\,Q_{10}^{\,(25-T)/10} \qquad \text{3:3.2.6}$$
 
 where:
 
@@ -78,7 +78,7 @@ The survival fraction $f_{surv}$ above is then evaluated with $t_{1/2}(T)$. For 
 
 A parent pesticide can degrade into one or more daughter pesticides (metabolites). The mass of daughter pesticide $d$ formed from the parent mass that degrades in a soil layer, or on the foliage of a plant, during a day is:
 
-$$\Delta pst_{d} = \Delta pst_{p}\,\phi_{d}\,\frac{M_{d}}{M_{p}}$$
+$$\Delta pst_{d} = \Delta pst_{p}\,\phi_{d}\,\frac{M_{d}}{M_{p}} \qquad \text{3:3.2.7}$$
 
 where:
 
@@ -94,10 +94,10 @@ The molecular weight ratio converts the mass of parent to the equivalent mass of
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Soil and foliar pesticide degradation | `3:3.2.1`, `3:3.2.3` | Transformed. SWAT+ evaluates daily decay by multiplying layer or plant mass by the daily survival fraction $f_{surv}$ ($t = 1$ day). |
+| Soil and foliar pesticide degradation | `3:3.2.1`, `3:3.2.3`, `3:3.2.5` | Transformed. SWAT+ evaluates daily decay by multiplying layer or plant mass by the daily survival fraction $f_{surv}$ ($t = 1$ day). |
 | Soil and foliar half-life rate constant | `3:3.2.2`, `3:3.2.4` | Direct with zero-half-life fallback. Constant survival fractions `decay_s` and `decay_f` are precomputed when reading `pesticide.pes`; nonpositive half-lives set $f_{surv} = 0$. |
-| Temperature adjustment of half-life | $t_{1/2}(T)$ (unnumbered) | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
-| Daughter pesticide formation | $\Delta pst_{d}$ (unnumbered) | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
+| Temperature adjustment of half-life | 3:3.2.6 | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
+| Daughter pesticide formation | 3:3.2.7 | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
 
 When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.` without warning, removing the entire pool in one day rather than disabling decay (a suspected model defect, from source reading):
 

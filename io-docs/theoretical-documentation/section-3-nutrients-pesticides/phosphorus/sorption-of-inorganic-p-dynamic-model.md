@@ -4,7 +4,7 @@ SWAT+ offers an optional treatment of inorganic phosphorus based on Vadas and Wh
 
 The Vadas and White (2010) option replaces the fixed availability index with a value that depends on soil properties and solution P concentration:
 
-$$pai^{*} = 0.43 - 0.045\ln(\text{clay}) + 0.001\,C_{\text{sol}} - 0.035\,\text{orgC}$$
+$$pai^{*} = 0.43 - 0.045\ln(\text{clay}) + 0.001\,C_{\text{sol}} - 0.035\,\text{orgC} \qquad \text{3:2.3.6}$$
 
 where:
 
@@ -15,7 +15,7 @@ where:
 
 Soil with no clay uses a fixed index of $0.4$. The instantaneous index is smoothed with a 30-day exponential moving average:
 
-$$pai_{t} = \frac{29\,pai_{t-1} + pai^{*}}{30}$$
+$$pai_{t} = \frac{29\,pai_{t-1} + pai^{*}}{30} \qquad \text{3:2.3.7}$$
 
 where:
 
@@ -25,7 +25,7 @@ where:
 
 Defining the disequilibrium $R_{ly} = P_{\text{solution},ly} - \text{minP}_{\text{act},ly}\,pai_{t}/(1 - pai_{t})$, the solution–active transfer is scaled by a directional rate factor and a soil-water factor $f_{w}$:
 
-$$P_{\text{sol}|\text{act},ly} = \begin{cases} k_{\text{in}}\,f_{w}\,R_{ly}, & R_{ly} \ge 0 \\ k_{\text{out}}\,f_{w}\,R_{ly}, & R_{ly} < 0 \end{cases}$$
+$$P_{\text{sol}|\text{act},ly} = \begin{cases} k_{\text{in}}\,f_{w}\,R_{ly}, & R_{ly} \ge 0 \\ k_{\text{out}}\,f_{w}\,R_{ly}, & R_{ly} < 0 \end{cases} \qquad \text{3:2.3.8}$$
 
 where:
 
@@ -37,7 +37,7 @@ where:
 
 The directional transfer fractions are calculated as:
 
-$$k_{\text{in}} = \alpha\,n^{-0.238\ln\alpha - 1.126}, \qquad \alpha = 0.918\,e^{-4.603\,pai_{t}}, \qquad k_{\text{out}} = \left(0.79 - 1.08\,pai_{t}\right)e^{-0.29}$$
+$$k_{\text{in}} = \alpha\,n^{-0.238\ln\alpha - 1.126}, \qquad \alpha = 0.918\,e^{-4.603\,pai_{t}}, \qquad k_{\text{out}} = \left(0.79 - 1.08\,pai_{t}\right)e^{-0.29} \qquad \text{3:2.3.9}$$
 
 where:
 
@@ -49,7 +49,7 @@ where:
 
 The active–stable exchange uses a stable-to-active ratio that depends on active P and a rate constant that depends on calcium carbonate:
 
-$$ssp^{*} = 25.044\left[\text{minP}_{\text{act}}'\left(1 + \frac{pai_{t}}{1 - pai_{t}}\right)\right]^{-0.3833}, \qquad ssp_{t} = \frac{ssp^{*} + 99\,ssp_{t-1}}{100}$$
+$$ssp^{*} = 25.044\left[\text{minP}_{\text{act}}'\left(1 + \frac{pai_{t}}{1 - pai_{t}}\right)\right]^{-0.3833}, \qquad ssp_{t} = \frac{ssp^{*} + 99\,ssp_{t-1}}{100} \qquad \text{3:2.3.10}$$
 
 where:
 
@@ -59,7 +59,7 @@ where:
 * $ssp_{t}$ is the 100-day smoothed ratio on day $t$ (dimensionless), and
 * $ssp_{t-1}$ is the smoothed ratio on day $t - 1$ (dimensionless).
 
-$$k_{\text{as}} = 0.0023\,\text{CaCO}_{3} + 0.005, \qquad P_{\text{act}|\text{sta},ly} = k_{\text{as}}\,f_{w}\left[ssp_{t}\,\text{minP}_{\text{act},ly}\left(1 + \frac{pai_{t}}{1 - pai_{t}}\right) - \text{minP}_{\text{sta},ly}\right]$$
+$$k_{\text{as}} = 0.0023\,\text{CaCO}_{3} + 0.005, \qquad P_{\text{act}|\text{sta},ly} = k_{\text{as}}\,f_{w}\left[ssp_{t}\,\text{minP}_{\text{act},ly}\left(1 + \frac{pai_{t}}{1 - pai_{t}}\right) - \text{minP}_{\text{sta},ly}\right] \qquad \text{3:2.3.11}$$
 
 where:
 
@@ -78,7 +78,7 @@ A total mineral P concentration above a threshold suspends transformations, and 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Dynamic Vadas & White (2010) model | — | SWAT+ addition (`soil_p == 1`). `nut_pminrl2` adds smoothed `psp` (`[0.1, 0.7]`) and `ssp` (`[0.7, 10.]`), bounded `k_in` (`[0.1, 0.5]`), `k_out` (`[0.1, 1.0]`), `k_as` (`[0.002, 0.05]`), moisture scaling (`[0.25, 1.0]`), a `10000. mg/kg` total-P cutoff, and `watp = lab / 5.`. |
+| Dynamic Vadas & White (2010) model | 3:2.3.6–3:2.3.11 | SWAT+ addition (`soil_p == 1`). `nut_pminrl2` adds smoothed `psp` (`[0.1, 0.7]`) and `ssp` (`[0.7, 10.]`), bounded `k_in` (`[0.1, 0.5]`), `k_out` (`[0.1, 1.0]`), `k_as` (`[0.002, 0.05]`), moisture scaling (`[0.25, 1.0]`), a `10000. mg/kg` total-P cutoff, and `watp = lab / 5.`. |
 
 Routine selection via [`soil\_p`](../../../introduction-1/basin-1/codes.bsn/soil_p.md) in `hru_control` (`nut_pminrl2` when `sol_P_model == 1`, otherwise `nut_pminrl`) is shown in the [Phosphorus overview](README.md).
 

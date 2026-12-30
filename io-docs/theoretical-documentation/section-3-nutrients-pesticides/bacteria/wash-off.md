@@ -4,7 +4,7 @@ A portion of the pathogens on plant foliage may be washed off during rain events
 
 On such a day the amount of a pathogen washed off the foliage of a plant is a fixed fraction of the amount on that plant's foliage:
 
-$$W_{wsh} = f_{wsh}\,N_{fol}$$
+$$W_{wsh} = f_{wsh}\,N_{fol} \qquad \text{3:4.1.1}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 The washed-off amount is removed from the foliage:
 
-$$N_{fol}^{\,new} = N_{fol} - W_{wsh}$$
+$$N_{fol}^{\,new} = N_{fol} - W_{wsh} \qquad \text{3:4.1.2}$$
 
 where:
 
@@ -24,7 +24,7 @@ where:
 
 The washed-off amount is added to the pathogen amount in the surface soil layer:
 
-$$N_{soil}^{\,new} = N_{soil} + W_{wsh}$$
+$$N_{soil}^{\,new} = N_{soil} + W_{wsh} \qquad \text{3:4.1.3}$$
 
 where:
 
@@ -36,8 +36,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Foliar pathogen wash-off | $W_{wsh}$ (unnumbered) | Modified from SWAT 2009. Applies one wash-off equation per pathogen and per plant in the HRU when `w%precip >= 2.54` mm, capping transfer at the foliar pool. |
-| Foliage and soil pool updates | $N_{fol}^{\,new}$, $N_{soil}^{\,new}$ (unnumbered) | Modified from SWAT 2009. Subtracts `wash_off` from `cs_pl(j)%pl_on(ipl)%path(ipath)` and adds it to the single surface-soil pool `cs_soil(j)%ly(1)%path(ipath)`. |
+| Foliar pathogen wash-off | 3:4.1.1 | Modified from SWAT 2009. Applies one wash-off equation per pathogen and per plant in the HRU when `w%precip >= 2.54` mm, capping transfer at the foliar pool. |
+| Foliage and soil pool updates | 3:4.1.2, 3:4.1.3 | Modified from SWAT 2009. Subtracts `wash_off` from `cs_pl(j)%pl_on(ipl)%path(ipath)` and adds it to the single surface-soil pool `cs_soil(j)%ly(1)%path(ipath)`. |
 
 The wash-off lines are in [`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L40-L47). Die-off and re-growth in the same loop are described on [Die-off and re-growth](bacteria-die-off-re-growth.md), and the daily calling order on the [Bacteria overview](README.md). For each pathogen and each plant in the HRU, the routine checks whether daily precipitation `w%precip` reaches `2.54` mm and moves `wash_off` from foliage to surface soil layer 1:
 
@@ -72,7 +72,7 @@ The following implementation details apply in SWAT+ at this commit (from source 
 
 ### Changes from SWAT 2009
 
-* One equation is applied to each pathogen and each plant, instead of Eqs. 3:4.1.1 and 3:4.1.2 for the two fixed populations.
+* One equation is applied to each pathogen and each plant, instead of SWAT 2009 Eqs. 3:4.1.1 and 3:4.1.2 for the two fixed populations.
 * Washed-off pathogen goes into one surface-soil amount, not a separate solution amount.
 
 ### Related literature

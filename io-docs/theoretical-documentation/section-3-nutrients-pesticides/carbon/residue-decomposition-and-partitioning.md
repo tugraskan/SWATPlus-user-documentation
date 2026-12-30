@@ -4,7 +4,7 @@ This page covers the first daily step of the five-pool carbon model (Zhang et al
 
 Each day, above-ground surface residue undergoes solar photodegradation followed by microbial decomposition into the surface soil layer when layer temperature exceeds $0\,^\circ\text{C}$. Photodegradation removes a fixed daily fraction of above-ground residue mass, carbon, nitrogen, and phosphorus:
 
-$$\Delta M_{\text{photo}} = f_{\text{photo}}\,M_{\text{abg}}$$
+$$\Delta M_{\text{photo}} = f_{\text{photo}}\,M_{\text{abg}} \qquad \text{3:5.1.7}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 When soil surface temperature exceeds $0\,^\circ\text{C}$, the remaining surface residue decomposes into the first soil layer at a rate controlled by a plant decomposition coefficient modified by residue C:N and C:P stoichiometry, soil water factor, and temperature factor (computed as in [Residue Decomposition and Mineralization](../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md)):
 
-$$\delta_{\text{surf}} = r_{\text{pl}}\,\min\!\left(f_{\text{CN}},\,f_{\text{CP}},\,1\right)\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}}$$
+$$\delta_{\text{surf}} = r_{\text{pl}}\,\min\!\left(f_{\text{CN}},\,f_{\text{CP}},\,1\right)\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}} \qquad \text{3:5.1.8}$$
 
 where:
 
@@ -25,7 +25,7 @@ where:
 
 Below-ground and tilled-in soil residues in layers warmer than $0\,^\circ\text{C}$ are partitioned completely each day into metabolic litter ($f_{\text{met}}$) and structural litter ($f_{\text{str}}$) fractions as a function of the residue lignin-to-nitrogen ratio $r_{\text{LN}}$, following the CENTURY partitioning rule (Parton et al., 1988):
 
-$$r_{\text{LN}} = \frac{f_{\text{lig}}\,M_{\text{rsd}}}{N_{\text{rsd}}}$$
+$$r_{\text{LN}} = \frac{f_{\text{lig}}\,M_{\text{rsd}}}{N_{\text{rsd}}} \qquad \text{3:5.1.9}$$
 
 where:
 
@@ -34,7 +34,7 @@ where:
 * $M_{\text{rsd}}$ is the dry mass of that soil residue pool ($\text{kg}\,\text{ha}^{-1}$), and
 * $N_{\text{rsd}}$ is the nitrogen mass of that soil residue pool ($\text{kg N}\,\text{ha}^{-1}$).
 
-$$f_{\text{met}} = 0.85 - 0.018\,r_{\text{LN}}, \qquad f_{\text{str}} = 1 - f_{\text{met}}$$
+$$f_{\text{met}} = 0.85 - 0.018\,r_{\text{LN}}, \qquad f_{\text{str}} = 1 - f_{\text{met}} \qquad \text{3:5.1.10}$$
 
 where:
 
@@ -45,8 +45,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Surface residue photodegradation & decomposition | — | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at `1.`, flushing below `1.e-10`). |
-| Soil residue partitioning | — | Active (`cswat == 2`). Moves all layer soil residue (`decr = 1.0`) per origin into `meta`, `str`, and `lig` pools with `lmf` clamped to `[0.01, 0.7]`. |
+| Surface residue photodegradation & decomposition | 3:5.1.7, 3:5.1.8 | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at `1.`, flushing below `1.e-10`). |
+| Soil residue partitioning | 3:5.1.9, 3:5.1.10 | Active (`cswat == 2`). Moves all layer soil residue (`decr = 1.0`) per origin into `meta`, `str`, and `lig` pools with `lmf` clamped to `[0.01, 0.7]`. |
 
 The equations above are in `cbn_surfrsd_decomp` and `cbn_rsd_transfer`.
 
@@ -137,7 +137,7 @@ Soil residue origins (above- and below-ground) are partitioned into metabolic, s
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 decayed residue and manure pools with first-order kinetics (Eqs. 3:5.1.1a–3:5.1.1b). The five-pool model instead moves surface residue into the soil and divides soil residue into metabolic and structural litter.
+* SWAT 2009 decayed residue and manure pools with first-order kinetics (SWAT 2009 Eqs. 3:5.1.1a–3:5.1.1b). The five-pool model instead moves surface residue into the soil and divides soil residue into metabolic and structural litter.
 
 ### Related literature
 

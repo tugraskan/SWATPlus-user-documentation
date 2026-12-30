@@ -2,7 +2,7 @@
 
 Groundwater flow entering the main channel from the shallow aquifer can contain soluble phosphorus. SWAT+ does not directly model a soluble phosphorus pool in the shallow aquifer. However, a concentration of soluble phosphorus in the shallow aquifer and groundwater flow can be specified to account for loadings of phosphorus with groundwater. This concentration remains constant throughout the simulation period. The load is the concentration multiplied by the groundwater flow volume:
 
-$$P_{\text{gw}} = \frac{V\, C_{P}}{1000}$$
+$$P_{\text{gw}} = \frac{V\, C_{P}}{1000} \qquad \text{3:2.5.1}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | — | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
+| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | 3:2.5.1 | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
 
 The daily soluble P calculation appears twice in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) (after nitrate seepage, and again at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L273-L275)) with identical assignments.
 

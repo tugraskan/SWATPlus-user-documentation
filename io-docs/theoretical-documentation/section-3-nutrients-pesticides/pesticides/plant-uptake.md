@@ -6,7 +6,7 @@ The amount taken up depends on how much water the plant extracts, on the share o
 
 The sorption capacity of a soil layer expresses the sorbed pesticide as an equivalent depth of water:
 
-$$S_{ly} = K_{oc}\,\frac{orgC_{ly}}{100}\,\rho_{b,ly}\,\Delta z_{ly}$$
+$$S_{ly} = K_{oc}\,\frac{orgC_{ly}}{100}\,\rho_{b,ly}\,\Delta z_{ly} \qquad \text{3:3.4.1}$$
 
 where:
 
@@ -18,7 +18,7 @@ where:
 
 The water content used for the dissolved concentration lies between the water left in the layer after plant uptake and the field capacity:
 
-$$SW_{eff,ly} = SW_{ly} + n\,\max\left(0,\;FC_{ly} - SW_{ly}\right)$$
+$$SW_{eff,ly} = SW_{ly} + n\,\max\left(0,\;FC_{ly} - SW_{ly}\right) \qquad \text{3:3.4.2}$$
 
 where:
 
@@ -29,7 +29,7 @@ where:
 
 The pesticide taken up from the layer is:
 
-$$pst_{up,ly} = f_{up}\,\frac{W_{up,ly}}{SW_{eff,ly} + W_{up,ly} + S_{ly}}\,pst_{s,ly}$$
+$$pst_{up,ly} = f_{up}\,\frac{W_{up,ly}}{SW_{eff,ly} + W_{up,ly} + S_{ly}}\,pst_{s,ly} \qquad \text{3:3.4.3}$$
 
 where:
 
@@ -48,9 +48,9 @@ What happens next is set for each pesticide. It can be treated as permanently lo
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Sorption capacity | $S_{ly}$ (unnumbered) | New in SWAT+. Computed per layer in `pest_pl_up`. |
-| Effective soil water | $SW_{eff,ly}$ (unnumbered) | New in SWAT+. Blends post-uptake soil water toward field capacity with `resistance_n`. |
-| Uptake | $pst_{up,ly}$ (unnumbered) | New in SWAT+. Linear transpiration-stream form, limited to the layer mass. |
+| Sorption capacity | 3:3.4.1 | New in SWAT+. Computed per layer in `pest_pl_up`. |
+| Effective soil water | 3:3.4.2 | New in SWAT+. Blends post-uptake soil water toward field capacity with `resistance_n`. |
+| Uptake | 3:3.4.3 | New in SWAT+. Linear transpiration-stream form, limited to the layer mass. |
 
 The adsorption coefficient, uptake factor, blending factor, and fate of the pesticide are set in the pesticide database, [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md). No uptake occurs for a pesticide whose uptake factor is zero.
 

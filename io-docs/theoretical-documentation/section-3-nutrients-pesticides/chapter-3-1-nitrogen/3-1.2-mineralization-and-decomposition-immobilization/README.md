@@ -42,7 +42,7 @@ where:
 
 These factors are combined into a composite environmental scaling factor:
 
-$$\gamma_{\text{csf},ly} = \sqrt{\gamma_{\text{tmp},ly}\, \gamma_{\text{sw},ly}}$$
+$$\gamma_{\text{csf},ly} = \sqrt{\gamma_{\text{tmp},ly}\, \gamma_{\text{sw},ly}} \qquad \text{3:1.2.3}$$
 
 where:
 
@@ -57,7 +57,7 @@ where:
 | Carbon-model dispatch (`cswat`) | — | SWAT+ switch. [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L404) routes `bsn_cc%cswat == 0` through `rsd_decomp` + `nut_nminrl`, whereas `bsn_cc%cswat == 2` calls `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, and `cbn_zhang2` ([Carbon](../../carbon/README.md)). |
 | Temperature factor | 3:1.2.1 | Direct (with layer-1 substitution and floor). Uses layer `kk = 2` for layer `k = 1` when `tmp > 0.` and floors `cdg = Max(0.1, cdg)`. |
 | Soil-water factor | 3:1.2.2 | Changed from SWAT 2009. Replaces linear `SW / FC` with `sut = 0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05` (with layer `kk = 2` for layer `1`). |
-| Combined factor | — | Direct. Computes `csf = Sqrt(cdg * sut)` with `xx = cdg * sut` clamped to `[0., 1.e6]`. |
+| Combined factor | 3:1.2.3 | Direct. Computes `csf = Sqrt(cdg * sut)` with `xx = cdg * sut` clamped to `[0., 1.e6]`. |
 
 Environmental temperature and soil-water factors for static-carbon mineralization are computed in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L91-L114):
 

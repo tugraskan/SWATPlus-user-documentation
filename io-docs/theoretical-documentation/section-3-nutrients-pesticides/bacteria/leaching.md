@@ -4,7 +4,7 @@ Pathogens can be transported with percolation from the surface soil layer into t
 
 The amount of pathogen leached from the first soil layer on a day is proportional to the amount in the layer and to the percolation water leaving it:
 
-$$N_{perc} = \frac{k_{d}\,N_{soil}\,w_{perc}}{10\,\rho_{b}\,z_{1}\,k_{perco}}$$
+$$N_{perc} = \frac{k_{d}\,N_{soil}\,w_{perc}}{10\,\rho_{b}\,z_{1}\,k_{perco}} \qquad \text{3:4.3.1}$$
 
 where:
 
@@ -22,7 +22,7 @@ The leached amount is removed from the first layer. It cannot exceed the amount 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Surface-layer pathogen leaching | $N_{perc}$ (unnumbered) | Modified from SWAT 2009. Runs first in the daily pathogen dispatch (`path_ls_swrouting`), bounds `perc1` between `0.` and the layer-1 pool, and removes it from layer 1 without adding it to deeper layers. |
+| Surface-layer pathogen leaching | 3:4.3.1 | Modified from SWAT 2009. Runs first in the daily pathogen dispatch (`path_ls_swrouting`), bounds `perc1` between `0.` and the layer-1 pool, and removes it from layer 1 without adding it to deeper layers. |
 
 The percolation calculation is in [`path_ls_swrouting.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_swrouting.f90#L20-L28), part of the daily calling order on the [Bacteria overview](README.md):
 
@@ -65,7 +65,7 @@ The following implementation details apply at this commit (from source reading):
 
 ### Changes from SWAT 2009
 
-* One equation is applied to each pathogen, instead of Eqs. 3:4.3.1 and 3:4.3.2 for the two fixed populations.
+* One equation is applied to each pathogen, instead of SWAT 2009 Eqs. 3:4.3.1 and 3:4.3.2 for the two fixed populations.
 * The first soil layer's own thickness is used, the amount in the layer is multiplied by a partition coefficient, and the percolation coefficient is set for each pathogen instead of being fixed at $10\ \text{m}^{3}/\text{Mg}$.
 
 ### Related literature

@@ -4,7 +4,7 @@ Chick's Law first-order decay is used to determine the quantity of bacteria remo
 
 For a pathogen pool, the amount on day $i$ is calculated from the amount on the previous day:
 
-$$N_{i} = N_{i-1}\exp\left(-\mu_{net}\right) - N_{min}$$
+$$N_{i} = N_{i-1}\exp\left(-\mu_{net}\right) - N_{min} \qquad \text{3:4.2.1}$$
 
 where:
 
@@ -17,7 +17,7 @@ A positive $\mu_{net}$ gives net die-off and a negative $\mu_{net}$ gives net re
 
 The overall rate constant is the difference between the die-off and growth rate constants defined by the user at 20 °C:
 
-$$\mu_{net,20} = \mu_{die,20} - \mu_{gro,20}$$
+$$\mu_{net,20} = \mu_{die,20} - \mu_{gro,20} \qquad \text{3:4.2.2}$$
 
 where:
 
@@ -27,7 +27,7 @@ where:
 
 The impact of temperature on die-off and re-growth is accounted for with the equation proposed by Mancini (1978):
 
-$$\mu_{net} = \mu_{net,20}\,\theta^{\,T_{av}-20}$$
+$$\mu_{net} = \mu_{net,20}\,\theta^{\,T_{av}-20} \qquad \text{3:4.2.3}$$
 
 where:
 
@@ -39,9 +39,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature-adjusted rate constant | $\mu_{net}$ (unnumbered) | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
-| Foliar pathogen die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`. |
-| Surface-soil die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
+| Temperature-adjusted rate constant | 3:4.2.3 | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
+| Foliar pathogen die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`. |
+| Surface-soil die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
 
 The die-off and re-growth steps are in `path_ls_process` and use the temperature helper `theta`. Foliar wash-off in the same loop is described on [Wash-off](wash-off.md), and the daily calling order on the [Bacteria overview](README.md). The temperature adjustment in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) implements QUAL2E equation III-52:
 

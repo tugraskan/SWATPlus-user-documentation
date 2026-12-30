@@ -6,7 +6,7 @@ Within each active soil layer ($T > 0\,^\circ\text{C}$ and water held above the 
 
 Two soil moisture options are supported. Under the standard SWAT moisture function, $\gamma_{\text{sw}}$ increases nonlinearly with soil water content; under the CENTURY moisture/aeration option, $\gamma_{\text{sw}} = w_{1}\,w_{2}$ combines a saturation-normalized water stress factor $w_{1}$ and a pore-space aeration factor $w_{2}$:
 
-$$w_{1} = \left(1 + 4\left(1 - x_{1}\right)\right)x_{1}^{4}, \qquad w_{2} = 0.5 + \frac{0.5\,x_{2}}{x_{2} + \exp(-20\,x_{2})}$$
+$$w_{1} = \left(1 + 4\left(1 - x_{1}\right)\right)x_{1}^{4}, \qquad w_{2} = 0.5 + \frac{0.5\,x_{2}}{x_{2} + \exp(-20\,x_{2})} \qquad \text{3:5.1.11}$$
 
 where:
 
@@ -17,7 +17,7 @@ where:
 
 Three soil temperature modifier formulations are supported: the SWAT exponential function, the generalized cardinal beta temperature curve using minimum ($T_{n}$), optimum ($T_{\text{opt}}$), and maximum ($T_{x}$) temperatures, and the SWAT-N temperature equation:
 
-$$\gamma_{\text{tmp}} = \begin{cases} \dfrac{T}{T + \exp(5.058 - 0.2504\,T)}, & \text{option 1, } T \le 35\,^\circ\text{C} \\[8pt] \dfrac{(T - T_{n})^{q}\,(T_{x} - T)}{(T_{\text{opt}} - T_{n})^{q}\,(T_{x} - T_{\text{opt}})}, & \text{option 2, } q = \dfrac{T_{n} - T_{\text{opt}}}{T_{\text{opt}} - T_{x}} \\[8pt] 0.9\,\dfrac{T}{T + \exp(9.93 - 0.312\,T)} + 0.1, & \text{option 3} \end{cases}$$
+$$\gamma_{\text{tmp}} = \begin{cases} \dfrac{T}{T + \exp(5.058 - 0.2504\,T)}, & \text{option 1, } T \le 35\,^\circ\text{C} \\[8pt] \dfrac{(T - T_{n})^{q}\,(T_{x} - T)}{(T_{\text{opt}} - T_{n})^{q}\,(T_{x} - T_{\text{opt}})}, & \text{option 2, } q = \dfrac{T_{n} - T_{\text{opt}}}{T_{\text{opt}} - T_{x}} \\[8pt] 0.9\,\dfrac{T}{T + \exp(9.93 - 0.312\,T)} + 0.1, & \text{option 3} \end{cases} \qquad \text{3:5.1.12}$$
 
 where:
 
@@ -30,14 +30,14 @@ For option 1 above $35\,^\circ\text{C}$, $\gamma_{\text{tmp}}$ declines linearly
 
 Oxygen attenuation decreases biological activity with soil depth $z_{\text{mid}}$ ($\text{mm}$), tillage enhancement $\gamma_{\text{till}}$ scales activity after cultivation, and all factors combine multiplicatively:
 
-$$\gamma_{\text{ox}} = 1 - \frac{0.8\,z_{\text{mid}}}{z_{\text{mid}} + \exp(18.40961 - 0.023683632\,z_{\text{mid}})}$$
+$$\gamma_{\text{ox}} = 1 - \frac{0.8\,z_{\text{mid}}}{z_{\text{mid}} + \exp(18.40961 - 0.023683632\,z_{\text{mid}})} \qquad \text{3:5.1.13}$$
 
 where:
 
 * $\gamma_{\text{ox}}$ is the depth oxygen availability factor (dimensionless), and
 * $z_{\text{mid}}$ is the soil layer midpoint depth ($\text{mm}$).
 
-$$c_{s} = 0.9\,\gamma_{\text{ox}}\,\gamma_{\text{till}}\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}}$$
+$$c_{s} = 0.9\,\gamma_{\text{ox}}\,\gamma_{\text{till}}\,\sqrt{\gamma_{\text{tmp}}\,\gamma_{\text{sw}}} \qquad \text{3:5.1.14}$$
 
 where:
 
@@ -53,7 +53,7 @@ When soil water conditions satisfy the denitrification threshold, nitrate denitr
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Environmental & tillage controls | — | Active (`cswat == 2`). Evaluates [`watf`](../../../introduction-1/carbon/carbon.bsn/watf.md) (`1` or `2`), [`tmpf`](../../../introduction-1/carbon/carbon.bsn/tmpf.md) (`1`, `2` via `fcgd`, or `3`), depth `ox`, [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` or `3`; `2` and `4` are empty stubs), and caps combined `cs` at `15.`. |
+| Environmental & tillage controls | 3:5.1.11–3:5.1.14 | Active (`cswat == 2`). Evaluates [`watf`](../../../introduction-1/carbon/carbon.bsn/watf.md) (`1` or `2`), [`tmpf`](../../../introduction-1/carbon/carbon.bsn/tmpf.md) (`1`, `2` via `fcgd`, or `3`), depth `ox`, [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` or `3`; `2` and `4` are empty stubs), and caps combined `cs` at `15.`. |
 
 Soil water, tillage, temperature, oxygen, and combined environmental modifiers are computed per active soil layer in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L341-L429):
 
@@ -196,7 +196,7 @@ The daily tillage-persistence timer when `bsn_cc%cswat == 2` is updated in [`hru
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 combined temperature, moisture and aeration as a product raised to the power $0.67$ (Eq. 3:5.1.1c). The five-pool model multiplies the square root of the temperature and moisture factors by oxygen and tillage factors.
+* SWAT 2009 combined temperature, moisture and aeration as a product raised to the power $0.67$ (SWAT 2009 Eq. 3:5.1.1c). The five-pool model multiplies the square root of the temperature and moisture factors by oxygen and tillage factors.
 
 ### Related literature
 

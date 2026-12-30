@@ -1,48 +1,27 @@
 # Potential Growth
 
-Potential plant growth in SWAT+ is modeled by simulating canopy light interception, radiation-use-efficiency conversion of intercepted photosynthetically active radiation into daily potential biomass, canopy height and leaf area development (and senescence after peak leaf area), root depth and root-fraction partitioning, and physiological maturity.
+Plant growth is modeled by simulating leaf area development, light interception and conversion of intercepted light into biomass assuming a plant species-specific radiation-use efficiency.
 
-Processes within this subchapter include [Biomass Production](biomass-production/README.md), [Canopy Cover and Height](canopy-cover-and-height.md), [Root Development](root-development.md), and [Maturity](maturity.md).
+The pages of this subchapter cover:
 
-### Source Code Implementation
+* [Biomass Production](biomass-production/README.md)
+* [Canopy Cover and Height](canopy-cover-and-height.md)
+* [Root Development](root-development.md)
+* [Maturity](maturity.md)
 
-**Classification: Direct community dispatch (`pl_community` canopy height and active-plant water-uptake loop).**
+### Model Implementation
 
-In [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L91-L95), SWAT+ determines the maximum community canopy height `cht_mx` (used in Penman-Monteith potential evapotranspiration):
+For each plant that is growing and not dormant, SWAT+ calculates the day's biomass, then root depth and root mass, leaf area and canopy height, leaf senescence, and seed growth, and finally divides the new biomass among leaf, stem, seed, and root.
 
-```fortran
-      !! calc max height for penman pet equation
-      pcom(j)%cht_mx = 0.
-      do ipl = 1, pcom(j)%npl
-        pcom(j)%cht_mx = max (pcom(j)%cht_mx, pcom(j)%plg(ipl)%cht)
-      end do
-```
-
-Next, [`pl_community.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L103-L110) loops over all growing species (`gro == "y"`), invokes `pl_waterup` (documented in [Actual Water Uptake](../water-uptake-by-plants/actual-water-uptake.md)), and counts active plants `npl_gro`:
-
-```fortran
-      npl_gro = 0
-      do ipl = 1, pcom(j)%npl
-        if (pcom(j)%plcur(ipl)%gro == "y") then
-          call pl_waterup
-          npl_gro = npl_gro + 1
-          ip = ipl  !used for only one plant growing
-        end if
-      end do
-```
-
-Table: SWAT+ community canopy and growth-loop variables in `pl_community`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Maximum community canopy height (m) | `pcom(j)%cht_mx` | Computed daily across `pcom(j)%npl` in `pl_community` |
-| Active growing plant count | `npl_gro` | Number of plants with `pcom(j)%plcur(ipl)%gro == "y"` |
-| Actual water uptake dispatch | `pl_waterup` | See [Water Uptake by Plants](../water-uptake-by-plants/README.md) |
-
-### Related literature
-
-Canopy light interception and radiation-use efficiency follow Monsi and Saeki (1953), Monteith (1977), and Neitsch et al. (2011).
+* Biomass is added only until the plant reaches maturity.
+* The biomass calculation applies the growth stresses in the same step as the potential growth.
+* New leaf area is reduced by water stress.
+* In a mixed community, each plant's new leaf area is scaled by its share of the total canopy height. The share uses canopy height alone, which appears to be a coding error.
 
 ### Changes from SWAT 2009
 
-SWAT+ evaluates canopy height and plant water uptake across all growing species in a multi-plant HRU community inside `pl_community`.
+* Leaf area growth is reduced by water stress only, instead of by the overall plant growth factor.
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5:2.1, p. 317. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=343)

@@ -2,6 +2,8 @@
 
 Decomposition and mineralization of the fresh organic phosphorus pool are controlled by a daily decay rate constant $\delta_{\text{ntr},ly}$. The decay rate depends on the residue C:N and C:P ratios, soil temperature, and soil water; it is defined, together with the ratios, on the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md) and is not repeated here.
 
+These equations apply to residue within the soil layers, in every layer whose temperature is above $0\,^\circ\text{C}$. Surface residue is handled separately.
+
 Phosphorus mineralized from the residue fresh organic P pool is:
 
 $$P_{\text{minf},ly} = 0.8\, \delta_{\text{ntr},ly}\, \text{orgP}_{\text{frsh},ly} \qquad \text{3:2.2.1}$$
@@ -54,13 +56,13 @@ Surface residue P per plant is added to layer 1 labile P and active humus P in [
 
 and the surface residue P summary is accumulated in [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127):
 
-[`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127-L127)
+[`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127)
 
 ```fortran
           hnb_d(j)%rsd_laborg_p = hnb_d(j)%rsd_laborg_p + .8 * decomp%p
 ```
 
-The humic P pool receiving the $20\%$ share differs between the two routines. `nut_nminrl` adds it to `soil1(j)%hsta(k)%p`, which humus P mineralization draws from ([Humus Mineralization](humus-mineralization.md)), whereas `rsd_decomp` adds it to `soil1(j)%hact(1)%p`, which static-carbon humus P mineralization never reads. Under static carbon, layer-1 surface residue P humified here therefore enters a pool that is not mineralized by `nut_nminrl` (verified by source inspection across all writers of these fields). In addition, `rsd_decomp` overwrites `decr = bsn_prm%decr_min` at [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L114), and `hnb_d(j)%rsd_laborg_p` is zeroed in [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L67), incremented at line 127, and then zeroed again at [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L88) immediately afterward in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), leaving [`rsd\_laborg\_p`](../../../../swat+-output-files/nutrient-balance/rsd_laborg_p.md) zero in static-carbon mode. The decay rate `decr` and C:N / C:P ratios are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). When the coupled Century carbon model is active (`bsn_cc%cswat == 2`), these routines are replaced by the [Carbon](../../carbon/README.md) routines.
+The humic P pool receiving the $20\%$ share differs between the two routines. `nut_nminrl` adds it to `soil1(j)%hsta(k)%p`, which humus P mineralization draws from ([Humus Mineralization](humus-mineralization.md)), whereas `rsd_decomp` adds it to `soil1(j)%hact(1)%p`, which static-carbon humus P mineralization never reads. Under static carbon, layer-1 surface residue P humified here therefore enters a pool that is not mineralized by `nut_nminrl` (a suspected model defect, from source reading). The surface decay rate is also lost: `rsd_decomp` overwrites `decr = bsn_prm%decr_min` at [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L114) (a suspected model defect, from source reading). The daily output is lost too: `hnb_d(j)%rsd_laborg_p` is zeroed in [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L67), [incremented](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127), and then zeroed again at [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L88) immediately afterward in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), leaving [`rsd\_laborg\_p`](../../../../swat+-output-files/nutrient-balance/rsd_laborg_p.md) zero in static-carbon mode (a suspected model defect, from source reading). The decay rate `decr` and C:N / C:P ratios are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). When the coupled Century carbon model is active (`bsn_cc%cswat == 2`), these routines are replaced by the [Carbon](../../carbon/README.md) routines.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -77,5 +79,4 @@ The humic P pool receiving the $20\%$ share differs between the two routines. `n
 
 ### Related literature
 
-* Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
 * Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.2.2, Eqs. 3:2.2.6–3:2.2.11, pp. 212–213. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=236)

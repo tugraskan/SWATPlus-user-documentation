@@ -2,26 +2,25 @@
 
 During the day, algae increase the stream's dissolved oxygen concentration via photosynthesis. At night, algae reduce the concentration via respiration. As algae grow and die, they form part of the in-stream nutrient cycle. This section summarizes the equations used to simulate algal growth in the stream.
 
-### Source Code Implementation
+This section covers:
 
-**Classification: Implemented with modifications (growth rate `gra` and temperature factor `thgra` are computed in `ch_watqual4`, but `algcon_out` is bypassed by `wq_semianalyt` on `tday <= rt_delt` and algal N and DO coupling variables are omitted from downstream updates).**
+* [Chlorophyll a](chlorophyll-a.md)
+* [Algal Growth](algal-growth/README.md)
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) declares the algal growth temperature adjustment coefficient (`thgra = 1.047`) used by `ch_watqual4` alongside respiration and settling parameters:
+### Model Implementation
 
-[ch_watqual4.f90#L35](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L35)
+SWAT+ follows algae as chlorophyll a in the stream water, using coefficients from [nutrients.cha](../../../../introduction-1/channels/nutrients.cha/README.md).
 
-```fortran
-      real :: thgra = 1.047
-```
+* The algal growth rate is calculated from water temperature, light, and nutrients. It is used to remove dissolved phosphorus from the water.
+* In the current calculations, growth, respiration, and settling do not change the chlorophyll a concentration, which is only held within set limits. The respiration rate ([alg\_resp](../../../../introduction-1/channels/nutrients.cha/alg_resp.md)) and settling rate ([alg\_stl](../../../../introduction-1/channels/nutrients.cha/alg_stl.md)) therefore have no effect on it.
+* Algae do not change dissolved oxygen or nitrogen concentrations.
+* The light averaging option ([q2e\_lt](../../../../introduction-1/channels/nutrients.cha/q2e_lt.md)) is read but not used.
 
-While [ch_watqual4](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) derives `alg_no3_m`, `alg_nh4_m`, `alg_P_m`, and `alg_m_o2`, only `gra` and `algin` actively feed into the explicit-Euler soluble phosphorus uptake term (`ht3%solp`); nitrogen and dissolved oxygen updates ignore the computed algal source/sink terms and `wq_semianalyt` returns `algin` before `[0, 5000] mg/L` clamping.
+### Changes from SWAT 2009
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Growth temperature factor | `thgra = 1.047` | Hardcoded local constant in `ch_watqual4` |
-| Nutrient & DO algal coupling | `alg_no3_m`, `alg_nh4_m`, `alg_m_o2` unused | Computed in `ch_watqual4` but omitted from N and DO updates |
-| Active algal P uptake | Uses `gra` and `algin` in `ht3%solp` | Explicit-Euler uptake in `ch_watqual4` |
+* SWAT+ keeps the relation between chlorophyll a and algal biomass and the three growth-rate options of SWAT 2009.
 
 ### Related literature
 
-- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+* Brown, L. C., and T. O. Barnwell, Jr. (1987). *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Manual*. EPA/600/3-87/007, U.S. Environmental Protection Agency, Athens, GA.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:3.1, p. 468. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=496)

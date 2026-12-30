@@ -1,26 +1,69 @@
 # Actual Growth
 
-On each day of active, non-dormant growth, SWAT+ combines daily environmental stress factors into the plant growth regulation factor $\gamma_{\text{reg}}$ ($0.0\text{--}1.0$):
+The plant growth factor quantifies the fraction of potential growth achieved on a given day. SWAT+ takes it from the most limiting of the day's stresses:
 
-$$\gamma_{\text{reg}} = 1 - \max(wstrs,\,tstrs,\,nstrs,\,pstrs) \qquad \text{5:3.2.3}$$
+$$\gamma_{\text{reg}} = 1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs,\,sstrs\right) \qquad \text{5:3.2.3}$$
 
-where $wstrs$ is daily water stress, $tstrs$ is daily temperature stress, $nstrs$ is daily nitrogen stress, and $pstrs$ is daily phosphorus stress. In SWAT+, $\gamma_{\text{reg}}$ also includes soil aeration stress and optional soil salinity stress (applied either inside the minimum of satisfaction factors or multiplicatively after the minimum when optional salinity effect scaling is enabled).
+where:
 
-Actual daily total plant biomass increment scales potential daily biomass $\Delta bio$ (Equation 5:2.1.2) by $\gamma_{\text{reg}}$:
+- $\gamma_{\text{reg}}$ is the plant growth factor (0.0–1.0).
+- $wstrs$ is the water stress for the day.
+- $tstrs$ is the temperature stress for the day.
+- $nstrs$ is the nitrogen stress for the day, after allowing for the day's uptake.
+- $pstrs$ is the phosphorus stress for the day.
+- $astrs$ is the aeration stress for the day.
+- $sstrs$ is the salinity stress for the day.
+
+Each stress is described under [Growth Constraints](../growth-constraints/README.md).
+
+Salinity can instead be applied as a further reduction after the other stresses:
+
+$$\gamma_{\text{reg}} = \left[1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs\right)\right]\left(1 - sstrs\right)$$
+
+where:
+
+- $\gamma_{\text{reg}}$ is the plant growth factor (0.0–1.0).
+- $wstrs$, $tstrs$, $nstrs$, $pstrs$, and $astrs$ are the water, temperature, nitrogen, phosphorus, and aeration stresses.
+- $sstrs$ is the salinity stress.
+
+### Biomass
+
+The potential biomass increase predicted with equation 5:2.1.2 is reduced by the growth factor:
 
 $$\Delta bio_{\text{act}} = \Delta bio \cdot \gamma_{\text{reg}} \qquad \text{5:3.2.1}$$
 
-where $\Delta bio_{\text{act}}$ is actual daily biomass increase ($\text{kg/ha}$). Actual daily leaf area addition (Equations 5:2.1.16–5:2.1.17) is similarly scaled by the square root of $\gamma_{\text{reg}}$ during daily leaf growth:
+where:
 
-$$\Delta LAI_{\text{act},i} = \Delta LAI_i\,\sqrt{\gamma_{\text{reg}}} \qquad \text{5:3.2.2}$$
+- $\Delta bio_{\text{act}}$ is the actual increase in total plant biomass on a given day (kg/ha).
+- $\Delta bio$ is the potential increase in total plant biomass on a given day (kg/ha).
+- $\gamma_{\text{reg}}$ is the plant growth factor.
 
-where $\Delta LAI_{\text{act},i}$ is actual leaf area added on day $i$ and $\Delta LAI_i$ is unstressed potential leaf area addition on day $i$.
+The potential increase is described under [Biomass Production](../../optimal-growth/potential-growth/biomass-production/README.md).
+
+### Leaf Area
+
+The leaf area added on a given day is reduced by water stress only:
+
+$$\Delta LAI_{\text{act},i} = \Delta LAI_i\,\sqrt{1 - wstrs} \qquad \text{5:3.2.2}$$
+
+where:
+
+- $\Delta LAI_{\text{act},i}$ is the leaf area added on day $i$ after water stress.
+- $\Delta LAI_i$ is the potential leaf area added on day $i$.
+- $wstrs$ is the water stress for the day.
+
+The potential increase, and the sharing of leaf area between plants, are described under [Canopy Cover and Height](../../optimal-growth/potential-growth/canopy-cover-and-height.md).
 
 ### Source Code Implementation
 
-**Classification: Extended implementation (`pl_biomass_gro` takes `Min` over six satisfaction factors with optional multiplicative salinity `strss` and tracks plant carbon increment).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Growth factor | 5:3.2.3 | Aeration and salinity stresses added. |
+| Salinity applied last | Unnumbered | New in SWAT+. |
+| Biomass | 5:3.2.1 | Same. |
+| Leaf area | 5:3.2.2 | Uses water stress only, not the growth factor. |
 
-Combining `strsw`, `strst`, `strsn`, `strsp`, `strsa`, and optional `strss` into `reg` (Equation 5:3.2.3, written as `Min` of satisfaction factors `1 - stress`), scaling `bioday * reg` into `pl_mass_up%m` (Equation 5:3.2.1), and computing net carbon gain (`0.42 * m`) execute in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L128-L152):
+SWAT+ stores each stress as one minus its value, so taking the smallest stored value is the same as taking the largest stress. The growth factor and the biomass increase are calculated in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L128-L144):
 
 ```fortran
           if(salt_effect == 1) then !salinity stress applied after other stresses
@@ -40,30 +83,32 @@ Combining `strsw`, `strst`, `strsn`, `strsp`, `strsa`, and optional `strss` into
           if (pcom(j)%plstr(ipl)%reg > 1.) pcom(j)%plstr(ipl)%reg = 1.
 
           pl_mass_up%m = bioday * pcom(j)%plstr(ipl)%reg
-          pl_mass_up%c = 0.42 * pl_mass_up%m
-          hpw_d(j)%bm_grow = hpw_d(j)%bm_grow + pl_mass_up%m
-          hpw_d(j)%c_gro = hpw_d(j)%c_gro + pl_mass_up%c
-
-          !! increase in plant c
-          if (bsn_cc%cswat == 2 ) then
-            hpc_d(j)%npp_c = hpc_d(j)%npp_c + pl_mass_up%c
-          end if
 ```
 
-Notice that `sqrt(reg)` scaling of potential leaf area growth (Equation 5:3.2.2) executes separately in `pl_leaf_gro` (owned in [Canopy Cover and Height](../../optimal-growth/potential-growth/canopy-cover-and-height.md)), and daily biomass increments are clamped `0. <= reg <= 1.` before updating HRU mass and carbon outputs.
+The second equation is used when the `salt_plants` file sets salinity to be applied after the other stresses. Otherwise, including by default, the first is used.
 
-Table: SWAT+ growth scaling variables in `pl_biomass_gro`.
+Leaf area uses the water stress factor alone, in [`pl_leaf_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_gro.f90#L142):
+
+```fortran
+            deltalai = ff * laimax * (1.0 - Exp(5.0 * (pcom(j)%plg(ipl)%lai - laimax))) * Sqrt(pcom(j)%plstr(ipl)%strsw)
+```
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $\gamma_{\text{reg}}$ ($0\text{--}1$) | `pcom(j)%plstr(ipl)%reg` | Minimum of `strsw`, `strst`, `strsn`, `strsp`, `strsa`, and `strss` (or `* strss` when `salt_effect == 1`) |
-| $\Delta bio_{\text{act}}$ ($\text{kg/ha}$) | `pl_mass_up%m` | `bioday * reg`, adding `0.42 * m` to plant C |
-| $\Delta LAI_{\text{act},i}$ | `deltalai` | Scaled by `Sqrt(reg)` in `pl_leaf_gro` |
-
-### Related literature
-
-Growth regulation and biomass/LAI stress scaling (Equations 5:3.2.1–5:3.2.3) follow Neitsch et al. (2011).
+| $\gamma_{\text{reg}}$ | `pcom(j)%plstr(ipl)%reg` | Calculated in `pl_biomass_gro` |
+| $wstrs$, $tstrs$, $astrs$ | `1 - strsw`, `1 - strst`, `1 - strsa` | [Water](../growth-constraints/water-stress.md) and [temperature](../growth-constraints/temperature-stress.md) stress pages |
+| $nstrs$, $pstrs$ | `1 - strsn`, `1 - strsp` | [Nitrogen](../growth-constraints/nitrogen-stress.md) and [phosphorus](../growth-constraints/phosphorus-stress.md) stress pages |
+| $sstrs$ | `1 - strss` | [Water Stress](../growth-constraints/water-stress.md) |
+| $\Delta bio$ | `bioday` | Potential biomass increase |
+| $\Delta bio_{\text{act}}$ | `pl_mass_up%m` | Calculated in `pl_biomass_gro` |
+| $\Delta LAI_i$, $\Delta LAI_{\text{act},i}$ | `deltalai` | Before and after the water stress factor |
 
 ### Changes from SWAT 2009
 
-SWAT+ incorporates soil aeration stress (`strsa`) and optional salinity stress (`strss`, either inside `Min` or multiplied post-`Min`) into `reg` and tracks a `0.42` biomass-to-carbon gain for Century carbon (`cswat == 2`) and plant output totals.
+- Aeration and salinity stresses are included in the growth factor, and salinity can be applied last.
+- Leaf area is reduced by water stress only, instead of by the growth factor.
+- The biomass target override is not available. See [Biomass Override](biomass-override.md).
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. §5:3.2, equations 5:3.2.1–5:3.2.3, p. 350. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=376)

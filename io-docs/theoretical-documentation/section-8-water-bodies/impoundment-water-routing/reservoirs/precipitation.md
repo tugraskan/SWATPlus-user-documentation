@@ -17,13 +17,21 @@ The calculation assumes the same rainfall depth across the water surface and hol
 
 ### Source Code Implementation
 
-**Classification: Direct implementation.** [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L170) evaluates equation 8:1.1.5 using station precipitation and the carried surface area:
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Direct precipitation volume | 8:1.1.5 | Direct in `res_control` using unlapsed station precipitation and carried surface area from the previous day |
+
+Equation 8:1.1.5 is evaluated using station precipitation and the carried surface area:
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L170)
 
 ```fortran
         res_wat_d(jres)%precip = 10. * wst(iwst)%weat%precip * res_wat_d(jres)%area_ha
 ```
 
-After evaluating potential evaporation and seepage, [`res_control.f90#L178`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L178) adds direct precipitation to reservoir storage before deducting and capping outflow, evaporation, and seepage; surface area is refreshed afterward ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L180-L206)):
+After evaluating potential evaporation and seepage, direct precipitation is added to reservoir storage before deducting and capping outflow, evaporation, and seepage; surface area is refreshed afterward ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L180-L206)):
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L178)
 
 ```fortran
         res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
@@ -35,13 +43,14 @@ When `bsn_cc%lapse == 1`, [`res_control.f90#L49-L51`](https://github.com/swat-mo
 | --- | --- | --- |
 | Direct precipitation $V_{\text{pcp}}$ | `res_wat_d(jres)%precip` | Calculated daily volume added to `res(jres)%flo` (m³) |
 | Daily precipitation $R_{\text{day}}$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm; `cli_lapse` offsets when [lapse](../../../../introduction-1/basin-1/codes.bsn/lapse.md) `= 1` are not applied) |
-| Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) using [area_ps](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md), [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md), [vol_ps](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md), and [vol_es-1](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (ha) |
+| Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) using [area_ps](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md), [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md), [vol_ps](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md), and [vol_es](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (ha) |
 | Unit conversion | `10.` | Cubic meters per millimeter of depth over one hectare |
 
 ### Changes from SWAT 2009
 
-SWAT+ retains equation 8:1.1.5 directly from SWAT 2009, using the surface area carried from the end of the previous day before deducting outflow, evaporation, and seepage ([SWAT 2009 theoretical documentation, §8:1.1.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=545)).
+- Equation 8:1.1.5 is unchanged from SWAT 2009.
+- SWAT+ evaluates precipitation with the surface area carried from the end of the previous day before deducting outflow, evaporation, and seepage.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, TR-406, §8:1.1.2, Eq. 8:1.1.5. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=545)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.2, Eq. 8:1.1.5, p. 516. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=545)

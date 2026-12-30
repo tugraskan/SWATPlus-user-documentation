@@ -21,7 +21,7 @@ SWAT+ routes water through each channel reach as a separate object, described in
 
 * The [rte\_cha](../../introduction-1/basin-1/codes.bsn/rte_cha.md) setting in [codes.bsn](../../introduction-1/basin-1/codes.bsn/README.md) selects Variable Storage routing (the default) or Muskingum routing. Seepage and evaporation are then taken from the water left in the channel.
 * On days with inflow, SWAT+ adds rain falling on the channel, estimates bank erosion and deposition, and traps sediment on the floodplain during high flows. Floodplain water can fill wetlands linked in [chan-surf.lin](../../introduction-1/connectivity/chan_surf.lin.md). Bed erosion is calculated but not added to the sediment load.
-* A reach can receive groundwater from aquifers linked in [aqu\_cha.lin](../../introduction-1/connectivity/aqu_cha.lin.md), or exchange it with [gridded groundwater](../../introduction-1/basin-1/codes.bsn/gwflow.md).
+* A reach can receive groundwater from aquifers linked in [aqu\_cha.lin](../../introduction-1/connectivity/aqu_cha.lin.md). Exchange with [gridded groundwater](../../introduction-1/basin-1/codes.bsn/gwflow.md) is calculated, but routing overwrites its effect on channel storage while the reach holds water.
 * In-stream nutrient calculations follow QUAL2E, and the [qual2e](../../introduction-1/basin-1/codes.bsn/qual2e.md) setting adds a simplified transfer between inorganic and organic forms. On days with inflow, outgoing nutrient loads are calculated from that day's inflow, not from the nutrients held in channel storage.
 * Pesticides listed in [constituents.cs](../../introduction-1/constituents/constituents.cs.md) are routed. Pathogens and heavy metals entering a routed reach are not passed downstream.
 

@@ -4,50 +4,56 @@ Groundwater can sustain streamflow between storms. A lumped aquifer represents t
 
 ### Baseflow from a lumped aquifer
 
-Daily baseflow depth $B$ (mm) from a lumped aquifer is governed by aquifer storage, daily recharge, the baseflow recession constant, and the water-table discharge threshold, as described in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md). A millimetre of baseflow over one hectare supplies 10 cubic metres of water, which is delivered to connected reaches either through direct object connections or through the geomorphic network allocation below.
+Daily baseflow depth $B$ (mm) from a lumped aquifer is governed by aquifer storage, daily recharge, the baseflow recession constant, and the water-table discharge threshold, as described in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md). A millimeter of baseflow over one hectare supplies 10 cubic meters of water, which is delivered to connected reaches either through direct object connections or through the geomorphic network allocation below.
 
 One linkage method allows more of the channel network to receive baseflow on wetter days. It estimates the length of network that can receive discharge from the ratio of daily baseflow to a reference baseflow.
 
 $$
-L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}} \qquad \text{7:1.9.1}
+L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}}
 $$
 
-where $L_{\text{target}}$ is the target contributing length (km), $L_{\text{net}}$ is total linked channel length (km), $B$ is today's aquifer baseflow depth (mm), and $B_{\text{ref}}$ is the reference daily baseflow depth (mm).
+where:
+
+- $L_{\text{target}}$ is the target contributing length (km).
+- $L_{\text{net}}$ is total linked channel length (km).
+- $B$ is today's aquifer baseflow depth (mm).
+- $B_{\text{ref}}$ is the reference daily baseflow depth (mm).
 
 The procedure ranks reaches by drainage area. It starts with the smallest drainage area whose remaining length in the ranking fits within the target, then includes that whole reach and all later reaches in the ranking. Each selected reach receives a share of the aquifer hydrograph proportional to its length among selected reaches. The reference discharge sets the scale for network expansion. Daily aquifer discharge can exceed it. The receiving reach adds its share of water and transported mass to the incoming hydrograph before routing.
 
 ### Exchange with a gridded aquifer
 
-A stream gains water where groundwater head exceeds the stream surface elevation. It loses water where groundwater head is lower. The bed limits exchange, so a thicker or less permeable bed passes less water for the same difference in head. Where the water table is below the bed, the model uses water depth as the driving head for stream leakage.
+A stream gains water where groundwater head exceeds the stream surface elevation. It loses water where groundwater head is lower. The bed limits exchange, so a thicker or less permeable bed passes less water for the same difference in head. Where the water table is below the bed, the water depth drives stream leakage. SWAT+ takes this depth as the bankfull depth, or as a zone depth supplied by the user, not the depth of the water routed that day.
 
 $$
-Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}} \qquad \text{7:1.9.2}
+Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}}
 $$
 
 where:
-- $Q_{\text{bed}}$ is the potential signed exchange rate (cubic metres per day, positive into groundwater)
-- $K_{\text{bed}}$ is bed hydraulic conductivity (metres per day)
-- $A_{\text{bed}}$ is the contact area (square metres)
-- $\Delta H$ is the signed driving head (metres)
-- $b_{\text{bed}}$ is bed thickness (metres)
+
+- $Q_{\text{bed}}$ is the potential signed exchange rate (cubic meters per day, positive into groundwater).
+- $K_{\text{bed}}$ is bed hydraulic conductivity (meters per day).
+- $A_{\text{bed}}$ is the contact area (square meters).
+- $\Delta H$ is the signed driving head (meters).
+- $b_{\text{bed}}$ is bed thickness (meters).
 
 The contact area is reach width times the length of stream in the cell. The daily calculation limits transfer to water available on the supplying side. Canal seepage provides a separate exchange path. Tile drains deliver groundwater to streams when the water table rises above drain elevation, and groundwater above the land surface can enter a connected reach as saturation-excess flow.
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 7:1.9.1 Contributing length $L_{\text{target}}$ and reach allocation | Direct geomorphic distribution across `aqu_cha.lin` reaches when `db_mx%aqu2d > 0`, added in `sd_channel_control3`. |
-| 7:1.9.2 Gridded streambed exchange $Q_{\text{bed}}$ | Direct three-branch Darcy exchange in `gwflow_channel_exch` when `bsn_cc%gwflow == 1`, supplemented by tile and saturation-excess transfers; the channel-linked canal loop is inactive. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Contributing length and reach allocation | Unnumbered | Direct, for reaches listed in `aqu_cha.lin`. |
+| Streambed exchange | Unnumbered | Direct, when gridded groundwater is on. Routing then overwrites the change to channel storage while the reach holds water. |
 
-**Lumped-aquifer dispatch and object connections — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches 1D aquifers to [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120), which computes daily baseflow depth $B$ and converts it to cubic metres over the aquifer area (see [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md)). Ordinary object connections transfer the specified fraction of a donor hydrograph to the receiver in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L211).
+**Lumped-aquifer dispatch and object connections — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches 1D aquifers to [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120), which computes daily baseflow depth $B$ and converts it to cubic meters over the aquifer area (see [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md)). Ordinary object connections transfer the specified fraction of a donor hydrograph to the receiver in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L211).
 
 **Geomorphic reach allocation — direct.** [`aqu2d_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu2d_read.f90#L28-L70) reads `aqu_cha.lin`, and [`aqu2d_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu2d_init.f90#L23-L78) assigns reach pointers, sorts channel records by drainage area, and computes remaining lengths. The initialization sets each reach's `aqu_link_ch` before sorting `aq_ch(iaq)%ch` and leaves that pointer unchanged, so a reach can pick up another reach's fraction if file order differs from drainage-area order; it also indexes `sd_chd` directly with `ob(iob)%props` rather than resolving through `sd_dat(idat)%hyd` as in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L83). When `db_mx%aqu2d > 0`, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L282-L304) computes `contrib_len` without a zero guard on `bf_max`, sets channel fractions, and saves the aquifer hydrograph:
 
 ```fortran
       if (db_mx%aqu2d > 0) then
         contrib_len = aq_ch(iaq)%len_tot * aqu_d(iaq)%flo / aqu_dat(iaq)%bf_max
-      
+
         !! find the first channel contributing
         icontrib = 0
         do icha = 1, aq_ch(iaq)%num_tot
@@ -124,22 +130,25 @@ Here `rto = aqu_inflo / ht1%flo` has no guard for dry channel inflow (`ht1%flo =
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Daily aquifer baseflow depth $B$ | `aqu_d(iaq)%flo` | Computed in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md) (mm) |
-| Target contributing length $L_{\text{target}}$ | `contrib_len` | `aq_ch(iaq)%len_tot * aqu_d(iaq)%flo / aqu_dat(iaq)%bf_max` (km) |
-| Linked channel network $L_{\text{net}}$ | `aq_ch(iaq)%len_tot` | Sum of reach lengths in [aqu_cha.lin](../../../introduction-1/connectivity/aqu_cha.lin.md) (km) |
-| Reference baseflow $B_{\text{ref}}$ | `aqu_dat(iaq)%bf_max` | [flo_max](../../../introduction-1/aquifers/aquifer.aqu/flo_max.md) (mm) |
-| Gridded groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) (`1` enables gridded exchange) |
-| Streambed exchange rate $Q_{\text{bed}}$ | `Q` | Calculated signed Darcy exchange in `gwflow_channel_exch` ($\text{m}^3/\text{d}$) |
-| Bed conductivity $K_{\text{bed}}$ and thickness $b_{\text{bed}}$ | `gw_chan_info(chan_id)%hydc(k)`, `%thck(k)` | [chancell.gw](../../../introduction-1/gwflow/chancell.gw/README.md) (m/d, m) |
-| Contact area $A_{\text{bed}}$ | `chan_width * chan_length` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) × [chan_length](../../../introduction-1/gwflow/chancell.gw/chan_length.md) (m) |
-| Driving head $\Delta H$ | `head_diff` | Difference between `gw_head` and `bed_elev` or `chan_stage` (m); `bed_elev` is [bed_elev](../../../introduction-1/gwflow/chancell.gw/bed_elev.md) less the calibration offset `gw_bed_change`, and `chan_stage` adds the bankfull depth [dp](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md), or the zone depth from [chan_depth.gw](../../../introduction-1/gwflow/chan_depth.gw/README.md) when that option is active |
-| Canal, tile & saturation-excess flags | `gw_canal_flag`, `gw_tile_flag`, `gw_satx_flag` | [codes.gw](../../../introduction-1/gwflow/codes.gw/README.md) ([canal](../../../introduction-1/gwflow/codes.gw/canal.md), [tile](../../../introduction-1/gwflow/codes.gw/tile.md), [satx](../../../introduction-1/gwflow/codes.gw/satx.md)) |
+| $B$ | `aqu_d(iaq)%flo` | Computed in [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md) (mm) |
+| $L_{\text{target}}$ | `contrib_len` | Calculated (km) |
+| $L_{\text{net}}$ | `aq_ch(iaq)%len_tot` | Sum of reach lengths in [aqu_cha.lin](../../../introduction-1/connectivity/aqu_cha.lin.md) (km) |
+| $B_{\text{ref}}$ | `aqu_dat(iaq)%bf_max` | [flo_max](../../../introduction-1/aquifers/aquifer.aqu/flo_max.md) in `aquifer.aqu` (mm) |
+| $Q_{\text{bed}}$ | `Q` | Calculated (m³/d) |
+| $K_{\text{bed}}$, $b_{\text{bed}}$ | `gw_chan_info(chan_id)%hydc(k)`, `%thck(k)` | [chancell.gw](../../../introduction-1/gwflow/chancell.gw/README.md) (m/d, m) |
+| $A_{\text{bed}}$ | `chan_width * chan_length` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) times [chan_length](../../../introduction-1/gwflow/chancell.gw/chan_length.md) (m²) |
+| $\Delta H$ | `head_diff` | From cell head, [bed_elev](../../../introduction-1/gwflow/chancell.gw/bed_elev.md) less the calibration offset, and water depth: [dp](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md) or [chan_depth.gw](../../../introduction-1/gwflow/chan_depth.gw/README.md) (m) |
+
+Gridded exchange is turned on by [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) `= 1`. The [canal](../../../introduction-1/gwflow/codes.gw/canal.md), [tile](../../../introduction-1/gwflow/codes.gw/tile.md), and [saturation-excess](../../../introduction-1/gwflow/codes.gw/satx.md) settings in [codes.gw](../../../introduction-1/gwflow/codes.gw/README.md) select the other exchange paths.
 
 ### Changes from SWAT 2009
 
-SWAT 2009 routed shallow-aquifer discharge to the main channel of its subbasin and used a storage threshold to start baseflow. SWAT+ delegates the lumped recession calculation to [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md) and allows aquifer objects to supply reaches through configured connections, including a daily allocation across a linked network. The gridded option adds head-driven exchange at individual stream cells. [SWAT 2009 Theoretical Documentation, Chapter 2:4](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=197)
+- Aquifers are separate objects that can supply reaches through configured connections, not only the main channel of their subbasin.
+- Baseflow can be spread over a linked channel network that lengthens on wetter days.
+- A gridded groundwater option adds head-driven exchange at individual stream cells.
 
 ### Related literature
 
-- Bailey et al. (2020) describe the SWAT+ gridded groundwater model and the streambed conductance formulation for exchange. Their three head cases (above stream stage, between bed and stage, and below the bed) correspond to equation 7:1.9.2 and the cases in the current calculation. [A New Physically-Based Spatially-Distributed Groundwater Flow Module for SWAT+](https://doi.org/10.3390/hydrology7040075)
-- Arnold, J. G., P. M. Allen, and G. Bernhardt (1993). *A comprehensive surface-groundwater flow model*. Journal of Hydrology 142, 47–69. Presents a coupled surface-water and groundwater flow model.
+- Arnold, J. G., P. M. Allen, and G. Bernhardt. (1993). A comprehensive surface-groundwater flow model. *Journal of Hydrology* 142:47–69.
+- Bailey, R. T., K. Bieger, J. G. Arnold, and D. D. Bosch. (2020). A new physically-based spatially-distributed groundwater flow module for SWAT+. *Hydrology* 7(4):75. [DOI](https://doi.org/10.3390/hydrology7040075)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 2:4.2.3, p. 173. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=196)

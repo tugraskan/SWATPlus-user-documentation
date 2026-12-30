@@ -1,24 +1,24 @@
 # Reaeration
 
-Reaeration occurs by diffusion of oxygen from the atmosphere into the stream and by the mixing of water and air that occurs during turbulent flow.
+Reaeration is the transfer of oxygen from the atmosphere into stream water. It is the main way a stream recovers oxygen used by decomposition and respiration. It occurs by diffusion across the water surface and by the mixing of water and air in turbulent flow, such as where water falls over a dam or weir.
 
-### Source Code Implementation
+This section covers:
 
-**Classification: Implemented with modifications (`nutrients.cha` stores only the Fickian diffusion reaeration coefficient `rk2` (`air_rt`); dam and structure turbulent reaeration is not implemented in SWAT+).**
+* [Reaeration by Fickian Diffusion](reaeration-by-fickian-diffusion.md)
+* [Reaeration by Turbulent Flow over a Dam](reaeration-by-turbulent-flow-over-a-dam.md)
 
-The channel nutrient data structure [channel_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/channel_data_module.f90) parameterizes stream reaeration solely via Fickian diffusion coefficient `rk2` ([air\_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md)):
+### Model Implementation
 
-[channel_data_module.f90#L123](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/channel_data_module.f90#L123)
+SWAT+ includes reaeration by diffusion only. The user supplies the rate at 20 °C as [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md) in nutrients.cha, and the model adjusts it for water temperature. A value of zero or less is replaced with 1.0 per day. In the current calculations, the channel [oxygen](../README.md) balance does not change the dissolved oxygen concentration, so reaeration has no effect on it.
 
-```fortran
-        real :: rk2 = 1.          ! 1/day or 1/hr   |reaeration rate in accordance with Fickian diffusion in reach at 20 deg C
-```
+Reaeration at dams, weirs, and other structures is not simulated.
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Fickian reaeration $\kappa_{2,20}$ (`1/day`) | `ch_nut(jnut)%rk2` | [air\_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md) in `nutrients.cha` |
-| Turbulent structure reaeration | Not implemented | Absent from `ch_watqual4` and `sd_channel_control3` |
+### Changes from SWAT 2009
+
+* SWAT+ has no structure step that adds reaeration where water falls over a dam or weir.
+* The SWAT 2009 input variable RK2 is now named air_rt.
 
 ### Related literature
 
-- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+* Brown, L. C., and T. O. Barnwell, Jr. (1987). *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Manual*. EPA/600/3-87/007, U.S. Environmental Protection Agency, Athens, GA.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:3.5.2, pp. 485–487. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=513)

@@ -1,6 +1,6 @@
 # Reservoirs
 
-A reservoir is an impoundment in the channel network. No distinction is made between naturally-occurring and man-made structures. Storing inflow during a flood and releasing it later can reduce the downstream peak and sustain flow after the flood recedes. The principal spillway generally marks the normal operating pool. The volume between the principal and emergency spillways provides additional storage during high flows.
+A reservoir is an impoundment in the routing network, usually on a channel. No distinction is made between naturally-occurring and man-made structures. Storing inflow during a flood and releasing it later can reduce the downstream peak and sustain flow after the flood recedes. The principal spillway generally marks the normal operating pool. The volume between the principal and emergency spillways provides additional storage during high flows.
 
 ![Figure 8:1-1: Components of a reservoir with floodwater detention features (after Ward and Elliot, 1995).](../../../../.gitbook/assets/Figure_8-1-1.svg)
 
@@ -20,7 +20,7 @@ where:
 - $V_{\text{evap}}$ is loss to the atmosphere ($\text{m}^3$).
 - $V_{\text{seep}}$ is net seepage ($\text{m}^3$), positive for loss and negative for groundwater inflow.
 
-A separate withdrawal for water supply reduces the water available for release and other losses. Before a dam begins operation, incoming water passes downstream without reservoir detention.
+A separate withdrawal for water supply reduces the water available for release and other losses. Before a dam begins operation, incoming water passes downstream without detention.
 
 - [Surface Area](surface-area.md) connects storage to the area exposed to rainfall and evaporation.
 - [Precipitation](precipitation.md), [Evaporation](evaporation.md), and [Seepage](seepage.md) describe exchanges with the atmosphere and subsurface.
@@ -28,16 +28,54 @@ A separate withdrawal for water supply reduces the water available for release a
 
 ### Source Code Implementation
 
-**Classification: Direct daily water balance (8:1.1.1) assembled sequentially across inflow, allocation withdrawal, precipitation, release, evaporation, and seepage.**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| 8:1.1.1 Daily reservoir water balance | $V = V_{\text{stored}} + V_{\text{in}} + V_{\text{pcp}} - V_{\text{out}} - V_{\text{evap}} - V_{\text{seep}}$ | Applied in steps: inflow, any withdrawal, then precipitation, outflow, evaporation, and seepage; each loss is cut back so storage cannot fall below zero |
 
-[`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L89-L124) initializes water and surface area for reservoirs operational at the start of simulation. Once operational ([`res_control.f90#L43-L44`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L44)), [`res_control.f90#L58-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L58-L59) adds incoming flow `ht1` to `res(jres)`, followed by an optional water-allocation withdrawal when the reservoir is a point of diversion ([`res_control.f90#L67-L69`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L67-L69), [`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L101-L108)):
+A reservoir is updated only when at least one object sends flow to it ([`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316)). One with no incoming connection is never updated: it receives no rain and has no evaporation, seepage, or release.
+
+The year and month that operation begins come from [hydrology.res](../../../../introduction-1/reservoirs/hydrology.res/README.md). A reservoir operating from the start of the simulation begins with the fraction of its principal spillway volume set in [om_water.ini](../../../../introduction-1/initialization/om_water.ini/README.md); one built during the simulation starts empty.
+
+Once the reservoir is operational, the day's incoming flow is added to storage:
+
+[res_control.f90#L58-L59](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L58-L59)
 
 ```fortran
         !! add incoming flow to reservoir
         res(jres) = res(jres) + ht1
 ```
 
-Before operation starts, incoming flow passes downstream unchanged ([Reservoir Outflow](outflow/README.md)). Once operational, after evaluating release ([Outflow](outflow/README.md)) and daily rates ([`res_control.f90#L169-L175`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169-L175)), [`res_control.f90#L177-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L199) updates storage in priority order — adding [Precipitation](precipitation.md), then deducting and zero-capping [Outflow](outflow/README.md), [Evaporation](evaporation.md), and [Seepage](seepage.md) in sequence — before refreshing [Surface Area](surface-area.md) for the next day.
+A water-allocation withdrawal, if any, is taken next ([`wallo_withdraw.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109)). The release is then found from the storage at that point ([Outflow](outflow/README.md)). Precipitation, evaporation, and seepage volumes use the surface area left from the previous day. Storage is updated in this order:
+
+[res_control.f90#L177-L199](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L199)
+
+```fortran
+        !! add precip to reservoir storage
+        res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
+
+        !! subtract outflow from reservoir storage
+        res(jres)%flo = res(jres)%flo - ht2%flo
+        if (res(jres)%flo < 0.) then
+          ht2%flo = ht2%flo + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+
+        !! subtract evaporation from reservoir storage
+        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%evap
+        if (res(jres)%flo < 0.) then
+          res_wat_d(jres)%evap = res_wat_d(jres)%evap + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+
+        !! subtract seepage from reservoir storage
+        res(jres)%flo = res(jres)%flo - res_wat_d(jres)%seep
+        if (res(jres)%flo < 0.) then
+          res_wat_d(jres)%seep = res_wat_d(jres)%seep + res(jres)%flo
+          res(jres)%flo = 0.
+        end if
+```
+
+[Surface Area](surface-area.md) is then recalculated for the next day.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -47,12 +85,14 @@ Before operation starts, incoming flow passes downstream unchanged ([Reservoir O
 | Downstream release $V_{\text{out}}$ | `ht2%flo` after cap | [Outflow](outflow/README.md) via [res_rel.dtl](../../../../introduction-1/decision-tables/res_rel.dtl/README.md) or [res_conds.dat](../../../../introduction-1/reservoirs/res_conds.dat/README.md) (m³) |
 | Evaporation loss $V_{\text{evap}}$ | `res_wat_d(jres)%evap` after cap | [Evaporation](evaporation.md) (m³) |
 | Net seepage $V_{\text{seep}}$ | `res_wat_d(jres)%seep` after cap | [Seepage](seepage.md) (m³; positive = loss, negative = groundwater gain) |
-| Reservoir pointers & hydrology | `reservoir.res`, `hydrology.res` | [reservoir.res](../../../../introduction-1/reservoirs/reservoir.res/README.md) and [hydrology.res](../../../../introduction-1/reservoirs/hydrology.res/README.md) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 selected a reservoir release method with an operating code. SWAT+ assigns the reservoir a release table and can use water-allocation objects for separate withdrawals. The optional groundwater model can also exchange water in both directions across connected reservoir and aquifer cells.
+- SWAT 2009 chose a release method with an operating code. SWAT+ uses the release table named in [reservoir.res](../../../../introduction-1/reservoirs/reservoir.res/README.md).
+- Water-supply withdrawals are handled by [water allocation](../../../../introduction-1/water-allocation/README.md) objects.
+- With the groundwater flow module on, water can move in either direction between a reservoir and the aquifer.
 
 ### Related literature
 
 - Ward, A. D., and W. J. Elliot, eds. (1995). *Environmental Hydrology*. CRC Press / Lewis Publishers. Source of the reservoir detention features illustrated above.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 8:1.1, equation 8:1.1.1, p. 515. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=544)

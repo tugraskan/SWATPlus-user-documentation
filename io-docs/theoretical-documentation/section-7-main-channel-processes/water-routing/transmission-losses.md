@@ -12,39 +12,31 @@ Table 7:1-4 gives example hydraulic conductivities for bed materials (after Lane
 | 4, moderate loss rate | Sand and gravel mixture with high silt-clay content | 6–25 mm/hr |
 | 5, insignificant to low loss rate | Consolidated bed material; high silt-clay content | 0.025–2.5 mm/hr |
 
-The daily reach calculation represents the infiltrating surface as a rectangle with the reach length and bankfull top width. The effective conductivity gives a depth of water lost per hour. Multiplying by a full day's duration and by the representative area gives the potential loss.
+The daily reach calculation represents the infiltrating surface as a rectangle with the reach length and bankfull top width. The effective conductivity gives a depth of water lost per hour. Multiplying by a full day's duration and by this area gives the potential loss.
 
 $$
-V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t \qquad \text{7:1.5.1}
+V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t
 $$
 
 where:
 
-- $V_{\text{pot}}$ is the potential transmission loss over one day ($\text{m}^3$).
-- $K_{\text{ch}}$ is the effective hydraulic conductivity of the channel alluvium ($\text{mm h}^{-1}$).
-- $L$ is the reach length ($\text{km}$).
-- $W_{\text{bf}}$ is the bankfull top width ($\text{m}$).
-- $\Delta t$ is the daily contact duration ($24\text{ h}$).
+- $V_{\text{pot}}$ is the potential transmission loss over one day (m³).
+- $K_{\text{ch}}$ is the effective hydraulic conductivity of the channel alluvium (mm/h).
+- $L$ is the reach length (km).
+- $W_{\text{bf}}$ is the bankfull top width (m).
+- $\Delta t$ is the daily contact duration (24 h).
 
-The length conversion from kilometres to metres cancels the infiltration-depth conversion from millimetres to metres. Available water then limits the actual loss.
+The conversion from kilometers to meters cancels the conversion from millimeters to meters.
 
-$$
-V_{\text{seep}} = \min(V_{\text{avail}}, V_{\text{pot}}) \qquad \text{7:1.5.2}
-$$
-
-where $V_{\text{seep}}$ is the actual transmission loss over one day ($\text{m}^3$), $V_{\text{avail}}$ is the water remaining in the main channel after outflow routing ($\text{m}^3$), and $V_{\text{pot}}$ is the potential daily loss ($\text{m}^3$).
-
-The cap lets the channel empty before the full potential loss is met. Seepage removes the same fraction of the water, suspended sediment and dissolved mass held in the main channel. [Evaporation](evaporation-losses.md) acts on the water that remains.
+The loss cannot exceed the water left in the main channel after outflow has been routed. A reach that releases all of its water during a step therefore loses none of it to seepage. Seepage removes the same fraction of the water, suspended sediment, and dissolved mass held in the main channel. The lost water leaves the reach and does not return. [Evaporation](evaporation-losses.md) acts on the water that remains.
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 7:1.5.1 Potential loss $V_{\text{pot}}$ | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
-| 7:1.5.2 Availability cap $V_{\text{seep}}$ | Direct. Limits the loss to main-channel storage. |
-| Gridded groundwater switch | Reporting only. The storage deduction still happens, but the reported seepage is zeroed. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Potential loss | Unnumbered | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
 
-[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies the loss after the routing loop and only when main-channel storage exceeds 1.e-6 m³. A preceding line based on the wetted perimeter is immediately overwritten by the bankfull-width line, so the perimeter never enters the result. The loss is capped at available storage, and the whole storage hydrograph (water, sediment and dissolved constituents) is scaled by the remaining fraction.
+[ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies the loss after the routing loop and only when main-channel storage exceeds 1.e-6 m³. A preceding line based on the wetted perimeter is immediately overwritten by the bankfull-width line, so the perimeter never enters the result. The loss is capped at available storage, and the whole storage hydrograph (water, sediment and dissolved constituents) is scaled by the remaining fraction. With daily steps, a reach whose travel time is 12 hours or less can [release all its water](variable-storage-routing-method.md) under Variable Storage routing with the default multiplier, leaving nothing to lose.
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L197-L201)
 
@@ -69,66 +61,25 @@ The daily seepage output depends on the gridded groundwater switch. The storage 
       endif
 ```
 
-When the switch equals 1, the channel controller calls the separate groundwater exchange routines before routing.
+When the [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) switch is `1`, [gridded groundwater exchange](aquifer-channel-linkage.md) is calculated separately, [before routing](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L146-L151).
 
-[sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L146-L151)
-
-```fortran
-      if(bsn_cc%gwflow.eq.1) then
-        call gwflow_channel_exch(ich) !channel <--> groundwater
-        call gwflow_canal(ich) !channel --> canal seepage
-        call gwflow_tile(ich) !groundwater --> channel
-        call gwflow_satexcess(ich) !groundwater --> channel
-      end if
-```
-
-Channel initialization copies the reach properties from the channel input into the working reach record.
-
-[sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L76-L83)
-
-```fortran
-        sd_ch(i)%chw = sd_chd(idb)%chw
-        sd_ch(i)%chd = sd_chd(idb)%chd
-        sd_ch(i)%chs = sd_chd(idb)%chs
-        if (sd_ch(i)%chs < 1.e-9) sd_ch(i)%chs = .000001
-        sd_ch(i)%chl = sd_chd(idb)%chl
-        sd_ch(i)%chn = sd_chd(idb)%chn
-        if (sd_ch(i)%chn < .01) sd_ch(i)%chn = .01
-        sd_ch(i)%chk = sd_chd(idb)%chk      
-```
-
-The routine has no check that the conductivity is positive, so a zero value gives no loss and a negative value would add water to the channel through a negative loss.
+The conductivity is [copied from the input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L83) without a range check, so a zero value gives no loss and a negative value would add water to the channel.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Conductivity $K_{\text{ch}}$ | `sd_ch(jrch)%chk` | [k](../../../introduction-1/channels/hyd-sed-lte.cha/k.md) (mm/hr) |
-| Reach length $L$ | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
-| Bankfull top width $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
-| Contact duration $\Delta t$ | `24.` | Built-in constant (h) |
-| Available water $V_{\text{avail}}$ | `ch_stor(jrch)%flo` | Main-channel storage after routing (m³) |
-| Potential loss $V_{\text{pot}}$ | `trans_loss` before `Min` | Calculated (m³) |
-| Actual loss $V_{\text{seep}}$ | `trans_loss` after `Min` | Calculated (m³); reported as `ch_wat_d(ich)%seep` |
-| Gridded groundwater switch | `bsn_cc%gwflow` | [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md); a nonzero value zeroes the reported seepage |
+| $K_{\text{ch}}$ | `sd_ch(jrch)%chk` | [k](../../../introduction-1/channels/hyd-sed-lte.cha/k.md) in `hyd-sed-lte.cha` (mm/h) |
+| $L$ | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km) |
+| $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
+| $\Delta t$ | `24.` | Built-in constant (h) |
+| $V_{\text{pot}}$ | `trans_loss` before the cap | Calculated (m³); the capped value is reported as `ch_wat_d(ich)%seep` |
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 theory used flow travel time and the wetted perimeter, which measures contact with the bed and submerged banks. [Neitsch et al. (2011), §7:1.5](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=466)
-
-$$
-V_{\text{2009}} = K_{\text{ch}} T P_{\text{ch}} L
-$$
-
-where:
-
-- $V_{\text{2009}}$ is the SWAT 2009 transmission loss ($\text{m}^3$).
-- $K_{\text{ch}}$ is the effective hydraulic conductivity of the channel alluvium ($\text{mm h}^{-1}$).
-- $T$ is flow travel time ($\text{h}$).
-- $P_{\text{ch}}$ is the wetted perimeter ($\text{m}$).
-- $L$ is reach length ($\text{km}$).
-
-The SWAT+ potential loss uses a full day and the fixed bankfull width. Flow conditions still affect how much water remains available for the deduction at the end of routing.
+- The potential loss uses a full day and the fixed bankfull width. SWAT 2009 used the flow travel time and the wetted perimeter (its equation 7:1.5.1).
+- Lost water is removed from the reach. SWAT 2009 passed it to bank storage or the deep aquifer.
 
 ### Related literature
 
-- Lane (1982) describes how infiltration in ephemeral alluvial channels affects water yield in small semiarid watersheds. [Distributed Model for Small Semiarid Watersheds](https://www.tucson.ars.ag.gov/unit/publications/PDFfiles/383.pdf)
-- Lane (1983), chapter 19 of the Soil Conservation Service National Engineering Handbook, provides procedures for estimating transmission losses and is the source of the bed-material conductivity examples in Table 7:1-4. [References](../../references.md)
+- Lane, L. J. (1982). Distributed model for small semi-arid watersheds. *Journal of Hydraulic Engineering* 108(HY10):1114–1131. [Report](https://www.tucson.ars.ag.gov/unit/publications/PDFfiles/383.pdf)
+- Lane, L. J. (1983). Chapter 19: Transmission losses. In *National Engineering Handbook, Section 4: Hydrology*, pp. 19-1–19-21. U.S. Department of Agriculture, Soil Conservation Service.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:1.5, equation 7:1.5.1 and Table 7:1-4, p. 438. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=466)

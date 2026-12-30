@@ -17,7 +17,7 @@ SWAT+ calculates growth each day for every plant in an HRU's plant community, us
 
 * Leaf area and plant mass are summed over the community, and the tallest plant sets the community canopy height.
 * The potential water use of the community is divided among its plants in proportion to their leaf area. Water uptake is calculated before the day's growth.
-* Each plant intercepts solar radiation according to its own leaf area. Competition for light between plants is not simulated.
+* Each plant intercepts solar radiation according to its own leaf area. In a mixed community, the only competition for light is that each plant's new leaf area is scaled by its share of the total canopy height.
 * Nutrient uptake is calculated as part of the daily growth step.
 
 ### Changes from SWAT 2009

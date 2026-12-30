@@ -1,92 +1,184 @@
 # Local Specific Growth Rate of Algae
 
-The local specific growth rate of algae is a function of the availability of required nutrients, light and temperature. SWAT+ first calculates the growth rate at $20\,^\circ\text{C}$ and then adjusts the growth rate for water temperature. The user has three options for calculating the impact of nutrients and light on growth: multiplicative, limiting nutrient, and harmonic mean.
+The local specific growth rate of algae is a function of the availability of required nutrients, light, and temperature. SWAT+ first calculates the growth rate at 20 °C and then adjusts it for water temperature. The user has three options for calculating the impact of nutrients and light on growth: multiplicative, limiting nutrient, and harmonic mean.
 
-The multiplicative option multiplies the growth factors for light, nitrogen and phosphorus together to determine their net effect on the local algal growth rate. This option has its biological basis in the multiplicative effects of enzymatic processes involved in photosynthesis:
+The multiplicative option multiplies the growth factors for light, nitrogen, and phosphorus together to determine their net effect on the local algal growth rate. This option has its biological basis in the multiplicative effects of enzymatic processes involved in photosynthesis:
 
-$$\mu_{a,20} = \mu_{\max} \cdot FL \cdot FN \cdot FP \qquad \text{7:3.1.3}$$
+$$
+\mu_{a,20} = \mu_{\max} \cdot FL \cdot FN \cdot FP \qquad \text{7:3.1.3}
+$$
 
-where $\mu_{a,20}$ is the local specific algal growth rate at $20\,^\circ\text{C}$ ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $\mu_{\max}$ is the maximum specific algal growth rate ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $FL$ is the algal growth attenuation factor for light, $FN$ is the algal growth limitation factor for nitrogen, and $FP$ is the algal growth limitation factor for phosphorus. The maximum specific algal growth rate is specified by the user.
+where:
+
+- $\mu_{a,20}$ is the local specific algal growth rate at 20 °C (day⁻¹ or hr⁻¹).
+- $\mu_{\max}$ is the maximum specific algal growth rate, specified by the user (day⁻¹ or hr⁻¹).
+- $FL$ is the algal growth attenuation factor for light.
+- $FN$ is the algal growth limitation factor for nitrogen.
+- $FP$ is the algal growth limitation factor for phosphorus.
 
 The limiting nutrient option calculates the local algal growth rate as limited by light and the most limiting nutrient. This approach is based on Liebig's law of the minimum, which states that growth is limited by the resource in shortest supply:
 
-$$\mu_{a,20} = \mu_{\max} \cdot FL \cdot \min(FN, FP) \qquad \text{7:3.1.4}$$
+$$
+\mu_{a,20} = \mu_{\max} \cdot FL \cdot \min(FN, FP) \qquad \text{7:3.1.4}
+$$
 
-where $\mu_{a,20}$ is the local specific algal growth rate at $20\,^\circ\text{C}$ ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $\mu_{\max}$ is the maximum specific algal growth rate ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $FL$ is the algal growth attenuation factor for light, $FN$ is the algal growth limitation factor for nitrogen, and $FP$ is the algal growth limitation factor for phosphorus. The maximum specific algal growth rate is specified by the user.
+where:
 
-The harmonic mean is mathematically analogous to the total resistance of two resistors in parallel and can be considered a compromise between Equations 7:3.1.3 and 7:3.1.4. The algal growth rate is controlled by a multiplicative relation between light and nutrients, while the nutrient/nutrient interactions are represented by a harmonic mean:
+- $\mu_{a,20}$ is the local specific algal growth rate at 20 °C (day⁻¹ or hr⁻¹).
+- $\mu_{\max}$ is the maximum specific algal growth rate, specified by the user (day⁻¹ or hr⁻¹).
+- $FL$ is the algal growth attenuation factor for light.
+- $FN$ is the algal growth limitation factor for nitrogen.
+- $FP$ is the algal growth limitation factor for phosphorus.
 
-$$\mu_{a,20} = \mu_{\max} \cdot FL \cdot \frac{2}{\left(\frac{1}{FN} + \frac{1}{FP}\right)} \qquad \text{7:3.1.5}$$
+The harmonic mean is mathematically analogous to the total resistance of two resistors in parallel and can be considered a compromise between the two options above. The algal growth rate is controlled by a multiplicative relation between light and nutrients, while the interaction between nutrients is represented by a harmonic mean:
 
-where $\mu_{a,20}$ is the local specific algal growth rate at $20\,^\circ\text{C}$ ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $\mu_{\max}$ is the maximum specific algal growth rate ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $FL$ is the algal growth attenuation factor for light, $FN$ is the algal growth limitation factor for nitrogen, and $FP$ is the algal growth limitation factor for phosphorus. The maximum specific algal growth rate is specified by the user.
+$$
+\mu_{a,20} = \mu_{\max} \cdot FL \cdot \frac{2}{\left(\frac{1}{FN} + \frac{1}{FP}\right)} \qquad \text{7:3.1.5}
+$$
 
-Calculation of the growth limiting factors for light, nitrogen and phosphorus are reviewed in the following sections.
+where:
+
+- $\mu_{a,20}$ is the local specific algal growth rate at 20 °C (day⁻¹ or hr⁻¹).
+- $\mu_{\max}$ is the maximum specific algal growth rate, specified by the user (day⁻¹ or hr⁻¹).
+- $FL$ is the algal growth attenuation factor for light.
+- $FN$ is the algal growth limitation factor for nitrogen.
+- $FP$ is the algal growth limitation factor for phosphorus.
 
 ### Algal Growth Limiting Factor for Light
 
-A number of mathematical relationships between photosynthesis and light have been developed. All relationships show an increase in photosynthetic rate with increasing light intensity up to a maximum or saturation value. The algal growth limiting factor for light is calculated using a Monod half-saturation method:
+A number of mathematical relationships between photosynthesis and light have been developed. All relationships show an increase in photosynthetic rate with increasing light intensity up to a maximum or saturation value. The algal growth limiting factor for light is based on a Monod half-saturation relation. At a given depth it is:
 
-$$FL_z = \frac{I_{\text{phosyn},z}}{K_L + I_{\text{phosyn},z}} \qquad \text{7:3.1.6}$$
+$$
+FL_z = \frac{I_{\text{phosyn},z}}{K_L + I_{\text{phosyn},z}} \qquad \text{7:3.1.6}
+$$
 
-where $FL_z$ is the algal growth attenuation factor for light at depth $z$, $I_{\text{phosyn},z}$ is the photosynthetically-active light intensity at a depth $z$ below the water surface ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), and $K_L$ is the half-saturation coefficient for light ($\text{MJ}/(\text{m}^2\cdot\text{hr})$). Photosynthetically-active light is radiation with a wavelength between 400 and 700 nm. The half-saturation coefficient for light is defined as the light intensity at which the algal growth rate is 50% of the maximum growth rate and is defined by the user.
+where:
 
-Photosynthesis is assumed to occur throughout the depth of the water column. The variation in light intensity with depth is defined by Beer's law:
+- $FL_z$ is the algal growth attenuation factor for light at depth $z$.
+- $I_{\text{phosyn},z}$ is the photosynthetically active light intensity at depth $z$ below the water surface (MJ/(m²·hr)).
+- $K_L$ is the half-saturation coefficient for light, the intensity at which growth is half the maximum rate (MJ/(m²·hr)).
 
-$$I_{\text{phosyn},z} = I_{\text{phosyn},\text{hr}} \exp(-k_l \cdot z) \qquad \text{7:3.1.7}$$
+Photosynthetically active light is radiation with a wavelength between 400 and 700 nm. Photosynthesis is assumed to occur throughout the depth of the water column. The variation in light intensity with depth follows Beer's law:
 
-where $I_{\text{phosyn},z}$ is the photosynthetically-active light intensity at a depth $z$ below the water surface ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), $I_{\text{phosyn},\text{hr}}$ is the photosynthetically-active solar radiation reaching the ground/water surface during a specific hour on a given day ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), $k_l$ is the light extinction coefficient ($\text{m}^{-1}$), and $z$ is the depth from the water surface ($\text{m}$). Substituting Equation 7:3.1.7 into Equation 7:3.1.6 and integrating over the depth of flow gives:
+$$
+I_{\text{phosyn},z} = I_{\text{phosyn},\text{hr}} \exp(-k_l \cdot z) \qquad \text{7:3.1.7}
+$$
 
-$$FL = \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + I_{\text{phosyn},\text{hr}}}{K_L + I_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.8}$$
+where:
 
-where $FL$ is the algal growth attenuation factor for light for the water column, $K_L$ is the half-saturation coefficient for light ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), $I_{\text{phosyn},\text{hr}}$ is the photosynthetically-active solar radiation reaching the ground/water surface during a specific hour on a given day ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), $k_l$ is the light extinction coefficient ($\text{m}^{-1}$), and $\text{depth}$ is the depth of water in the channel ($\text{m}$). Equation 7:3.1.8 gives $FL$ for hourly routing, where photosynthetically-active solar radiation is calculated:
+- $I_{\text{phosyn},z}$ is the light intensity at depth $z$ (MJ/(m²·hr)).
+- $I_{\text{phosyn},\text{hr}}$ is the photosynthetically active solar radiation reaching the water surface (MJ/(m²·hr)).
+- $k_l$ is the light extinction coefficient (m⁻¹).
+- $z$ is the depth from the water surface (m).
 
-$$I_{\text{phosyn},\text{hr}} = I_{\text{hr}} \cdot fr_{\text{phosyn}} \qquad \text{7:3.1.9}$$
+Integrating these two relations over the depth of flow and averaging over the diurnal cycle gives the daily light factor:
 
-where $I_{\text{hr}}$ is the solar radiation reaching the ground during a specific hour ($\text{MJ}/(\text{m}^2\cdot\text{hr})$), and $fr_{\text{phosyn}}$ is the user-defined fraction of solar radiation that is photosynthetically active. The calculation of $I_{\text{hr}}$ is reviewed in Chapter 1:1.
+$$
+FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.10}
+$$
 
-For daily simulations, an average value of the algal growth attenuation factor for light calculated over the diurnal cycle is used:
+where:
 
-$$FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.10}$$
+- $FL$ is the algal growth attenuation factor for light for the water column.
+- $fr_{\text{DL}}$ is the fraction of daylight hours.
+- $\overline{I}_{\text{phosyn},\text{hr}}$ is the daylight average photosynthetically active light intensity (MJ/(m²·hr)).
+- $K_L$ is the half-saturation coefficient for light (MJ/(m²·hr)).
+- $k_l$ is the light extinction coefficient (m⁻¹).
+- $\text{depth}$ is the depth of water in the channel (m).
 
-where $fr_{\text{DL}}$ is the fraction of daylight hours and $\overline{I}_{\text{phosyn},\text{hr}}$ is the daylight average photosynthetically-active light intensity ($\text{MJ}/(\text{m}^2\cdot\text{hr})$). The fraction of daylight hours is calculated:
+The fraction of daylight hours is:
 
-$$fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.11}$$
+$$
+fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.11}
+$$
 
-where $T_{\text{DL}}$ is the daylength ($\text{hr}$). $\overline{I}_{\text{phosyn},\text{hr}}$ is calculated:
+where:
 
-$$\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.12}$$
+- $fr_{\text{DL}}$ is the fraction of daylight hours.
+- $T_{\text{DL}}$ is the daylength (hr).
 
-where $fr_{\text{phosyn}}$ is the fraction of solar radiation that is photosynthetically active, $H_{\text{day}}$ is the solar radiation reaching the water surface in a given day ($\text{MJ/m}^2$), and $T_{\text{DL}}$ is the daylength ($\text{hr}$). Calculations of $H_{\text{day}}$ and $T_{\text{DL}}$ are reviewed in Chapter 1:1.
+The daylight average light intensity is:
 
-The light extinction coefficient $k_l$ is calculated as a function of the algal density using the nonlinear equation:
+$$
+\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.12}
+$$
 
-$$k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.13}$$
+where:
 
-where $k_{l,0}$ is the non-algal portion of the light extinction coefficient ($\text{m}^{-1}$), $k_{l,1}$ is the linear algal self shading coefficient ($\text{m}^{-1}(\mu\text{g chla/L})^{-1}$), $k_{l,2}$ is the nonlinear algal self shading coefficient ($\text{m}^{-1}(\mu\text{g chla/L})^{-2/3}$), $\alpha_0$ is the ratio of chlorophyll $a$ to algal biomass ($\mu\text{g chla/mg alg}$), and $\text{algae}$ is the algal biomass concentration ($\text{mg alg/L}$). When $k_{l,1} = k_{l,2} = 0$, no algal self-shading is simulated; when $k_{l,1} \neq 0$ and $k_{l,2} = 0$, linear self-shading is modeled; and when both are nonzero, non-linear self-shading is modeled. The Riley equation (Bowie et al., 1985) defines $k_{l,1} = 0.0088\,\text{m}^{-1}(\mu\text{g chla/L})^{-1}$ and $k_{l,2} = 0.054\,\text{m}^{-1}(\mu\text{g chla/L})^{-2/3}$.
+- $\overline{I}_{\text{phosyn},\text{hr}}$ is the daylight average light intensity (MJ/(m²·hr)).
+- $fr_{\text{phosyn}}$ is the fraction of solar radiation that is photosynthetically active.
+- $H_{\text{day}}$ is the solar radiation reaching the water surface in the day (MJ/m²).
+- $T_{\text{DL}}$ is the daylength (hr).
+
+Calculations of solar radiation and daylength are reviewed in Chapter 1:1. The light extinction coefficient is a function of the algal density:
+
+$$
+k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.13}
+$$
+
+where:
+
+- $k_l$ is the light extinction coefficient (m⁻¹).
+- $k_{l,0}$ is the non-algal portion of the coefficient (m⁻¹).
+- $k_{l,1}$ is the linear algal self-shading coefficient (m⁻¹ (μg chla/L)⁻¹).
+- $k_{l,2}$ is the nonlinear algal self-shading coefficient (m⁻¹ (μg chla/L)^(-2/3)).
+- $\alpha_0$ is the ratio of chlorophyll $a$ to algal biomass (μg chla/mg alg).
+- $\text{algae}$ is the algal biomass concentration (mg alg/L).
+
+When both self-shading coefficients are zero, no algal self-shading is simulated; a linear coefficient alone gives linear self-shading, and both together give nonlinear self-shading. The Riley equation (Bowie et al., 1985) uses a linear coefficient of 0.0088 and a nonlinear coefficient of 0.054.
 
 ### Algal Growth Limiting Factor for Nutrients
 
-The algal growth limiting factor for nitrogen is defined by a Monod expression, assuming algae use both ammonium and nitrate as inorganic nitrogen:
+The algal growth limiting factor for nitrogen is a Monod expression, assuming algae use both ammonium and nitrate as inorganic nitrogen:
 
-$$FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.14}$$
+$$
+FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.14}
+$$
 
-where $FN$ is the algal growth limitation factor for nitrogen, $C_{\text{NO3}}$ is the concentration of nitrate in the reach ($\text{mg N/L}$), $C_{\text{NH4}}$ is the concentration of ammonium in the reach ($\text{mg N/L}$), and $K_N$ is the Michaelis-Menten half-saturation constant for nitrogen ($\text{mg N/L}$).
+where:
 
-The algal growth limiting factor for phosphorus is also defined by a Monod expression:
+- $FN$ is the algal growth limitation factor for nitrogen.
+- $C_{\text{NO3}}$ is the concentration of nitrate in the reach (mg N/L).
+- $C_{\text{NH4}}$ is the concentration of ammonium in the reach (mg N/L).
+- $K_N$ is the half-saturation constant for nitrogen (mg N/L).
 
-$$FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.15}$$
+The algal growth limiting factor for phosphorus is also a Monod expression:
 
-where $FP$ is the algal growth limitation factor for phosphorus, $C_{\text{solP}}$ is the concentration of phosphorus in solution in the reach ($\text{mg P/L}$), and $K_P$ is the Michaelis-Menten half-saturation constant for phosphorus ($\text{mg P/L}$). Typical values for $K_N$ range from $0.01$ to $0.30\,\text{mg N/L}$ while $K_P$ ranges from $0.001$ to $0.05\,\text{mg P/L}$.
+$$
+FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.15}
+$$
 
-Once the algal growth rate at $20\,^\circ\text{C}$ is calculated, the rate coefficient is adjusted for water temperature:
+where:
 
-$$\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.16}$$
+- $FP$ is the algal growth limitation factor for phosphorus.
+- $C_{\text{solP}}$ is the concentration of dissolved phosphorus in the reach (mg P/L).
+- $K_P$ is the half-saturation constant for phosphorus (mg P/L).
 
-where $\mu_a$ is the local specific growth rate of algae ($\text{day}^{-1}$ or $\text{hr}^{-1}$), $\mu_{a,20}$ is the local specific algal growth rate at $20\,^\circ\text{C}$ ($\text{day}^{-1}$ or $\text{hr}^{-1}$), and $T_{\text{water}}$ is the average water temperature ($^\circ\text{C}$).
+Typical values range from 0.01 to 0.30 mg N/L for $K_N$ and from 0.001 to 0.05 mg P/L for $K_P$. Once the growth rate at 20 °C is calculated, it is adjusted for water temperature:
+
+$$
+\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.16}
+$$
+
+where:
+
+- $\mu_a$ is the local specific growth rate of algae (day⁻¹ or hr⁻¹).
+- $\mu_{a,20}$ is the local specific growth rate at 20 °C (day⁻¹ or hr⁻¹).
+- $T_{\text{water}}$ is the average water temperature (°C).
 
 ### Source Code Implementation
 
-**Classification: Implemented with modifications (implements Equations 7:3.1.3–7:3.1.7 and 7:3.1.10–7:3.1.16 in `ch_watqual4`, omits hourly light Equations 7:3.1.8–7:3.1.9, clamps `lambda <= lambda0`, and uses `ch_stor` masses instead of `ht3` concentrations in `cinn`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Growth options | 7:3.1.3–7:3.1.5 | Direct. |
+| Light limitation at depth | 7:3.1.6, 7:3.1.7 | Basis of the daily factor; not evaluated separately. |
+| Daily light factor | 7:3.1.10–7:3.1.12 | Transformed. A dormancy day-length threshold is used in place of the daylength. |
+| Light extinction | 7:3.1.13 | Transformed. The result is limited to the non-algal value, so self-shading has no effect. |
+| Nitrogen limitation | 7:3.1.14 | Transformed. Uses stored masses instead of concentrations. |
+| Phosphorus limitation | 7:3.1.15 | Direct. |
+| Temperature adjustment | 7:3.1.16 | Direct, applied where the rate is used. |
+
+The [daylength value used](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L135-L148) is the dormancy day-length threshold, not the day's daylength. With the default dormancy setting it is between -1 and 1 hour depending on latitude, so the light factor is far too small, and at latitudes of 20 degrees or less it can be negative.
 
 First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3` (`kg`) rather than `ht3` inflow concentrations (`mg N/L`):
 
@@ -166,16 +258,30 @@ By source reading, note that the `lambda > ch_nut(jnut)%lambda0` cap immediately
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Growth option `igropt` | `ch_nut(jnut)%igropt` (`1`, `2`, `3`) | [q2e\_alg](../../../../../introduction-1/channels/nutrients.cha/q2e_alg.md) in `nutrients.cha` |
-| $\mu_{\max}$ (`1/day` or step) | `ch_nut(jnut)%mumax / real(time%step)` | [alg\_grow](../../../../../introduction-1/channels/nutrients.cha/alg_grow.md) scaled in `ch_read_nut` |
-| $K_L$ (`MJ/(m^2*hr)`) | `ch_nut(jnut)%k_l * 1.e-3 * 60.` | [lt\_co](../../../../../introduction-1/channels/nutrients.cha/lt_co.md) converted in `ch_read_nut` |
-| $fr_{\text{phosyn}}$ | `ch_nut(jnut)%tfact` (`default 0.3`) | [slr\_act](../../../../../introduction-1/channels/nutrients.cha/slr_act.md) in `nutrients.cha` |
-| $k_{l,0}$, $k_{l,1}$, $k_{l,2}$ | `lambda0`, `lambda1`, `lambda2` | [lt\_nonalg](../../../../../introduction-1/channels/nutrients.cha/lt_nonalg.md), [alg\_shd\_l](../../../../../introduction-1/channels/nutrients.cha/alg_shd_l.md), [alg\_shd\_nl](../../../../../introduction-1/channels/nutrients.cha/alg_shd_nl.md) (`lambda` clamped to `lambda0`) |
-| $K_N$, $K_P$ (`mg/L`) | `ch_nut(jnut)%k_n`, `ch_nut(jnut)%k_p` | [const\_n](../../../../../introduction-1/channels/nutrients.cha/const_n.md), [const\_p](../../../../../introduction-1/channels/nutrients.cha/const_p.md) in `nutrients.cha` |
-| $C_{\text{NO3}} + C_{\text{NH4}}$ (`cinn`) | `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3` | Stored channel masses (`kg`) instead of `ht3` (`mg/L`) in `ch_watqual4` |
-| Hourly $FL$ (Eqs. 7:3.1.8–9) | Not implemented | Daily `fll` formula used unconditionally in `ch_watqual4` |
+| $\mu_{a,20}$, $\mu_a$ | `gra`, `Theta(gra,thgra,wtmp)` | Calculated |
+| $\mu_{\max}$ | `ch_nut(jnut)%mumax` | [alg_grow](../../../../../introduction-1/channels/nutrients.cha/alg_grow.md) in `nutrients.cha`, divided by the number of time steps |
+| $FL$ | `fll` | Calculated |
+| $fr_{\text{DL}}$, $T_{\text{DL}}$ | `daylth / 24.`, `wgn_pms(iwgn)%daylth` | Dormancy day-length threshold |
+| $\overline{I}_{\text{phosyn},\text{hr}}$ | `algi` | Calculated; 0.00001 if the threshold is zero or less |
+| $fr_{\text{phosyn}}$ | `ch_nut(jnut)%tfact` | [slr_act](../../../../../introduction-1/channels/nutrients.cha/slr_act.md); 0.3 if not positive |
+| $H_{\text{day}}$ | `wst(iwst)%weat%solrad` | Weather station (MJ/m²) |
+| $K_L$ | `ch_nut(jnut)%k_l` | [lt_co](../../../../../introduction-1/channels/nutrients.cha/lt_co.md), converted on reading |
+| $k_l$, $k_{l,0}$, $k_{l,1}$, $k_{l,2}$ | `lambda`, `lambda0`, `lambda1`, `lambda2` | [lt_nonalg](../../../../../introduction-1/channels/nutrients.cha/lt_nonalg.md), [alg_shd_l](../../../../../introduction-1/channels/nutrients.cha/alg_shd_l.md), [alg_shd_nl](../../../../../introduction-1/channels/nutrients.cha/alg_shd_nl.md) |
+| $\alpha_0$, $\text{algae}$ | `ai0`, `algcon` | [chla_alg](../../../../../introduction-1/channels/nutrients.cha/chla_alg.md); incoming biomass |
+| $\text{depth}$ | `rchdep` | Rating-curve depth (m) |
+| $FN$, $K_N$ | `fnn`, `k_n` | [const_n](../../../../../introduction-1/channels/nutrients.cha/const_n.md) |
+| $C_{\text{NO3}}$, $C_{\text{NH4}}$ | `cinn` | Stored channel masses |
+| $FP$, $K_P$, $C_{\text{solP}}$ | `fpp`, `k_p`, `ht3%solp` | [const_p](../../../../../introduction-1/channels/nutrients.cha/const_p.md); incoming concentration |
+| $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
+
+The growth option is set by [q2e_alg](../../../../../introduction-1/channels/nutrients.cha/q2e_alg.md).
+
+### Changes from SWAT 2009
+
+- Only the daily form of the light factor is used. The hourly form (SWAT 2009 equations 7:3.1.8 and 7:3.1.9) is not part of SWAT+.
 
 ### Related literature
 
-- Bowie, G.L., et al. 1985. *Rates, Constants, and Kinetic Formulations in Surface Water Quality Modeling*, 2nd ed.
-- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+- Bowie, G. L., W. B. Mills, D. B. Porcella, C. L. Campbell, J. R. Pagenkopf, G. L. Rupp, K. M. Johnson, P. W. H. Chan, and S. A. Gherini. (1985). *Rates, Constants, and Kinetic Formulations in Surface Water Quality Modeling*, 2nd ed. EPA/600/3-85/040, U.S. Environmental Protection Agency, Athens, GA.
+- Brown, L. C., and T. O. Barnwell, Jr. (1987). *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Manual*. EPA/600/3-87/007, U.S. Environmental Protection Agency, Athens, GA.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:3.1.2.1, equations 7:3.1.3–7:3.1.16, pp. 469–473. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=497)

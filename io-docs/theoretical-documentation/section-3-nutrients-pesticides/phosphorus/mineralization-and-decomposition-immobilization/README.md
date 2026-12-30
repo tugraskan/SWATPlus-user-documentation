@@ -2,7 +2,7 @@
 
 Decomposition is the breakdown of fresh organic residue into simpler organic components. Mineralization is the microbial conversion of organic, plant-unavailable phosphorus to inorganic, plant-available phosphorus. Immobilization is the microbial conversion of plant-available inorganic soil phosphorus to plant-unavailable organic phosphorus.
 
-The phosphorus mineralization algorithms in SWAT+ are net mineralization algorithms: immobilization is not calculated as a separate flux, and residue that is poor in nitrogen or phosphorus simply decomposes more slowly. The algorithms developed by Jones et al. (1984) are similar in structure to the nitrogen mineralization algorithms. Two sources are considered: the fresh organic P pool associated with crop residue and microbial biomass, and the organic P pool associated with soil humus. Mineralization and decomposition occur only if the temperature of the regulating soil layer is above $0\,^\circ\text{C}$.
+The phosphorus mineralization algorithms in SWAT+ are net mineralization algorithms: immobilization is not calculated as a separate flux, and residue that is poor in nitrogen or phosphorus simply decomposes more slowly. The algorithms developed by Jones et al. (1984) are similar in structure to the nitrogen mineralization algorithms. Two sources are considered: the fresh organic P pool associated with crop residue and microbial biomass, and the organic P pool associated with soil humus. Mineralization and decomposition occur only if the temperature of the soil layer is above $0\,^\circ\text{C}$.
 
 Mineralization and decomposition depend on soil temperature and water availability. The nutrient cycling temperature factor $\gamma_{\text{tmp},ly}$, the water factor $\gamma_{\text{sw},ly}$, and their combined factor $\gamma_{\text{csf},ly}$ are shared with nitrogen and are defined, with their bounds, on the [nitrogen mineralization overview](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/README.md); they are not repeated here.
 
@@ -15,7 +15,7 @@ The residue C:N and C:P ratios and the decay rate constant are owned by the [nit
 
 ### Model Implementation
 
-SWAT+ calculates phosphorus mineralization each day together with nitrogen mineralization, using the same temperature and water factors. It does this for every soil layer of each hydrologic response unit (HRU).
+With static carbon, SWAT+ calculates phosphorus mineralization each day together with nitrogen mineralization, using the same temperature and water factors. It does this for every soil layer of each hydrologic response unit (HRU). Humus phosphorus is mineralized from the stable organic pool, not the active organic pool.
 
 ### Changes from SWAT 2009
 

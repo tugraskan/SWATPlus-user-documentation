@@ -99,7 +99,7 @@ The molecular weight ratio converts the mass of parent to the equivalent mass of
 | Temperature adjustment of half-life | $t_{1/2}(T)$ (unnumbered) | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
 | Daughter pesticide formation | $\Delta pst_{d}$ (unnumbered) | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
 
-When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.` without warning, removing the entire pool in one day rather than disabling decay:
+When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.` without warning, removing the entire pool in one day rather than disabling decay (a suspected model defect, from source reading):
 
 [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67)
 
@@ -116,7 +116,7 @@ When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-mod
           endif
 ```
 
-Because startup calls `proc_db` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L42)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L642-L648) modifies `pestdb(ielem)%foliar_hlife` and `pestdb(ielem)%soil_hlife` without recomputing `pestcp(ielem)%decay_f` or `pestcp(ielem)%decay_s`, calibrating `pst_foliar_hlife` or `pst_soil_hlife` has no effect on HRU degradation when `bsn_prm%temp_decay /= 1` (`exp_sed /= 1`, the default).
+Because startup calls `proc_db` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L42)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L642-L648) modifies `pestdb(ielem)%foliar_hlife` and `pestdb(ielem)%soil_hlife` without recomputing `pestcp(ielem)%decay_f` or `pestcp(ielem)%decay_s`, calibrating `pst_foliar_hlife` or `pst_soil_hlife` has no effect on HRU degradation when `bsn_prm%temp_decay /= 1` (`exp_sed /= 1`, the default) (a suspected model defect, from source reading).
 
 When temperature adjustment is enabled (`bsn_prm%temp_decay == 1` via [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md)), `pest_decay` calls `decay_temp_adjust` without the optional `q10` argument, so `q10_local = 2.58`; again `hl_25 <= 0.` sets survival to `0.`:
 
@@ -203,7 +203,7 @@ Foliar pesticide on each plant degrades using `soil(j)%phys(1)%tmp` when `bsn_pr
           end do
 ```
 
-Three implementation behaviors follow from the loop structure (from source reading). First, `hpestb_d(j)%pest(k)%decay_s` and `%decay_f` record gross parent loss, including the fraction transferred to daughters. Second, because `pest_decay` updates daughter pools in place inside the `k` loop, a daughter listed after its parent in the basin pesticide list decays on the same day it forms, whereas an earlier-listed daughter waits until the next day. Third, [`pest_metabolite_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_metabolite_read.f90#L66-L71) leaves `daughter(imeta)%num = 0` for any unmatched daughter name, and `pest_decay` indexes `ipseq` without checking `ipseq > 0` or `mol_wt > 0.`.
+Three implementation behaviors follow from the loop structure (from source reading). The last two are suspected model defects. First, `hpestb_d(j)%pest(k)%decay_s` and `%decay_f` record gross parent loss, including the fraction transferred to daughters. Second, because `pest_decay` updates daughter pools in place inside the `k` loop, a daughter listed after its parent in the basin pesticide list decays on the same day it forms, whereas an earlier-listed daughter waits until the next day. Third, [`pest_metabolite_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_metabolite_read.f90#L66-L71) leaves `daughter(imeta)%num = 0` for any unmatched daughter name, and `pest_decay` indexes `ipseq` without checking `ipseq > 0` or `mol_wt > 0.`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -230,5 +230,4 @@ Three implementation behaviors follow from the loop structure (from source readi
 
 ### Related literature
 
-* Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30, 1403–1418.
 * Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4, pp. 223–224. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=247)

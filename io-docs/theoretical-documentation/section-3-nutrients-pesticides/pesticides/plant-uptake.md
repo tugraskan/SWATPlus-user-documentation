@@ -44,8 +44,6 @@ The amount taken up cannot exceed the amount in the layer, and it is removed fro
 
 What happens next is set for each pesticide. It can be treated as permanently lost from the system when the plant takes it up. Otherwise it is stored in the plant, where it does not degrade. Harvest operations remove part of this stored pesticide with the yield, a biomass harvest also returns the share in the clippings to the top soil layer, and killing the plant returns what is left there.
 
-The adsorption coefficient, uptake factor, blending factor, and fate of the pesticide are set in the pesticide database, [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md). No uptake occurs for a pesticide whose uptake factor is zero.
-
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
@@ -53,6 +51,8 @@ The adsorption coefficient, uptake factor, blending factor, and fate of the pest
 | Sorption capacity | $S_{ly}$ (unnumbered) | New in SWAT+. Computed per layer in `pest_pl_up`. |
 | Effective soil water | $SW_{eff,ly}$ (unnumbered) | New in SWAT+. Blends post-uptake soil water toward field capacity with `resistance_n`. |
 | Uptake | $pst_{up,ly}$ (unnumbered) | New in SWAT+. Linear transpiration-stream form, limited to the layer mass. |
+
+The adsorption coefficient, uptake factor, blending factor, and fate of the pesticide are set in the pesticide database, [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md). No uptake occurs for a pesticide whose uptake factor is zero.
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L515) calls `pest_pl_up` after `pl_community` and plant growth, so `pl_waterup` (called by `pl_community`) has already removed the day's water uptake from each layer. The routine skips plants that are not growing, and layers with less than `1.e-9` kg/ha of pesticide, `1.e-6` mm of soil water, or `1.e-6` mm of plant water uptake. It computes sorption capacity and effective water as follows.
 

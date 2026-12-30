@@ -2,7 +2,7 @@
 
 After soluble P fertilizer is applied, solution P concentration drops quickly through reaction with the soil, and then declines much more slowly over several years (Barrow and Shaw, 1975; Munns and Fox, 1976; Rajan and Fox, 1972; Sharpley, 1982). SWAT+ represents the fast reaction as a rapid equilibrium between the solution (labile) pool and an "active" mineral pool, and the slow reaction as a slow equilibrium between the active and a "stable" mineral pool. The pool structure follows Jones et al. (1984). SWAT+ offers two parameterizations of these exchanges: a static model that uses a user-supplied phosphorus availability index, and the optional Vadas and White (2010) dynamic model.
 
-Equilibration between the solution and active pools is governed by the phosphorus availability index, the fraction of added fertilizer P that remains in solution after the rapid reaction period. Jones et al. (1984) recommend the incubation method of Sharpley et al. (1984): soluble P is added to the soil as $\text{K}_{2}\text{HPO}_{4}$, the soil is repeatedly wetted and dried over about six months, and solution P is then extracted with anion exchange resin. The index is:
+Equilibration between the solution and active pools is governed by the phosphorus availability index, the fraction of added fertilizer P that remains in solution after the rapid reaction period. Jones et al. (1984) recommend the incubation method of Sharpley et al. (1984): various amounts of phosphorus are added in solution to the soil as $\text{K}_{2}\text{HPO}_{4}$. The soil is wetted to field capacity and then dried slowly at $25\,^\circ\text{C}$. When dry, it is rewetted with deionized water. The soil goes through several wetting and drying cycles over a six-month incubation period, and solution P is then extracted with anion exchange resin. The index is:
 
 $$pai = \frac{P_{\text{solution},f} - P_{\text{solution},i}}{fert_{\text{min,P}}} \qquad \text{3:2.3.1}$$
 
@@ -57,7 +57,7 @@ where:
 * $\text{minP}_{\text{act},ly}$ is active mineral P in layer $ly$ ($\text{kg P}\,\text{ha}^{-1}$), and
 * $\text{minP}_{\text{sta},ly}$ is stable mineral P in layer $ly$ ($\text{kg P}\,\text{ha}^{-1}$).
 
-A positive value moves P from the active to the stable pool; reverse flow is one tenth as fast. The rate constant is $0.01\ \text{d}^{-1}$ in SWAT+, rather than the $0.0006\ \text{d}^{-1}$ value used in SWAT 2009.
+A positive value moves P from the active to the stable pool; reverse flow is one tenth as fast.
 
 ### Dynamic Sorption Model
 
@@ -102,7 +102,7 @@ where:
 
 * $k_{\text{in}}$ is the sorption transfer fraction into the active pool (dimensionless),
 * $\alpha$ is the day-1 sorption rate coefficient (dimensionless),
-* $n$ is the number of consecutive days that solution P has been in excess ($1$ when the count is zero),
+* $n$ is the number of earlier consecutive days that solution P has been in excess, with a minimum of $1$,
 * $k_{\text{out}}$ is the desorption transfer fraction out of the active pool (dimensionless), and
 * $pai_{t}$ is the smoothed phosphorus availability index (dimensionless).
 
@@ -144,7 +144,7 @@ A total mineral P concentration above a threshold suspends transformations, and 
 
 Routine selection via [`soil\_p`](../../../introduction-1/basin-1/codes.bsn/soil_p.md) in `hru_control` (`nut_pminrl2` when `sol_P_model == 1`, otherwise `nut_pminrl`) is shown in the [Phosphorus overview](README.md).
 
-**Static model.** The exchange runs across all soil layers each day in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58), using the module parameter `bk = 0.01` ([`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L20)). Notice that `hru(j)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so basin-level `psp` calibration ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) leaves `hru(j)%nut%psp` unchanged; only HRU-level `psp_h` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) updates `hru(j)%nut%psp`. A negative solution–active transfer has no cap tied to `mp(l)%act`, so when `psp` exceeds roughly `0.625` the release can exceed `mp(l)%act` and the zero floor then creates P (source reading, not run-confirmed):
+**Static model.** The exchange runs across all soil layers each day in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58), using the module parameter `bk = 0.01` ([`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L20)). Notice that `hru(j)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so basin-level `psp` calibration ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) leaves `hru(j)%nut%psp` unchanged; only HRU-level `psp_h` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) updates `hru(j)%nut%psp`. A negative solution–active transfer has no cap tied to `mp(l)%act`, so when `psp` exceeds roughly `0.625` the release can exceed `mp(l)%act` and the zero floor then creates P (a suspected model defect, from source reading):
 
 [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58)
 
@@ -216,7 +216,7 @@ The availability index is computed, bounded to `[0.1, 0.7]`, smoothed, and store
       soil(j)%ly(l)%psp_store = psp
 ```
 
-The solution–active transfer is computed in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118). The coefficient `arate` ($k_{\text{in}}$) is bounded to `[0.1, 0.5]` (the source comment states `0.05` to `.5`), `varc` ($k_{\text{out}}$) to `[0.1, 1.0]`, and `b_days` is incremented without ever being read. The caps `Max(rmp1, (-1 * lab))` (in the `>= 0.` branch) and `Min(rmp1, act)` (in the `< 0.` branch) have no effect on $R_{ly}$ as written:
+The solution–active transfer is computed in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118). The coefficient `arate` ($k_{\text{in}}$) is bounded to `[0.1, 0.5]` (the source comment states `0.05` to `.5`), `varc` ($k_{\text{out}}$) to `[0.1, 1.0]`, and `b_days` is incremented without ever being read. The caps `Max(rmp1, (-1 * lab))` (in the `>= 0.` branch) and `Min(rmp1, act)` (in the `< 0.` branch) have no effect on $R_{ly}$ as written (a suspected model defect, from source reading):
 
 [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118)
 
@@ -306,7 +306,7 @@ The soil-water factor `wetness` is bounded to `[0.25, 1.]` in [`nut_pminrl2.f90`
          roc  = roc  * wetness
 ```
 
-The pools are updated only when total mineral P concentration (`solp + actpp + stap`) is below `10000.` `mg P/kg`, while `soil(j)%ly(l)%watp` and the daily balance outputs [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) are updated unconditionally in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167):
+The pools are updated only when total mineral P concentration (`solp + actpp + stap`) is below `10000.` `mg P/kg`, while `soil(j)%ly(l)%watp` and the daily balance outputs [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) are updated unconditionally in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167). The outputs therefore report transfers even when the pools are not changed (a suspected model defect, from source reading):
 
 [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167)
 

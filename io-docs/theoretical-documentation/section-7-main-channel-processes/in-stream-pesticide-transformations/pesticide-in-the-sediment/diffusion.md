@@ -1,29 +1,50 @@
 # Diffusion
 
-Dissolved pesticide exchanges bidirectionally between the water column and active benthic sediment pore water by diffusive mixing, moving down the dissolved-phase gradient:
+Dissolved pesticide moves between the stream water and the pore water of the active sediment layer by diffusion. The amount transferred is:
 
-$$pst_{\text{dif}} = \left|\frac{v_d}{depth}\,\left(F_{d,\text{sed}}\,pst_{\text{rchsed}} - F_d\,pst_{\text{rchwtr}}\right)\,TT\right| \qquad \text{7:4.2.11}$$
+$$pst_{\text{dif}} = \frac{v_d}{depth}\,\left(F_{d,\text{sed}}\,pst_{\text{rchsed}} - F_d\,pst_{\text{rchwtr}}\right)\,TT \qquad \text{7:4.2.11}$$
 
-where $pst_{\text{dif}}$ is pesticide mass transferred between water and sediment ($\text{mg pst}$), $v_d$ is the diffusive mixing velocity ($\text{m/day}$), $depth$ is flow depth ($\text{m}$), $F_{d,\text{sed}}$ and $F_d$ are dissolved fractions in sediment and water, $pst_{\text{rchsed}}$ and $pst_{\text{rchwtr}}$ are bed sediment and water pesticide masses ($\text{mg pst}$), and $TT$ is flow duration ($\text{days}$). Transfer proceeds from sediment to water when $F_{d,\text{sed}}\,pst_{\text{rchsed}} > F_d\,pst_{\text{rchwtr}}$ and from water to sediment otherwise.
+where:
 
-Following Chapra (1997), SWAT+ computes diffusive mixing velocity $v_d$ ($\text{m/day}$) at channel initialization from sediment porosity $\phi$ and pesticide molecular weight $MW$ ($\text{g/mol}$):
+- $pst_{\text{dif}}$ is the pesticide transferred between sediment and water (mg). A positive value moves pesticide into the water, and a negative value moves it into the sediment.
+- $v_d$ is the diffusive mixing velocity (m/day).
+- $depth$ is the depth of water in the channel (m).
+- $F_{d,\text{sed}}$ is the fraction of the sediment pesticide that is dissolved.
+- $pst_{\text{rchsed}}$ is the pesticide in the sediment (mg).
+- $F_d$ is the fraction of the water pesticide that is dissolved.
+- $pst_{\text{rchwtr}}$ is the pesticide in the water (mg).
+- $TT$ is the flow travel time in the channel (days).
+
+The diffusive mixing velocity is estimated from the porosity of the sediment and the molecular weight of the pesticide (Chapra, 1997):
 
 $$v_d = \frac{69.35}{365}\,\phi\,MW^{-2/3} \qquad \text{7:4.2.12}$$
 
+where:
+
+- $v_d$ is the diffusive mixing velocity (m/day).
+- $\phi$ is the porosity of the sediment.
+- $MW$ is the molecular weight of the pesticide (g/mol).
+
 ### Source Code Implementation
 
-**Classification: Direct implementation (`sd_hydsed_init` evaluates Equation 7:4.2.12 into `aq_mix` and `ch_rtpest` computes signed Equation 7:4.2.11 bounded by source-layer mass).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Diffusive exchange | 7:4.2.11 | Direct, limited to the pesticide in the layer it leaves. |
+| Mixing velocity | 7:4.2.12 | Direct, with the exponent written as -0.6666. |
 
-Channel-by-channel mixing velocity $v_d$ (`aq_mix`, Equation 7:4.2.12 with `mol_wt ** (-0.6666)` and porosity `1. - ch_bd / 2.65`) is initialized in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268):
+The mixing velocity is calculated once for each channel and pesticide when the channels are set up, in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268):
+
+[sd_hydsed_init.f90#L268](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268)
 
 ```fortran
           sd_ch(ich)%aq_mix(ipest) = pestdb(ipest_db)%mol_wt ** (-.6666) * (1. - sd_ch(ich)%ch_bd / 2.65) * (69.35 / 365)
 ```
 
-Signed diffusive exchange (`difus`, positive from sediment to water and negative from water to sediment) and source-pool clamping execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L172-L190):
+On each day with inflow, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L173-L190) moves the pesticide:
+
+[ch_rtpest.f90#L173-L190](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L173-L190)
 
 ```fortran
-          !! calculate diffusion of pesticide between reach and sediment
           chpst%pest(ipest)%difus = sd_ch(jrch)%aq_mix(ipest) * (fd2 * sedpstmass - frsol * chpstmass) * tday / depth
           if (chpst%pest(ipest)%difus > 0.) then
             if (chpst%pest(ipest)%difus > sedpstmass) then
@@ -44,19 +65,26 @@ Signed diffusive exchange (`difus`, positive from sediment to water and negative
           end if
 ```
 
-Table: SWAT+ pesticide diffusion variables in `sd_hydsed_init` and `ch_rtpest`.
+As in equation 7:4.2.11, both pesticide masses are divided by the water depth; the thickness of the sediment layer does not enter. The molecular weight has no lower limit in the code, so a value of zero or less gives an unusable velocity. Enter a positive molecular weight for every simulated pesticide.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Molecular weight $MW$ ($\text{g/mol}$) | `pestdb(ipest_db)%mol_wt` | [mol\_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` (drives `aq_mix`) |
-| Bed dry bulk density $\rho_b$ | `sd_ch(ich)%ch_bd` | [dry\_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) in `hyd-sed-lte.cha` (`por = 1 - ch_bd / 2.65`) |
-| Diffusive velocity $v_d$ ($\text{m/day}$) | `sd_ch(ich)%aq_mix(ipest)` | Computed in `sd_hydsed_init` (Equation 7:4.2.12) |
-
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling* (benthic diffusive velocity, Equation 7:4.2.12).
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.4 (Equations 7:4.2.11–7:4.2.12).
+| $pst_{\text{dif}}$ | `chpst%pest(ipest)%difus` | Calculated above |
+| $v_d$ | `sd_ch(jrch)%aq_mix(ipest)` | Calculated at channel setup |
+| $depth$ | `depth` | Flow depth, at least 0.01 m |
+| $F_{d,\text{sed}}$ | `fd2` | [Partitioning in the sediment](solid-liquid-partitioning.md) |
+| $F_d$ | `frsol` | [Partitioning in the water](../pesticide-in-the-water/solid-liquid-partitioning.md) |
+| $pst_{\text{rchsed}}$, $pst_{\text{rchwtr}}$ | `sedpstmass`, `chpstmass` | Masses after resuspension |
+| $TT$ | `tday` | Travel time in days, at most 1 |
+| $\phi$ | `1. - sd_ch(ich)%ch_bd / 2.65` | [dry_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) |
+| $MW$ | `pestdb(ipest_db)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
 
 ### Changes from SWAT 2009
 
-SWAT+ evaluates Equation 7:4.2.12 at channel setup (`sd_hydsed_init`) using reach bed porosity `1. - ch_bd / 2.65` and compound `mol_wt` rather than taking a manual `.swq` mixing velocity (`chpst_mix`), and retains bidirectional signed mass transfer in `ch_rtpest`.
+- The equations are unchanged.
+- The mixing velocity is calculated by the model instead of entered as the channel input CHPST_MIX (.swq).
+
+### Related literature
+
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.2.4, equations 7:4.2.11–7:4.2.12, pp. 500–501. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=528)

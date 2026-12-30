@@ -1,23 +1,52 @@
 # Degradation
 
-Both dissolved and particulate pesticide forms in the reach water column undergo chemical and biological degradation. In the linearized Chapra (1997) SWAT 2009 representation, daily degradation loss over flow duration $TT$ ($\text{days}$) is proportional to the first-order decay rate constant $k_{p,\text{aq}}$ ($1/\text{day}$):
+Dissolved and particulate pesticide in the water both break down by chemical and biological processes. SWAT+ applies first-order decay over the travel time through the channel, so the amount removed is:
 
-$$pst_{\text{deg,wtr}} = k_{p,\text{aq}}\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.6}$$
+$$pst_{\text{deg,wtr}} = pst_{\text{rchwtr}} \left(1 - e^{-k_{p,\text{aq}}\,TT}\right)$$
 
-where $pst_{\text{deg,wtr}}$ is pesticide mass removed from water by degradation ($\text{mg pst}$), and $pst_{\text{rchwtr}}$ is water-column pesticide mass at the beginning of the day ($\text{mg pst}$). The first-order decay constant is related to the aqueous half-life $t_{1/2,\text{aq}}$ ($\text{days}$):
+where:
+
+- $pst_{\text{deg,wtr}}$ is the pesticide removed from the water by degradation (mg).
+- $pst_{\text{rchwtr}}$ is the pesticide in the water before degradation (mg).
+- $k_{p,\text{aq}}$ is the decay rate constant in water (day⁻¹).
+- $TT$ is the flow travel time in the channel (days).
+
+The decay rate constant is related to the half-life of the pesticide in water:
 
 $$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{7:4.1.7}$$
 
-In SWAT+, rather than taking a linearized first-order step, channel routing applies exact exponential decay over travel time $t_{\text{day}}$ using the precomputed half-life survival factor $\exp(-\ln(2)/t_{1/2,\text{aq}})$ (or a temperature-adjusted survival factor when temperature decay is enabled) and adds transformed parent mass to daughter metabolites using aqueous formation fractions and molecular weight ratios.
+where:
+
+- $k_{p,\text{aq}}$ is the decay rate constant in water (day⁻¹).
+- $t_{1/2,\text{aq}}$ is the half-life in water (days).
+
+The half-life can optionally be adjusted for water temperature, using the relationship described under [pesticide degradation](../../../section-3-nutrients-pesticides/pesticides/degradation.md).
+
+Some of the degraded pesticide can become a daughter compound. The amount formed is:
+
+$$pst_{\text{daughter}} = pst_{\text{deg,wtr}} \cdot fr_{\text{aq}} \cdot \frac{MW_{\text{daughter}}}{MW_{\text{parent}}}$$
+
+where:
+
+- $pst_{\text{daughter}}$ is the daughter compound formed in the water (mg).
+- $pst_{\text{deg,wtr}}$ is the parent pesticide degraded (mg).
+- $fr_{\text{aq}}$ is the fraction of degraded parent that becomes this daughter in water.
+- $MW_{\text{daughter}}$ is the molecular weight of the daughter (g/mol).
+- $MW_{\text{parent}}$ is the molecular weight of the parent (g/mol).
 
 ### Source Code Implementation
 
-**Classification: Extended implementation (`ch_rtpest` applies exponential `decay_a ** tday` or temperature-adjusted `decay_temp_adjust` decay plus daughter metabolite production).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Degradation in water | Unnumbered | Exponential decay over travel time; replaces 7:4.1.6. |
+| Decay rate constant | 7:4.1.7 | Direct. |
+| Daughter formation | Unnumbered | Added in SWAT+. |
 
-Water-column exponential decay (using either `decay_temp_adjust` when `bsn_prm%temp_decay == 1` or precomputed `pestcp(jpst)%decay_a ** tday`) and aqueous metabolite transfers execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L120-L141):
+[ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L121-L141) applies the decay and forms the daughter compounds:
+
+[ch_rtpest.f90#L121-L141](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L121-L141)
 
 ```fortran
-          !! calculate amount of pesticide that undergoes chemical or biological degradation on day in reach
           pest_init = chpstmass
           if (pest_init > 1.e-12) then
             if (bsn_prm%temp_decay == 1) then
@@ -41,22 +70,32 @@ Water-column exponential decay (using either `decay_temp_adjust` when `bsn_prm%t
           end if
 ```
 
-Notice that `pest_metabolite` transfers scale by `mol_wt(daughter) / mol_wt(parent)` without an explicit `mol_wt == 0.` or `ipseq == 0` guard (matching the metabolite lookup risk documented in `MODEL_ISSUES.md`).
+The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117). Three points affect the results:
 
-Table: SWAT+ water-column pesticide degradation inputs in `ch_rtpest`.
+- A half-life of zero or less removes all of the pesticide in the water.
+- Calibrating the half-life in water changes channel degradation only when the temperature adjustment is on, because the fixed survival factor is [computed before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73).
+- A daughter compound formed in the water is passed downstream only if it is listed after its parent in the constituent list.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $t_{1/2,\text{aq}}$ ($\text{days}$) | `pestdb(jpst)%aq_hlife` | Aquatic half-life in [aq\_hlife](../../../../introduction-1/databases/pesticide.pes/aq_hlife.md) (`pesticide.pes`) |
-| Daily survival factor | `pestcp(jpst)%decay_a`, `decay_t` | $\exp(-0.693/t_{1/2,\text{aq}})$ or temperature-adjusted `decay_temp_adjust` |
-| Molecular weight ($\text{g/mol}$) | `pestdb%mol_wt` | Stoichiometric ratio in [mol\_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) (`pesticide.pes`) |
-| Aqueous metabolite fraction | `pestcp(jpst)%daughter(imeta)%aq_fr` | Parent-to-daughter fraction in [aq\_fr](../../../../introduction-1/databases/pest_metabolite.pes/aq_fr.md) (`pest_metabolite.pes`) |
+| $pst_{\text{deg,wtr}}$ | `chpst%pest(ipest)%react` | Mass before decay minus mass after |
+| $pst_{\text{rchwtr}}$ | `chpstmass` | Incoming plus stored pesticide |
+| $k_{p,\text{aq}}$, $t_{1/2,\text{aq}}$ | `pestcp(jpst)%decay_a`, `pestdb(jpst)%aq_hlife` | [aq_hlife](../../../../introduction-1/databases/pesticide.pes/aq_hlife.md); `decay_a` is the fraction left after one day |
+| $TT$ | `tday` | Travel time in days, at most 1 |
+| $pst_{\text{daughter}}$ | `metab_aq` | Added to the daughter's incoming mass |
+| $fr_{\text{aq}}$ | `pestcp(jpst)%daughter(imeta)%aq_fr` | [aq_fr](../../../../introduction-1/databases/pest_metabolite.pes/aq_fr.md) |
+| $MW_{\text{daughter}}$, $MW_{\text{parent}}$ | `pestdb(ipdb)%mol_wt`, `pestdb(jpst)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
 
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.1.2 (Equations 7:4.1.6–7:4.1.7).
+The temperature adjustment is turned on with [exp_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) in parameters.bsn.
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces linear `k_p,aq * tday` degradation (`chpst_rea`) with exact exponential survival `decay_a ** tday` driven by `aq_hlife` (`pesticide.pes`), adds optional temperature adjustment (`temp_decay == 1`), and simulates aqueous daughter metabolite generation (`pest_metabolite.pes`).
+- Degradation is exponential over the travel time, instead of the linear form of equation 7:4.1.6.
+- The half-life can be adjusted for water temperature.
+- Degradation can form daughter compounds.
+- The half-life is set for each pesticide in pesticide.pes instead of the channel rate constant CHPST_REA (.swq).
+
+### Related literature
+
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.1.2, equations 7:4.1.6–7:4.1.7, p. 495. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=523)

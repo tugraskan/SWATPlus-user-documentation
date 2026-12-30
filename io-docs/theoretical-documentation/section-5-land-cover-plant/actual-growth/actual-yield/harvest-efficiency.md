@@ -1,35 +1,47 @@
 # Harvest Efficiency
 
-In harvest operations, harvest efficiency ($harv_{\text{eff}}$) specifies the fraction of harvested crop mass removed from the field as economic yield, while the unharvested fraction ($1 - harv_{\text{eff}}$) remains in the soil-plant system:
+The harvest efficiency defines the fraction of yield biomass removed by the harvesting equipment. The remainder of the yield biomass is left in the field.
+
+### Grain and Tuber Harvests
+
+The yield removed is:
 
 $$yld_{\text{act}} = yld \cdot harv_{\text{eff}} \qquad \text{5:3.3.4}$$
 
+where:
+
+- $yld_{\text{act}}$ is the actual yield (kg/ha).
+- $yld$ is the biomass available as yield, the seed for grain and the root mass for tubers (kg/ha).
+- $harv_{\text{eff}}$ is the efficiency of the harvest operation (0.0–1.0).
+
+The remainder of the yield biomass is:
+
 $$\Delta rsd = yld \cdot \left(1 - harv_{\text{eff}}\right) \qquad \text{5:3.3.5}$$
 
-$$rsd_{\text{surf},i} = rsd_{\text{surf},i-1} + \Delta rsd \qquad \text{5:3.3.6}$$
+where:
 
-where $yld_{\text{act}}$ is actual harvested yield ($\text{kg/ha}$), $yld$ is potential harvested crop yield ($\text{kg/ha}$), $harv_{\text{eff}}$ is harvest operation efficiency ($0.0\text{--}1.0$), $\Delta rsd$ is unharvested biomass returned to soil pools ($\text{kg/ha}$), and $rsd_{\text{surf},i}$ is surface residue on day $i$ ($\text{kg/ha}$).
+- $\Delta rsd$ is the biomass left behind (kg/ha).
+- $yld$ is the biomass available as yield (kg/ha).
+- $harv_{\text{eff}}$ is the efficiency of the harvest operation.
 
-In SWAT+, rather than placing all unharvested grain into surface residue ($rsd_{\text{surf}}$), grain harvest routes unharvested seed directly into the soil active humus pool, tuber harvest adds unharvested roots to below-ground layer residue pools, and biomass harvest (documented in Section 6) returns unharvested stover and grain to surface plant residue. Both grain and tuber harvests also reduce exported yield proportionally for pest stress, with pest losses exported rather than added to residue.
+For grain, the remainder goes to the soil organic matter of the top soil layer. For tubers, it goes to the root residue of the soil layers. Losses to pests reduce the yield further and are not returned to the field; see [Harvest Operation](../../../section-6-management-practices/general-management/harvest-operation.md).
+
+An efficiency of zero removes no yield. It is not replaced by 1.0.
+
+### Other Harvest Types
+
+For cutting harvests (biomass), the efficiency is multiplied by the specified harvest index to give the fraction of the plant that is cut, so an efficiency of zero cuts nothing. For residue removal, it sets the fraction of surface residue collected. Both are described under [Harvest Operation](../../../section-6-management-practices/general-management/harvest-operation.md) and [Harvest Index Override](harvest-index-override.md).
 
 ### Source Code Implementation
 
-**Classification: Structural change (`mgt_harvgrain` routes unharvested seed to `hact(1)` and omits `harveff = 0 -> 1` fallback; `mgt_harvtuber` routes unharvested tubers to `rsd(ly)%blg`).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Yield removed | 5:3.3.4 | Same, followed by the pest loss. |
+| Biomass left behind | 5:3.3.5 | Same amount, sent to soil pools. |
 
-Grain harvest efficiency (`harvop_db(iharvop)%eff`), minimum `harv_idx` clamp against `wsyf`, pest-stress reduction on `pl_yield`, and active-humus transfer `harveff1 * seed` execute in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L37-L60):
+Grain harvest is in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L48-L57):
 
 ```fortran
-      j = jj
-      ipl = iplant
-      idp = pcom(j)%plcur(ipl)%idplt
-      harveff = harvop_db(iharvop)%eff
-
-      !! check for minimum harvest index
-      pcom(j)%plcur(ipl)%harv_idx = max (pcom(j)%plcur(ipl)%harv_idx, pldb(idp)%wsyf)
-
-      !! remove seed mass from total plant mass and calculate yield
-      pl_mass(j)%tot(ipl) = pl_mass(j)%tot(ipl) - pl_mass(j)%seed(ipl)
-      pl_mass(j)%ab_gr(ipl) = pl_mass(j)%ab_gr(ipl) - pl_mass(j)%seed(ipl)
       pl_yield = harveff * pl_mass(j)%seed(ipl)
 
       !! apply pest stress to harvest index - mass lost due to pests - don't add to residue
@@ -40,16 +52,11 @@ Grain harvest efficiency (`harvop_db(iharvop)%eff`), minimum `harv_idx` clamp ag
       !! add seed mass from harv efficiency to slow humus pool of soil - to preserve balances
       harveff1 = 1. - harveff
       soil1(j)%hact(1) = harveff1 * pl_mass(j)%seed(ipl) + soil1(j)%hact(1)
-
-      !! zero seed mass
-      pl_mass(j)%seed(ipl) = plt_mass_z
 ```
 
-Root/tuber harvest efficiency, root-fraction redistribution, soil below-ground residue allocation (`rsd(ly)%blg`), and pest-stress yield scaling execute in [`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L43-L61):
+Tuber harvest is in [`mgt_harvtuber.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvtuber.f90#L45-L58):
 
 ```fortran
-      harveff = harvop_db(iharvop)%eff
-
       !! multiply root biomass by harvest efficiency
       pl_yield = harveff * pl_mass(j)%root(ipl)
 
@@ -64,25 +71,23 @@ Root/tuber harvest efficiency, root-fraction redistribution, soil below-ground r
         soil1(j)%pl(ipl)%rsd(ly)%blg = soil1(j)%pl(ipl)%rsd(ly)%blg + pcom(j)%plg(ipl)%rtfr(ly) *  &
                                                                       pl_mass(j)%root(ipl)
       end do
-
-      !! apply pest stress to harvest index - mass lost due to pests - don't add to residue
-      pl_yield = (1. - pcom(j)%plcur(ipl)%pest_stress) * pl_yield
 ```
 
-Notice that unlike legacy SWAT 2009, neither `mgt_harvgrain` nor `mgt_harvtuber` resets `harveff == 0.` to `1.0` (only `mgt_harvresidue` checks `harveff < .00001` to load `harvop_db(iharvop)%eff`), and `mgt_harvgrain` line 43 raises `harv_idx` to `wsyf` at harvest time after daily seed growth (`pl_seed_gro`) has already occurred. See [Harvest Operation](../../../section-6-management-practices/general-management/harvest-operation.md) for biomass harvest (`mgt_harvbiomass`).
-
-Table 5:3-3: SWAT+ input variables that pertain to actual plant yield.
+For cutting harvests, [`mgt_harvbiomass.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvbiomass.f90#L111-L114) adds the uncollected share of the yield to surface residue after the full yield has already been removed from the plant and counted as harvested. By source reading, this counts that share twice.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $HI_{\min}$ (drought minimum harvest index) | `pldb(idp)%wsyf` | [harv\_idx\_ws](../../../../introduction-1/databases/plants.plt/harv_idx_ws.md) in `plants.plt` |
-| $HI_{\text{trg}}$ (harvest index override) | `harvop_db(iharvop)%hi_ovr` | [harv\_idx](../../../../introduction-1/management-practices/harv.ops/harv_idx.md) in `harv.ops` |
-| $harv_{\text{eff}}$ (harvest efficiency) | `harvop_db(iharvop)%eff` | [harv\_eff](../../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops` |
-
-### Related literature
-
-Harvest efficiency partitioning between exported yield and unharvested residue (Equations 5:3.3.4–5:3.3.6) follows Neitsch et al. (2011).
+| $yld_{\text{act}}$ | `pl_yield` | Calculated in each harvest routine |
+| $yld$ | `pl_mass(j)%seed(ipl)` or `%root(ipl)` | Plant part harvested |
+| $harv_{\text{eff}}$ | `harvop_db(iharvop)%eff` | [harv\_eff](../../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops` |
+| $\Delta rsd$ | `harveff1 * seed`, remaining root mass | Calculated in each harvest routine |
 
 ### Changes from SWAT 2009
 
-SWAT+ splits harvests by operation type (`grain`, `tuber`, `biomass`, `residue`, `tree`), routes unharvested grain into active humus `soil1(j)%hact(1)` and unharvested tubers into subsurface layer residue `rsd(ly)%blg`, omits automatic reset of `harveff = 0.` to `1.0` in grain/tuber harvests, and applies `pest_stress` reduction to exported yield.
+- A zero or blank efficiency removes no yield, instead of being treated as 1.0.
+- The remainder of a grain or tuber harvest goes to soil pools instead of the surface residue, so equation 5:3.3.6 does not apply.
+- Efficiency belongs to the harvest type rather than the operation. The SWAT 2009 inputs HI_TARG, HI_OVR, and HARVEFF correspond to [harv\_idx](../../../../introduction-1/management-practices/harv.ops/harv_idx.md) and [harv\_eff](../../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops`.
+
+### Related literature
+
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., and Williams, J.R. 2011. Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute Technical Report No. 406, Texas A&M University System. §5:3.3.2, equations 5:3.3.4–5:3.3.6, p. 352. [PDF](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=378)

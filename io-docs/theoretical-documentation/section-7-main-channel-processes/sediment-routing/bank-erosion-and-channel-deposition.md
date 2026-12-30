@@ -5,54 +5,69 @@ High flows can erode cohesive channel banks and add fresh sediment and nutrients
 Bank clay content increases cohesion and raises the critical velocity at which the velocity response reaches half its maximum:
 
 $$
-v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C) \qquad \text{7:2.2.1}
-$$
-
-where $v_{\text{cr,bank}}$ is bank critical velocity ($\text{m/s}$) and $C$ is bank clay content in percent ($0\text{–}100$).
-
-Daily lateral bank retreat scales a width-based maximum retreat depth by two smooth logistic responses—one to a bend-adjusted velocity measure (evaluated from channel sinuosity and the peak rating-curve velocity described in [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)), and one to peak discharge relative to $60\%$ of unadjusted rating-curve bankfull discharge:
-
-$$
-D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}} \qquad \text{7:2.2.2}
-$$
-
-where $D_{\max}$ is maximum daily lateral retreat depth ($\text{m}$) and $W_{\text{bf}}$ is bankfull channel width ($\text{m}$).
-
-$$
-D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]} \qquad \text{7:2.2.3}
-$$
-
-where $D_{\text{bank}}$ is daily lateral retreat depth ($\text{m}$), $D_{\max}$ is maximum daily retreat depth ($\text{m}$), $R_v$ is the ratio of the bend-adjusted velocity measure to bank critical velocity, and $R_Q$ is the dimensionless ratio of peak discharge to $0.6$ times unadjusted bankfull discharge.
-
-Applying the daily retreat depth across bankfull depth and the full reach length gives the eroded bank sediment mass:
-
-$$
-M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b \qquad \text{7:2.2.4}
+v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C)
 $$
 
 where:
 
-- $M_{\text{bank}}$ is sediment mass eroded from the bank ($\text{t}$).
-- $D_{\text{bank}}$ is daily lateral retreat depth ($\text{m}$).
-- $H_{\text{bf}}$ is bankfull depth ($\text{m}$).
-- $L$ is reach length ($\text{m}$).
-- $\rho_b$ is dry bulk density ($\text{t}/\text{m}^3$).
+- $v_{\text{cr,bank}}$ is bank critical velocity (m/s).
+- $C$ is bank clay content in percent (0–100).
+
+Daily lateral bank retreat scales a width-based maximum retreat depth by two smooth logistic responses—one to a bend-adjusted velocity measure (evaluated from channel sinuosity and the peak rating-curve velocity described in [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)), and one to peak discharge relative to $60\%$ of unadjusted rating-curve bankfull discharge:
+
+$$
+D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}}
+$$
+
+where:
+
+- $D_{\max}$ is maximum daily lateral retreat depth (m).
+- $W_{\text{bf}}$ is bankfull channel width (m).
+
+$$
+D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]}
+$$
+
+where:
+
+- $D_{\text{bank}}$ is daily lateral retreat depth (m).
+- $D_{\max}$ is maximum daily retreat depth (m).
+- $R_v$ is the ratio of the bend-adjusted velocity measure to bank critical velocity.
+- $R_Q$ is the ratio of peak discharge to 0.6 times unadjusted bankfull discharge.
+
+Applying the daily retreat depth across bankfull depth and the full reach length gives the eroded bank sediment mass:
+
+$$
+M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b
+$$
+
+where:
+
+- $M_{\text{bank}}$ is sediment mass eroded from the bank (t).
+- $D_{\text{bank}}$ is daily lateral retreat depth (m).
+- $H_{\text{bf}}$ is bankfull depth (m).
+- $L$ is reach length (m).
+- $\rho_b$ is dry bulk density (t/m³).
 
 A fixed fraction of the fresh bank sediment redeposits in the reach before water routing; organic nitrogen and sediment-bound phosphorus redeposit using the same constituent enrichment ratios applied on the floodplain:
 
 $$
-M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}} \qquad \text{7:2.2.5}
+M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}}
 $$
 
-where $M_{\text{dep}}$ is fresh bank sediment deposited in the channel ($\text{t}$), $f_{\text{dep}}$ is the dimensionless redeposition fraction, and $M_{\text{bank}}$ is eroded bank sediment mass ($\text{t}$).
+where:
+
+- $M_{\text{dep}}$ is fresh bank sediment deposited in the channel (t).
+- $f_{\text{dep}}$ is the dimensionless redeposition fraction.
+- $M_{\text{bank}}$ is eroded bank sediment mass (t).
 
 ### Source Code Implementation
 
-| Process / Equation | Relationship to current SWAT+ code |
-| --- | --- |
-| 7:2.2.1 Bank critical velocity | Combined built-in coefficients (`0.8 * 1.0 * 0.87 = 0.696`); `cov` is reset to `1.0` and `vcr_coef` is unused. |
-| 7:2.2.2–7:2.2.4 Lateral bank retreat & eroded mass | Empirical velocity and discharge logistics with `w_yr` reset to `0.02`, sinuosity floored at `1.05`, and full reach length (`arc_len_fr` unused). |
-| 7:2.2.5 Fresh bank channel deposition | Direct fraction `wash_bed_fr` subtracted from `ht1`, with particulate N/P enrichment ratios applied. |
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Bank critical velocity | Unnumbered | Direct. The cover factor is fixed at `1.0` and the critical velocity input is unused. |
+| Lateral retreat and eroded mass | Unnumbered | Direct, with the annual width rate fixed at `0.02` and the full reach length used. |
+| Fresh bank redeposition | Unnumbered | Direct. |
 
 **Bank retreat and erosion mass — hardcoded overrides and mixed-unit velocity.** After [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L86-L87) floors sinuosity at `1.05`, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L213-L238) forms the velocity ratio $R_v$ and discharge ratio $R_Q$ as:
 
@@ -63,7 +78,16 @@ b = \begin{cases} s^{0.38}, & s \le 2.0, \\ 1.3, & s > 2.0, \end{cases}
 \qquad R_Q = \frac{Q_{\text{pk}}}{0.6\,Q_{\text{bf}}}
 $$
 
-where $b$ is the dimensionless bend factor, $s$ is floored channel sinuosity, $u$ is the numerical velocity measure (adding dimensionless $b$ directly to peak rating-curve velocity $v$ in m/s), $Q_{\text{pk}}$ is estimated peak discharge ($\text{m}^3/\text{s}$), and $Q_{\text{bf}}$ is unadjusted bankfull discharge ($\text{m}^3/\text{s}$).
+where:
+
+- $b$ is the dimensionless bend factor.
+- $s$ is channel sinuosity, at least 1.05.
+- $u$ is the velocity measure, which adds the dimensionless $b$ to the velocity.
+- $v$ is the rating-curve velocity at the peak (m/s).
+- $R_v$ is the velocity ratio.
+- $Q_{\text{pk}}$ is estimated peak discharge (m³/s).
+- $Q_{\text{bf}}$ is unadjusted bankfull discharge (m³/s).
+- $R_Q$ is the discharge ratio.
 
 ```fortran
       sd_ch(ich)%cov = 1.0
@@ -76,7 +100,7 @@ where $b$ is the dimensionless bend factor, $s$ is floored channel sinuosity, $u
         vel_bend = 1.3
       end if
       vel_rch = 0.33 * vel_bend + 0.66 * vel
-      
+
       !! bank erosion m/yr
       vel_bf = ch_rcurv(ich)%elev(2)%vel
       sd_ch(ich)%w_yr = 0.02
@@ -107,20 +131,29 @@ Associated organic N, sediment-bound P, and soluble P are computed from bank nut
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Bank clay $C$ and critical velocity $v_{\text{cr,bank}}$ | `ch_clay`, `vel_cr` | [clay](../../../introduction-1/channels/hyd-sed-lte.cha/clay.md) (%) with built-in `0.8 * 0.87` and `0.0202`; [cov_fact](../../../introduction-1/channels/hyd-sed-lte.cha/cov_fact.md) forced to `1.0`; [eq_slp](../../../introduction-1/channels/hyd-sed-lte.cha/eq_slp.md) unused |
-| Sinuosity $s$, bend factor $b$, velocity ratio $R_v$ | `sinu`, `vel_bend`, `vel_rch`, `v_vc` | [sinu](../../../introduction-1/channels/hyd-sed-lte.cha/wd_rto.md) floored at `1.05`; built-in `0.38`, `1.3`, `0.33`, `0.66` |
-| Max and daily retreat $D_{\max}$, $D_{\text{bank}}$ | `e_max`, `ebank_m` | [erod_fact](../../../introduction-1/channels/hyd-sed-lte.cha/erod_fact.md) forced to `w_yr = 0.02`; built-in divisor `3.65` and zero floor |
-| Discharge ratio $R_Q$ and logistic responses | `q_q1`, `vc_coef`, `q_coef` | Peak vs. `0.6 * elev(2)%flo_rate`; built-in slopes `2.` and `20.` |
-| Dimensions and density $W_{\text{bf}}$, $H_{\text{bf}}$, $L$, $\rho_b$ | `chw`, `chd`, `chl`, `ch_bd` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md), [dp](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md), [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km $\to$ m via `1000.`), [dry_bd](../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) |
-| Eroded bank mass $M_{\text{bank}}$ | `ebank_t`, `bank_ero%sed` | Uses full reach length ([arc_len_fr](../../../introduction-1/channels/sed_nut.cha/arc_len_fr.md) unused) |
-| Bank nutrients | `bank_ero%orgn`, `sedp`, `solp` | Computed from [n\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_erod.md), [p\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_ht.md), and [p\_bio](../../../introduction-1/channels/hyd-sed-lte.cha/hc_len.md) |
-| Redeposition fraction $f_{\text{dep}}$ and deposit $M_{\text{dep}}$ | `wash_bed_fr`, `ch_dep%*` | [wash_bed_fr](../../../introduction-1/channels/sed_nut.cha/wash_bed_fr.md) applied to fresh bank sediment and N/P enriched by [n_dep_enr](../../../introduction-1/channels/sed_nut.cha/n_dep_enr.md) and [p_dep_enr](../../../introduction-1/channels/sed_nut.cha/p_dep_enr.md) |
+| $C$ | `ch_clay` | [clay](../../../introduction-1/channels/hyd-sed-lte.cha/clay.md) in `hyd-sed-lte.cha` (%) |
+| $v_{\text{cr,bank}}$ | `vel_cr` | Calculated (m/s) |
+| $s$ | `sinu` | [sinu](../../../introduction-1/channels/hyd-sed-lte.cha/wd_rto.md), raised to 1.05 if smaller |
+| $b$, $u$, $v$ | `vel_bend`, `vel_rch`, `vel` | Calculated |
+| $R_v$, $R_Q$ | `v_vc`, `q_q1` | Calculated |
+| $Q_{\text{pk}}$, $Q_{\text{bf}}$ | `peakrate`, `ch_rcurv(ich)%elev(2)%flo_rate` | Calculated (m³/s) |
+| $D_{\max}$, $D_{\text{bank}}$ | `e_max`, `ebank_m` | Calculated (m) |
+| $W_{\text{bf}}$, $H_{\text{bf}}$ | `chw`, `chd` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md), [dp](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md) (m) |
+| $L$ | `chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) (km, converted to m) |
+| $\rho_b$ | `ch_bd` | [dry_bd](../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) (t/m³) |
+| $M_{\text{bank}}$ | `ebank_t`, `bank_ero%sed` | Calculated (t) |
+| $f_{\text{dep}}$ | `wash_bed_fr` | [wash_bed_fr](../../../introduction-1/channels/sed_nut.cha/wash_bed_fr.md) in `sed_nut.cha` |
+| $M_{\text{dep}}$ | `ch_dep%sed` | Calculated (t) |
+
+Bank nutrients use [n\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_erod.md), [p\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_ht.md), and [p\_bio](../../../introduction-1/channels/hyd-sed-lte.cha/hc_len.md). Redeposited nitrogen and phosphorus use [n\_dep\_enr](../../../introduction-1/channels/sed_nut.cha/n_dep_enr.md) and [p\_dep\_enr](../../../introduction-1/channels/sed_nut.cha/p_dep_enr.md). The inputs [cov\_fact](../../../introduction-1/channels/hyd-sed-lte.cha/cov_fact.md), [erod\_fact](../../../introduction-1/channels/hyd-sed-lte.cha/erod_fact.md), [eq\_slp](../../../introduction-1/channels/hyd-sed-lte.cha/eq_slp.md), and [arc\_len\_fr](../../../introduction-1/channels/sed_nut.cha/arc_len_fr.md) do not affect the result.
 
 ### Changes from SWAT 2009
 
-SWAT 2009 used excess shear stress for cohesive bank erosion and limited total erosion by sediment transport capacity ([SWAT 2009 Theoretical Documentation, §7:2.2.2](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=478)). SWAT+ replaces that calculation with smooth logistic velocity and discharge responses for bank retreat and subtracts a fixed redeposited fraction of fresh bank material before routing.
+- Bank retreat follows smooth responses to velocity and peak discharge. The SWAT 2009 physically based option used excess shear stress.
+- A fixed fraction of the newly eroded material is deposited again before routing.
+- Erosion is not limited by a sediment transport capacity.
 
 ### Related literature
 
-- Hanson, G. J., and A. Simon (2001). *Erodibility of cohesive streambeds in the loess area of the Midwestern USA*. *Hydrological Processes*, 15, 23–38. Excess-shear cohesive erodibility background cited in SWAT 2009. [References](../../references.md)
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute Technical Report 406, §7:2.2.2. [SWAT 2009 theory](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=478)
+- Hanson, G. J., and A. Simon. (2001). Erodibility of cohesive streambeds in the loess area of the Midwestern USA. *Hydrological Processes* 15:23–38.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:2.2.2, pp. 450–452. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=478)

@@ -10,11 +10,9 @@ This chapter describes the soil phosphorus pools and their transformations:
 * [Leaching](leaching.md)
 * [Phosphorus in the Shallow Aquifer](phosphorus-in-the-shallow-aquifer.md)
 
-The organic phosphorus pools follow the carbon option selected for the simulation: the static-carbon option uses a humus active/stable pool pair with fresh residue decomposition, while the Century-based option couples organic carbon, nitrogen, and phosphorus pools (see [Carbon](../carbon/README.md)). The inorganic phosphorus pools and their sorption are the same in both options.
-
 ### Model Implementation
 
-SWAT+ updates the phosphorus pools of each hydrologic response unit (HRU) every day. The [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) determines how organic phosphorus is mineralized, and the [soil_p](../../../introduction-1/basin-1/codes.bsn/soil_p.md) setting selects the original or the dynamic treatment of inorganic phosphorus. Initial values come from [nutrients.sol](../../../introduction-1/soils/nutrients.sol/README.md), and the soluble phosphorus concentration of each shallow aquifer from [aquifer.aqu](../../../introduction-1/aquifers/aquifer.aqu/README.md).
+SWAT+ updates the phosphorus pools of each hydrologic response unit (HRU) every day. The [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) determines how organic phosphorus is mineralized, and the [soil_p](../../../introduction-1/basin-1/codes.bsn/soil_p.md) setting selects the original or the dynamic treatment of inorganic phosphorus. Initial values come from [nutrients.sol](../../../introduction-1/soils/nutrients.sol/README.md), and the soluble phosphorus concentration of each shallow aquifer from [aquifer.aqu](../../../introduction-1/aquifers/aquifer.aqu/README.md). The inorganic phosphorus pools and their sorption are handled the same way under either carbon setting.
 
 ### Changes from SWAT 2009
 

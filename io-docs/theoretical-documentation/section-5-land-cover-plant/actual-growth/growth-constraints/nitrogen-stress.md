@@ -6,7 +6,7 @@ Nitrogen stress is calculated only for plants that do not fix nitrogen. SWAT+ ne
 
 Nitrogen stress is quantified by comparing actual and optimal plant nitrogen levels. It varies nonlinearly between 0.0 at optimal nitrogen content and 1.0 when the nitrogen content of the plant is 50% or less of the optimal value:
 
-$$nstrs = 1 - \frac{\phi_n}{\phi_n + \exp\!\left(3.535 - 0.02597\,\phi_n\right)} \qquad \text{5:3.1.6}$$
+$$nstrs = 1 - \frac{\phi_n}{\phi_n + \exp\!\left(3.535 - 0.02597\,\phi_n\right)} \qquad \text{5:3.1.8}$$
 
 where:
 
@@ -15,7 +15,7 @@ where:
 
 The scaling factor is:
 
-$$\phi_n = 200\,\left(\frac{bio_N}{bio_{N,\text{opt}}} - 0.5\right) \qquad \text{5:3.1.7}$$
+$$\phi_n = 200\,\left(\frac{bio_N}{bio_{N,\text{opt}}} - 0.5\right) \qquad \text{5:3.1.9}$$
 
 where:
 
@@ -27,7 +27,7 @@ where:
 
 A plant that is short of nitrogen but is meeting its demand today is stressed less. SWAT+ compares the stress from plant nitrogen status with the shortfall in the day's supply and uses the smaller of the two:
 
-$$nstrs_{\text{day}} = \min\!\left(nstrs,\; 1 - \frac{N_{\text{up}}}{N_{\text{dem}}}\right)$$
+$$nstrs_{\text{day}} = \min\!\left(nstrs,\; 1 - \frac{N_{\text{up}}}{N_{\text{dem}}}\right) \qquad \text{5:3.1.10}$$
 
 where:
 
@@ -42,8 +42,8 @@ A plant that receives all of its demand therefore has no nitrogen stress, even i
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Stress from nitrogen status | 5:3.1.6, 5:3.1.7 | Same curve, with limits at both ends. |
-| Effect of the day's uptake | Unnumbered | New in SWAT+. |
+| Stress from nitrogen status | 5:3.1.8, 5:3.1.9 | Same curve, with limits at both ends. |
+| Effect of the day's uptake | 5:3.1.10 | New in SWAT+. |
 
 SWAT+ stores one minus the stress, so that 1 means no stress. The curve is evaluated in [`nuts.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nuts.f90#L20-L34). The stress is set to 0 when the scaling factor reaches 99, or when there is no optimal nitrogen mass. A small constant avoids division by zero:
 

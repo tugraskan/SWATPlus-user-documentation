@@ -6,7 +6,7 @@ The harvest efficiency defines the fraction of yield biomass removed by the harv
 
 The yield removed is:
 
-$$yld_{\text{act}} = yld \cdot harv_{\text{eff}} \qquad \text{5:3.3.4}$$
+$$yld_{\text{act}} = yld \cdot harv_{\text{eff}} \qquad \text{5:3.3.3}$$
 
 where:
 
@@ -16,7 +16,7 @@ where:
 
 The remainder of the yield biomass is:
 
-$$\Delta rsd = yld \cdot \left(1 - harv_{\text{eff}}\right) \qquad \text{5:3.3.5}$$
+$$\Delta rsd = yld \cdot \left(1 - harv_{\text{eff}}\right) \qquad \text{5:3.3.4}$$
 
 where:
 
@@ -36,8 +36,8 @@ For cutting harvests (biomass), the efficiency is multiplied by the specified ha
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Yield removed | 5:3.3.4 | Same, followed by the pest loss. |
-| Biomass left behind | 5:3.3.5 | Same amount, sent to soil pools. |
+| Yield removed | 5:3.3.3 | Same, followed by the pest loss. |
+| Biomass left behind | 5:3.3.4 | Same amount, sent to soil pools. |
 
 Grain harvest is in [`mgt_harvgrain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L48-L57):
 
@@ -85,7 +85,7 @@ For cutting harvests, [`mgt_harvbiomass.f90`](https://github.com/swat-model/swat
 ### Changes from SWAT 2009
 
 - A zero or blank efficiency removes no yield, instead of being treated as 1.0.
-- The remainder of a grain or tuber harvest goes to soil pools instead of the surface residue, so equation 5:3.3.6 does not apply.
+- The remainder of a grain or tuber harvest goes to soil pools instead of the surface residue, so SWAT 2009 equation 5:3.3.6 does not apply.
 - Efficiency belongs to the harvest type rather than the operation. The SWAT 2009 inputs HI_TARG, HI_OVR, and HARVEFF correspond to [harv\_idx](../../../../introduction-1/management-practices/harv.ops/harv_idx.md) and [harv\_eff](../../../../introduction-1/management-practices/harv.ops/harv_eff.md) in `harv.ops`.
 
 ### Related literature

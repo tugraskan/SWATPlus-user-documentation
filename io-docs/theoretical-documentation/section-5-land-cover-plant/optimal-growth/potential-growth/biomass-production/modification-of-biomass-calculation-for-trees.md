@@ -15,7 +15,7 @@ Trees are simulated as perennial plants.
 
 ### Changes from SWAT 2009
 
-* The annual biomass limit for young trees (equation 5:2.1.9) is not used.
+* The annual biomass limit for young trees (SWAT 2009 equation 5:2.1.9) is not used.
 * Maximum stand biomass is applied as a removal at the end of each year.
 
 ### Related literature

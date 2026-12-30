@@ -28,7 +28,7 @@ SWAT+ does not wait for harvest day to form the yield. Once the plant has passed
 
 For tuber crops, the tuber is sized relative to the rest of the aboveground biomass:
 
-$$bio_{\text{tub}} = \left(1 - fr_{\text{root}}\right)\left(1 - \frac{1}{1 + HI_{\text{act}}}\right) bio$$
+$$bio_{\text{tub}} = \left(1 - fr_{\text{root}}\right)\left(1 - \frac{1}{1 + HI_{\text{act}}}\right) bio \qquad \text{5:2.4.2}$$
 
 where:
 
@@ -48,7 +48,7 @@ At harvest, the yield is taken from the biomass held in the harvested plant part
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Potential harvest index | 5:2.4.1 | Same curve. |
-| Tuber mass | Unnumbered | New daily partitioning target. |
+| Tuber mass | 5:2.4.2 | New daily partitioning target. |
 
 [`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L31-L32) evaluates the curve daily:
 
@@ -107,7 +107,7 @@ Yield removal for each harvest type is described under [Harvest Operation](../..
 ### Changes from SWAT 2009
 
 - Yield is built into the seed or tuber pool day by day during the second half of the season, instead of being calculated from total biomass on the day of harvest (SWAT 2009 equations 5:2.4.2 to 5:2.4.4).
-- The nitrogen and phosphorus removed are those held in the harvested material, instead of yield multiplied by a fraction (equations 5:2.4.5 to 5:2.4.8). The harvest index override is covered under [Harvest Index Override](../actual-growth/actual-yield/harvest-index-override.md).
+- The nitrogen and phosphorus removed are those held in the harvested material, instead of yield multiplied by a fraction (SWAT 2009 equations 5:2.4.5 to 5:2.4.8). The harvest index override is covered under [Harvest Index Override](../actual-growth/actual-yield/harvest-index-override.md).
 - The SWAT 2009 inputs from the plant database file map to `plants.plt` as follows:
 
 | SWAT 2009 variable | Definition | SWAT+ column |

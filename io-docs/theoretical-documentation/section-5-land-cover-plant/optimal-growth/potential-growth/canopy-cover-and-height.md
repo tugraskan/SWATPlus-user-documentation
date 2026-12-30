@@ -8,7 +8,7 @@ The change in canopy height and leaf area for annuals and perennials through the
 
 In the initial period of plant growth, canopy height and leaf area development are controlled by the optimal leaf area development curve:
 
-$$fr_{\text{LAImx}} = \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(\ell_1 - \ell_2\,fr_{\text{PHU}})} \qquad \text{5:2.1.10}$$
+$$fr_{\text{LAImx}} = \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(\ell_1 - \ell_2\,fr_{\text{PHU}})} \qquad \text{5:2.1.9}$$
 
 where:
 
@@ -18,7 +18,7 @@ where:
 
 The fraction of potential heat units accumulated by a given date is calculated:
 
-$$fr_{\text{PHU}} = \frac{\sum_{i=1}^{d} HU_i}{PHU} \qquad \text{5:2.1.11}$$
+$$fr_{\text{PHU}} = \frac{\sum_{i=1}^{d} HU_i}{PHU} \qquad \text{5:2.1.10}$$
 
 where:
 
@@ -26,9 +26,9 @@ where:
 - $HU_i$ is the [heat units](../../growth-cycle/heat-units/README.md) accumulated on day $i$
 - $PHU$ is the total potential heat units for the plant
 
-The shape coefficients are calculated by solving equation 5:2.1.10 using two known points, $(fr_{\text{LAI},1}, fr_{\text{PHU},1})$ and $(fr_{\text{LAI},2}, fr_{\text{PHU},2})$:
+The shape coefficients are calculated by solving equation 5:2.1.9 using two known points, $(fr_{\text{LAI},1}, fr_{\text{PHU},1})$ and $(fr_{\text{LAI},2}, fr_{\text{PHU},2})$:
 
-$$\ell_1 = \ln\!\left[\frac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] + \ell_2\,fr_{\text{PHU},1} \qquad \text{5:2.1.12}$$
+$$\ell_1 = \ln\!\left[\frac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] + \ell_2\,fr_{\text{PHU},1} \qquad \text{5:2.1.11}$$
 
 where:
 
@@ -36,7 +36,7 @@ where:
 - $fr_{\text{PHU},1}$ is the fraction of potential heat units at the first point on the optimal leaf area development curve
 - $fr_{\text{LAI},1}$ is the fraction of maximum leaf area index at the first point
 
-$$\ell_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},2}}{fr_{\text{LAI},2}} - fr_{\text{PHU},2}\right]}{fr_{\text{PHU},2} - fr_{\text{PHU},1}} \qquad \text{5:2.1.13}$$
+$$\ell_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},1}}{fr_{\text{LAI},1}} - fr_{\text{PHU},1}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},2}}{fr_{\text{LAI},2}} - fr_{\text{PHU},2}\right]}{fr_{\text{PHU},2} - fr_{\text{PHU},1}} \qquad \text{5:2.1.12}$$
 
 where:
 
@@ -48,19 +48,19 @@ where:
 
 The canopy height on a given day is calculated:
 
-$$h_c = h_{c,\text{mx}}\,\sqrt{fr_{\text{LAImx}}} \qquad \text{5:2.1.14}$$
+$$h_c = h_{c,\text{mx}}\,\sqrt{fr_{\text{LAImx}}} \qquad \text{5:2.1.13}$$
 
 where:
 
 - $h_c$ is the canopy height for a given day (m)
 - $h_{c,\text{mx}}$ is the plant's maximum canopy height (m)
-- $fr_{\text{LAImx}}$ is the fraction of maximum leaf area index from equation 5:2.1.10
+- $fr_{\text{LAImx}}$ is the fraction of maximum leaf area index from equation 5:2.1.9
 
 As can be seen from Figure 5:2-1, once the maximum canopy height is reached, $h_c$ remains constant until the plant is killed.
 
-For perennials, including trees, the canopy height follows the plant's lifetime development: $fr_{\text{LAImx}}$ in equation 5:2.1.14 is found from equation 5:2.1.10 using the fraction of the heat units needed to reach full development:
+For perennials, including trees, the canopy height follows the plant's lifetime development: $fr_{\text{LAImx}}$ in equation 5:2.1.13 is found from equation 5:2.1.9 using the fraction of the heat units needed to reach full development:
 
-$$fr_{\text{PHU,p}} = \frac{\sum HU}{PHU \cdot yr_{\text{fulldev}}}$$
+$$fr_{\text{PHU,p}} = \frac{\sum HU}{PHU \cdot yr_{\text{fulldev}}} \qquad \text{5:2.1.14}$$
 
 where:
 
@@ -73,18 +73,18 @@ where:
 
 The amount of canopy cover is expressed as the leaf area index. The leaf area added on day $i$ is calculated:
 
-$$\Delta LAI_i = \left(fr_{\text{LAImx},i} - fr_{\text{LAImx},i-1}\right)\,LAI_{\text{mx}}\,\left(1 - \exp\!\left[5\left(LAI_{i-1} - LAI_{\text{mx}}\right)\right]\right) \qquad \text{5:2.1.16}$$
+$$\Delta LAI_i = \left(fr_{\text{LAImx},i} - fr_{\text{LAImx},i-1}\right)\,LAI_{\text{mx}}\,\left(1 - \exp\!\left[5\left(LAI_{i-1} - LAI_{\text{mx}}\right)\right]\right) \qquad \text{5:2.1.15}$$
 
 where:
 
 - $\Delta LAI_i$ is the leaf area added on day $i$
-- $fr_{\text{LAImx},i}$ and $fr_{\text{LAImx},i-1}$ are the fractions from equation 5:2.1.10 for days $i$ and $i-1$
+- $fr_{\text{LAImx},i}$ and $fr_{\text{LAImx},i-1}$ are the fractions from equation 5:2.1.9 for days $i$ and $i-1$
 - $LAI_{\text{mx}}$ is the maximum leaf area index for the plant
 - $LAI_{i-1}$ is the leaf area index on day $i-1$
 
-For perennials, including trees, the maximum leaf area index depends on the age of the plant. This value replaces $LAI_{\text{mx}}$ in equation 5:2.1.16:
+For perennials, including trees, the maximum leaf area index depends on the age of the plant. This value replaces $LAI_{\text{mx}}$ in equation 5:2.1.15:
 
-$$LAI_{\text{mx,yr}} = LAI_{\text{mx}}\,\left(\frac{yr_{\text{cur}}}{yr_{\text{fulldev}}}\right)^{\lambda}$$
+$$LAI_{\text{mx,yr}} = LAI_{\text{mx}}\,\left(\frac{yr_{\text{cur}}}{yr_{\text{fulldev}}}\right)^{\lambda} \qquad \text{5:2.1.16}$$
 
 where:
 
@@ -96,7 +96,7 @@ where:
 
 The total leaf area index is calculated:
 
-$$LAI_i = LAI_{i-1} + \Delta LAI_i \qquad \text{5:2.1.18}$$
+$$LAI_i = LAI_{i-1} + \Delta LAI_i \qquad \text{5:2.1.17}$$
 
 where:
 
@@ -109,13 +109,13 @@ The leaf area added is reduced when the plant is short of [water](../../actual-g
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Optimal leaf area curve | 5:2.1.10 | Implemented |
-| Heat unit fraction | 5:2.1.11 | Implemented as a running total |
-| Shape coefficients | 5:2.1.12, 5:2.1.13 | Implemented once for each plant at startup |
-| Canopy height | 5:2.1.14 | Implemented; perennials use the lifetime fraction |
-| Lifetime heat unit fraction | — | SWAT+ equation for perennials; SWAT 2009 equation 5:2.1.15 is not used |
-| Daily leaf area | 5:2.1.16, 5:2.1.18 | Implemented |
-| Age-limited maximum leaf area | — | SWAT+ power form, in place of SWAT 2009 equation 5:2.1.17 |
+| Optimal leaf area curve | 5:2.1.9 | Implemented |
+| Heat unit fraction | 5:2.1.10 | Implemented as a running total |
+| Shape coefficients | 5:2.1.11, 5:2.1.12 | Implemented once for each plant at startup |
+| Canopy height | 5:2.1.13 | Implemented; perennials use the lifetime fraction |
+| Lifetime heat unit fraction | 5:2.1.14 | SWAT+ equation for perennials; SWAT 2009 equation 5:2.1.15 is not used |
+| Daily leaf area | 5:2.1.15, 5:2.1.17 | Implemented |
+| Age-limited maximum leaf area | 5:2.1.16 | SWAT+ power form, in place of SWAT 2009 equation 5:2.1.17 |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

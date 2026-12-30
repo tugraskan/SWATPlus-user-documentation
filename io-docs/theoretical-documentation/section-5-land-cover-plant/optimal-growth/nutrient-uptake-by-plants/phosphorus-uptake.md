@@ -2,7 +2,7 @@
 
 Plant phosphorus uptake is controlled by the plant phosphorus equation. The plant phosphorus equation calculates the fraction of phosphorus in the plant biomass as a function of growth stage given optimal growing conditions.
 
-$$fr_P = \left(fr_{P,1} - fr_{P,3}\right)\,\left[1 - \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(p_1 - p_2\,fr_{\text{PHU}})}\right] + fr_{P,3} \qquad \text{5:2.3.19}$$
+$$fr_P = \left(fr_{P,1} - fr_{P,3}\right)\,\left[1 - \frac{fr_{\text{PHU}}}{fr_{\text{PHU}} + \exp(p_1 - p_2\,fr_{\text{PHU}})}\right] + fr_{P,3} \qquad \text{5:2.3.20}$$
 
 where:
 
@@ -14,9 +14,9 @@ where:
 
 For perennials, including trees, the age of the plant relative to the number of years needed for full development is used in place of $fr_{\text{PHU}}$.
 
-The shape coefficients are calculated by solving equation 5:2.3.19 using two known points, $(fr_{P,2}, fr_{\text{PHU},50\%})$ and $(fr_{P,3}, fr_{\text{PHU},100\%})$:
+The shape coefficients are calculated by solving equation 5:2.3.20 using two known points, $(fr_{P,2}, fr_{\text{PHU},50\%})$ and $(fr_{P,3}, fr_{\text{PHU},100\%})$:
 
-$$p_1 = \ln\!\left[\frac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] + p_2\,fr_{\text{PHU},50\%} \qquad \text{5:2.3.20}$$
+$$p_1 = \ln\!\left[\frac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] + p_2\,fr_{\text{PHU},50\%} \qquad \text{5:2.3.21}$$
 
 where:
 
@@ -24,7 +24,7 @@ where:
 - $fr_{P,1}$, $fr_{P,2}$, and $fr_{P,3}$ are the normal fractions of phosphorus in the plant biomass at emergence, 50% maturity, and maturity
 - $fr_{\text{PHU},50\%}$ is the fraction of potential heat units at 50% maturity (0.5)
 
-$$p_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},100\%}}{1 - \dfrac{fr_{P,\sim 3} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},100\%}\right]}{fr_{\text{PHU},100\%} - fr_{\text{PHU},50\%}} \qquad \text{5:2.3.21}$$
+$$p_2 = \frac{\ln\!\left[\dfrac{fr_{\text{PHU},50\%}}{1 - \dfrac{fr_{P,2} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},50\%}\right] - \ln\!\left[\dfrac{fr_{\text{PHU},100\%}}{1 - \dfrac{fr_{P,\sim 3} - fr_{P,3}}{fr_{P,1} - fr_{P,3}}} - fr_{\text{PHU},100\%}\right]}{fr_{\text{PHU},100\%} - fr_{\text{PHU},50\%}} \qquad \text{5:2.3.22}$$
 
 where:
 
@@ -32,11 +32,11 @@ where:
 - $fr_{P,\sim 3}$ is the normal fraction of phosphorus in the plant biomass near maturity
 - $fr_{\text{PHU},100\%}$ is the fraction of potential heat units at maturity (1.0)
 
-The normal fraction of phosphorus near maturity, $fr_{P,\sim 3}$, is used in equation 5:2.3.21 to ensure that the denominator term does not equal 1. The model assumes $(fr_{P,\sim 3} - fr_{P,3}) = 0.00001$.
+The normal fraction of phosphorus near maturity, $fr_{P,\sim 3}$, is used in equation 5:2.3.22 to ensure that the denominator term does not equal 1. The model assumes $(fr_{P,\sim 3} - fr_{P,3}) = 0.00001$.
 
 To determine the mass of phosphorus that should be stored in the plant biomass for the growth stage, SWAT+ multiplies the phosphorus fraction by the aboveground plant biomass:
 
-$$bio_{P,\text{opt}} = fr_P \cdot bio_{\text{ag}} \qquad \text{5:2.3.22}$$
+$$bio_{P,\text{opt}} = fr_P \cdot bio_{\text{ag}} \qquad \text{5:2.3.23}$$
 
 where:
 
@@ -46,7 +46,7 @@ where:
 
 Originally, SWAT calculated the plant nutrient demand for a given day by taking the difference between the nutrient content of the plant biomass expected for the plant's growth stage and the actual nutrient content. This method was found to calculate an excessive nutrient demand immediately after a cutting (i.e. harvest operation). The plant phosphorus demand for a given day is calculated:
 
-$$P_{\text{up}} = 1.5\,\min\!\begin{cases} bio_{P,\text{opt}} - bio_P \\ 4\,fr_{P,3}\,\Delta bio \end{cases} \qquad \text{5:2.3.23}$$
+$$P_{\text{up}} = 1.5\,\min\!\begin{cases} bio_{P,\text{opt}} - bio_P \\ 4\,fr_{P,3}\,\Delta bio \end{cases} \qquad \text{5:2.3.24}$$
 
 where:
 
@@ -60,7 +60,7 @@ The difference between the phosphorus content expected for the plant's growth st
 
 The depth distribution of phosphorus uptake is calculated with the function:
 
-$$P_{\text{up},z} = \frac{P_{\text{up}}}{1 - \exp(-\beta_p)}\,\left[1 - \exp\!\left(-\beta_p\,\frac{z}{z_{\text{root}}}\right)\right] \qquad \text{5:2.3.24}$$
+$$P_{\text{up},z} = \frac{P_{\text{up}}}{1 - \exp(-\beta_p)}\,\left[1 - \exp\!\left(-\beta_p\,\frac{z}{z_{\text{root}}}\right)\right] \qquad \text{5:2.3.25}$$
 
 where:
 
@@ -70,9 +70,9 @@ where:
 - $z$ is the depth from the soil surface (mm)
 - $z_{\text{root}}$ is the depth of root development in the soil (mm)
 
-The potential phosphorus uptake for a soil layer is calculated by solving equation 5:2.3.24 for the depth at the upper and lower boundaries of the soil layer and taking the difference:
+The potential phosphorus uptake for a soil layer is calculated by solving equation 5:2.3.25 for the depth at the upper and lower boundaries of the soil layer and taking the difference:
 
-$$P_{\text{up},ly} = P_{\text{up},zl} - P_{\text{up},zu} \qquad \text{5:2.3.25}$$
+$$P_{\text{up},ly} = P_{\text{up},zl} - P_{\text{up},zu} \qquad \text{5:2.3.26}$$
 
 where:
 
@@ -86,7 +86,7 @@ Phosphorus removed from the soil by plants is taken from the solution phosphorus
 
 The actual amount of phosphorus removed from a soil layer is calculated:
 
-$$P_{\text{actualup},ly} = \min\!\left[P_{\text{up},ly} + P_{\text{demand}},\,P_{\text{solution},ly}\right] \qquad \text{5:2.3.26}$$
+$$P_{\text{actualup},ly} = \min\!\left[P_{\text{up},ly} + P_{\text{demand}},\,P_{\text{solution},ly}\right] \qquad \text{5:2.3.27}$$
 
 where:
 
@@ -99,12 +99,12 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Optimal phosphorus fraction | 5:2.3.19 | Implemented; perennials use plant age |
-| Shape coefficients | 5:2.3.20, 5:2.3.21 | Implemented once for each plant at startup |
-| Optimal phosphorus mass | 5:2.3.22 | Implemented with aboveground biomass |
-| Demand | 5:2.3.23 | Implemented differently: the second limit applies only to large demands |
-| Depth distribution | 5:2.3.24, 5:2.3.25 | Implemented, with the root depth extended to the bottom of its layer |
-| Actual uptake | 5:2.3.26 | Implemented |
+| Optimal phosphorus fraction | 5:2.3.20 | Implemented; perennials use plant age |
+| Shape coefficients | 5:2.3.21, 5:2.3.22 | Implemented once for each plant at startup |
+| Optimal phosphorus mass | 5:2.3.23 | Implemented with aboveground biomass |
+| Demand | 5:2.3.24 | Implemented differently: the second limit applies only to large demands |
+| Depth distribution | 5:2.3.25, 5:2.3.26 | Implemented, with the root depth extended to the bottom of its layer |
+| Actual uptake | 5:2.3.27 | Implemented |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ where:
 
 **Phosphorus in the roots.** The uptake routine [adds the root share to the roots](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L77-L80), and the partitioning step then [divides the whole uptake among the organs again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L144-L180), including the roots. The root share is therefore counted twice. This appears to be a model defect.
 
-**Calibrating the distribution parameter.** The denominator of equation 5:2.3.24 is [calculated before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L57) and is not updated when `p_updis` is calibrated. The difference is negligible for values near the default.
+**Calibrating the distribution parameter.** The denominator of equation 5:2.3.25 is [calculated before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L57) and is not updated when `p_updis` is calibrated. The difference is negligible for values near the default.
 
 ### Changes from SWAT 2009
 

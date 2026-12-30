@@ -28,7 +28,7 @@ Note that the fraction of $PHU$ for the harvest operation is 1.16. The fraction 
 
 While the operations after planting have been scheduled by fraction of $PHU$, operations (including planting) which occur during periods when no crop is growing must still be scheduled. To schedule these operations, SWAT+ keeps track of a second heat index where heat units are summed over the entire year using $T_{\text{base}}$ = 0°C. This heat index is solely a function of the climate and is termed the base zero heat index. For the base zero index, the heat units accumulated on a given day are:
 
-$$HU_0 = \overline{T}_{\text{av}} \qquad \text{when } \overline{T}_{\text{av}} > 0\,^{\circ}\text{C} \qquad \text{5:1.1.3}$$
+$$HU_0 = \overline{T}_{\text{av}} \qquad \text{when } \overline{T}_{\text{av}} > 0\,^{\circ}\text{C} \qquad \text{5:1.1.4}$$
 
 where:
 
@@ -37,7 +37,7 @@ where:
 
 The total number of heat units for the year is calculated:
 
-$$PHU_0 = \sum_{d=1}^{365} HU_0 \qquad \text{5:1.1.4}$$
+$$PHU_0 = \sum_{d=1}^{365} HU_0 \qquad \text{5:1.1.5}$$
 
 where:
 
@@ -76,8 +76,8 @@ The following heat unit fractions have been found to provide reasonable timings 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily base zero heat units | 5:1.1.3 | Implemented; each day's value is added as a fraction of $PHU_0$ |
-| Annual base zero heat units | 5:1.1.4 | Implemented from long-term monthly mean temperatures |
+| Daily base zero heat units | 5:1.1.4 | Implemented; each day's value is added as a fraction of $PHU_0$ |
+| Annual base zero heat units | 5:1.1.5 | Implemented from long-term monthly mean temperatures |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Leaf area index is defined as the area of green leaf per unit area of land (Watson, 1947). As shown in Figure 5:2-2 on [Canopy Cover and Height](canopy-cover-and-height.md), once the maximum leaf area index is reached, $LAI$ remains constant until leaf senescence begins to exceed leaf growth. Once leaf senescence becomes the dominant growth process, the leaf area index of annuals is calculated:
 
-$$LAI = LAI_{\text{sen}}\,\left(\frac{1 - fr_{\text{PHU}}}{1 - fr_{\text{PHU,sen}}}\right)^{r_{\text{sen}}} \qquad \text{if } fr_{\text{PHU,sen}} < fr_{\text{PHU}} < 1$$
+$$LAI = LAI_{\text{sen}}\,\left(\frac{1 - fr_{\text{PHU}}}{1 - fr_{\text{PHU,sen}}}\right)^{r_{\text{sen}}} \qquad \text{if } fr_{\text{PHU,sen}} < fr_{\text{PHU}} < 1 \qquad \text{5:2.1.18}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 Perennials whose growth is triggered by temperature, including trees, lose their leaves over a period of 15 days once senescence begins:
 
-$$LAI = \left(LAI_{\text{sen}} - LAI_{\text{min}}\right)\,\left(1 - \frac{n}{15}\right) + LAI_{\text{min}}$$
+$$LAI = \left(LAI_{\text{sen}} - LAI_{\text{min}}\right)\,\left(1 - \frac{n}{15}\right) + LAI_{\text{min}} \qquad \text{5:2.1.19}$$
 
 where:
 
@@ -25,7 +25,7 @@ where:
 
 Perennials whose growth is triggered by moisture lose leaves every day, faster when the weather is dry. Dryness is measured by the ratio of precipitation to potential evapotranspiration over the previous 30 days:
 
-$$\tau = \left(\tau_{\text{low}} - \tau_{\text{high}}\right)\,\exp\!\left(10\,\frac{P}{PET} - 6\right) + \tau_{\text{high}} \qquad \text{if } \frac{P}{PET} < 0.5$$
+$$\tau = \left(\tau_{\text{low}} - \tau_{\text{high}}\right)\,\exp\!\left(10\,\frac{P}{PET} - 6\right) + \tau_{\text{high}} \qquad \text{if } \frac{P}{PET} < 0.5 \qquad \text{5:2.1.20}$$
 
 where:
 
@@ -36,7 +36,7 @@ where:
 
 When $P/PET$ is 0.5 or more, $\tau = \tau_{\text{low}}$. The value of $\tau$ is kept between $\tau_{\text{high}}$ and $\tau_{\text{low}}$.
 
-$$LAI_i = \max\!\left(LAI_{i-1} - \frac{1}{30\,\tau},\; LAI_{\text{min}}\right)$$
+$$LAI_i = \max\!\left(LAI_{i-1} - \frac{1}{30\,\tau},\; LAI_{\text{min}}\right) \qquad \text{5:2.1.21}$$
 
 where:
 
@@ -48,8 +48,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Senescence of annuals | — | SWAT+ form of equation 5:2.1.19 |
-| Senescence of perennials | — | SWAT+ equations; SWAT 2009 equation 5:2.1.20 is not used |
+| Senescence of annuals | 5:2.1.18 | SWAT+ form of SWAT 2009 equation 5:2.1.19 |
+| Senescence of perennials | 5:2.1.19–5:2.1.21 | SWAT+ equations; SWAT 2009 equation 5:2.1.20 is not used |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

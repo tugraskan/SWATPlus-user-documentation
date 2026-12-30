@@ -12,7 +12,7 @@ As the water content of the soil decreases, the water in the soil is held more a
 
 ### Changes from SWAT 2009
 
-* Potential uptake is no longer reduced when a layer's water content falls below 25% of its available water capacity, so equations 5:2.2.4 to 5:2.2.6 are not used.
+* Potential uptake is no longer reduced when a layer's water content falls below 25% of its available water capacity, so SWAT 2009 equations 5:2.2.4 to 5:2.2.6 are not used.
 * Salinity stress is evaluated during water uptake.
 
 ### Related literature

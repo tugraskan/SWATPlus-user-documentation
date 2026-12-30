@@ -2,7 +2,7 @@
 
 Roots need air as well as water, so too much soil water also limits growth. When the water in the soil profile exceeds field capacity, the filled fraction of the pore space above field capacity is:
 
-$$s = \frac{SW - FC}{SAT - FC}$$
+$$s = \frac{SW - FC}{SAT - FC} \qquad \text{5:3.1.2}$$
 
 where:
 
@@ -13,7 +13,7 @@ where:
 
 Each plant has a threshold fraction that it tolerates. The excess above the threshold is scaled from zero to 100:
 
-$$x = 100\,\frac{s - fr_{\text{air}}}{1 - fr_{\text{air}}}$$
+$$x = 100\,\frac{s - fr_{\text{air}}}{1 - fr_{\text{air}}} \qquad \text{5:3.1.3}$$
 
 where:
 
@@ -23,7 +23,7 @@ where:
 
 When $x$ is greater than zero, the aeration stress is:
 
-$$astrs = \frac{x}{x + \exp\left(2.9014 - 0.03867\,x\right)}$$
+$$astrs = \frac{x}{x + \exp\left(2.9014 - 0.03867\,x\right)} \qquad \text{5:3.1.4}$$
 
 where:
 
@@ -34,7 +34,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Aeration stress | Unnumbered | New in SWAT+. |
+| Aeration stress | 5:3.1.2–5:3.1.4 | New in SWAT+. |
 
 SWAT+ stores the stress as one minus its value, so that 1 means no stress. It is calculated for each plant in `pl_waterup`.
 

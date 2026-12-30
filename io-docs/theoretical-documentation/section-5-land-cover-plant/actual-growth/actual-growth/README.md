@@ -2,7 +2,7 @@
 
 The plant growth factor quantifies the fraction of potential growth achieved on a given day. SWAT+ takes it from the most limiting of the day's stresses:
 
-$$\gamma_{\text{reg}} = 1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs,\,sstrs\right) \qquad \text{5:3.2.3}$$
+$$\gamma_{\text{reg}} = 1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs,\,sstrs\right) \qquad \text{5:3.2.1}$$
 
 where:
 
@@ -18,7 +18,7 @@ Each stress is described under [Growth Constraints](../growth-constraints/README
 
 Salinity can instead be applied as a further reduction after the other stresses:
 
-$$\gamma_{\text{reg}} = \left[1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs\right)\right]\left(1 - sstrs\right)$$
+$$\gamma_{\text{reg}} = \left[1 - \max\left(wstrs,\,tstrs,\,nstrs,\,pstrs,\,astrs\right)\right]\left(1 - sstrs\right) \qquad \text{5:3.2.2}$$
 
 where:
 
@@ -30,7 +30,7 @@ where:
 
 The potential biomass increase predicted with equation 5:2.1.2 is reduced by the growth factor:
 
-$$\Delta bio_{\text{act}} = \Delta bio \cdot \gamma_{\text{reg}} \qquad \text{5:3.2.1}$$
+$$\Delta bio_{\text{act}} = \Delta bio \cdot \gamma_{\text{reg}} \qquad \text{5:3.2.3}$$
 
 where:
 
@@ -44,7 +44,7 @@ The potential increase is described under [Biomass Production](../../optimal-gro
 
 The leaf area added on a given day is reduced by water stress only:
 
-$$\Delta LAI_{\text{act},i} = \Delta LAI_i\,\sqrt{1 - wstrs} \qquad \text{5:3.2.2}$$
+$$\Delta LAI_{\text{act},i} = \Delta LAI_i\,\sqrt{1 - wstrs} \qquad \text{5:3.2.4}$$
 
 where:
 
@@ -58,10 +58,10 @@ The potential increase, and the sharing of leaf area between plants, are describ
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Growth factor | 5:3.2.3 | Aeration and salinity stresses added. |
-| Salinity applied last | Unnumbered | New in SWAT+. |
-| Biomass | 5:3.2.1 | Same. |
-| Leaf area | 5:3.2.2 | Uses water stress only, not the growth factor. |
+| Growth factor | 5:3.2.1 | Aeration and salinity stresses added. |
+| Salinity applied last | 5:3.2.2 | New in SWAT+. |
+| Biomass | 5:3.2.3 | Same. |
+| Leaf area | 5:3.2.4 | Uses water stress only, not the growth factor. |
 
 SWAT+ stores each stress as one minus its value, so taking the smallest stored value is the same as taking the largest stress. The growth factor and the biomass increase are calculated in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L128-L144):
 

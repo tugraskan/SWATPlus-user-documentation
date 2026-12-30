@@ -36,7 +36,7 @@ When calculating the potential heat units for a plant, the number of days to rea
 
 SWAT+ does not read potential heat units as an input. It estimates them once, at the start of the simulation, from the days to maturity and base temperature of the plant and the long-term monthly temperatures at its location. If the days to maturity is zero, the plant is assumed to be potentially active over the entire growing season:
 
-$$PHU = 0.95 \sum_{d=1}^{365} HU$$
+$$PHU = 0.95 \sum_{d=1}^{365} HU \qquad \text{5:1.1.3}$$
 
 where:
 
@@ -49,7 +49,7 @@ where:
 | --- | --- | --- |
 | Daily heat units | 5:1.1.1 | Implemented; each day's value is added as a fraction of the heat units to maturity |
 | Potential heat units | 5:1.1.2 | Estimated at initialization from long-term monthly temperatures |
-| Potential heat units, days to maturity of zero | — | SWAT+ estimate: 95% of the heat units of a whole year |
+| Potential heat units, days to maturity of zero | 5:1.1.3 | SWAT+ estimate: 95% of the heat units of a whole year |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

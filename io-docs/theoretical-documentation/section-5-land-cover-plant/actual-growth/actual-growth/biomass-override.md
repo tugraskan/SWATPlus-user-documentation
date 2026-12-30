@@ -12,7 +12,7 @@ The closest setting is the basin switch in [codes.bsn](../../../../introduction-
 
 ### Changes from SWAT 2009
 
-- The biomass target override is removed. This includes equation 5:3.2.4 and the target input listed in SWAT 2009 Table 5:3-2.
+- The biomass target override is removed. This includes SWAT 2009 equation 5:3.2.4 and the target input listed in SWAT 2009 Table 5:3-2.
 
 ### Related literature
 

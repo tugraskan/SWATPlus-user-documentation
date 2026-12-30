@@ -2,7 +2,7 @@
 
 As with nitrogen, phosphorus stress is quantified by comparing actual and optimal plant phosphorus levels. SWAT+ makes the comparison for the aboveground plant material. Phosphorus stress varies nonlinearly between 0.0 at optimal phosphorus content and 1.0 when the phosphorus content of the plant is 50% or less of the optimal value:
 
-$$pstrs = 1 - \frac{\phi_p}{\phi_p + \exp\!\left(3.535 - 0.02597\,\phi_p\right)} \qquad \text{5:3.1.8}$$
+$$pstrs = 1 - \frac{\phi_p}{\phi_p + \exp\!\left(3.535 - 0.02597\,\phi_p\right)} \qquad \text{5:3.1.11}$$
 
 where:
 
@@ -11,7 +11,7 @@ where:
 
 The scaling factor is calculated:
 
-$$\phi_p = 200\,\left(\frac{bio_P}{bio_{P,\text{opt}}} - 0.5\right) \qquad \text{5:3.1.9}$$
+$$\phi_p = 200\,\left(\frac{bio_P}{bio_{P,\text{opt}}} - 0.5\right) \qquad \text{5:3.1.12}$$
 
 where:
 
@@ -25,7 +25,7 @@ Unlike nitrogen stress, phosphorus stress applies to all plants, including those
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Phosphorus stress | 5:3.1.8, 5:3.1.9 | Same curve, applied to aboveground phosphorus. |
+| Phosphorus stress | 5:3.1.11, 5:3.1.12 | Same curve, applied to aboveground phosphorus. |
 
 SWAT+ stores one minus the stress, so that 1 means no stress. After the day's uptake, [`pl_pup.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L83-L84) calls the curve that is also used for nitrogen:
 

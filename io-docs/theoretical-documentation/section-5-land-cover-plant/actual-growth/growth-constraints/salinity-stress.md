@@ -2,7 +2,7 @@
 
 Where salts are simulated, SWAT+ also reduces growth for soil salinity. Dissolved salts make it harder for a plant to take up water. The salinity of each soil layer is expressed as the electrical conductivity of a saturated soil paste:
 
-$$EC_e = \frac{TDS}{k_{\text{TDS}}}$$
+$$EC_e = \frac{TDS}{k_{\text{TDS}}} \qquad \text{5:3.1.5}$$
 
 where:
 
@@ -12,7 +12,7 @@ where:
 
 Above a threshold that depends on the plant, growth declines linearly with conductivity:
 
-$$sstrs = \frac{b_s \left(EC_e - a_s\right)}{100}$$
+$$sstrs = \frac{b_s \left(EC_e - a_s\right)}{100} \qquad \text{5:3.1.6}$$
 
 where:
 
@@ -27,7 +27,7 @@ The layer with the greatest stress sets the salinity stress of the plant.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Salinity stress | Unnumbered | New in SWAT+. |
+| Salinity stress | 5:3.1.5–5:3.1.6 | New in SWAT+. |
 
 SWAT+ stores the stress as one minus its value, so that 1 means no stress. It is calculated for each plant in `pl_waterup`.
 

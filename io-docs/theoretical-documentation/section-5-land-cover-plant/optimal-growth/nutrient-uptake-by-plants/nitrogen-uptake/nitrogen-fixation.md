@@ -88,7 +88,7 @@ where:
 
 SWAT+ then combines this estimate with the unmet demand, using the fixation coefficient of the species. The estimate from equation 5:2.3.9 is limited to 6 kg N/ha in a day:
 
-$$N_{\text{fixed}} = c_{\text{fix}}\,\min\!\left(N_{\text{fix}},\,6\right) + \left(1 - c_{\text{fix}}\right)\,N_{\text{demand}}$$
+$$N_{\text{fixed}} = c_{\text{fix}}\,\min\!\left(N_{\text{fix}},\,6\right) + \left(1 - c_{\text{fix}}\right)\,N_{\text{demand}} \qquad \text{5:2.3.19}$$
 
 where:
 
@@ -107,7 +107,7 @@ The result is never more than the unmet demand or the maximum daily fixation set
 | Growth stage factor | 5:2.3.10–5:2.3.14 | Implemented |
 | Soil nitrate factor | 5:2.3.15–5:2.3.17 | Implemented |
 | Soil water factor | 5:2.3.18 | Implemented |
-| Blend with unmet demand | — | SWAT+ equation, not in the SWAT 2009 report |
+| Blend with unmet demand | 5:2.3.19 | SWAT+ equation, not in the SWAT 2009 report |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

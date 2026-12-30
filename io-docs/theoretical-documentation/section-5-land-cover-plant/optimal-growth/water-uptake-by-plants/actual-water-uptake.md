@@ -13,7 +13,7 @@ where:
 
 Once the potential water uptake has been adjusted for compensation, the actual amount of water uptake from the soil layer is calculated:
 
-$$w_{\text{actualup},ly} = \min\!\left[w'_{\text{up},ly},\,\left(SW_{ly} - WP_{ly}\right)\right] \qquad \text{5:2.2.7}$$
+$$w_{\text{actualup},ly} = \min\!\left[w'_{\text{up},ly},\,\left(SW_{ly} - WP_{ly}\right)\right] \qquad \text{5:2.2.4}$$
 
 where:
 
@@ -24,7 +24,7 @@ where:
 
 The total water uptake for the day is calculated:
 
-$$w_{\text{actualup}} = \sum_{ly=1}^{n} w_{\text{actualup},ly} \qquad \text{5:2.2.8}$$
+$$w_{\text{actualup}} = \sum_{ly=1}^{n} w_{\text{actualup},ly} \qquad \text{5:2.2.5}$$
 
 where:
 
@@ -32,9 +32,9 @@ where:
 - $w_{\text{actualup},ly}$ is the actual water uptake for layer $ly$ (mm H₂O)
 - $n$ is the number of layers in the soil profile
 
-The total plant water uptake for the day calculated with equation 5:2.2.8 is also the actual amount of transpiration that occurs on the day, and it is never more than the maximum plant transpiration:
+The total plant water uptake for the day calculated with equation 5:2.2.5 is also the actual amount of transpiration that occurs on the day, and it is never more than the maximum plant transpiration:
 
-$$E_{t,\text{act}} = w_{\text{actualup}} \qquad \text{5:2.2.9}$$
+$$E_{t,\text{act}} = w_{\text{actualup}} \qquad \text{5:2.2.6}$$
 
 where:
 
@@ -46,9 +46,9 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Compensation | 5:2.2.3 | Implemented differently: the potential uptake of all overlying layers is used in place of the unmet demand |
-| Layer uptake | 5:2.2.7 | Implemented |
-| Total uptake | 5:2.2.8 | Implemented, limited to the plant's potential transpiration |
-| Transpiration | 5:2.2.9 | Implemented |
+| Layer uptake | 5:2.2.4 | Implemented |
+| Total uptake | 5:2.2.5 | Implemented, limited to the plant's potential transpiration |
+| Transpiration | 5:2.2.6 | Implemented |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

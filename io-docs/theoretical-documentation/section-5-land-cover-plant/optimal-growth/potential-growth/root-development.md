@@ -2,7 +2,7 @@
 
 The amount of total plant biomass partitioned to the root system is 30-50% in seedlings and decreases to 5-20% in mature plants (Jones, 1985). SWAT+ varies the fraction of total biomass in roots between a value at emergence and a value at maturity, 0.40 and 0.20 by default. For annuals, the daily root biomass fraction is calculated with the equation:
 
-$$fr_{\text{root}} = fr_{\text{root},1} - \left(fr_{\text{root},1} - fr_{\text{root},2}\right)\,fr_{\text{PHU}} \qquad \text{5:2.1.21}$$
+$$fr_{\text{root}} = fr_{\text{root},1} - \left(fr_{\text{root},1} - fr_{\text{root},2}\right)\,fr_{\text{PHU}} \qquad \text{5:2.1.22}$$
 
 where:
 
@@ -13,7 +13,7 @@ where:
 
 For annuals harvested below ground, the root fraction at maturity is 0.70. For perennials, including trees, the root fraction changes with the age of the plant and reaches its mature value after one fifth of the years needed for full development:
 
-$$fr_{\text{root}} = fr_{\text{root},1} - \left(fr_{\text{root},1} - fr_{\text{root},2}\right)\,\frac{yr_{\text{cur}}}{0.2\,yr_{\text{fulldev}}} \qquad \text{if } yr_{\text{cur}} < 0.2\,yr_{\text{fulldev}}$$
+$$fr_{\text{root}} = fr_{\text{root},1} - \left(fr_{\text{root},1} - fr_{\text{root},2}\right)\,\frac{yr_{\text{cur}}}{0.2\,yr_{\text{fulldev}}} \qquad \text{if } yr_{\text{cur}} < 0.2\,yr_{\text{fulldev}} \qquad \text{5:2.1.23}$$
 
 where:
 
@@ -26,7 +26,7 @@ Older perennials use $fr_{\text{root},2}$.
 
 Calculation of root depth varies according to plant type. For perennials, including trees, the root depth increases with the age of the plant toward the maximum rooting depth of the species:
 
-$$z_{\text{root}} = z_{\text{plant,mx}}\,\left(1 - \exp\left(-k_{\text{root}}\,yr_{\text{cur}}\right)\right)$$
+$$z_{\text{root}} = z_{\text{plant,mx}}\,\left(1 - \exp\left(-k_{\text{root}}\,yr_{\text{cur}}\right)\right) \qquad \text{5:2.1.24}$$
 
 where:
 
@@ -37,7 +37,7 @@ where:
 
 The simulated root depth for annuals increases linearly from 25.4 mm at the beginning of the growing season to the maximum rooting depth of the plant at $fr_{\text{PHU}} = 0.40$:
 
-$$z_{\text{root}} = 2.5\,fr_{\text{PHU}}\,z_{\text{plant,mx}} \qquad \text{if } fr_{\text{PHU}} \le 0.40 \qquad \text{5:2.1.23}$$
+$$z_{\text{root}} = 2.5\,fr_{\text{PHU}}\,z_{\text{plant,mx}} \qquad \text{if } fr_{\text{PHU}} \le 0.40 \qquad \text{5:2.1.25}$$
 
 where:
 
@@ -45,7 +45,7 @@ where:
 - $fr_{\text{PHU}}$ is the fraction of potential heat units accumulated on a given day
 - $z_{\text{plant,mx}}$ is the maximum rooting depth of the plant species (mm)
 
-$$z_{\text{root}} = z_{\text{plant,mx}} \qquad \text{if } fr_{\text{PHU}} > 0.40 \qquad \text{5:2.1.24}$$
+$$z_{\text{root}} = z_{\text{plant,mx}} \qquad \text{if } fr_{\text{PHU}} > 0.40 \qquad \text{5:2.1.26}$$
 
 where:
 
@@ -59,10 +59,10 @@ Roots of any plant never extend below the bottom of the soil profile, which is t
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Root fraction of annuals | 5:2.1.21 | Implemented with each species' two root fractions |
-| Root fraction of perennials | — | SWAT+ equation based on plant age |
-| Root depth of perennials | — | SWAT+ equation based on plant age; SWAT 2009 equation 5:2.1.22 is not used |
-| Root depth of annuals | 5:2.1.23, 5:2.1.24 | Implemented, then limited to the soil profile |
+| Root fraction of annuals | 5:2.1.22 | Implemented with each species' two root fractions |
+| Root fraction of perennials | 5:2.1.23 | SWAT+ equation based on plant age |
+| Root depth of perennials | 5:2.1.24 | SWAT+ equation based on plant age; SWAT 2009 equation 5:2.1.22 is not used |
+| Root depth of annuals | 5:2.1.25, 5:2.1.26 | Implemented, then limited to the soil profile |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |

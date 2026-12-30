@@ -4,7 +4,7 @@ Temperature stress is a function of the daily average air temperature and the op
 
 Stress is zero at the optimal temperature and rises along a sine curve on both sides of it. It reaches 1.0 at the base temperature and at the same distance above the optimum:
 
-$$tstrs = \begin{cases} 1 - \sin\!\left(1.5707\,\dfrac{\overline{T}_{\text{av}} - T_{\text{base}}}{T_{\text{opt}} - T_{\text{base}}}\right) & \text{when } T_{\text{base}} < \overline{T}_{\text{av}} < 2\,T_{\text{opt}} - T_{\text{base}} \\[2ex] 1 & \text{otherwise} \end{cases}$$
+$$tstrs = \begin{cases} 1 - \sin\!\left(1.5707\,\dfrac{\overline{T}_{\text{av}} - T_{\text{base}}}{T_{\text{opt}} - T_{\text{base}}}\right) & \text{when } T_{\text{base}} < \overline{T}_{\text{av}} < 2\,T_{\text{opt}} - T_{\text{base}} \\[2ex] 1 & \text{otherwise} \end{cases} \qquad \text{5:3.1.7}$$
 
 where:
 
@@ -21,7 +21,7 @@ Figure 5:3-1 shows the fraction of optimal growth, one minus the stress, for a p
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature stress | Unnumbered | Sine curve in place of SWAT 2009 equations 5:3.1.2 to 5:3.1.5. |
+| Temperature stress | 5:3.1.7 | Sine curve in place of SWAT 2009 equations 5:3.1.2 to 5:3.1.5. |
 
 SWAT+ stores one minus the stress, so that 1 means no stress. The routine `pl_tstr` first [calculates the SWAT 2009 exponential curve](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L48-L66), including a check for very low minimum temperatures, and then replaces that result with the sine curve in [`pl_tstr.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_tstr.f90#L69-L77). The earlier result, including the low-temperature check, has no effect:
 

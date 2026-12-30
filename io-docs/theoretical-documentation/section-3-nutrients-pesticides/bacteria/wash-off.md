@@ -39,7 +39,7 @@ where:
 | Foliar pathogen wash-off | $W_{wsh}$ (unnumbered) | Modified from SWAT 2009. Applies one wash-off equation per pathogen and per plant in the HRU when `w%precip >= 2.54` mm, capping transfer at the foliar pool. |
 | Foliage and soil pool updates | $N_{fol}^{\,new}$, $N_{soil}^{\,new}$ (unnumbered) | Modified from SWAT 2009. Subtracts `wash_off` from `cs_pl(j)%pl_on(ipl)%path(ipath)` and adds it to the single surface-soil pool `cs_soil(j)%ly(1)%path(ipath)`. |
 
-This page owns only the wash-off lines of [`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L40-L47); die-off and re-growth in the same loop are owned by [Die-off and re-growth](bacteria-die-off-re-growth.md), and the daily dispatch is owned by the [Bacteria overview](README.md). For each pathogen and each plant in the HRU, the routine checks whether daily precipitation `w%precip` reaches `2.54` mm and moves `wash_off` from foliage to surface soil layer 1:
+The wash-off lines are in [`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L40-L47). Die-off and re-growth in the same loop are described on [Die-off and re-growth](bacteria-die-off-re-growth.md), and the daily calling order on the [Bacteria overview](README.md). For each pathogen and each plant in the HRU, the routine checks whether daily precipitation `w%precip` reaches `2.54` mm and moves `wash_off` from foliage to surface soil layer 1:
 
 [`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L40-L47)
 
@@ -67,8 +67,8 @@ The following implementation details apply in SWAT+ at this commit (from source 
 
 * The `2.54` mm precipitation threshold is hardcoded and applies to total daily precipitation with no dependence on rainfall intensity.
 * `path_db(ipath_db)%washoff` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), and values above `1.` are capped at the available foliar amount.
-* [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) allocates `cs_pl(ihru)%pl_on(ipl)%path` to `0.` and [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) assigns initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) values only to `hpath_bal(ihru)%path(ipath)%plant`, and no other routine adds pathogens to `cs_pl%pl_on%path`, so foliar wash-off is always zero.
-* `ipath_db` is set from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every simulated pathogen reuses the same `path_db` row (see [Die-off and re-growth](bacteria-die-off-re-growth.md)).
+* [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) allocates `cs_pl(ihru)%pl_on(ipl)%path` to `0.` and [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) assigns initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) values only to `hpath_bal(ihru)%path(ipath)%plant`, and no other routine adds pathogens to `cs_pl%pl_on%path`, so foliar wash-off is always zero (a suspected model defect, from source reading).
+* `ipath_db` is set from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every simulated pathogen reuses the same `path_db` row, which is a suspected model defect (see [Die-off and re-growth](bacteria-die-off-re-growth.md)).
 
 ### Changes from SWAT 2009
 

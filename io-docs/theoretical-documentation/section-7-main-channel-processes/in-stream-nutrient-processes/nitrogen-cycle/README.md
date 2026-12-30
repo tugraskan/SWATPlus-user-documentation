@@ -13,8 +13,6 @@ This section covers:
 
 SWAT+ carries organic nitrogen, ammonium, nitrite, and nitrate in the stream water, using rate coefficients from [nutrients.cha](../../../../introduction-1/channels/nutrients.cha/README.md).
 
-* In the current calculations, the reaction and settling steps do not change organic nitrogen, nitrite, or nitrate. Algae do not take up nitrogen.
-* Ammonium changes only by the amount released from the stream bed sediment.
 * Setting [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) to 1 in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/README.md) moves nitrate into organic nitrogen. The amount is a share of the incoming organic nitrogen, set by [n\_sol\_part](../../../../introduction-1/channels/sed_nut.cha/n_sol_part.md) and the travel time, and no more than the incoming nitrate.
 
 ### Changes from SWAT 2009

@@ -73,8 +73,6 @@ where:
             outflo = scoef * tot_stor(jrch)%flo
 ```
 
-**After an empty reach.** When a step leaves no water to route, the stored [previous rating is zeroed](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L132-L137), including its travel time. On the next wet step the coefficient is the smaller of 1 and twice the basin multiplier, so with the default multiplier all the water is released at once.
-
 **Release and storage update — direct.** The release volume is converted to a rate for the next rating-curve lookup, then removed from the combined storage in [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L159-L169):
 
 ```fortran
@@ -119,7 +117,13 @@ The remaining water is then split at the bankfull channel volume ([ch_rtmusk.f90
 
 The [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) setting in `codes.bsn` selects this method when it is `0`. The rating curve, and so the travel time, is built from the reach [length](../../../introduction-1/channels/hyd-sed-lte.cha/len.md), [slope](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md), [roughness](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md), [width](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md), [depth](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md), and [side slope](../../../introduction-1/channels/hyd-sed-lte.cha/side_slp.md) in `hyd-sed-lte.cha`.
 
-The rating-curve geometry mixes side-slope conventions and omits a depth factor in the main-channel area term, which affects the travel times used here (see [Channel Characteristics](channel-characteristics.md)).
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Everything is released after an empty reach:** [`ch_rtmusk.f90#L132-L137`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L132-L137) zeroes the stored previous rating, including its travel time, so on the next wet step the coefficient is the smaller of 1 and twice the basin multiplier; with the default multiplier all water leaves at once (from source reading).
+* **Channel geometry:** The travel times come from a rating curve whose geometry mixes side-slope conventions and omits a depth factor in the area (see [Channel Characteristics](channel-characteristics.md)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

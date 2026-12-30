@@ -67,11 +67,11 @@ where:
       bed_ero%sed = sd_ch(ich)%wash_bed_fr * ebtm_t
 ```
 
-Channels whose longitudinal slope is floored to `1.e-6` in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L78-L79) do not pass the strict `chs > 0.000001` check. The local `shear_btm_cr` and `shear_btm` terms are computed but unused, and `d50 = 0.` makes `vel_cr = 0.`, causing division by zero if `vel > 0.`. Associated bed nutrient diagnostics ([lines 291–294](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L291-L294)) omit the `/ 1000.` unit conversion applied in bank erosion.
+Channels whose longitudinal slope is floored to `1.e-6` in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L78-L79) do not pass the strict `chs > 0.000001` check.
 
 The full potential depth and mass are [stored in the channel morphology record and added to the stream-order and basin sediment budgets](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L311-L322).
 
-In [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L417-L428), `ch_sed_bud%bed_ero` and `chsd_d%deg_btm` report the fraction-scaled mass $M_{\text{bed,rep}} = f_{\text{dep}} M_{\text{bed,pot}}$ (`bed_ero%sed`), while `chsd_d%deg_btm_m` receives a [controller-local variable](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L33) initialized to `0.` rather than `ch_morph(ich)%ebtm_m`.
+[sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L417-L428) reports the fraction-scaled mass $M_{\text{bed,rep}} = f_{\text{dep}} M_{\text{bed,pot}}$ (`bed_ero%sed`).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -86,6 +86,15 @@ In [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce545
 | $\rho_b$ | `ch_bd` | [dry_bd](../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) (t/m³) |
 
 The bed slope that is checked against `0.000001` is [slp](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md). The reported mass is the potential mass times [wash_bed_fr](../../../introduction-1/channels/sed_nut.cha/wash_bed_fr.md).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Zero grain size:** With `d50 = 0` the critical velocity is zero, and [`sd_channel_sediment3.f90#L281-L284`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L281-L284) divides by it when there is flow (from source reading).
+* **Bed nutrient units:** [`sd_channel_sediment3.f90#L291-L294`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L291-L294) omits the division by 1000 that bank erosion applies (from source reading).
+* **Incision depth is reported as zero:** The reported depth comes from a local variable that stays zero ([`sd_channel_control3.f90#L33`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L33)) instead of the calculated depth (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

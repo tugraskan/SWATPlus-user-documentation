@@ -41,7 +41,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in organic nitrogen | 7:3.2.1 | Transformed. The algal source is omitted and the time-step solver returns the incoming concentration. |
+| Change in organic nitrogen | 7:3.2.1 | Transformed. The algal source is omitted; see known implementation issues below. |
 | Hydrolysis rate | 7:3.2.2 | Transformed. The adjusted rate is doubled. |
 | Settling rate | 7:3.2.3 | Transformed. The adjusted value is divided by water depth. |
 
@@ -64,7 +64,7 @@ where:
         if (ht3%orgn <0.) ht3%orgn = 0.
 ```
 
-Because `tday` never exceeds `rt_delt`, `bc3_m` is zero and `ht3%orgn` [returns unchanged](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48), so neither hydrolysis nor settling changes organic nitrogen. When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, the outgoing organic nitrogen is [replaced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L205-L212) by the inflow load plus the share moved from nitrate.
+When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, the outgoing organic nitrogen is [replaced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L205-L212) by the inflow load plus the share moved from nitrate.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -75,6 +75,14 @@ Because `tday` never exceeds `rt_delt`, `bc3_m` is zero and `ht3%orgn` [returns 
 | $\sigma_4$, $\sigma_{4,20}$ | `rs4_k`, `ch_nut(jnut)%rs4` | [ptln_stl](../../../../introduction-1/channels/nutrients.cha/ptln_stl.md); 0.05 if not positive |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and neither hydrolysis nor settling changes organic nitrogen (from source reading).
+* **Settling rate is divided by depth:** [`ch_watqual4.f90#L259`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L259) divides a rate per day by the flow depth; this has no effect while the solver returns its input (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

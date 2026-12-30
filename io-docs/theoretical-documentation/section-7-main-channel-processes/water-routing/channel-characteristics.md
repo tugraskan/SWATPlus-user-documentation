@@ -165,11 +165,11 @@ SWAT+ does not evaluate these equations at every time step. During initializatio
 | Bottom width | 7:1.1.1 | Direct. |
 | Bottom-width fallback | 7:1.1.2 | Direct. Half the bankfull width is bounded below by zero, and the stored side slope is overwritten. |
 | In-bank top width | 7:1.1.3 | Direct at the two in-bank points. |
-| In-bank area and perimeter | 7:1.1.4, 7:1.1.5 | Transformed. The code reads the side slope reciprocally, and the area's side term lacks a factor of depth. |
+| In-bank area and perimeter | 7:1.1.4, 7:1.1.5 | Transformed; see known implementation issues below. |
 | Hydraulic radius | 7:1.1.6 | Direct, using the implemented area and perimeter. |
 | In-bank storage | 7:1.1.7 | Direct, using the implemented area. |
 | Total depth | 7:1.1.8 | Direct at the two overbank points, with depth above the banks of 0.2 and 1.0 times bankfull depth. |
-| Overbank area | Unnumbered | Transformed. The added rectangle uses the bottom width as its base. |
+| Overbank area | Unnumbered | Transformed; see known implementation issues below. |
 | Overbank perimeter and top width | Unnumbered | Direct, with the side slope read as rise per run. |
 
 **Bottom width — direct.** [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L33) applies equations 7:1.1.1 and 7:1.1.2 and saves the revised side slope in the channel record:
@@ -184,7 +184,7 @@ SWAT+ does not evaluate these equations at every time step. During initializatio
       end if
 ```
 
-[sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L131-L141) repeats the same check on local variables and stores the bottom width before calling the rating-curve routine. A zero side slope passes the check whenever the bankfull width is positive, and then reaches the divisions below.
+[sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L131-L141) repeats the same check on local variables and stores the bottom width before calling the rating-curve routine.
 
 **In-bank area and perimeter — transformed.** The top width uses the side slope as run per rise, but the area and perimeter in [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L40-L49) evaluate
 
@@ -200,7 +200,7 @@ where:
 - $d$ is the water depth (m).
 - $z_{\text{ch}}$ is the stored side slope (m/m).
 
- Compared with the ideal trapezoid, the perimeter treats $z_{\text{ch}}$ as rise per run, and the area's side term is $d/z_{\text{ch}}$ instead of $z_{\text{ch}}d^2$, so it has units of length rather than area. For $z_{\text{ch}}=2$ and $d=1$ m, the side terms add 0.5 to the area and 2.24 m to the perimeter, instead of 2 m² and 4.47 m. In-bank storage then follows equation 7:1.1.7 from this area:
+ In-bank storage then follows equation 7:1.1.7 from this area:
 
 ```fortran
         p = b + 2. * Sqrt(dep ** 2 * (1. + 1. / (sd_ch(i)%chss ** 2)))
@@ -215,7 +215,7 @@ where:
         ch_rcurv(i)%elev(i_dep)%vol = a * sd_ch(i)%chl * 1000.
 ```
 
-The stored surface area multiplies a width in meters by a length in kilometers without the factor 1000, although the field is declared in square meters ([sd_channel_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L229)). The same area and perimeter expressions set the Muskingum storage constants in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L150-L166).
+The same area and perimeter expressions set the Muskingum storage constants in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L150-L166).
 
 **Overbank geometry — transformed.** At the two overbank points, [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L72-L84) treats the floodplain side slope $s_{\text{fp}}$ as rise per run and evaluates
 
@@ -233,7 +233,7 @@ where:
 - $d_{\text{fp}}$ is the water depth above the banks (m).
 - $s_{\text{fp}}$ is the floodplain side slope (m/m, rise per run).
 
-The perimeter and top width match the equations above. The area uses the bottom width $W_{\text{b}}$ as the base of the added rectangle instead of the bankfull width $W_{\text{bf}}$. Channel storage stays at the bankfull value, and floodplain storage is the top width times the depth above the banks times the reach length:
+The perimeter and top width match the equations above. Channel storage stays at the bankfull value, and floodplain storage is the top width times the depth above the banks times the reach length:
 
 ```fortran
         p = p_bf + 2. * Sqrt(dep ** 2 * (1. + 1. / (sd_ch(i)%fps ** 2)))
@@ -251,9 +251,7 @@ The perimeter and top width match the equations above. The area uses the bottom 
         ch_rcurv(i)%elev(ifp_dep)%vol = vol_bf + ch_rcurv(i)%elev(ifp_dep)%vol_fp
 ```
 
-During initialization, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L99-L101) caps the floodplain side slope at the channel's longitudinal slope and then replaces values at or below 10⁻⁶ with 10⁻⁵, so the floodplain sides are usually very flat and a small rise above bankfull adds a large top width. The second step can leave the side slope above the longitudinal slope, for example when the longitudinal slope is 10⁻⁶.
-
-**Calibrated dimensions do not rebuild the curve.** The rating curve is built once, [before calibration changes are applied](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121). Calibrating roughness, bank side slope, floodplain side slope, or floodplain roughness therefore does not change flow routing. Calibrating width, depth, slope, or length changes calculations that read them directly, but not the rating curve.
+During initialization, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L99-L101) caps the floodplain side slope at the channel's longitudinal slope and then replaces values at or below 10⁻⁶ with 10⁻⁵, so the floodplain sides are usually very flat and a small rise above bankfull adds a large top width.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -272,6 +270,18 @@ During initialization, [sd_hydsed_init.f90](https://github.com/swat-model/swatpl
 | $z_{\text{fp}}$, $s_{\text{fp}}$ | `sd_ch(i)%fps` | [fps](../../../introduction-1/channels/hyd-sed-lte.cha/fps.md) is $s_{\text{fp}} = 1/z_{\text{fp}}$, capped and floored at initialization |
 
 The hydraulic record is selected by [cha\_hyd](../../../introduction-1/channels/channel-lte.cha/cha_hyd.md).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (6)</summary>
+
+* **In-bank area and perimeter:** [`sd_rating_curve.f90#L40-L49`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L40-L49) reads the side slope as run per rise for the top width but not for the area and perimeter, and the area's side term lacks a factor of depth. For a side slope of 2 and a depth of 1 m, the side terms add 0.5 to the area and 2.24 m to the perimeter instead of 2 m² and 4.47 m (from source reading).
+* **Overbank area base:** [`sd_rating_curve.f90#L72-L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L72-L84) uses the bottom width, not the bankfull width, as the base of the floodplain rectangle (from source reading).
+* **Surface area units:** The stored surface area multiplies width in meters by length in kilometers without the factor 1000, although [`sd_channel_module.f90#L229`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_module.f90#L229) declares square meters (from source reading).
+* **Zero side slope:** A zero side slope passes the bottom-width check in [`sd_hydsed_init.f90#L131-L141`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L131-L141) and then reaches the divisions by the side slope (from source reading).
+* **Floodplain slope can exceed the channel slope:** The floor applied after the cap in [`sd_hydsed_init.f90#L99-L101`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L99-L101) can leave the floodplain side slope above the longitudinal slope (from source reading).
+* **Calibrated dimensions do not rebuild the curve:** The rating curve is built once, before calibration changes are applied ([`main.f90.in#L72-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121)), so calibrating roughness or side slopes does not change routing, and calibrating width, depth, slope, or length does not change the curve (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

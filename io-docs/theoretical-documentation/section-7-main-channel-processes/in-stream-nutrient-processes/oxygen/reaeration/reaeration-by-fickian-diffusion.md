@@ -65,7 +65,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature adjustment of the reaeration rate | 7:3.5.4 | Direct. The adjusted rate does not change dissolved oxygen. |
+| Temperature adjustment of the reaeration rate | 7:3.5.4 | Direct; see known implementation issues below. |
 | Estimates of the rate at 20 °C | 7:3.5.5–7:3.5.7, 7:3.5.9 | Not computed. The user supplies the rate. |
 | Molecular diffusion coefficient | 7:3.5.8 | Not computed. |
 
@@ -80,14 +80,19 @@ When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero
 
 The rate at 20 °C is entered as [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md). When the file is read, a value of zero or less is [replaced with 1.0](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L100), and the rate is [divided by the number of time steps per day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L117).
 
-The dissolved oxygen solver returns the starting concentration, so reaeration has no effect on it (see [Oxygen](../README.md)).
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\kappa_2$ | `rk2_k` | Calculated from the equation above |
 | $\kappa_{2,20}$ | `ch_nut(jnut)%rk2` | [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md); 1.0 if not positive |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $v_c$, $\text{depth}$, $slp$, $D_m$, $\overline{T}_{\text{water}}$ | No code value | Used only to estimate the input rate outside the model |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and reaeration has no effect on dissolved oxygen (see [Oxygen](../README.md)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

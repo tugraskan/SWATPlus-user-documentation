@@ -16,7 +16,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Respiration rate | 7:3.1.17 | Direct. The rate currently has no effect on any concentration. |
+| Respiration rate | 7:3.1.17 | Direct; see known implementation issues below. |
 
 [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L211)
 
@@ -24,7 +24,7 @@ where:
         factk = Theta(gra,thgra,wtmp) - Theta(ch_nut(jnut)%rhoq, thrho, wtmp)
 ```
 
-The temperature coefficient `thrho` is [1.047](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L36). The respiration rate only enters the algal biomass calculation, where the [time-step solver returns its input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48). It therefore changes neither algae, organic nitrogen or phosphorus, nor dissolved oxygen.
+The temperature coefficient `thrho` is [1.047](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L36).
 
 An entry of zero or less is [replaced with 2.5](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L72), and the value is then [divided by the number of time steps in a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L88).
 
@@ -33,6 +33,13 @@ An entry of zero or less is [replaced with 2.5](https://github.com/swat-model/sw
 | $\rho_{a,20}$ | `ch_nut(jnut)%rhoq` | [alg_resp](../../../../../introduction-1/channels/nutrients.cha/alg_resp.md) in `nutrients.cha` (1/day) |
 | $\rho_a$ | `Theta(ch_nut(jnut)%rhoq, thrho, wtmp)` | Calculated |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Respiration has no effect:** The rate only enters the algal biomass calculation, where [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the incoming value, so it changes neither algae, organic nitrogen or phosphorus, nor dissolved oxygen (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

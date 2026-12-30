@@ -16,8 +16,6 @@ This chapter covers:
 
 SWAT+ runs its in-stream water quality calculations on each day with inflow to a routed reach. Rate coefficients come from [nutrients.cha](../../../introduction-1/channels/nutrients.cha/README.md), and water temperature for these calculations is estimated from air temperature.
 
-* In the current calculations, most QUAL2E reaction steps return their input unchanged. Algae, carbonaceous biological oxygen demand, organic nitrogen, ammonia, nitrite, nitrate, dissolved oxygen, and organic phosphorus do not change through reaction. Dissolved phosphorus still changes, sediment releases ammonia, and some concentrations are held within set limits.
-* Outgoing nutrient loads are calculated from that day's inflow, not from the nutrients held in channel storage.
 * Setting [qual2e](../../../introduction-1/basin-1/codes.bsn/qual2e.md) to 1 in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) applies a simplified transfer of nitrogen and phosphorus from inorganic to organic forms. It replaces the outgoing organic nitrogen, nitrate, sediment-bound phosphorus, and dissolved phosphorus with values calculated directly from the inflow.
 
 ### Changes from SWAT 2009

@@ -11,8 +11,6 @@ This section covers:
 
 SWAT+ carries organic and dissolved phosphorus in the stream water, using rate coefficients from [nutrients.cha](../../../../introduction-1/channels/nutrients.cha/README.md).
 
-* In the current calculations, mineralization, settling, and algal death do not change organic phosphorus.
-* Dissolved phosphorus gains the mineralized amount and the release from the stream bed, and loses what algae take up. The mineralized amount is not removed from organic phosphorus.
 * Setting [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) to 1 in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/README.md) moves dissolved phosphorus into organic phosphorus. The amount is a share of the incoming organic phosphorus, set by [p\_sol\_part](../../../../introduction-1/channels/sed_nut.cha/p_sol_part.md) and the travel time, and no more than the incoming dissolved phosphorus. It replaces both outgoing values.
 
 ### Changes from SWAT 2009

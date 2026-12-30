@@ -70,11 +70,7 @@ where:
           end if
 ```
 
-The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117). Three points affect the results:
-
-- A half-life of zero or less removes all of the pesticide in the water.
-- Calibrating the half-life in water changes channel degradation only when the temperature adjustment is on, because the fixed survival factor is [computed before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73).
-- A daughter compound formed in the water is passed downstream only if it is listed after its parent in the constituent list.
+The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -87,6 +83,15 @@ The travel time is [at most one day](https://github.com/swat-model/swatplus/blob
 | $MW_{\text{daughter}}$, $MW_{\text{parent}}$ | `pestdb(ipdb)%mol_wt`, `pestdb(jpst)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
 
 The temperature adjustment is turned on with [exp_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) in parameters.bsn.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Nonpositive half-life removes everything:** A half-life of zero or less removes all of the pesticide in the water ([`pest_parm_read.f90#L69-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73)) (from source reading).
+* **Calibrated half-life is ignored:** The fixed survival factor is computed before calibration ([`pest_parm_read.f90#L69-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73)), so calibrating the half-life changes channel degradation only with the temperature adjustment on (from source reading).
+* **Daughter mass depends on list order:** Daughter mass formed in the water is passed downstream only if the daughter is listed after its parent ([`ch_rtpest.f90#L137-L139`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L137-L139)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

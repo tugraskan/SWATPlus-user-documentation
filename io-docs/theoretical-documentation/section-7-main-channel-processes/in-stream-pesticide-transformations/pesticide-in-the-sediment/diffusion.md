@@ -65,7 +65,7 @@ On each day with inflow, [ch_rtpest.f90](https://github.com/swat-model/swatplus/
           end if
 ```
 
-As in equation 7:4.2.11, both pesticide masses are divided by the water depth; the thickness of the sediment layer does not enter. The molecular weight has no lower limit in the code, so a value of zero or less gives an unusable velocity. Enter a positive molecular weight for every simulated pesticide.
+As in equation 7:4.2.11, both pesticide masses are divided by the water depth; the thickness of the sediment layer does not enter.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -78,6 +78,13 @@ As in equation 7:4.2.11, both pesticide masses are divided by the water depth; t
 | $TT$ | `tday` | Travel time in days, at most 1 |
 | $\phi$ | `1. - sd_ch(ich)%ch_bd / 2.65` | [dry_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) |
 | $MW$ | `pestdb(ipest_db)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No lower limit on molecular weight:** [`sd_hydsed_init.f90#L268`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268) gives an unusable velocity for a value of zero or less; enter a positive molecular weight for every simulated pesticide (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

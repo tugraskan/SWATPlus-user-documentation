@@ -33,14 +33,19 @@ After diffusion, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43c
 
 Burial is a full day's amount, whatever the travel time, and is calculated only on days with channel inflow. The buried pesticide leaves the simulation.
 
-The active layer depth is used as a divisor with no lower limit. Enter a positive [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) for every simulated pesticide; if it is zero, the result is invalid, even when the burial velocity is also zero.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $pst_{\text{bur}}$ | `chpst%pest(ipest)%bury` | Calculated above |
 | $v_b$ | `pestdb(jpst)%ben_bury` | [ben_bury](../../../../introduction-1/databases/pesticide.pes/ben_bury.md) |
 | $D_{\text{sed}}$ | `pestdb(jpst)%ben_act_dep` | [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md) |
 | $pst_{\text{rchsed}}$ | `sedpstmass` | Sediment pesticide after diffusion |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No guard on the active layer depth:** [`ch_rtpest.f90#L193`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L193) divides by [ben_act_dep](../../../../introduction-1/databases/pesticide.pes/ben_act_dep.md); if it is zero the result is invalid, even when the burial velocity is also zero, so enter a positive depth for every simulated pesticide (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

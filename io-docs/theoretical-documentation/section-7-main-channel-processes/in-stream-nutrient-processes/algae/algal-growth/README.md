@@ -26,9 +26,9 @@ Depth and travel time come from the [channel hydraulics](../../../water-routing/
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in algal biomass | 7:3.1.2 | Transformed. Written as calls to a time-step solver that currently returns the incoming biomass, so growth, respiration, and settling do not change it. |
+| Change in algal biomass | 7:3.1.2 | Transformed. Written as calls to a time-step solver; see known implementation issues below. |
 
-In [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90), net growth minus respiration rate `factk` is passed identically to two `wq_semianalyt` calls (`alg_m1` and `alg_m`), making `alg_m2 = alg_m - alg_m1` identically zero:
+In [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90), net growth minus respiration rate `factk` is passed identically to two `wq_semianalyt` calls (`alg_m1` and `alg_m`):
 
 [ch_watqual4.f90#L211-L216](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L211-L216)
 
@@ -52,8 +52,6 @@ Then [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df
         if (algcon_out > 5000.) algcon_out = 5000.
 ```
 
-Because `tday <= rt_delt` (`<= 1.`) always holds in `ch_watqual4`, `wq_semianalyt` returns `algin` on `#L213`, `#L215`, and `#L226`, so `algcon_out` only changes when incoming biomass is clamped below `1.e-6` or above `5000 mg alg/L`.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\Delta \text{algae}$ | `algcon_out - algin` | Calculated; zero unless a limit applies |
@@ -63,6 +61,13 @@ Because `tday <= rt_delt` (`<= 1.`) always holds in `ch_watqual4`, `wq_semianaly
 | $\text{depth}$ | `rchdep` | Rating-curve depth (m) |
 | $\text{algae}$ | `algin` | Incoming concentration (mg alg/L) |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Growth, respiration, and settling do not change algae:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the incoming biomass, which changes only when it is limited to the 10⁻⁶ to 5000 mg/L range (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

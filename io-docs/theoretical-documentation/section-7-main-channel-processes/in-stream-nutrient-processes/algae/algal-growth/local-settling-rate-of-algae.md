@@ -16,7 +16,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Settling rate | 7:3.1.18 | Direct, divided by water depth. The rate currently has no effect on any concentration. |
+| Settling rate | 7:3.1.18 | Direct, divided by water depth; see known implementation issues below. |
 
 [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L223-L224)
 
@@ -25,7 +25,7 @@ where:
         if (rchdep > 0.001) alg_set = Theta (ch_nut(jnut)%rs1, thrs1, wtmp) / rchdep
 ```
 
-The temperature coefficient `thrs1` is [1.024](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L37). The result only enters the algal biomass calculation, where the [time-step solver returns its input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48), so algae are not removed by settling.
+The temperature coefficient `thrs1` is [1.024](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L37).
 
 An entry of zero or less is [replaced with 1.0](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L92), and the value is then [divided by the number of time steps in a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L111).
 
@@ -34,6 +34,13 @@ An entry of zero or less is [replaced with 1.0](https://github.com/swat-model/sw
 | $\sigma_{1,20}$ | `ch_nut(jnut)%rs1` | [alg_stl](../../../../../introduction-1/channels/nutrients.cha/alg_stl.md) in `nutrients.cha` (m/day) |
 | $\sigma_1$ | `Theta(ch_nut(jnut)%rs1, thrs1, wtmp)` | Calculated |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Settling does not remove algae:** The result only enters the algal biomass calculation, where [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the incoming value (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

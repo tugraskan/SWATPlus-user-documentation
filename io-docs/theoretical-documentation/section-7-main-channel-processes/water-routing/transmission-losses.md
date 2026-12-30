@@ -28,7 +28,7 @@ where:
 
 The conversion from kilometers to meters cancels the conversion from millimeters to meters.
 
-The loss cannot exceed the water left in the main channel after outflow has been routed. A reach that releases all of its water during a step therefore loses none of it to seepage. Seepage removes the same fraction of the water, suspended sediment, and dissolved mass held in the main channel. The lost water leaves the reach and does not return. [Evaporation](evaporation-losses.md) acts on the water that remains.
+The loss cannot exceed the water left in the main channel after outflow has been routed. Seepage removes the same fraction of the water, suspended sediment, and dissolved mass held in the main channel. The lost water leaves the reach and does not return. [Evaporation](evaporation-losses.md) acts on the water that remains.
 
 ### Source Code Implementation
 
@@ -48,7 +48,7 @@ The loss cannot exceed the water left in the main channel after outflow has been
         ch_stor(jrch) = (1. - rto) * ch_stor(jrch)
 ```
 
-The daily seepage output depends on the gridded groundwater switch. The storage deduction above is unaffected by it, and the loss is still carried into the channel–floodplain balance.
+The daily seepage output depends on the gridded groundwater switch. See known implementation issues below.
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L203-L208)
 
@@ -63,7 +63,7 @@ The daily seepage output depends on the gridded groundwater switch. The storage 
 
 When the [gwflow](../../../introduction-1/basin-1/codes.bsn/gwflow.md) switch is `1`, [gridded groundwater exchange](aquifer-channel-linkage.md) is calculated separately, [before routing](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L146-L151).
 
-The conductivity is [copied from the input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L83) without a range check, so a zero value gives no loss and a negative value would add water to the channel.
+The conductivity is [copied from the input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L83) without a range check.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -72,6 +72,15 @@ The conductivity is [copied from the input](https://github.com/swat-model/swatpl
 | $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
 | $\Delta t$ | `24.` | Built-in constant (h) |
 | $V_{\text{pot}}$ | `trans_loss` before the cap | Calculated (m³); the capped value is reported as `ch_wat_d(ich)%seep` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Loss is deducted even with gridded groundwater:** [`ch_rtmusk.f90#L194-L208`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L208) removes the conventional loss from storage before checking the gridded groundwater option, so storage can fall while reported seepage is zero (from source reading).
+* **No range check on conductivity:** [`sd_hydsed_init.f90#L83`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L83) copies the input as entered, so a negative value would add water to the channel (from source reading).
+* **No loss after a full release:** [`ch_rtmusk.f90#L194-L202`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies seepage only to water left in the channel after routing, so a reach that releases all its water in the step loses none (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

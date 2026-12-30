@@ -69,10 +69,7 @@ where:
         end if
 ```
 
-Decay here covers a full day, whatever the travel time, but only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193). Two points affect the results:
-
-- A half-life of zero or less removes all of the pesticide in the sediment.
-- Calibrating the sediment half-life changes channel degradation only when the temperature adjustment is on, because the fixed survival factor is [computed before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L74-L78).
+Decay here covers a full day, whatever the travel time, but only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193).
 
 A daughter listed after its parent can start to degrade on the day it forms; one listed before its parent starts on a later day.
 
@@ -86,6 +83,14 @@ A daughter listed after its parent can start to degrade on the day it forms; one
 | $MW_{\text{daughter}}$, $MW_{\text{parent}}$ | `pestdb(ipdb)%mol_wt`, `pestdb(jpst)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
 
 The temperature adjustment is turned on with [exp_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) in parameters.bsn.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Nonpositive half-life removes everything:** A half-life of zero or less removes all of the pesticide in the sediment ([`pest_parm_read.f90#L74-L78`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L74-L78)) (from source reading).
+* **Calibrated half-life is ignored:** The fixed survival factor is computed before calibration ([`pest_parm_read.f90#L74-L78`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L74-L78)), so calibrating the sediment half-life changes channel degradation only with the temperature adjustment on (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

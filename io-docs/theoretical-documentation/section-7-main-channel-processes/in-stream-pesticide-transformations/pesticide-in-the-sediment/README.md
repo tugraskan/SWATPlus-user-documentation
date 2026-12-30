@@ -14,8 +14,6 @@ This section covers:
 
 SWAT+ keeps a store of pesticide in the sediment of each channel, using properties from [pesticide.pes](../../../../introduction-1/databases/pesticide.pes/README.md). Sediment also receives dissolved water pesticide above the solubility limit.
 
-The solubility limit is currently applied at a level 1,000 times higher than the [solubility](../../../../introduction-1/databases/pesticide.pes/solub.md) entered, so it rarely moves pesticide to the sediment.
-
 Pesticide in the sediment stays in its channel and does not move downstream with the streambed material. Sediment processes, including degradation, are calculated only on days when the channel has inflow.
 
 ### Changes from SWAT 2009

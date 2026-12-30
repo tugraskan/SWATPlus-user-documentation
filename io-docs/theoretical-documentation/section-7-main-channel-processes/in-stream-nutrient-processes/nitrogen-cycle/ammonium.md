@@ -59,12 +59,12 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in ammonium | 7:3.2.4 | Transformed. Only the sediment source is added; hydrolysis, nitrification, and algal uptake do not change the concentration. |
-| Nitrification rate | 7:3.2.5 | Partly evaluated. The low-oxygen factor is calculated but not applied. |
-| Sediment source rate | 7:3.2.6 | Transformed. The reach area used mixes meters and kilometers, so the added ammonium is about 1000 times too small. |
-| Algal uptake fraction | 7:3.2.7 | Evaluated, but the uptake is not applied. |
+| Change in ammonium | 7:3.2.4 | Transformed; see known implementation issues below. |
+| Nitrification rate | 7:3.2.5 | Partly evaluated; see known implementation issues below. |
+| Sediment source rate | 7:3.2.6 | Transformed; see known implementation issues below. |
+| Algal uptake fraction | 7:3.2.7 | Evaluated; see known implementation issues below. |
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) injects temperature-adjusted benthic ammonium load `rs3_s` directly into `ammoin` (`mg N/L`), where `ben_area = sd_ch(ich)%chw * sd_ch(ich)%chl` multiplies width in `m` by length in `km` (instead of `m^2`):
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) injects temperature-adjusted benthic ammonium load `rs3_s` directly into `ammoin` (`mg N/L`):
 
 [ch_watqual4.f90#L117](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L117)
 
@@ -78,7 +78,7 @@ where:
         ammoin = ht3%nh3 + rs3_s / (ht1%flo * 1000.)
 ```
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) clamps `ht3%dox` to `[0.001, 30.]` and computes nitrification inhibition `cordo` (Equation 7:3.2.5), though `cordo` is never applied to `bc1_k` (nor to `bc2_k`):
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) clamps `ht3%dox` to `[0.001, 30.]` and computes nitrification inhibition `cordo` (Equation 7:3.2.5):
 
 [ch_watqual4.f90#L151-L153](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L151-L153)
 
@@ -88,7 +88,7 @@ where:
         cordo = 1.0 - Exp(-0.6 * ht3%dox)
 ```
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes `f1` (Equation 7:3.2.7 with `+ 1.e-6` denominator floor) and algal uptake `alg_nh4_m`, which is never included in the `ht3%nh3` update:
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes `f1` (Equation 7:3.2.7 with `+ 1.e-6` denominator floor) and algal uptake `alg_nh4_m`:
 
 [ch_watqual4.f90#L218-L219](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L218-L219)
 
@@ -103,7 +103,7 @@ where:
         alg_nh4_m = -alg_m * f1 * ch_nut(jnut)%ai1
 ```
 
-Finally, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) assigns `factk = -bc1_k` and `factm = bc1_m - bc3_m` (without `alg_nh4_m`), passes `0.` instead of `factk` as `prock` to `wq_semianalyt`, and exits with `ht3%nh3 = ammoin` whenever `tday <= rt_delt` (floored at `1.e-6`):
+Finally, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) assigns `factk = -bc1_k` and `factm = bc1_m - bc3_m`:
 
 [ch_watqual4.f90#L285-L288](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L285-L288)
 
@@ -130,6 +130,16 @@ Finally, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce54566
 | $TT$ | `tday` | Travel time in days, at most 1 |
 
 The rates are [divided by the number of time steps in a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L113-L122) when read.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Only the sediment source changes ammonium:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the incoming value with the sediment source added; hydrolysis and nitrification do not change it (from source reading).
+* **Sediment source area mixes units:** [`sd_channel_control3.f90#L196`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L196) multiplies channel width in meters by length in kilometers, so the added ammonium is about 1000 times too small (from source reading).
+* **Low-oxygen factor is not applied:** [`ch_watqual4.f90#L153`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L153) calculates it but neither nitrification rate uses it (from source reading).
+* **Algal uptake is not applied:** The uptake is calculated in [`ch_watqual4.f90#L218-L221`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L218-L221) but left out of the update (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

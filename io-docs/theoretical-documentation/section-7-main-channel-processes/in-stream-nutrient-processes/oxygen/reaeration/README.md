@@ -9,7 +9,7 @@ This section covers:
 
 ### Model Implementation
 
-SWAT+ includes reaeration by diffusion only. The user supplies the rate at 20 °C as [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md) in nutrients.cha, and the model adjusts it for water temperature. A value of zero or less is replaced with 1.0 per day. In the current calculations, the channel [oxygen](../README.md) balance does not change the dissolved oxygen concentration, so reaeration has no effect on it.
+SWAT+ includes reaeration by diffusion only. The user supplies the rate at 20 °C as [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md) in nutrients.cha, and the model adjusts it for water temperature. A value of zero or less is replaced with 1.0 per day.
 
 Reaeration at dams, weirs, and other structures is not simulated.
 

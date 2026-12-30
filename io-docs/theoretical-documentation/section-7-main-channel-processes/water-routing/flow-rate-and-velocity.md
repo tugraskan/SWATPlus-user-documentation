@@ -99,7 +99,7 @@ where:
         ch_rcurv(i)%elev(i_dep)%ttime = sd_ch(i)%chl / (3.6 * ch_rcurv(i)%elev(i_dep)%vel)
 ```
 
-The two overbank points use the [same expressions](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L85-L87) with the floodplain roughness applied to the whole cross section. All four points use the channel's longitudinal slope. The code does not solve for flow area from stored volume; it calculates storage from area at each point ([Channel Characteristics](channel-characteristics.md)). The curve is built once, so calibrating dimensions or roughness [does not rebuild it](channel-characteristics.md).
+The two overbank points use the [same expressions](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L85-L87) with the floodplain roughness applied to the whole cross section. All four points use the channel's longitudinal slope. The code does not solve for flow area from stored volume; it calculates storage from area at each point ([Channel Characteristics](channel-characteristics.md)).
 
 **Interpolation — linear by discharge.** [rcurv_interp_flo.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_flo.f90#L16-L39) finds the first point with a larger discharge and interpolates every property between it and the point below:
 
@@ -169,6 +169,13 @@ The recalculated travel time can differ from the travel time interpolated from t
 | $A_{\text{drain}}$ | `ob(icmd)%area_ha / 100.` | [area](../../../introduction-1/connectivity/hru.con/area.md) of the channel object in its connectivity file (ha), converted to km² |
 | $V_{\text{in}}$ | `ht1%flo` | Incoming daily volume, including transfers and linked aquifer flow, before direct rainfall ([source](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L128)) |
 | $\Delta t$ | `86400.` | Built-in (s) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Calibration does not rebuild the rating curve:** The curve is built once, before calibration changes are applied ([`main.f90.in#L72-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121)), so calibrated dimensions or roughness do not change it (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

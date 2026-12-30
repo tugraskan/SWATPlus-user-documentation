@@ -172,15 +172,13 @@ where:
 | --- | --- | --- |
 | Growth options | 7:3.1.3–7:3.1.5 | Direct. |
 | Light limitation at depth | 7:3.1.6, 7:3.1.7 | Basis of the daily factor; not evaluated separately. |
-| Daily light factor | 7:3.1.10–7:3.1.12 | Transformed. A dormancy day-length threshold is used in place of the daylength. |
-| Light extinction | 7:3.1.13 | Transformed. The result is limited to the non-algal value, so self-shading has no effect. |
-| Nitrogen limitation | 7:3.1.14 | Transformed. Uses stored masses instead of concentrations. |
+| Daily light factor | 7:3.1.10–7:3.1.12 | Transformed; see known implementation issues below. |
+| Light extinction | 7:3.1.13 | Transformed; see known implementation issues below. |
+| Nitrogen limitation | 7:3.1.14 | Transformed; see known implementation issues below. |
 | Phosphorus limitation | 7:3.1.15 | Direct. |
 | Temperature adjustment | 7:3.1.16 | Direct, applied where the rate is used. |
 
-The [daylength value used](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L135-L148) is the dormancy day-length threshold, not the day's daylength. With the default dormancy setting it is between -1 and 1 hour depending on latitude, so the light factor is far too small, and at latitudes of 20 degrees or less it can be negative.
-
-First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3` (`kg`) rather than `ht3` inflow concentrations (`mg N/L`):
+First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3`:
 
 [ch_watqual4.f90#L137](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L137)
 
@@ -242,7 +240,7 @@ Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613d
         end if
 ```
 
-By source reading, note that the `lambda > ch_nut(jnut)%lambda0` cap immediately clamps away the positive linear and nonlinear self-shading terms (`lambda1`, `lambda2`). In addition, [ch_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90) converts `k_l` from input units `kJ/(m^2*min)` to `MJ/(m^2*hr)` (`* 1.e-3 * 60.`) and divides `mumax` and `rhoq` unconditionally by `real(time%step)`:
+[ch_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90) converts `k_l` from input units `kJ/(m^2*min)` to `MJ/(m^2*hr)` (`* 1.e-3 * 60.`) and divides `mumax` and `rhoq` unconditionally by `real(time%step)`:
 
 [ch_read_nut.f90#L82-L88](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L82-L88)
 
@@ -275,6 +273,15 @@ By source reading, note that the `lambda > ch_nut(jnut)%lambda0` cap immediately
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 
 The growth option is set by [q2e_alg](../../../../../introduction-1/channels/nutrients.cha/q2e_alg.md).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Daylength:** [`cli_initwgn.f90#L135-L148`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L135-L148) supplies the dormancy day-length threshold where the day's daylength is needed. With the default dormancy setting it is between -1 and 1 hour, so the light factor is far too small, and at latitudes of 20 degrees or less it can be negative (from source reading).
+* **Self-shading has no effect:** The extinction coefficient is limited to the non-algal value in [`ch_watqual4.f90#L165-L171`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L165-L171), which removes the linear and nonlinear shading terms (from source reading).
+* **Nitrogen limitation uses masses:** [`ch_watqual4.f90#L137`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L137) adds stored ammonium and nitrate masses in kilograms instead of concentrations (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

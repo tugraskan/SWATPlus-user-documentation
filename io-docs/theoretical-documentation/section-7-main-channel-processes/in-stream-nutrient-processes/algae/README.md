@@ -12,9 +12,6 @@ This section covers:
 SWAT+ follows algae as chlorophyll a in the stream water, using coefficients from [nutrients.cha](../../../../introduction-1/channels/nutrients.cha/README.md).
 
 * The algal growth rate is calculated from water temperature, light, and nutrients. It is used to remove dissolved phosphorus from the water.
-* In the current calculations, growth, respiration, and settling do not change the chlorophyll a concentration, which is only held within set limits. The respiration rate ([alg\_resp](../../../../introduction-1/channels/nutrients.cha/alg_resp.md)) and settling rate ([alg\_stl](../../../../introduction-1/channels/nutrients.cha/alg_stl.md)) therefore have no effect on it.
-* Algae do not change dissolved oxygen or nitrogen concentrations.
-* The light averaging option ([q2e\_lt](../../../../introduction-1/channels/nutrients.cha/q2e_lt.md)) is read but not used.
 
 ### Changes from SWAT 2009
 

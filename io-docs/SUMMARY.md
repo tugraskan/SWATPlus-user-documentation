@@ -3880,6 +3880,7 @@
         * [Impact of Climate on Radiation-Use Efficiency](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/biomass-production/impact-of-climate-on-radiation-use-efficiency.md)
         * [Modification of Biomass Calculation for Trees](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/biomass-production/modification-of-biomass-calculation-for-trees.md)
       * [Canopy Cover and Height](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/canopy-cover-and-height.md)
+      * [Leaf Senescence](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/leaf-senescence.md)
       * [Root Development](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/root-development.md)
       * [Maturity](theoretical-documentation/section-5-land-cover-plant/optimal-growth/potential-growth/maturity.md)
     * [Water Uptake by Plants](theoretical-documentation/section-5-land-cover-plant/optimal-growth/water-uptake-by-plants/README.md)

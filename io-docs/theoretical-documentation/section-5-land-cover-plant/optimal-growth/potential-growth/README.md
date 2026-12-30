@@ -6,6 +6,7 @@ The pages of this subchapter cover:
 
 * [Biomass Production](biomass-production/README.md)
 * [Canopy Cover and Height](canopy-cover-and-height.md)
+* [Leaf Senescence](leaf-senescence.md)
 * [Root Development](root-development.md)
 * [Maturity](maturity.md)
 

@@ -1,67 +1,25 @@
 # Bacteria Sediment
 
-In legacy SWAT documentation (Neitsch et al., 2005; Bai and Lung, 2005; Pachepsky et al., 2006), stream bacteria exchange with streambed sediment is tied to sediment transport capacity ($conc_{\text{sed,ch,mx}}$ vs. initial sediment concentration $conc_{\text{sed,ch},i}$). When flow resuspends bed sediment ($conc_{\text{sed,ch},i} < conc_{\text{sed,ch,mx}}$):
+Bacteria can be stored in the streambed with sediment and returned to the water when flow picks the sediment up again, so a stream can show high bacteria counts during high flow even without new loading. The SWAT 2009 theory report links this exchange to sediment transport.
 
-$$sed_{\text{deg}} = \left(conc_{\text{sed,ch,mx}} - conc_{\text{sed,ch},i}\right)\,V_{\text{ch}}\,K_{\text{ch}}\,C_{\text{ch}} \qquad \text{7:5.2.1}$$
+When the flow can carry more sediment than it holds, bed sediment is resuspended and releases bacteria into the water. The amount released is the mass of sediment resuspended multiplied by the bacteria concentration in the streambed, which follows a seasonal pattern through the year.
 
-$$bact_{\text{deg}} = sed_{\text{deg}}\,conc_{\text{bact,sed}} \qquad \text{7:5.2.2}$$
+When the flow holds more sediment than it can carry, sediment deposits and takes bacteria with it. The share that settles depends on how bacteria partition between the water and the suspended sediment, which increases with the clay content of the sediment (Bai and Lung, 2005; Pachepsky et al., 2006). The bacteria concentration in the reach is then updated for the amounts released and settled.
 
-$$\log\!\left(conc_{\text{bact,sed}}\right) = bsc_1\,\sin\!\left(bsc_2\,\frac{day - bsc_3}{366}\,\pi\right) + bsc_4 \qquad \text{7:5.2.3}$$
+The equations are given in the theory report cited below.
 
-where $sed_{\text{deg}}$ is reentrained sediment ($\text{metric tons}$), $V_{\text{ch}}$ is reach water volume ($\text{m}^3$), $K_{\text{ch}}$ and $C_{\text{ch}}$ are channel erodibility and cover factors, $bact_{\text{deg}}$ is resuspended bacteria ($\text{\# cfu}$), $conc_{\text{bact,sed}}$ is streambed bacteria concentration ($\text{\# cfu/ton}$), $day$ is day of year, and $bsc_1$–$bsc_4$ are empirical sine coefficients.
+### Model Implementation
 
-When sediment deposits ($conc_{\text{sed,ch},i} > conc_{\text{sed,ch,mx}}$):
+SWAT+ does not simulate the exchange of bacteria between stream water and streambed sediment. No bacteria are released from the bed when sediment is eroded, and none settle when it deposits.
 
-$$sed_{\text{dep}} = \left(conc_{\text{sed,ch},i} - conc_{\text{sed,ch,mx}}\right)\,V_{\text{ch}} \qquad \text{7:5.2.4}$$
-
-$$bact_{\text{dep}} = bact_{\text{ch},i}\,\frac{K_p\,sed_{\text{dep}}}{V_{\text{ch}} + K_p\,\left(conc_{\text{sed,ch},i}\,V_{\text{ch}}\right)} \qquad \text{7:5.2.5}$$
-
-$$K_p = 10^{-1.6}\,clay^{1.98} \qquad \text{7:5.2.6}$$
-
-$$bact_{\text{ch}} = bact_{\text{ch},i} + bact_{\text{deg}} - bact_{\text{dep}} \qquad \text{7:5.2.7}$$
-
-$$conc_{\text{bact,ch}} = \frac{bact_{\text{ch}}}{V_{\text{ch}}}\,10^{-4} \qquad \text{7:5.2.8}$$
-
-where $sed_{\text{dep}}$ is deposited sediment ($\text{metric tons}$), $bact_{\text{dep}}$ is settled bacteria ($\text{\# cfu}$), $K_p$ is the bacteria sediment-water partition coefficient ($\text{m}^3/\text{ton}$), $clay$ is suspended clay percentage ($\%$), and $conc_{\text{bact,ch}}$ is stream bacteria concentration ($\text{\# cfu/100 mL}$).
-
-In SWAT+, Equations 7:5.2.1–7:5.2.8 for streambed bacteria resuspension, seasonal sine concentration, clay-based $K_p$ partitioning, and settling are **not implemented**: channel pathogen routing simulates water-column die-off only.
-
-### Source Code Implementation
-
-**Classification: Not implemented (`ch_rtpath` declares no streambed sediment-bacteria partitioning, resuspension, or settling variables or calculations).**
-
-Inspection of the variable declarations in [`ch_rtpath.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpath.f90#L63-L73) confirms that channel pathogen routing includes no `bsc` coefficients, $K_p$ partitioning, or `sed_deg`/`sed_dep` bacteria exchange terms (and leaves local reach indices uninitialized at `0`):
-
-```fortran
-      real, external :: Theta  !units         |description
-      real :: path_tot = 0.    !10^4 cfu      |mass persistent bacteria
-      real :: netwtr = 0.      !m^3 H2O       |net amount of water in reach during time step
-      real :: tday = 0.        !day           |routing time for the reach
-      real :: wtmp = 0.        !deg C         |temperature of water in reach
-      real :: rchwtr = 0.      !m^3 H2O       |water stored in reach at beginning of day
-      integer :: iwst = 0      !units         |description
-      integer :: ipath = 0     !none          |pathogen counter
-      integer :: jrch = 0      !none          |reach number
-      integer :: iob = 0       !none          |
-      integer :: icmd = 0      !none          |
-```
-
-For active channel sediment erosion and deposition routines (`sd_channel_sediment3`), see [Sediment Routing](../sediment-routing/README.md).
-
-Table: SWAT+ status of streambed sediment-bacteria exchange terms.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Resuspension & seasonal bed $bact_{\text{deg}}$ (`7:5.2.1`–`7:5.2.3`) | None | Not implemented in `ch_rtpath` |
-| Partitioning $K_p$ & settling `bact_dep` (`7:5.2.4`–`7:5.2.6`) | None | Not implemented in `ch_rtpath` |
-| Channel pathogen storage | `ch_water(jrch)%path(ipath)` | Updated by die-off only in `ch_rtpath` |
-
-### Related literature
-
-- Neitsch et al. (2005), *SWAT Theoretical Documentation, Version 2005* (legacy sediment-bacteria equations 7:5.2.1–7:5.2.8).
-- Bai and Lung (2005), *Modeling sediment impact on the transport of fecal bacteria* (partitioned settling, Equation 7:5.2.5).
-- Pachepsky et al. (2006), *Transport and fate of manure-borne pathogens: Modeling perspective* (clay regression, Equation 7:5.2.6).
+Starting bacteria values for channel water and streambed can be entered in [path_water.ini](../../../introduction-1/initialization/path_water.ini/README.md), but they have no effect on channel results.
 
 ### Changes from SWAT 2009
 
-SWAT+ removes streambed sediment-bacteria resuspension, seasonal sine concentration, clay-based $K_p$ partitioning, and settling from channel routing (`ch_rtpath` retains die-off only).
+* SWAT+ does not include bacteria resuspension or settling in channels.
+
+### Related literature
+
+* Bai, S., and W. S. Lung. (2005). Modeling sediment impact on the transport of fecal bacteria. *Water Research*, 39(20), 5232–5240.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:5.2, equations 7:5.2.1–7:5.2.8, pp. 507–508. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=535)
+* Pachepsky, Y. A., A. M. Sadeghi, S. A. Bradford, D. R. Shelton, A. K. Guber, and T. Dao. (2006). Transport and fate of manure-borne pathogens: Modeling perspective. *Agricultural Water Management*, 86(1–2), 81–92.

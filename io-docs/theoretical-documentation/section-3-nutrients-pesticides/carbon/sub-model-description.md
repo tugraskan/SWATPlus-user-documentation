@@ -1,6 +1,6 @@
 # Sub-model Description
 
-In SWAT+, active dynamic soil carbon cycling simulates surface crop residue breakdown, partitioning of soil crop residues into litter fractions, and daily turnover of five interacting below-ground organic pools per soil layer: structural litter, metabolic litter, microbial biomass, slow humus, and passive humus. Initialization of these carbon, nitrogen, and phosphorus pools is described in [Initialization of Soil Nitrogen Levels](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md).
+In SWAT+, active dynamic soil carbon cycling simulates surface crop residue breakdown, partitioning of soil crop residues into litter fractions, and daily turnover of five interacting below-ground organic pools per soil layer: structural litter, metabolic litter, microbial biomass, slow humus, and passive humus. The formulation follows the SWAT-C implementation of the CENTURY approach (Zhang et al., 2013). Initialization of these carbon, nitrogen, and phosphorus pools is described in [Initialization of Soil Nitrogen Levels](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md).
 
 ### Surface residue decomposition and soil residue partitioning
 
@@ -168,7 +168,9 @@ where:
 | 5-pool turnover, N scaling & `nut_np_flow` | — | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
 | Soil respiration & carbon totals | — | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
 
-This page owns the active daily equations in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow`, and `cbn_zhang2` (environmental modifiers, 5-pool turnover, N limitation scaling, and $\text{CO}_{2}$/C totals). Denitrification is linked to [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md); the daily call order, tillage counter, post-scaling ammonification/immobilization, humus P mineralization, and runoff dispatch are shown at the end of this section; pool initialization is owned by [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md); and runoff organic C/N losses are owned by [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md).
+The daily equations above are in `cbn_surfrsd_decomp`, `cbn_rsd_transfer`, `fcgd`, `nut_np_flow` and `cbn_zhang2`. Denitrification is described in [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md), pool initialization in [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md), and runoff losses of organic carbon and nitrogen in [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md). The daily calling order, tillage counter, mineral nitrogen exchange, humus phosphorus mineralization and runoff calls are shown at the end of this section.
+
+Photodegraded residue is subtracted from the surface residue but is not added to any emission or pool, so it leaves the carbon and nutrient balance ([`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L76); a suspected model defect, from source reading).
 
 Surface residue photodegradation and decomposition into soil layer 1 execute in [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L121):
 
@@ -396,7 +398,7 @@ Potential carbon and nitrogen turnover rates for all five pools execute in [`cbn
               org_tran%hpntp = soil1(j)%hp(k)%n * org_con%x1
 ```
 
-Notice in layer `k == 1` ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L464-L477)), two separate `if` blocks set `org_ratio%ncbm`: the second `if (rsdn_pct > .01 .and. rsdn_pct <= 2.) ... else` unconditionally overwrites `ncbm = .1` with `.05` whenever `rsdn_pct > 2.` (source reading).
+Notice in layer `k == 1` ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L464-L477)), two separate `if` blocks set `org_ratio%ncbm`: the second `if (rsdn_pct > .01 .and. rsdn_pct <= 2.) ... else` unconditionally overwrites `ncbm = .1` with `.05` whenever `rsdn_pct > 2.` (a suspected model defect, from source reading).
 
 Nitrogen supply-versus-demand scaling `reduc` is evaluated in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L595-L600):
 
@@ -564,6 +566,8 @@ Net organic N mineralization to $\text{NH}_{4}^{+}$, preferential immobilization
               soil1(j)%mp(k)%lab = soil1(j)%mp(k)%lab + hmp
 ```
 
+Humus phosphorus mineralization ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L732-L739)) calculates its rate from the nitrogen released by both the slow and passive humus pools, but takes phosphorus only from the passive pool. Phosphorus in the slow humus pool is therefore never mineralized (a suspected model defect, from source reading).
+
 On wet days with surface runoff and sediment transport, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537) dispatches organic N loss (`nut_orgn`) under static carbon or coupled organic C and N transport (`nut_orgnc2`) under CENTURY/SWAT-C:
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537)
@@ -602,9 +606,7 @@ On wet days with surface runoff and sediment transport, [`hru_control.f90`](http
 
 ### Related literature
 
-* Hassink, J., and A. P. Whitmore. (1997). A model of the physical protection of organic matter in soils. *Soil Science Society of America Journal*, 61, 131–139.
 * Kemanian, A. R., and C. O. Stöckle. (2010). C-Farm: A simple model to estimate the carbon balance of soil profiles. *European Journal of Agronomy*, 32, 22–29.
 * Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:5.1, Eqs. 3:5.1.1a–3:5.1.8, pp. 239–243. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=263)
 * Parton, W. J., J. W. B. Stewart, and C. V. Cole. (1988). Dynamics of C, N, P and S in grassland soils: A model. *Biogeochemistry*, 5, 109–131.
-* Six, J., R. T. Conant, E. A. Paul, and K. Paustian. (2002). Stabilization mechanisms of soil organic matter: Implications for C-saturation of soils. *Plant and Soil*, 241, 155–176.
 * Zhang, X., R. C. Izaurralde, J. G. Arnold, J. R. Williams, and R. Srinivasan. (2013). Modifying the Soil and Water Assessment Tool to simulate cropland carbon flux: Model development and initial evaluation. *Science of the Total Environment*, 463–464, 810–822. [DOI](https://doi.org/10.1016/j.scitotenv.2013.06.056)

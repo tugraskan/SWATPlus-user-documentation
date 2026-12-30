@@ -17,10 +17,6 @@ The following pages describe the two ways nitrogen is deposited:
 
 SWAT+ reads deposition for one or more deposition stations from [atmo.cli](../../../../introduction-1/climate/atmo.cli/README.md), and each weather station is assigned to one of them in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/atmo_dep.md). The series can be average annual, yearly, or monthly. Each day the wet and dry nitrate and ammonium are added to the top 10 mm of soil. If the simulation runs past the end of a yearly or monthly series, deposition stops.
 
-If a monthly series begins in a month other than January and the simulation starts partway through it, SWAT+ can start reading at the wrong month.
-
-With a yearly or monthly series, give every weather station a deposition station. Entering "null" can make the model read data that does not exist.
-
 ### Changes from SWAT 2009
 
 * Deposition is given by station and linked through the weather station, replacing the basin-wide rainfall nitrate value and the watershed atmospheric deposition file.

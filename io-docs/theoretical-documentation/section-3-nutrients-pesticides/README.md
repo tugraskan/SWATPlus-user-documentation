@@ -20,10 +20,8 @@ SWAT+ updates these processes daily in each hydrologic response unit (HRU). Simp
 
 * Nitrogen and phosphorus are simulated in every HRU.
 * Only the pesticides and pathogens listed in [constituents.cs](../../introduction-1/constituents/constituents.cs.md) are simulated. Their properties come from [pesticide.pes](../../introduction-1/databases/pesticide.pes/README.md), [pest\_metabolite.pes](../../introduction-1/databases/pest_metabolite.pes/README.md), and [pathogens.pth](../../introduction-1/databases/pathogens.pth/README.md).
-* The [carbon](../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../introduction-1/basin-1/codes.bsn/README.md) selects static soil organic matter or a dynamic five-pool carbon model. A third setting is reserved and not yet implemented; choosing it runs no residue decomposition or organic matter mineralization.
+* The [carbon](../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../introduction-1/basin-1/codes.bsn/README.md) selects static soil organic matter or a dynamic five-pool carbon model. A third setting is reserved and not yet implemented.
 * The [soil\_p](../../introduction-1/basin-1/codes.bsn/soil_p.md) setting in [codes.bsn](../../introduction-1/basin-1/codes.bsn/README.md) selects the original inorganic phosphorus routine or that of Vadas and White (2010).
-
-The option to move nitrate and phosphorus from gridded groundwater back into the soil currently transfers nothing.
 
 ### Changes from SWAT 2009
 

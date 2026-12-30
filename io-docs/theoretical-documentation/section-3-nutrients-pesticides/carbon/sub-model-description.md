@@ -78,7 +78,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 5-pool turnover, N scaling & `nut_np_flow` | 3:5.1.1–3:5.1.4 | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`. |
+| 5-pool turnover, N scaling & `nut_np_flow` | 3:5.1.1–3:5.1.4 | Active (`cswat == 2`). Computes potential decay, `reduc = min(1., wmin / trnn)`, and pool-to-pool N fluxes and respiration via `nut_np_flow`; see known implementation issues below. |
 | Soil respiration & carbon totals | 3:5.1.5, 3:5.1.6 | Active (`cswat == 2`). Accumulates `hsc_d%rsp_c` and updates `soil1(j)%tot(k)%c` and `soil1(j)%seq(k)%c`. |
 
 The equations above are in `nut_np_flow` and `cbn_zhang2`. Denitrification is described in [3:1.4](../chapter-3-1-nitrogen/3-1.4-denitrification.md), pool initialization in [3:1.1.1](../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md), and runoff losses of organic carbon and nitrogen in [Organic N in Surface Runoff](../../section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md). The daily calling order, mineral nitrogen exchange, humus phosphorus mineralization and runoff calls are shown at the end of this section.
@@ -120,8 +120,6 @@ Potential carbon and nitrogen turnover rates for all five pools execute in [`cbn
               org_tran%hpctp = soil1(j)%hp(k)%c * org_con%x1
               org_tran%hpntp = soil1(j)%hp(k)%n * org_con%x1
 ```
-
-Notice in layer `k == 1` ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L464-L477)), two separate `if` blocks set `org_ratio%ncbm`: the second `if (rsdn_pct > .01 .and. rsdn_pct <= 2.) ... else` unconditionally overwrites `ncbm = .1` with `.05` whenever `rsdn_pct > 2.` (a suspected model defect, from source reading).
 
 Nitrogen supply-versus-demand scaling `reduc` is evaluated in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L595-L600):
 
@@ -268,7 +266,7 @@ Net organic N mineralization to $\text{NH}_{4}^{+}$, preferential immobilization
               soil1(j)%mp(k)%lab = soil1(j)%mp(k)%lab + hmp
 ```
 
-Humus phosphorus mineralization ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L732-L739)) calculates its rate from the nitrogen released by both the slow and passive humus pools, but takes phosphorus only from the passive pool. Phosphorus in the slow humus pool is therefore never mineralized (a suspected model defect, from source reading).
+Humus phosphorus mineralization ([`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L732-L739)) calculates its rate from the nitrogen released by both the slow and passive humus pools, but takes phosphorus only from the passive pool (see known implementation issues below).
 
 On wet days with surface runoff and sediment transport, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537) dispatches organic N loss (`nut_orgn`) under static carbon or coupled organic C and N transport (`nut_orgnc2`) under CENTURY/SWAT-C:
 
@@ -294,6 +292,15 @@ On wet days with surface runoff and sediment transport, [`hru_control.f90`](http
 | $R_{\text{CO}_{2}}$, $C_{\text{lsl,a}}$, $C_{\text{lsln,a}}$, $C_{\text{met,a}}$, $C_{\text{bm,a}}$, $C_{\text{hs,a}}$, $C_{\text{hp,a}}$ | `rspc` (`hsc_d(j)%rsp_c`), `lslcta`, `lslncta`, `lmcta`, `bmcta`, `hscta`, `hpcta` | Soil $\text{CO}_{2}$ respiration and actual decomposed pool C fluxes ($\text{kg C}\,\text{ha}^{-1}\,\text{d}^{-1}$) |
 | $\alpha_{1,\text{CO}_{2}}$, $\alpha_{\text{bm,CO}_{2}}$, $\alpha_{\text{hs,CO}_{2}}$, $\alpha_{\text{hp,CO}_{2}}$ | `org_allo(cf_lyr)%a1co2`, `%abco2`, `%asco2`, `%apco2` | [`r\_a1co2`](../../../introduction-1/carbon/carbon.bsn/r_a1co2.md), [`r\_abco2`](../../../introduction-1/carbon/carbon.bsn/r_abco2.md), [`r\_asco2`](../../../introduction-1/carbon/carbon.bsn/r_asco2.md), [`r\_apco2`](../../../introduction-1/carbon/carbon.bsn/r_apco2.md) |
 | $C_{\text{tot}}$, $C_{\text{seq}}$ | `soil1(j)%tot(k)%c`, `soil1(j)%seq(k)%c` | Total and sequestered layer organic carbon stocks ($\text{kg C}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Surface-layer microbial N:C ratio is overwritten:** In layer 1, [`cbn_zhang2.f90#L464-L477`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L464-L477) uses two separate `if` blocks, so the `else` of the second replaces `ncbm = .1` with `.05` whenever `rsdn_pct > 2.` (from source reading).
+* **Slow humus phosphorus is never mineralized:** [`cbn_zhang2.f90#L732-L739`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L732-L739) bases the rate on nitrogen released by the slow and passive humus pools but takes phosphorus only from the passive pool (from source reading).
+* **The reserved one-pool setting is accepted:** With `carbon = 1`, no residue decomposition or organic matter mineralization runs and no organic nitrogen leaves in runoff, because [`hru_control.f90#L388-L404`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L404) and [`hru_control.f90#L530-L537`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L530-L537) act only for `cswat` `0` or `2` (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

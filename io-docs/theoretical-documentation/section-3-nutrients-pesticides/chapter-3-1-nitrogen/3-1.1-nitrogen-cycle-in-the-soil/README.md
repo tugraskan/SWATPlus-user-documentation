@@ -32,7 +32,7 @@ Initial concentrations and pool partitioning are described in [Initialization of
 
 SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU). Fresh residue, both on the soil surface and in the soil layers, is kept separately for each plant in the community.
 
-In the static-carbon setting, organic nitrogen in fertilizer is split between the fresh residue pool and the active humus pool. For manure, only the active humus share reaches a pool that is used; the rest is currently not passed to the residue pool.
+In the static-carbon setting, organic nitrogen in fertilizer is split between the fresh residue pool and the active humus pool.
 
 ### Changes from SWAT 2009
 

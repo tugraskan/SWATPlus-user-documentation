@@ -8,7 +8,12 @@ Due to the low mobility of phosphorus, only a small share of soluble P leaches w
 
 SWAT+ calculates the soluble phosphorus carried by surface runoff, percolation, and tile flow together, once a day for each hydrologic response unit (HRU). The equations are on the [Soluble Phosphorus Movement](../../section-4-erosion/nutrient-transport/soluble-phosphorus-movement.md) page.
 
-In HRUs with a septic system, no phosphorus leaches from the biozone layer, either downward or into tile drains.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No leaching from the septic biozone layer:** In HRUs with a septic system, no phosphorus leaches from the biozone layer, either downward or into tile drains (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

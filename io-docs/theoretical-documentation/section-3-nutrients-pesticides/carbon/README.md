@@ -11,7 +11,7 @@ SWAT+ offers static soil carbon and a dynamic five-pool sub-model based on CENTU
 
 ### Model Implementation
 
-The [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) chooses between the static method and the dynamic five-pool model, which each hydrologic response unit (HRU) then runs daily. The dynamic model reads its coefficients from [carbon.bsn](../../../introduction-1/carbon/carbon.bsn/README.md). The one-pool option is reserved: choosing it runs no residue decomposition or organic matter mineralization, and no organic nitrogen leaves in runoff.
+The [carbon](../../../introduction-1/basin-1/codes.bsn/carbon.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) chooses between the static method and the dynamic five-pool model, which each hydrologic response unit (HRU) then runs daily. The dynamic model reads its coefficients from [carbon.bsn](../../../introduction-1/carbon/carbon.bsn/README.md). The one-pool option is reserved and not yet implemented.
 
 ### Changes from SWAT 2009
 

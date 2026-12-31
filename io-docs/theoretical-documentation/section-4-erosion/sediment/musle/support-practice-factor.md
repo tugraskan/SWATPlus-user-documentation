@@ -47,7 +47,7 @@ Table 4:1-4: $P$ factor values for contour-farmed terraced fields (from Wischmei
 
 Notes: Slope length is the horizontal terrace interval; listed values are for contour farming with no additional contouring factor applied. Farm-planning columns apply to control of interterrace erosion within soil loss tolerances, whereas sediment-yield columns include entrapment efficiency for estimating offsite sediment delivery.
 
-In SWAT+, $P_{\text{USLE}}$ is assigned from conservation practice inputs and may also be dynamically updated by management or land-use decision-table actions as linear functions of HRU slope:
+The user can enter $P_{\text{USLE}}$ directly. SWAT+ can also calculate it from the land slope when contouring, stripcropping, or terracing is adopted during a simulation:
 
 $$P_{\text{USLE}} = \begin{cases} 2.7\,slp + 0.26 & \text{(contouring)} \\ 2.32\,slp + 0.36 & \text{(stripcropping; halved for pasture)} \\ 1.4\,slp + 0.13 & \text{(terracing; doubled for sod outlet)} \end{cases} \qquad \text{4:1.1.13}$$
 
@@ -60,9 +60,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Support practice factor | 4:1.1.13 | Direct input with optional dynamic updates. Initializes `usle_p` from `cons_practice.lum` and evaluates slope-based updates on `contour`, `stripcrop`, and `terrace` decision-table actions. |
+| Support practice factor at startup | None | Input. |
+| Support practice factor for a practice adopted during a run | 4:1.1.13 | New in SWAT+. Calculated from HRU slope by decision-table actions; see known implementation issues below. |
 
-SWAT+ initializes `hru(iihru)%lumv%usle_p` from `cons_practice.lum` (`pfac`, struct default `1.0` in [`landuse_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_data_module.f90#L52)) in [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379):
+At startup, the factor comes from the conservation practice assigned to the HRU's land use:
 
 [`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L379)
 
@@ -70,44 +71,27 @@ SWAT+ initializes `hru(iihru)%lumv%usle_p` from `cons_practice.lum` (`pfac`, str
         hru(iihru)%lumv%usle_p = cons_prac(icp)%pfac
 ```
 
-Dynamic practice updates during simulation execute in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132) (`p_factor`, `contour`, `stripcrop`, and `terrace` actions), each immediately recomputing `hru(j)%lumv%usle_mult`:
+A land use with no conservation practice has a factor of [1.0](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_data_module.f90#L52). Tables 4:1-2 to 4:1-4 are guidance for choosing the input value. SWAT+ does not read them.
 
-[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1074-L1132)
+During a run, four [decision-table actions](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md) can change the factor. The `p_factor` action [sets the value entered by the user](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1076). The other three calculate it from slope. All four then update the multiplier used by [MUSLE](README.md).
+
+Contouring:
+
+[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1092-L1096)
 
 ```fortran
-            p_factor = hru(j)%lumv%usle_p
-            !! set new p factor
-            hru(j)%lumv%usle_p = d_tbl%act(iac)%const
-            !! reset composite usle value - in hydro_init
-            rock = Exp(-.053 * soil(j)%phys(1)%rock)
-            hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
-                                 hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
-            !! write to new landuse change file
-            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "     P_FACTOR",        &
-                    "  null           null",  p_factor, hru(j)%lumv%usle_p
-
-          !land use change - contouring
-          case ("contour")
-            j = d_tbl%act(iac)%ob_num
-            if (j == 0) j = ob_cur
-
-            p_factor = hru(j)%lumv%usle_p
-            !! set new p factor as function of slope - from cons_practice.lum relationship
             hru(j)%lumv%usle_p = 2.7 * hru(j)%topo%slope + .26
             !! reset composite usle value - in hydro_init
             rock = Exp(-.053 * soil(j)%phys(1)%rock)
             hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
                                  hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
-            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "      CONTOUR ",        &
-                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+```
 
-          !land use change - strip cropping
-          case ("stripcrop")
-            j = d_tbl%act(iac)%ob_num
-            if (j == 0) j = ob_cur
+Stripcropping, with the result halved for the `pasture` option:
 
-            p_factor = hru(j)%lumv%usle_p
-            !! set new p factor as function of slope - from cons_practice.lum relationship
+[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1107-L1113)
+
+```fortran
             hru(j)%lumv%usle_p = 2.32 * hru(j)%topo%slope + .36
             !! adjust for pasture - above equation is for row crops
             if (d_tbl%act(iac)%file_pointer == "pasture") hru(j)%lumv%usle_p = .5 * hru(j)%lumv%usle_p
@@ -115,16 +99,13 @@ Dynamic practice updates during simulation execute in [`actions.f90`](https://gi
             rock = Exp(-.053 * soil(j)%phys(1)%rock)
             hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
                                  hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
-            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "    STRIPCROP ",        &
-                    "  null           null",  p_factor, hru(j)%lumv%usle_p
+```
 
-          !land use change
-          case ("terrace")
-            j = d_tbl%act(iac)%ob_num
-            if (j == 0) j = ob_cur
+Terracing, with the result doubled for the `sod_outlet` option:
 
-            p_factor = hru(j)%lumv%usle_p
-            !! set new p factor as function of slope - from cons_practice.lum relationship
+[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1124-L1130)
+
+```fortran
             hru(j)%lumv%usle_p = 1.4 * hru(j)%topo%slope + .13
             !! adjust for sod outlet - above equation is for underflow outlet
             if (d_tbl%act(iac)%file_pointer == "sod_outlet") hru(j)%lumv%usle_p = 2. * hru(j)%lumv%usle_p
@@ -132,24 +113,29 @@ Dynamic practice updates during simulation execute in [`actions.f90`](https://gi
             rock = Exp(-.053 * soil(j)%phys(1)%rock)
             hru(j)%lumv%usle_mult = rock * soil(j)%ly(1)%usle_k *       &
                                  hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
-            write (3612,*) j, time%yrc, time%mo, time%day_mo,  "      TERRACE ",        &
-                    "  null           null",  p_factor, hru(j)%lumv%usle_p
 ```
 
-From source reading, [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L88-L90) updates `hru(ielem)%lumv%usle_p` during hard calibration without recomputing `hru(ielem)%lumv%usle_mult`, so calibrating `usle_p` alone leaves daily MUSLE and USLE predictions in [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L51-L55) unchanged.
+These actions do not change slope length. The effect of a shorter slope between terraces has to be entered separately; see [Topographic Factor](topographic-factor.md). A later land-use change resets the factor to its input value. Calibration of the factor is covered on the [MUSLE](README.md) page.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $P_{\text{USLE}}$ | `hru(j)%lumv%usle_p` | Initialized from [usle\_p](../../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) in `cons_practice.lum` (struct default `1.0`) |
-| $slp$ (m/m) | `hru(j)%topo%slope` | [slp](../../../../introduction-1/hydrology/topography.hyd/slp.md) in `topography.hyd` |
+| $P_{\text{USLE}}$ | `hru(j)%lumv%usle_p` | Input: [usle\_p](../../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) in `cons_practice.lum`, or calculated from the equation above |
+| $slp$ (m/m) | `hru(j)%topo%slope` | Input: [slp](../../../../introduction-1/hydrology/topography.hyd/slp.md) in `topography.hyd` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **The calculated factor can exceed 1:** the [equations](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1092-L1126) have no upper limit. The factor passes 1 on slopes steeper than about 27% for contouring, 28% for stripcropping, and 26% for terraces with sod outlets, so the practice increases erosion instead of reducing it (from source reading).
+* **Terraces get less protection than the published values:** on a 10% slope, the [terrace equation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1123-L1126) gives 0.27 for underground outlets and 0.54 for sod outlets. The sediment yield columns of Table 4:1-4 give 0.05 and 0.12 (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Moves support practice factor specification from the management file into the conservation practice lookup file.
-* Adds runtime decision-table actions for direct factor replacement, contouring, stripcropping, and terracing that compute $P_{\text{USLE}}$ as linear functions of HRU slope (Eq. 4:1.1.13) and dynamically rebuild the composite MUSLE multiplier.
-* Converts Tables 4:1-2 through 4:1-4 from static images to native Markdown tables.
+* The factor is entered in the conservation practice file instead of the management file.
+* Decision-table actions can change the factor during a run, either to a value the user enters or to one calculated from slope.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1, Tables 4:1-2 to 4:1-4, pp. 257–259. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=282)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1.3, Tables 4:1-2 to 4:1-4, pp. 257–259. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=282)
 * Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

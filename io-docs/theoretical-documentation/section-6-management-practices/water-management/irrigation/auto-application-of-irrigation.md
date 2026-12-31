@@ -1,63 +1,70 @@
 # Auto-Application of Irrigation
 
-Automatic irrigation uses decision tables to determine when a hydrologic response unit (HRU) needs water. Rules can combine current crop or soil conditions with timing or annual application restrictions such as growing-season status, days since the previous event, or cumulative irrigation applied during the year.
+Automatic irrigation starts when conditions in the field call for water. It is useful when the irrigation dates are not known, or when water should be applied only if it is needed.
 
-A water-stress trigger compares the mean water-stress factor of all growing plants against a threshold, where a lower factor indicates stronger water limitation:
+SWAT+ uses decision tables for this. A table lists conditions and the irrigation to apply when they are met. Conditions can be combined, for example to irrigate only while plants are growing, only in certain months, or only until a yearly total is reached.
 
-$$
-\overline{s}_{\text{w}} = \frac{1}{N_{\text{g}}}\sum_{i=1}^{N_{\text{g}}} s_{\text{w},i}
-\qquad (N_{\text{g}} > 0)
-$$
+Three conditions are common: plant stress, dry soil, and shallow standing water.
 
-where:
+#### Plant Stress
 
-* $\overline{s}_{\text{w}}$ is the mean plant water-stress factor (dimensionless),
-* $s_{\text{w},i}$ is the water-stress factor for growing plant $i$ (dimensionless), and
-* $N_{\text{g}}$ is the number of growing plants on the HRU.
-
-When no plants are growing ($N_{\text{g}} = 0$), the comparison uses a stress factor of 1.
-
-A soil-water deficit trigger can compare total profile soil water with a reference storage such as field capacity minus an allowable deficit (other reference states such as saturation or wilting point and other arithmetic operators are also supported):
+The water stress factor is the fraction of potential growth that a plant can reach with the water available: 1 means no stress, and lower values mean stronger stress. See [Water Stress](../../../section-5-land-cover-plant/actual-growth/growth-constraints/water-stress.md) for how it is calculated. When several plants are growing, the average is used:
 
 $$
-S < S_{\text{FC}} - D_{\text{lim}}
+\overline{S}_{w} = \frac{1}{n}\sum_{i=1}^{n} S_{w,i}
 $$
 
 where:
 
-* $S$ is the current profile soil water content (mm),
-* $S_{\text{FC}}$ is the profile soil water content at field capacity (mm), and
-* $D_{\text{lim}}$ is the allowable soil water deficit (mm).
+* $\overline{S}_{w}$ is the average water stress factor (dimensionless),
+* $S_{w,i}$ is the water stress factor of growing plant $i$ (dimensionless), and
+* $n$ is the number of plants growing in the hydrologic response unit (HRU).
 
-A triggered action can request a prescribed irrigation depth, or a ponding rule can request the top-up depth needed to reach a target ponding depth once water falls below a minimum trigger depth:
+The field is irrigated when the average falls below a set value. Without growing plants, there is no stress.
+
+#### Dry Soil
+
+The field is irrigated when the soil water falls too far below field capacity:
 
 $$
-d_{\text{req}} = \max\!\left(0,\, d_{\text{target}} - d_{\text{pond}}\right)
-\qquad (d_{\text{pond}} < d_{\text{min}})
+SW < FC - D
 $$
 
 where:
 
-* $d_{\text{req}}$ is the requested irrigation depth (mm),
-* $d_{\text{target}}$ is the target ponding depth (mm),
-* $d_{\text{pond}}$ is the current ponding depth (mm), and
-* $d_{\text{min}}$ is the minimum ponding depth that triggers irrigation (mm).
+* $SW$ is the water in the soil profile, not counting the water held at the wilting point (mm),
+* $FC$ is the water in the soil profile at field capacity, counted in the same way (mm), and
+* $D$ is the deficit allowed before irrigation starts (mm).
 
-When $d_{\text{pond}} \ge d_{\text{min}}$, the ponding demand is zero. Depth-to-volume conversion ($10\,\text{m}^3$ per mm-ha) follows [paddy operations](../../general-management/paddy-operations.md), and application efficiency and surface runoff partitioning of the applied depth follow [manual application of irrigation](manual-application-of-irrigation.md). Water sources and allocation networks can further restrict whether requested water is supplied.
+The limit can also be set as a fraction of field capacity.
+
+#### Shallow Standing Water
+
+A flooded field is irrigated when the water becomes too shallow. The amount brings the water back to a target depth:
+
+$$
+d = h_{\text{target}} - h
+$$
+
+where:
+
+* $d$ is the irrigation amount (mm),
+* $h_{\text{target}}$ is the target depth of the standing water (mm), and
+* $h$ is the depth of the standing water (mm).
+
+In all three cases, part of the water runs off or is lost, as described under [Manual Application of Irrigation](manual-application-of-irrigation.md).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Mean growing-plant water stress $\overline{s}_{\text{w}}$ | Unnumbered | Direct in [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L67-L85); defaults to `1.` when no plants are growing. |
-| Soil-water deficit trigger $S < S_{\text{FC}} - D_{\text{lim}}$ | Unnumbered | Modified in [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L283-L310); generalizes reference (`wp`, `fc`, `ul`) and arithmetic operator (`*`, `+`, `-`, `/`). |
-| Ponding demand trigger $d_{\text{req}}$ | Unnumbered | Direct for `irr_demand` `ponding` in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L131-L141); does not subtract daily rainfall (unlike `wet_irrp`). |
+| Average water stress factor | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L71-L85) |
+| Soil water limit | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L288-L310) with the operator `-` |
+| Amount for standing water | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L272-L278), never below zero |
 
-#### Triggers, application paths, and allocation checks
+**Decision tables.** A schedule in [management.sch](../../../../introduction-1/landuse-and-management/management.sch/README.md) lists the tables from [lum.dtl](../../../../introduction-1/decision-tables/lum.dtl/README.md) that apply to an HRU. They are [checked daily](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190), before the day's plant growth, so the stress factor is that of the day before.
 
-Each day, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190) iterates through the HRU's automatic decision tables, calling `conditions` and `actions`. In [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L67-L85), `w_stress` averages `strsw` across growing plants and substitutes `1.` when none are growing:
-
-[`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L71-L85)
+**Plant stress.** The condition is `w_stress`. [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L71-L85):
 
 ```fortran
           pl_sum = 0
@@ -77,71 +84,92 @@ Each day, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce54
           call cond_real (ic, strs_sum, d_tbl%cond(ic)%lim_const, idtbl)
 ```
 
-For `soil_water`, [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L283-L310) selects `0.` (`wp`), `sumfc` (`fc`), or `sumul` (`ul`), applies `lim_op` with `lim_const`, and compares `soil(ob_num)%sw` against that target.
-
-In [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L126-L168), `irr_demand` handles two modes. When `name == 'ponding'`, `const` sets `irr_hmax` and `const2` sets `irr_hmin` (after [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_lum_read.f90#L97) clamps every action's `const2` to at least `1.`), and `irrig(j)%demand` is computed after adding today's `irrig(j)%applied / 1000.` into `wet_ob(j)%depth`:
-
-[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L131-L141)
+**Dry soil.** The condition is `soil_water`. The operator in [lim_op](../../../../introduction-1/decision-tables/lum.dtl/lim_op.md) decides how the limit is calculated. With a value of 0.5, `*` sets the limit to half of field capacity, but `-` sets it only 0.5 mm below field capacity. [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L298-L310):
 
 ```fortran
-            if (d_tbl%act(iac)%name=='ponding') then !irrigation demand calculated by paddy/wetland ponding depth requirements Jaehak 2023
-              hru(j)%irr_hmax = d_tbl%act(iac)%const !mm target ponding depth
-              hru(j)%irr_hmin = d_tbl%act(iac)%const2 !mm threshold ponding depth for irrigation
+          !perform operation on target variable to get target
+          select case ((d_tbl%cond(ic)%lim_op))
+          case ("*")
+            targ = targ_val * d_tbl%cond(ic)%lim_const
+          case ("+")
+            targ = targ_val + d_tbl%cond(ic)%lim_const
+          case ("-")
+            targ = targ_val - d_tbl%cond(ic)%lim_const
+          case ("/")
+            targ = targ_val / d_tbl%cond(ic)%lim_const
+          end select
 
-              wet_ob(j)%depth = wet_ob(j)%depth + irrig(j)%applied / 1000. !mm irrigation by wro already happend for today Jaehak 2023
-
-              if (wet_ob(j)%depth*1000.<hru(j)%irr_hmin) then
-                irrig(j)%demand = max(0.,d_tbl%act(iac)%const-wet_ob(j)%depth*1000.) * hru(j)%area_ha * 10.       ! m3 = mm * ha * 10.
-              else
-                irrig(j)%demand = 0.
-              endif
+          call cond_real (ic, soil(ob_num)%sw, targ, idtbl)
 ```
 
-Otherwise, `irr_demand` converts `const` (mm) to volume (`m3`), and when `file_pointer == "unlim"`, sets `irrig(j)%applied` and `irrig(j)%runoff` from `irrop_db(irrop)%amt_mm`, multiplying runoff by `eff` (`amt_mm * eff * surq`, [`actions.f90#L148-L151`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L148-L151)). By contrast, `irr_wallo` ([`actions.f90#L243-L260`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L243-L260)) and direct `irrigate` ([`actions.f90#L263-L345`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L263-L345)) compute runoff from depth times `surq` without `eff`. Direct `irrigate` withdraws from `aqu`, `cha`/`sdc`, or `res` only when source storage strictly exceeds demand (`>`), canceling the event otherwise.
+**Standing water.** The condition is `wet_depth`, and the irrigation action has the name `ponding`. [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L272-L278):
 
-Under water allocation, [`wallo_pou_deliv.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L36-L101) evaluates each HRU's decision table before checking the cumulative daily rate limit (`pou(ipou)%demand < pou(ipou)%rate_max * 86400.`) and strict supply bounds (`1.e-6 < irrig(j)%demand < wallo_avail%flo`). Net applied water enters soil infiltration on ordinary HRUs ([`swr_percmain.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L71-L75)) and ponded storage on wetland/paddy HRUs ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L79-L81)). The separate continuous paddy trigger runs in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L328-L332) and [`wet_irrp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_irrp.f90#L24-L28), subtracting daily precipitation from the top-up depth.
+```fortran
+            if (d_tbl%act(iac)%name=='ponding') then !paddy irrigation
+              hru(j)%irr_hmax = d_tbl%act(iac)%const !mm
+              hru(j)%irr_hmin = d_tbl%act(iac)%const2 !mm
+              irrig(j)%applied = max(0.,d_tbl%act(iac)%const-wet_ob(j)%depth*1000.) * irrop_db(irrop)%eff * &
+                        (1. - irrop_db(irrop)%surq) !mm
+              irrig(j)%runoff = max(0.,d_tbl%act(iac)%const-wet_ob(j)%depth*1000.) * irrop_db(irrop)%surq   !mm
+              irrig(j)%demand = max(0.,d_tbl%act(iac)%const-wet_ob(j)%depth*1000.) * hru(j)%area_ha * 10.       ! m3 = mm * ha * 10.
+```
 
-Several suspected defects affecting these paths are recorded in [MODEL_ISSUES.md](../../../../../MODEL_ISSUES.md): `irr_demand` never increments `num_actions` for `const2` and logs `IRRIG_trn` without setting `irrop` ([`actions.f90#L143-L167`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L143-L167)); `irr_demand` `unlim` scales runoff by `eff` while `irr_wallo`/`irrigate` do not, `ponding` mutates `wet_ob(j)%depth` in place, reservoir `irrigate` leaves `cs_irr`/`res_water` constituent withdrawal commented out ([`actions.f90#L339-L340`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L339-L340)), and `dtbl_lum_read` clamps `const2` to at least `1.`; and in [`wallo_pou_deliv.f90#L50-L95`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L50-L95), the zeroing reset lies inside the daily rate-limit check so a rate-limit failure can leave `irrig` fields populated.
+**Irrigation actions.** Three actions in [act_typ](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md) apply water. All take the efficiency and runoff ratio from a record in [irr.ops](../../../../introduction-1/management-practices/irr.ops/README.md):
 
-#### Input parameter mapping
+| Action | Amount | Source of the water |
+| --- | --- | --- |
+| [`irrigate`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L263-L363) | [const](../../../../introduction-1/decision-tables/lum.dtl/const.md) in the table | The channel, reservoir, or aquifer named in the table; other entries mean an unlimited source |
+| [`irr_demand`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L126-L168) with `unlim` in [fp](../../../../introduction-1/decision-tables/lum.dtl/fp.md) | [amt_mm](../../../../introduction-1/management-practices/irr.ops/irr_amt.md) in [irr.ops](../../../../introduction-1/management-practices/irr.ops/README.md) | Unlimited |
+| [`irr_wallo`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L243-L260) | [const](../../../../introduction-1/decision-tables/lum.dtl/const.md) in the table | [Water allocation](../water-allocation-balance.md) |
+
+If a channel, reservoir, or aquifer holds no more than the full amount, `irrigate` applies nothing.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| HRU automatic decision-table link | `auto_name` on management schedule | Input ([auto_name](../../../../introduction-1/landuse-and-management/management.sch/auto_name.md)) |
-| Condition and comparison threshold | `var`, `lim_var`, `lim_op`, `lim_const`, `alt` | Input ([var](../../../../introduction-1/decision-tables/lum.dtl/var.md), [lim_var](../../../../introduction-1/decision-tables/lum.dtl/lim_var.md), [lim_op](../../../../introduction-1/decision-tables/lum.dtl/lim_op.md), [lim_const](../../../../introduction-1/decision-tables/lum.dtl/lim_const.md), [alt](../../../../introduction-1/decision-tables/lum.dtl/alt.md)) |
-| Irrigation action and control parameters | `act_typ`, `name` (`ponding` selects ponding logic), `const`, `const2`, `fp` | Input ([act_typ](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [name](../../../../introduction-1/decision-tables/lum.dtl/name.md), [const](../../../../introduction-1/decision-tables/lum.dtl/const.md), [const2](../../../../introduction-1/decision-tables/lum.dtl/const2.md), [fp](../../../../introduction-1/decision-tables/lum.dtl/fp.md)) |
-| Operation depth, efficiency, and runoff ratio | `irrop_db%amt_mm`, `eff`, `surq` | Input ([name_irr](../../../../introduction-1/management-practices/irr.ops/name_irr.md), [irr_amt](../../../../introduction-1/management-practices/irr.ops/irr_amt.md), [irr_eff](../../../../introduction-1/management-practices/irr.ops/irr_eff.md), [surq_rto](../../../../introduction-1/management-practices/irr.ops/surq_rto.md)) |
-| Allocation HRU table and POU rate limit | `dtbl_lum_j`, `rate_max` | Input ([dtbl_lum_j](../../../../introduction-1/water-allocation/water_hru_irr.wal/dtbl_lum_j.md), [rate_max](../../../../introduction-1/water-allocation/place_of_use.wro/rate_max.md)) |
+| $\overline{S}_{w}$ | `strs_sum` | Calculated |
+| $S_{w,i}$ | `pcom(ob_num)%plstr(ipl)%strsw` | Stress factor of the day before |
+| $n$ | `pl_sum` | Number of plants growing |
+| $SW$ | `soil(ob_num)%sw` | Water in the soil profile |
+| $FC$ | `soil(ob_num)%sumfc` | Soil profile at field capacity |
+| $D$ | `d_tbl%cond(ic)%lim_const` | [lim_const](../../../../introduction-1/decision-tables/lum.dtl/lim_const.md) |
+| $d$ | `max(0., d_tbl%act(iac)%const - wet_ob(j)%depth * 1000.)` | Calculated |
+| $h_{\text{target}}$ | `d_tbl%act(iac)%const` | [const](../../../../introduction-1/decision-tables/lum.dtl/const.md) |
+| $h$ | `wet_ob(j)%depth * 1000.` | Depth of standing water |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (6)</summary>
+
+* **Limits that do not work with `irr_demand`:** The action does not [count its applications](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L143-L167), so the limit per year in the table has no effect. It also does not add to the yearly irrigation total, so a limit on that total has no effect either. In tests with a limit of 2 applications or 50 mm per year, `irr_demand` irrigated on all 31 days of July, and `irrigate` on 2 days (confirmed by run).
+* **Runoff with `irr_demand`:** The runoff is [multiplied by the efficiency](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L149-L150), unlike in the other actions. For 50 mm with an efficiency of 0.7 and a runoff ratio of 0.2, it is 7 mm instead of 10 mm (confirmed by run).
+* **`irr_demand` in water allocation:** Without `unlim`, the action sets a demand but [no amount to apply](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L143-L152). Water allocation then [counts the water as delivered](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L53-L64), but the field receives none. With the name `ponding`, the same happens. The action `irr_wallo` avoids this (from source reading).
+* **Daily limit in water allocation:** The irrigation of a field is set before the [daily limit is checked](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_pou_deliv.f90#L45-L51). If the limit is exceeded, the irrigation is not canceled, although no water is counted as delivered (from source reading).
+* **Substances in the irrigation water:** Sediment and nutrients are [removed from the channel or reservoir](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L320-L338) with the water, but not added to the field (from source reading).
+* **Salts and other constituents from a reservoir:** They [stay in the reservoir](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L337-L340) when water is taken from it (from source reading).
+
+The issues with irrigation runoff listed under [Manual Application of Irrigation](manual-application-of-irrigation.md) also apply here.
+
+</details>
 
 ### Changes from SWAT 2009
 
-* SWAT 2009 used a dedicated automatic-irrigation operation line in the management file with a stress or deficit trigger (`WSTRS_ID`, `AUTO_WSTR`) and fixed efficiency and runoff parameters.
-* SWAT+ expresses triggers, ponding rules, application limits, and water-source requests through land-management decision tables, named irrigation operations, and optional water-allocation places of use.
-* Legacy SWAT 2009 irrigation variables from Table 6:2-1 (Neitsch et al., 2011, p. 376) are preserved below for reference:
+* Decision tables replace the automatic irrigation operation. Plant stress and soil water remain possible triggers, and many other conditions can be added.
+* Flooded fields can be refilled to a target depth.
+* The number of applications or the total amount per year can be limited.
+* SWAT 2009 applied up to a maximum amount, limited by the water in the source. SWAT+ applies the full amount or nothing.
 
-| Variable Name | Definition | Input File |
-| --- | --- | --- |
-| *Variables in irrigation operation line:* | | |
-| MONTH/DAY or HUSC | Timing of irrigation operation | .mgt |
-| MGT_OP | Operation code (2 for irrigation operation) | .mgt |
-| IRR_AMT | Depth of irrigation water applied on HRU (mm) | .mgt |
-| IRR_EFM | Irrigation efficiency for manual operation (0–1) | .mgt |
-| IRR_SQ | Irrigation surface runoff ratio for manual operation (0–1) | .mgt |
-| *Variables in first section of .mgt file:* | | |
-| IRRSC | Type of water body from which irrigation water is obtained | .mgt |
-| IRRNO | Source location | .mgt |
-| FLOWMIN | Minimum in-stream flow (m³/s) | .mgt |
-| DIVMAX | Maximum daily irrigation diversion (mm or 10⁴ m³) | .mgt |
-| FLOWFR | Fraction of available flow allowed to be used for irrigation | .mgt |
-| *Variables in auto-irrigation operation line:* | | |
-| MONTH/DAY or HUSC | Initialization of auto-irrigation | .mgt |
-| MGT_OP | Operation code (10 for auto-irrigation) | .mgt |
-| WSTRS_ID | Auto-irrigation trigger (0 for plant water stress; 1 for soil water deficit) | .mgt |
-| AUTO_WSTR | Water stress that triggers irrigation | .mgt |
-| IRR_EFF | Irrigation efficiency for auto-irrigation operation (labeled "manual operation" in TR-406; 0–1) | .mgt |
-| IRR_ASQ | Irrigation surface runoff ratio for auto-irrigation operation (labeled "manual operation" in TR-406; 0–1) | .mgt |
+The automatic irrigation inputs of SWAT 2009 (Table 6:2-1) correspond to these SWAT+ inputs:
+
+| SWAT 2009 input | SWAT+ input |
+| --- | --- |
+| MONTH/DAY or HUSC, and MGT_OP = 10 | Conditions and actions of the table in [lum.dtl](../../../../introduction-1/decision-tables/lum.dtl/README.md) |
+| WSTRS_ID | [var](../../../../introduction-1/decision-tables/lum.dtl/var.md) `w_stress` or `soil_water` |
+| AUTO_WSTR | [lim_const](../../../../introduction-1/decision-tables/lum.dtl/lim_const.md) |
+| IRR_EFF | [eff_frac](../../../../introduction-1/management-practices/irr.ops/irr_eff.md) |
+| IRR_ASQ | [sumq_frac](../../../../introduction-1/management-practices/irr.ops/surq_rto.md) |
+| IRRSC and IRRNO | [obj](../../../../introduction-1/decision-tables/lum.dtl/obj-1.md) and [obj_num](../../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md) of the action, or the points of diversion in water allocation |
+| FLOWMIN, DIVMAX, FLOWFR | Limits in [place_of_use.wro](../../../../introduction-1/water-allocation/place_of_use.wro/README.md) |
 
 ### Related literature
 
-* Neitsch et al. (2011), Section 6:2.1.2 and Table 6:2-1, p. 376, describes the legacy trigger and application settings in prose (no numbered equations). Included in the [theory references](../../../references.md). [SWAT 2009 Theoretical Documentation, p. 376](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=403).
-* Arnold et al. (2018), *Water* 10(6):713, describes decision-table management in SWAT+ (included in the [theory references](../../../references.md)). [Use of Decision Tables to Simulate Management in SWAT+](https://doi.org/10.3390/w10060713).
+* Arnold, J. G., K. Bieger, M. J. White, R. Srinivasan, J. D. Dunbar, and P. M. Allen. (2018). Use of decision tables to simulate management in SWAT+. *Water*, 10(6), 713. [DOI](https://doi.org/10.3390/w10060713)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:2.1.2, Table 6:2-1, p. 376. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=403)

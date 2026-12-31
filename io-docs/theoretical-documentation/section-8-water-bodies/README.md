@@ -16,7 +16,7 @@ Impoundments change when water moves downstream and what it carries. As storage 
 
 ### Model Implementation
 
-SWAT+ represents an impoundment in one of two ways. A reservoir is its own object, joined to others through the connection files, with its properties taken from [reservoir.res](../../introduction-1/reservoirs/reservoir.res/README.md). It can also stand for an off-channel farm pond, provided some object sends flow to it. A wetland, pond, or paddy within a field is a surface store belonging to an HRU: the [surf_stor](../../introduction-1/hydrologic-response-units/hru-data.hru/surf_stor.md) column of hru-data.hru names a record in [wetland.wet](../../introduction-1/wetlands/wetland.wet/README.md).
+SWAT+ represents an impoundment in one of two ways. A reservoir is its own object, joined to others through the connection files, with its properties taken from [reservoir.res](../../introduction-1/reservoirs/reservoir.res/README.md). It can also stand for an off-channel farm pond. A wetland, pond, or paddy within a field is a surface store belonging to an HRU: the [surf_stor](../../introduction-1/hydrologic-response-units/hru-data.hru/surf_stor.md) column of hru-data.hru names a record in [wetland.wet](../../introduction-1/wetlands/wetland.wet/README.md).
 
 Reservoirs and HRU stores share the sediment and nutrient calculations. Pesticide processes are simulated in reservoirs only. Bacteria die-off is not simulated in either.
 
@@ -27,4 +27,4 @@ Reservoirs and HRU stores share the sediment and nutrient calculations. Pesticid
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report 406. Section 8 introduction (unnumbered divider page) and Chapter 8:1 introduction, p. 514. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=542)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. Section 8 introduction (unnumbered divider page) and Chapter 8:1 introduction, p. 514. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=542)

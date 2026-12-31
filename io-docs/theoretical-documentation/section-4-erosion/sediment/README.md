@@ -10,29 +10,30 @@ Erosion caused by rainfall and runoff is computed with the Modified Universal So
 
 This chapter covers:
 
-* [MUSLE](musle/README.md) — Modified Universal Soil Loss Equation and its erodibility, cover and management, support practice, topographic, and coarse fragment factors.
-* [USLE](usle/README.md) — Universal Soil Loss Equation diagnostic estimate and rainfall erodibility index.
-* [Snow Cover Effects](snow-cover-effects.md) — attenuation of erosion when snow cover is present.
-* [Sediment Lag in Surface Runoff](sediment-lag-in-surface-runoff.md) — storage and release lag for upland sediment yield.
-* [Sediment in Lateral & Groundwater Flow](sediment-in-lateral-and-groundwater-flow.md) — sediment carried in subsurface lateral and tile flow.
+* [MUSLE](musle/README.md): the Modified Universal Soil Loss Equation and its soil erodibility, cover and management, support practice, topographic, and coarse fragment factors.
+* [USLE](usle/README.md): the original Universal Soil Loss Equation and the rainfall erodibility index.
+* [Snow Cover Effects](snow-cover-effects.md): the lower erosive power of rain and runoff when snow covers the soil.
+* [Sediment Lag in Surface Runoff](sediment-lag-in-surface-runoff.md): storage and delayed release of sediment.
+* [Sediment in Lateral & Groundwater Flow](sediment-in-lateral-and-groundwater-flow.md): sediment carried by subsurface flow.
 
 ### Model Implementation
 
-During each simulation day, for each hydrologic response unit (HRU) with positive surface runoff and peak runoff rate, SWAT+ calculates the rainfall erodibility index and, when the Green & Ampt infiltration option is enabled, evaluates raindrop splash and overland-flow detachment for each time step. On days with positive surface runoff and peak runoff rate, it then updates the cover and management factor and computes daily MUSLE sediment yield (along with the diagnostic USLE soil loss for comparison only). Later in the daily HRU step, SWAT+ adds sediment carried by lateral and tile flow and routes sediment yield through surface storage lag. Because surface runoff lag is deferred until after peak-rate and erosion calculations, those calculations operate on unlagged daily surface runoff.
+With a daily time step, SWAT+ uses MUSLE to calculate sediment yield for each hydrologic response unit (HRU) on days with surface runoff. It uses the day's runoff before any lag is applied. USLE soil loss is calculated for comparison only.
 
-Known source-code issues affecting individual processes—including the snow-cover attenuation branch, sediment lag double subtraction, lateral and tile sediment double counting, and calibration disconnects for support practice, slope, and slope length—are documented on the corresponding process pages.
+* Soil erodibility comes from [soils.sol](../../../introduction-1/soils/soils.sol/README.md), the support practice factor from [cons\_practice.lum](../../../introduction-1/landuse-and-management/cons_practice.lum/README.md), and slope and slope length from [topography.hyd](../../../introduction-1/hydrology/topography.hyd/README.md). The residue and biomass weights in the cover and management factor come from [plants.plt](../../../introduction-1/databases/plants.plt/README.md).
+* Lateral and tile flow add sediment at the constant concentration [lat\_sed](../../../introduction-1/hydrology/hydrology.hyd/lat_sed.md) in [hydrology.hyd](../../../introduction-1/hydrology/hydrology.hyd/README.md).
+* The combined sediment load is then lagged using [surq\_lag](../../../introduction-1/basin-1/parameters.bsn/surq_lag.md) in [parameters.bsn](../../../introduction-1/basin-1/parameters.bsn/README.md).
+* With a sub-daily [step](../../../introduction-1/simulation-settings/time.sim/step.md) in [time.sim](../../../introduction-1/simulation-settings/time.sim/README.md) and the Green & Ampt option ([gampt](../../../introduction-1/basin-1/codes.bsn/gampt.md)) in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md), the sediment load is calculated from raindrop splash and overland flow erosion in each time step, instead of from MUSLE and subsurface flow.
 
 ### Changes from SWAT 2009
 
-* Replaces the single-species empirical cover and management factor relationship with an exponential residue-and-biomass formulation summed across the plants in an HRU plant community.
-* Adds raindrop splash and overland-flow detachment calculations when the Green & Ampt infiltration option is active (on both daily and sub-daily time steps).
-* Evaluates peak runoff rate, rainfall erodibility, and upland sediment yield using unlagged daily surface runoff before surface runoff lag is applied later in the HRU step.
-* Routes subsurface sediment contributions using lateral flow and tile drainage rather than lateral flow and groundwater flow.
+* The cover and management factor is calculated from the residue and aboveground biomass of every plant in the HRU, instead of from surface residue and a minimum factor for one land cover.
+* Sediment in subsurface flow is calculated for lateral and tile flow, instead of lateral and groundwater flow.
+* Raindrop splash and overland flow erosion can be calculated at a sub-daily time step.
 
 ### Related literature
 
 * Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1, pp. 251–252. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=276)
 * Williams, J. R. (1975b). Sediment-yield prediction with universal equation using runoff energy factor. In *Present and Prospective Technology for Predicting Sediment Yield and Sources*, ARS-S-40, USDA Agricultural Research Service, 244–252.
-* Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
 * Wischmeier, W. H., and D. D. Smith. (1965). *Predicting Rainfall-Erosion Losses from Cropland East of the Rocky Mountains*. Agriculture Handbook No. 282, USDA Agricultural Research Service.
 * Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

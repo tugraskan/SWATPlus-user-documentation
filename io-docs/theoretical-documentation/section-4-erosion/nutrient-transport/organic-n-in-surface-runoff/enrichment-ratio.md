@@ -1,36 +1,37 @@
 # Enrichment Ratio
 
-As surface runoff flows over the soil surface, part of the water's energy is used to pick up and transport soil particles. Smaller particles weigh less and are more easily transported than coarser particles, so the particle-size distribution of transported sediment contains a greater proportion of clay-sized particles than the soil surface layer. Because organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon are attached primarily to colloidal (clay) particles, eroded sediment carries a higher concentration of these constituents than the source soil surface layer.
+As surface runoff flows over the soil surface, part of the water's energy is used to pick up and transport soil particles. The smaller particles weigh less and are more easily transported than coarser particles. When the particle size distribution of the transported sediment is compared to that of the soil surface layer, the sediment load to the main channel has a greater proportion of clay-sized particles. In other words, the sediment load is enriched in clay particles. Organic nitrogen in the soil is attached primarily to colloidal (clay) particles, so the sediment load will also contain a greater proportion or concentration of organic nitrogen than that found in the soil surface layer.
 
-The enrichment ratio is defined as the ratio of the concentration of a sediment-bound constituent transported with eroded sediment to its concentration in the surface soil layer. SWAT+ calculates a daily storm-event enrichment ratio using a logarithmic CREAMS relationship (Menzel, 1980), or allows the user to define a constant enrichment ratio override for specific constituents:
+The enrichment ratio is defined as the ratio of the concentration of organic nitrogen transported with the sediment to the concentration in the soil surface layer. SWAT+ calculates an enrichment ratio for each storm event, or allows the user to define an enrichment ratio for organic nitrogen that is used for all storms during the simulation. To calculate the enrichment ratio, SWAT+ uses a relationship described by Menzel (1980) in which the enrichment ratio is logarithmically related to sediment concentration:
 
 $$\varepsilon = 0.78\,\left(conc_{\text{sed,surq}}\right)^{-0.2468} \qquad \text{4:2.2.3}$$
 
 where:
 
-* $\varepsilon$ is the sediment enrichment ratio (dimensionless), and
-* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$).
+* $\varepsilon$ is the enrichment ratio (dimensionless), and
+* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff (metric tons/$\text{m}^{3}$).
 
-The concentration of sediment in surface runoff is calculated from daily sediment yield, HRU area, and surface runoff:
+The enrichment ratio becomes smaller as the sediment concentration increases. The concentration of sediment in surface runoff is calculated:
 
 $$conc_{\text{sed,surq}} = \frac{sed}{10\,\text{area}_{\text{hru}}\,Q_{\text{surf}}} \qquad \text{4:2.2.4}$$
 
 where:
 
-* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$),
-* $sed$ is daily sediment yield (metric tons),
-* $\text{area}_{\text{hru}}$ is HRU area (ha), and
-* $Q_{\text{surf}}$ is daily surface runoff (mm H2O).
+* $conc_{\text{sed,surq}}$ is the concentration of sediment in surface runoff (metric tons/$\text{m}^{3}$),
+* $sed$ is the sediment yield on a given day (metric tons),
+* $\text{area}_{\text{hru}}$ is the HRU area (ha), and
+* $Q_{\text{surf}}$ is the amount of surface runoff on a given day (mm H2O).
+
+The same calculated ratio is used for [phosphorus](../organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), [pesticides](../../pesticide-transport/transport-of-sorbed-pesticide/enrichment-ratio.md), [bacteria](../../bacteria-transport/bacteria-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), and [organic carbon](../../water-quality-parameters/carbonaceous-biological-oxygen-demand/enrichment-ratio.md). Those pages describe any differences.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| CREAMS enrichment ratio | 4:2.2.3 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L27-L33)). Evaluates `0.78 * cy ** (-0.2468)` when `cy > 1.e-6` and caps `enratio` at `3.0`. |
-| Runoff sediment concentration | 4:2.2.4 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L26)). Zeroes `sedyld` and particle yields below `1.e-4` metric tons and adds `1.e-6` to the denominator. |
-| Organic N override | — | Direct ([`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) and [`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgnc2.f90#L70-L74)). Uses `hru(j)%hyd%erorgn` instead of `enratio` when `erorgn > 0.001`. |
+| Enrichment ratio | 4:2.2.3 | Direct. The calculated ratio cannot exceed 3. |
+| Sediment concentration in surface runoff | 4:2.2.4 | Direct. |
 
-This page is the single owner in Section 4 for the daily CREAMS enrichment ratio calculation ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L33)), which computes `enratio` once per storm event before `nut_orgn`/`nut_orgnc2`, `nut_psed`, and `pest_pesty` execute (capped at `3.0`). Override checks for other constituents are documented on their respective pages ([Phosphorus Enrichment Ratio](../organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), [Pesticide Enrichment Ratio](../../pesticide-transport/transport-of-sorbed-pesticide/enrichment-ratio.md), [Bacteria Enrichment Ratio](../../bacteria-transport/bacteria-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), and [CBOD Enrichment Ratio](../../water-quality-parameters/carbonaceous-biological-oxygen-demand/enrichment-ratio.md)).
+The ratio is calculated once a day, on days with [surface runoff and rain or snowmelt](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L524-L526), before nutrients and pesticides are removed with sediment:
 
 [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L33)
 
@@ -55,29 +56,23 @@ This page is the single owner in Section 4 for the daily CREAMS enrichment ratio
       if (enratio > 3.0) enratio = 3.0
 ```
 
-In [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L26), `.1 * sedyld(j) / (hru(j)%area_ha * surfq(j) + 1.e-6)` implements Equation 4:2.2.4 (`1 / 10`), zeroes `sedyld` and particle-size yields below `1.e-4` metric tons, sets `enratio = 0.` when `cy <= 1.e-6`, and caps `enratio` at `3.0`. User-specified organic N override `hru(j)%hyd%erorgn` (`> 0.001`) replaces `enratio` inside [`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) and [`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgnc2.f90#L70-L74) (documented in [Organic N in Surface Runoff](README.md)).
+A daily sediment yield below 0.0001 metric tons is set to zero first, so no constituents leave with that sediment. The upper limit of 3 is reached when the concentration is below about 0.0043 metric tons/$\text{m}^{3}$ (4.3 g/L). There is no lower limit, so the calculated ratio falls below 1 when the concentration is above about 0.37 metric tons/$\text{m}^{3}$.
+
+For organic nitrogen, a value of [orgn\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgn_enrich.md) in `hydrology.hyd` greater than 0.001 [replaces the calculated ratio](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) every day. The limit of 3 does not apply to it. A value of 0 keeps the calculated ratio.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $\varepsilon$ | `enratio` (or `hru(j)%hyd%erorgn` override via [orgn\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgn_enrich.md) in `hydrology.hyd`) | Computed daily in [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L27-L33), capped at `3.0` |
-| $conc_{\text{sed,surq}}$ | `cy` | Runoff sediment concentration in [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L26) ($\text{Mg sediment/m}^{3}\text{ H}_{2}\text{O}$) |
-| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
-| $\text{area}_{\text{hru}}$ | `hru(j)%area_ha` | Copied from `ob(iob)%area_ha` ([area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con`) |
-| $Q_{\text{surf}}$ | `surfq(j)` | Surface runoff depth (mm H2O); see [Chapter 2:1](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
+| $\varepsilon$ | `enratio` | Calculated from the equation above |
+| $conc_{\text{sed,surq}}$ | `cy` | Calculated from the equation above |
+| $sed$ | `sedyld(j)` | Calculated daily; see [Sediment](../../sediment/README.md) |
+| $\text{area}_{\text{hru}}$ | `hru(j)%area_ha` | Input: [area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con` |
+| $Q_{\text{surf}}$ | `surfq(j)` | Calculated daily; see [Surface Runoff](../../../section-2-hydrology/chapter-2-1-surface-runoff/README.md) |
 
 ### Changes from SWAT 2009
 
-* The equations are the same and keep their SWAT 2009 numbers.
-* Moves the organic nitrogen enrichment ratio override and soil bulk density inputs into the SWAT+ files summarized in Table 4:2-2, and shares one daily CREAMS enrichment ratio calculation across nutrients, pesticides, pathogens, and organic carbon.
-
-Table 4:2-2: SWAT+ input variables that pertain to organic N loading.
-
-| SWAT 2009 variable | SWAT+ field | Origin |
-| --- | --- | --- |
-| `SOL_BD` | `soil(j)%phys(1)%bd` | [bd](../../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` |
-| `ERORGN` | `hru(j)%hyd%erorgn` | [orgn\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgn_enrich.md) in `hydrology.hyd` |
+* The equations are the same. The upper limit of 3 is not described in the SWAT 2009 report.
 
 ### Related literature
 
 * Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A field scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 486–492). USDA Conservation Research Report No. 26.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2.2.1, Eqs. 4:2.2.3–4:2.2.4, Table 4:2-2, pp. 271–272. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=296)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:2.2.1, Eqs. 4:2.2.3–4:2.2.4, pp. 271–272. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=296)

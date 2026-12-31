@@ -1,32 +1,79 @@
 # Pesticide Application
 
-A pesticide operation applies a specified mass per unit area to a hydrologic response unit (HRU). Application efficiency is the fraction of that mass that reaches the vegetation and soil.
+A pesticide operation applies a specified mass of active ingredient per unit area to a hydrologic response unit (HRU). Field studies show that even under calm wind conditions, a portion of applied pesticide is lost before reaching the canopy or soil surface. The effective mass deposited equals the nominal application multiplied by the application efficiency:
 
-$$M_{\text{eff}} = e M \qquad \text{6:1.10.1}$$
+$$
+M_{\text{eff}} = e\,M \qquad \text{6:1.10.1}
+$$
 
-where $M_{\text{eff}}$ is the effective deposited mass and $M$ is the nominal application (both kg pesticide/ha), and $e$ is application efficiency (dimensionless).
+where:
 
-The canopy intercepts a share of the effective application. Ground cover increases with the total leaf area of the plant community.
+* $M_{\text{eff}}$ is the effective pesticide mass reaching foliage or soil (kg pesticide/ha),
+* $e$ is the application efficiency (dimensionless), and
+* $M$ is the nominal pesticide application rate (kg pesticide/ha).
 
-$$g = \frac{1.99532-\operatorname{erfc}(1.333L-2)}{2.1} \qquad \text{6:1.10.2}$$
+Plant canopy intercepts a fraction of the effective application as a function of total community leaf area index, using the complementary error function:
 
-where $g$ is the calculated ground cover fraction (dimensionless), $L$ is the sum of current plant leaf area indices (m² leaf area per m² ground area), and $\operatorname{erfc}$ is the complementary error function with dimensionless input and output.
+$$
+g = \frac{1.99532 - \operatorname{erfc}(1.333\,L - 2)}{2.1} \qquad \text{6:1.10.2}
+$$
 
-$$M_{\text{fol}} = g M_{\text{eff}} \qquad \text{6:1.10.3}$$
+where:
 
-where $M_{\text{fol}}$ is the total foliage deposit (kg pesticide/ha), $g$ is the cover fraction bounded below by zero (dimensionless), and $M_{\text{eff}}$ is the effective application (kg pesticide/ha). Each plant receives a share proportional to its contribution to total leaf area.
+* $g$ is the fraction of ground covered by plant canopy (dimensionless),
+* $L$ is the sum of current leaf area indices across the plant community ($\text{m}^{2}\text{/m}^{2}$), and
+* $\operatorname{erfc}$ is the complementary error function (dimensionless).
 
-$$M_{\text{soil}} = (1-g) M_{\text{eff}} \qquad \text{6:1.10.4}$$
+Using the ground cover fraction bounded below by zero, the effective application is partitioned between plant foliage and soil:
 
-where $M_{\text{soil}}$ is the total deposit to the receiving soil layers (kg pesticide/ha), $g$ is the cover fraction bounded below by zero (dimensionless), and $M_{\text{eff}}$ is the effective application (kg pesticide/ha). The placement fraction assigns the soil deposit to the surface and the next layer.
+$$
+M_{\text{fol}} = g\,M_{\text{eff}} \qquad \text{6:1.10.3}
+$$
 
-Rain can subsequently move residue from foliage to surface soil. Residue on foliage and in soil degrades according to the respective half-lives.
+where:
+
+* $M_{\text{fol}}$ is the total pesticide deposited on foliage (kg pesticide/ha),
+* $g$ is the ground cover fraction bounded below by zero (dimensionless), and
+* $M_{\text{eff}}$ is the effective pesticide mass reaching foliage or soil (kg pesticide/ha).
+
+$$
+M_{\text{soil}} = (1 - g)\,M_{\text{eff}} \qquad \text{6:1.10.4}
+$$
+
+where:
+
+* $M_{\text{soil}}$ is the total pesticide deposited on receiving soil layers (kg pesticide/ha),
+* $g$ is the ground cover fraction bounded below by zero (dimensionless), and
+* $M_{\text{eff}}$ is the effective pesticide mass reaching foliage or soil (kg pesticide/ha).
+
+Foliar pesticide is distributed among plants in proportion to each plant's share of total leaf area index, and the soil fraction is split between the top two soil layers according to the application method's surface placement fraction. Precipitation can subsequently wash pesticide off foliage onto the surface soil layer, and foliar and soil residues degrade according to their respective half-lives.
 
 ### Source Code Implementation
 
-[mgt_operatn.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L72) dispatches management operations by calendar date or heat units. The scheduled pesticide operation and the decision-table action multiply the entered rate by the chemical application method's `app_eff` before calling the application routine. The decision-table reader resolves the selected pesticide against the configured pesticide list. [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L417-L431), [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L754-L764), [dtbl_lum_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_lum_read.f90#L241-L255), [mgt_read_chemapp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_read_chemapp.f90#L44-L46).
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Effective application | 6:1.10.1 | Direct in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L427-L431) and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L754-L764). |
+| Canopy ground cover | 6:1.10.2 | Direct with `gc < 0.` floor in [`pest_apply.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L43). |
+| Foliage deposit | 6:1.10.3 | Modified: split across community plants by `lai / lai_sum_local` when `lai_sum_local > 1.e-6` in [`pest_apply.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L46-L51). |
+| Soil deposit | 6:1.10.4 | Modified: split between soil layers 1 and 2 via `surf_frac` in [`pest_apply.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L52-L54). |
 
-[pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L54)
+#### Dispatch and partitioning
+
+[`mgt_operatn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L85) dispatches scheduled `pest` operations, while [`dtbl_lum_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_lum_read.f90#L241-L255) and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L754-L764) handle decision-table `pest_apply` actions (with [`mgt_read_chemapp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_read_chemapp.f90#L44-L47) reading application methods). Both callers multiply the entered rate by `app_eff` before calling `pest_apply`:
+
+[`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L427-L431)
+
+```fortran
+            ipl = 1
+            ipest = mgt%op1                                     !sequential pesticide type from pest community
+            ipestop = mgt%op4                                   !surface application option from chem app data base
+            pest_kg = mgt%op3 * chemapp_db(ipestop)%app_eff    !amount applied in kg/ha
+            call pest_apply (j, ipest, pest_kg, ipestop)
+```
+
+[`pest_apply.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L54) recomputes `lai_sum_local` from current per-plant LAI (avoiding stale `pcom%lai_sum` after earlier same-day management operations), applies Eq. 6:1.10.2 with a `0.` floor, distributes foliar deposits by LAI share, splits soil deposits between layers 1 and 2, and accumulates same-day totals (`apply_f`, `apply_s` at [`#L59-L60`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L59-L60)):
+
+[`pest_apply.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L54)
 
 ```fortran
       lai_sum_local = 0.
@@ -50,39 +97,37 @@ Rain can subsequently move residue from foliage to surface soil. Residue on foli
       cs_soil(j)%ly(2)%pest(ipest) = cs_soil(j)%ly(2)%pest(ipest) + (1. - gc) * (1. - surf_frac) * pest_kg
 ```
 
-Foliage receives pesticide in proportion to each plant's current leaf area index when the sum exceeds `1.e-6`. The soil-reaching fraction is divided between layers 1 and 2 using `surf_frac`. Daily application summaries add contributions from successive events. [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L45-L60).
+#### Post-application fate and caveats
 
-On days with at least 2.54 mm of precipitation, wash-off moves a fraction of each plant's residue to layer 1, capped at the mass on that plant. The reported daily wash amount is overwritten for each processed plant, a suspected reporting bug when several plants contribute. The pesticide database reader computes daily foliage and soil survival factors as the exponential of −0.693 divided by the respective positive half-life and sets the factor to zero for nonpositive half-lives. During degradation the model multiplies the existing mass by the survival factor, using the temperature-adjusted branch when enabled. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L511-L518), [pest_washp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_washp.f90#L26-L36), [pest_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L48-L67), [pest_decay.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L47-L57), [pest_decay.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L73-L86).
-
-#### Inputs used in pesticide application and fate
+When daily precipitation is at least `2.54` mm ([`hru_control.f90#L512`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L512)), [`pest_washp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_washp.f90#L26-L39) moves `washoff` (capped at available foliar residue) to layer 1, but overwrites `hpestb_d(j)%pest(k)%wash` across plants instead of summing (`#L36`). [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes daily survival factors `exp_w(-.693 / hlife)` (setting `0.` for nonpositive half-lives), used in [`pest_decay.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L47-L86) when `temp_decay /= 1`. As tracked in [Model issues](../../../../MODEL_ISSUES.md), unmatched pesticide names are not rejected (keeping a database row number in `mgt_sched` or `0` in `actions`), and calibrating foliar/soil half-lives does not recompute precomputed `decay_f`/`decay_s` when `temp_decay /= 1`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Scheduled product, method, and rate | `op_data1`, `op_data2`, `op_data3` (kg/ha) | Input ([op_data1](../../../introduction-1/landuse-and-management/management.sch/op_data1.md), [op_data2](../../../introduction-1/landuse-and-management/management.sch/op_data2.md), [op_data3](../../../introduction-1/landuse-and-management/management.sch/op_data3.md)) |
-| Decision-table product, method, and rate | `option`, `fp`, `const` (kg/ha) | Input ([option](../../../introduction-1/decision-tables/lum.dtl/option.md), [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), [const](../../../introduction-1/decision-tables/lum.dtl/const.md)) |
-| Active pesticide list and properties | `pests`, `pestdb` fate parameters | Input ([pests](../../../introduction-1/constituents/constituents.cs/pests.md), [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md)) |
-| Application efficiency and placement | `chemapp_db%app_eff`, `chemapp_db%surf_frac` | Input ([app_eff](../../../introduction-1/management-practices/chem_app.ops/app_eff.md), [surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md)) |
-| Wash-off and half-life parameters | `frac_wash`, `hl_foliage`, `hl_soil` | Input ([frac_wash](../../../introduction-1/databases/pesticide.pes/frac_wash.md), [hl_foliage](../../../introduction-1/databases/pesticide.pes/hl_foliage.md), [hl_soil](../../../introduction-1/databases/pesticide.pes/hl_soil.md)) |
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| 6:1.10.1 | Direct | [mgt_sched.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L428-L431) and [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L761-L764) scale the nominal dose by application efficiency. |
-| 6:1.10.2 | Direct | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L36-L42) uses the original report's canopy equation with the sum of current plant leaf area indices. |
-| Cover floor and leaf area guard | Code-only safeguard | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L43-L49) floors cover at zero and avoids allocation by a near-zero leaf area sum. |
-| 6:1.10.3 | Modified | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L46-L51) subdivides interception among plants by leaf area. |
-| 6:1.10.4 | Modified | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L52-L54) partitions the soil-reaching mass between the first two layers. |
-| Same-day applications | Direct | [pest_apply.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L59-L60) accumulates foliage and soil application totals. |
-| Wash-off and decay | Direct | [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L511-L518) calls subsequent fate processes. The wash-off transfer and the decay-factor initialization are in [pest_washp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_washp.f90#L26-L36) and [pest_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L51-L67). |
-| Wash-off cap and nonpositive half-life handling | Code-only safeguard | [pest_washp.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_washp.f90#L32-L35) caps transfer at available residue. [pest_parm_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) sets default survival to zero for nonpositive half-lives. |
+| $M_{\text{eff}}$ | `pest_kg` | Computed in [`mgt_sched.f90#L430`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L430) / [`actions.f90#L763`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L763) |
+| $e$ | `chemapp_db(ipestop)%app_eff` | [app_eff](../../../introduction-1/management-practices/chem_app.ops/app_eff.md) in `chem_app.ops` |
+| $M$ | `mgt%op3` or `d_tbl%act(iac)%const` | Schedule `op_data3` or decision-table `const` |
+| $g$ | `gc` (floored at `0.`) | Computed in [`pest_apply.f90#L42-L43`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_apply.f90#L42-L43) |
+| $L$ | `lai_sum_local` | Sum of `pcom(j)%plg(ipl)%lai` across community |
+| $M_{\text{fol}}$ | `gc * pl_frac * pest_kg` summed across plants | Added to `cs_pl(j)%pl_on(ipl)%pest(ipest)` (split by `lai / lai_sum_local`) |
+| $M_{\text{soil}}$ | `(1. - gc) * pest_kg` | Split between `ly(1)` and `ly(2)` by [surf_frac](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) |
 
 ### Changes from SWAT 2009
 
-The application method now supplies efficiency and soil placement. Foliage interception is distributed across plants, and the part reaching soil can be incorporated into the second layer. The original report uses an offset of 2 in 6:1.10.2, matching the pinned implementation.
+* Moves pesticide application efficiency from the pesticide database into the chemical application method file and adds a soil placement fraction splitting soil deposits between layers 1 and 2.
+* Distributes intercepted foliar pesticide across multiple species in the HRU plant community by each plant's share of current leaf area index.
+* Floors the canopy cover fraction at zero and guards against division by a near-zero community leaf area index.
+
+Table 6:1-10: SWAT 2009 pesticide application variables mapped to SWAT+ equivalents (replaces legacy Table 6:1-10 image).
+
+| SWAT 2009 variable | SWAT+ field | Origin |
+| --- | --- | --- |
+| `MONTH/DAY` or `HUSC` (`.mgt`) | `mon`/`day` or `hu_sch` | `management.sch` (`mgt_operatn`) |
+| `MGT_OP = 4` (`.mgt`) | `op_typ = pest` (or `pest_apply` action) | `management.sch` or `lum.dtl` |
+| `PEST_ID` (`.mgt`) | `op_data1` (or `option`) | Matched to `constituents.cs` pesticide list |
+| `PST_KG` (`.mgt`) | `op_data3` (or `const`) | `management.sch` or `lum.dtl` |
+| `AP_EF` (`pest.dat`) | `chemapp_db%app_eff` | [app_eff](../../../introduction-1/management-practices/chem_app.ops/app_eff.md) in `chem_app.ops` |
 
 ### Related literature
 
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, section 6:1.10, p. 370, gives the numbered application and cover equations. This report is listed in [References](../../references.md). [TR-406](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=397)
-- Leonard, Knisel and Still (1987), *GLEAMS: Groundwater Loading Effects of Agricultural Management Systems*, is cited by SWAT 2009 for land-phase pesticide transport. It is listed in [References](../../references.md).
-- Implementation safeguards: The cover floor, leaf area guard and nonpositive half-life handling follow the cited source.
+* Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30(5), 1403–1418.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.10, Eqs. 6:1.10.1–6:1.10.4, Table 6:1-10, p. 370. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=397)

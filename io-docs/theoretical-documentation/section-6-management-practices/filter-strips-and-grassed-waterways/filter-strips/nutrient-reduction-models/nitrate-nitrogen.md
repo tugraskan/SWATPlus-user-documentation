@@ -1,24 +1,31 @@
 # Nitrate Nitrogen
 
-The vegetative filter strip model estimates nitrate retention in surface runoff from the reduction in runoff over each treated segment. The SWAT 2009 fit used 42 observations and excluded four Dillaha et al. (1989) observations in which the strip produced additional runoff. Sediment reduction was also statistically associated with nitrate retention in the data. The published regression uses runoff alone, consistent with nitrate being dissolved and with runoff and sediment reduction being correlated.
+The empirical nitrate nitrogen regression predicts retention in surface runoff from the runoff reduction over each treated filter-strip segment (White and Arnold, 2009). Fitted to 42 literature observations ($R^2 = 0.67$; see Figure 6:5-3 in [Total Nitrogen](total-nitrogen.md), where the plotted slope is rounded to 0.58), the analysis excluded four observations from Dillaha et al. (1989) with negative runoff reductions caused by additional runoff generated within the strip, because the filter-strip model does not generate additional loads. Although both runoff and sediment reductions were statistically significant predictors ($\alpha = 0.05$) when tested together—likely reflecting cross-correlation between runoff and sediment reduction (see Eq. 6:5.1.2 in [Sediment Reduction Model](../sediment-reduction-model.md))—the published regression uses runoff reduction alone, consistent with nitrate traveling in dissolved form:
 
 $$
-NN_{R} = 39.4 + 0.584 R_{R} \qquad \text{6:5.1.4}
+NN_R = 39.4 + 0.584 R_R \qquad \text{6:5.1.4}
 $$
 
-where $NN_{R}$ is the predicted reduction in nitrate nitrogen (%) and $R_{R}$ is the runoff reduction (%) for the same strip segment.
+where:
 
-The intercept gives a predicted nitrate reduction of 39.4% at zero net runoff reduction. Zero net reduction can occur if some incoming water infiltrates while rainfall over the strip generates new runoff. Dillaha et al. (1989) and Lee et al. (2000) reported nitrate retention at little or no net runoff reduction.
+* $NN_R$ is the predicted nitrate nitrogen reduction (%), and
+* $R_R$ is the bounded segment runoff reduction (%; see Eq. 6:5.1.1 in [Empirical Model Development](../empirical-model-development.md)), evaluated on a 0–100 scale.
+
+Both the slope and intercept are statistically significant ($p < 0.01$), implying a 39.4 percent nitrate reduction even at zero net runoff reduction. Field studies support this behavior: Dillaha et al. (1989) observed nitrate reductions of 52 percent and 32 percent with only 0 percent and 7 percent net runoff reductions, and Lee et al. (2000) measured a 61 percent nitrate reduction with 7 percent runoff reduction. Possible mechanisms include infiltration of incoming nitrate-bearing runoff offset by rainfall-generated runoff inside the strip, as well as foliar uptake by strip vegetation. Eq. 6:5.1.4 is evaluated separately on the broad (90%) and concentrated (10%) segments and combined using the [drainage-area weighting](README.md) with zero removal for channelized bypass.
 
 ### Source Code Implementation
 
-The hydrologic response unit (HRU) calls the filter after surface runoff, sediment, and nutrients have been lagged, if the filter strip flag is positive. The filter runs when surface runoff exceeds 0.0001 mm. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84)
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Nitrate nitrogen reduction $NN_R$ | 6:5.1.4 | Direct in [`smp_filter.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199) using identical coefficients for both treated segments. |
+| Drainage-area weighting and surface nitrate scaling | Direct | [`smp_filter.f90#L201-L202`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L201-L202) weights `remove1` and `remove2` by `drain_vfs1` and `drain_vfs2` over `hru(j)%area_ha` and scales `surqno3(j)`. |
+| Daily gate and 0–100% bounds | Code-only safeguard | Requires `vfsi > 0.` ([`hru_control.f90#L607-L611`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611)) and `surfq(j) > .0001` mm ([`smp_filter.f90#L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L84)); clamps both segment estimates to `[0., 100.]` (with bounded `surq_remove`, Eq. 6:5.1.4 ranges from 39.4% to 97.8%). |
 
-Both segments use their own bounded runoff reduction to estimate nitrate removal. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118)
+#### Segment nitrate removal and weighting
 
-The filter weights the two segment reductions by their contributing drainage areas and divides by the full HRU area. The channelized bypass area contributes zero removal. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) The resulting removal percentage scales the surface runoff nitrate load `surqno3(j)`. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L201-L202)
+After computing bounded segment runoff reductions (`surq_remove1`, `surq_remove2`) at [`smp_filter.f90#L112-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118), the routine evaluates Eq. 6:5.1.4 on each segment, weights the two treated segments by their drainage areas over the full HRU area (so `drain_vfs3` contributes zero removal), and scales `surqno3(j)` (kg N/ha):
 
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L202)
+[`smp_filter.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L202)
 
 ```fortran
       remove1 = 39.4 + 0.584 * surq_remove1
@@ -33,32 +40,23 @@ The filter weights the two segment reductions by their contributing drainage are
       surqno3(j) = surqno3(j) * (1. - surqno3_remove / 100.)
 ```
 
+The adjusted `surqno3(j)` is converted to kilograms and written to the surface-runoff hydrograph at [`hru_hyds.f90#L71`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L71). Active strips with `vfsratio = 0.` divide by zero earlier at [`smp_filter.f90#L94-L95`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L94-L95) (recorded in [MODEL_ISSUES.md](../../../../../../MODEL_ISSUES.md)).
+
 #### Input parameter mapping
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Strip record selection | `vfs` matched to filter strip record | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) |
-| Active flag | `vfsi` (positive enables strip) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| Field-to-strip area ratio | `vfsratio` (sets segment runoff depth) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L103) |
-| Concentrated drainage fraction | `vfscon` (sets `drain_vfs1`, `drain_vfs2`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| Channelized bypass fraction | `vfsch` (sets bypass drainage area) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118) |
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| 6:5.1.4, both segments | Direct | Uses the published intercept of 39.4 and slope of 0.584 with each segment's runoff reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199) |
-| Segment nitrate bounds | Code-only safeguard | Caps both segment estimates to the range 0 to 100%. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199) |
-| HRU weighting and nitrate load | Direct | Includes the bypass area in the denominator and scales the surface runoff nitrate load by the fraction remaining. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L201-L202) |
-| Positive strip flag and runoff greater than 0.0001 mm | Code-only safeguard | Gates the daily calculation. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) |
+| Land-use strip pointer and flag | `vfs`, `vfsi` | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md), [flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) |
+| Field-to-strip area ratio | `vfsratio` (`0–300`) | Input ([fld_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [`structure_set_parms.f90#L58-L61`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L58-L61) |
+| Concentrated and bypass fractions | `vfscon`, `vfsch` | Input ([con_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md), [cha_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [`structure_set_parms.f90#L63-L68`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L63-L68) |
+| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [`smp_filter.f90#L112-L116`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L116) |
 
 ### Changes from SWAT 2009
 
-SWAT+ retains the SWAT 2009 regression coefficients and applies the regression separately to the lightly loaded and concentrated segments. The daily filter uses lagged surface loads under the HRU filter strip flag. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L202) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611)
+* SWAT+ retains the Eq. 6:5.1.4 regression coefficients and evaluates them separately on both treated filter-strip segments using each segment's bounded runoff reduction, with 0–100 percent clipping and area-weighted aggregation over the HRU.
+* Filter-strip configuration parameters are assigned through named structural records referenced by land use rather than HRU-level inputs.
 
 ### Related literature
 
-- Neitsch et al. (2011) reproduces equation 6:5.1.4. [SWAT 2009 theory, p. 418](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=445)
-- White and Arnold (2009) developed the filter strip regressions. Dillaha et al. (1989) and Lee et al. (2000) supplied the field observations discussed above. [References](../../../../references.md)
-- Implementation safeguards: SWAT+ checks daily runoff and bounds the segment values used in the calculation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L193-L199)
+* Neitsch et al. (2011), Section 6:5.1.3.2 and Eq. 6:5.1.4, pp. 417–418. Included in the [theory references](../../../../references.md). [SWAT 2009 Theoretical Documentation, pp. 417–418](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=444).
+* White and Arnold (2009), Dillaha et al. (1989), and Lee et al. (2000) document the regression development and field observations discussed above (included in the [theory references](../../../../references.md)).

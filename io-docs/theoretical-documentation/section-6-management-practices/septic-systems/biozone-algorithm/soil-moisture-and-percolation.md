@@ -1,84 +1,108 @@
 # Soil Moisture and Percolation
 
-Suspended solids and dead biomass accumulate as plaque in the biozone. As plaque occupies pore space, it lowers the amount of water the layer can hold at saturation.
+Suspended solids and dead biomass accumulate as plaque in the biozone. As plaque fills pore space, saturated water storage decreases:
 
 $$
-\theta_{s}=\theta_{si}-\frac{M_{\text{plaque}}}{\rho_{\text{bio}}} \qquad \text{(8)}
-$$
-
-where $\theta_{s}$ and $\theta_{si}$ are the saturated water depths with and without plaque (mm), $M_{\text{plaque}}$ is plaque mass per unit area (kg/m²), and $\rho_{\text{bio}}$ is biomass density (kg/m³). The quotient is converted from metres to millimetres.
-
-The daily biozone water balance adds septic tank effluent and subtracts percolation, evapotranspiration, and lateral flow.
-
-$$
-\theta^{t}=\theta^{t-1}+\frac{Q_{\text{STE}}}{10 A_{d}}-I_{p}-ET-Q_{\text{lat}} \qquad \text{(9)}
+\theta_{s} = \theta_{si} - \frac{M_{\text{plaque}}}{\rho_{\text{bio}}} \qquad \text{(8)}
 $$
 
 where:
 
-- $\theta^{t}$ and $\theta^{t-1}$ are biozone water depths at the end and start of day $t$ (mm).
-- $Q_{\text{STE}}$ is the daily septic tank effluent volume (m³).
-- $A_{d}$ is the drainfield area (ha). One millimetre over one hectare equals 10 m³.
-- $I_{p}$ is percolation to the next layer (mm over the day).
-- $ET$ is evapotranspiration from the biozone (mm over the day).
-- $Q_{\text{lat}}$ is lateral drainage (mm over the day).
+* $\theta_{s}$ is the saturated water depth with plaque present (mm),
+* $\theta_{si}$ is the initial saturated water depth without plaque (mm),
+* $M_{\text{plaque}}$ is the accumulated plaque mass per unit area ($\text{kg/m}^2$), and
+* $\rho_{\text{bio}}$ is the biomass bulk density ($\text{kg/m}^3$), with the quotient converted from meters to millimeters.
 
-Conductivity sets the upper limit on percolation.
+The daily biozone water balance adds septic tank effluent and deducts percolation, evapotranspiration, and lateral flow:
 
 $$
-I_{\text{pot}}=K_{\text{bz}}\Delta t \qquad \text{(10)}
-$$
-
-where $I_{\text{pot}}$ is the conductivity limit (mm), $K_{\text{bz}}$ is biozone hydraulic conductivity (mm/h), and $\Delta t$ is the time step (24 h for daily routing).
-
-$$
-TT_{\text{perc}}=\frac{\theta_{s}-\theta_{f}}{K_{\text{bz}}}
-$$
-
-where $TT_{\text{perc}}$ is the travel time (h), $\theta_{s}$ is the saturated water depth (mm), $\theta_{f}$ is the water depth at field capacity (mm), and $K_{\text{bz}}$ is biozone hydraulic conductivity (mm/h).
-
-Storage routing releases water only above field capacity.
-
-$$
-I_{\text{excess}}=\begin{cases}
-(\theta-\theta_{f})[1-\exp(-\Delta t/TT_{\text{perc}})] & \theta>\theta_{f},\\
-0 & \theta\le\theta_{f}.
-\end{cases} \qquad \text{(11)}
+\theta^{t} = \theta^{t-1} + \frac{Q_{\text{STE}}}{10 A_{d}} - I_{p} - ET - Q_{\text{lat}} \qquad \text{(9)}
 $$
 
 where:
 
-- $I_{\text{excess}}$ is the depth released by storage routing during the time step (mm).
-- $\theta$ is the water depth before drainage (mm).
-- $\theta_{f}$ is the water depth at field capacity (mm).
-- $\Delta t$ is the time step (h).
-- $TT_{\text{perc}}$ is the percolation travel time (h).
+* $\theta^{t}$ and $\theta^{t-1}$ are biozone water depths at the end and start of day $t$ (mm),
+* $Q_{\text{STE}}$ is the daily septic tank effluent volume ($\text{m}^3$),
+* $A_{d}$ is the drainfield area (ha; 1 mm over 1 ha equals $10\,\text{m}^3$),
+* $I_{p}$ is percolation leaving the biozone (mm/day),
+* $ET$ is evapotranspiration from the biozone (mm/day), and
+* $Q_{\text{lat}}$ is lateral drainage from the biozone (mm/day).
+
+Percolation to the underlying subsoil is triggered when biozone moisture exceeds field capacity. Effective biozone hydraulic conductivity defines the daily upper limit on percolation:
 
 $$
-I_{p}=\min(I_{\text{pot}},I_{\text{excess}}) \qquad \text{(12)}
+I_{\text{pot}} = K_{\text{bz}} \Delta t \qquad \text{(10)}
 $$
 
-where $I_{p}$ is actual percolation (mm), $I_{\text{pot}}$ is the conductivity limit (mm), and $I_{\text{excess}}$ is the storage-routing release (mm).
+where:
 
-As saturation capacity approaches field capacity, the space available for gravity drainage disappears. Continued loading can saturate the overlying layers and bring water to the surface.
+* $I_{\text{pot}}$ is the conductivity-limited potential percolation depth (mm),
+* $K_{\text{bz}}$ is the effective biozone hydraulic conductivity (mm/h; see [Clogging Effect on Hydraulic Conductivity](clogging-effect-on-hydraulic-conductivity.md)), and
+* $\Delta t$ is the routing time step (24 h for daily simulation).
+
+The travel time required to drain pore space between saturation and field capacity is:
+
+$$
+TT_{\text{perc}} = \frac{\theta_{s} - \theta_{f}}{K_{\text{bz}}}
+$$
+
+where:
+
+* $TT_{\text{perc}}$ is the percolation travel time (h),
+* $\theta_{s}$ is the biozone saturated water depth (mm),
+* $\theta_{f}$ is the biozone field capacity (mm), and
+* $K_{\text{bz}}$ is the effective biozone hydraulic conductivity (mm/h).
+
+Following SWAT storage routing (Neitsch et al., 2005), drainage release above field capacity is:
+
+$$
+I_{\text{excess}} =
+\begin{cases}
+(\theta - \theta_{f})\left[1 - \exp\!\left(-\Delta t / TT_{\text{perc}}\right)\right], & \theta > \theta_{f} \\
+0, & \theta \le \theta_{f}
+\end{cases}
+\qquad \text{(11)}
+$$
+
+where:
+
+* $I_{\text{excess}}$ is the depth released by storage routing over the time step (mm),
+* $\theta$ is the biozone water depth prior to drainage (mm),
+* $\theta_{f}$ is the biozone field capacity (mm),
+* $\Delta t$ is the time step (h), and
+* $TT_{\text{perc}}$ is the percolation travel time (h).
+
+Actual percolation is the smaller of the conductivity limit and the storage-routing release:
+
+$$
+I_{p} = \min\!\left(I_{\text{pot}},\, I_{\text{excess}}\right) \qquad \text{(12)}
+$$
+
+where:
+
+* $I_{p}$ is the actual daily percolation leaving the biozone (mm),
+* $I_{\text{pot}}$ is the conductivity-limited potential percolation (mm), and
+* $I_{\text{excess}}$ is the storage-routing release (mm).
+
+When saturation capacity drops to field capacity, gravity drainage ceases and continued inflow can saturate overlying layers and cause surface ponding.
 
 ### Source Code Implementation
 
-#### Inputs used in biozone water routing
-
-| Term or result | Source-code value | Origin |
+| Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Biozone placement depth and thickness | `dp_bioz`, `thk_bioz` (mm) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md)) via [soils_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L316-L347) |
-| Biomass density and field-capacity parameters | `bm_dens`, `fc_lin`, `fc_exp` | Input ([bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md)) via [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L199) |
-| Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
-| Operation flag, start year, and recovery duration | `opt`, `yr`, `t_fail` (days) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md), [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
-| Per-capita effluent rate | `q_rate` (unread at runtime; `0.227` m³/person/day in [Osu_1hru](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4)) | Input ([q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md)) |
+| Saturated storage with plaque $\theta_{s}$ | (8) | Modified in [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199); uses `por * thk` (omitting wilting point) minus `plqm / (bd * 10.)`. |
+| Daily biozone water balance $\theta^{t}$ | (9) | Modified in [`swr_percmain.f90#L86-L133`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L133) and [`sep_biozone.f90#L117-L125`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L117-L125); `qstemm` remains zero (suspected defect). |
+| Conductivity limit $I_{\text{pot}}$ | (10) | Direct in [`swr_percmicro.f90#L98-L102`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L98-L102) (`sol_k_sep * 24.`). |
+| Travel time and storage routing $TT_{\text{perc}}, I_{\text{excess}}$ | (11) | Modified in [`swr_percmicro.f90#L75-L96`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L96); active `hk` subtracts `fc` (mm) from `hk` (h) before flooring at `2.` h. |
+| Actual percolation $I_{p}$ | (12) | Direct in [`swr_percmicro.f90#L95-L102`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L95-L102) prior to mass-balance adjustments (`#L109-L117`). |
+| Dedicated septic surface overflow | Not implemented | General saturation excess runs in [`swr_satexcess.f90#L42-L92`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L92); `qsrf` is zeroed at [`sep_biozone.f90#L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L110). |
+| Bounds and failing-system travel time | Code-only safeguard | Conductivity floor/cap (`#L82-L83`), `2.` h `hk` floor (`#L92`), `1.e10` h failing `hk` (`#L87`), and `sw_excess > 1.e-5` mm gate ([`swr_percmain.f90#L111`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L111)). |
 
-#### Effluent inflow and soil-water routing
+#### Effluent inflow, routing, and plaque-adjusted saturation
 
-[allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L49-L56) initializes the effluent depth `qstemm` and the failure counter to zero. A whole-tree search of the current SWAT+ source found only zero initialization and reset for `qstemm`. This is a suspected missing-inflow bug. The soil-water branch adds zero even in an operating, unfrozen septic layer, and the biozone converts the same zero depth into an effluent volume.
+[`allocate_parms.f90#L49-L57`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L49-L57) and [`zero1.f90#L46-L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L46-L51) initialize `qstemm`, `bz_perc`, and `sep_tsincefail` to zero:
 
-[zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L46-L51)
+[`zero1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L46-L51)
 
 ```fortran
       bz_perc = 0.
@@ -89,7 +113,9 @@ As saturation capacity approaches field capacity, the space available for gravit
       sep_tsincefail = 0
 ```
 
-For the `sep_biozone` effluent inflow and percolation volume conversions (`qi`, `qin`, `qout`), see [Integration of Biozone Algorithm](../integration-of-biozone-algorithm/README.md). [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L359-L360) calls soil-water routing before the biozone update in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419). [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L127) adds water from the overlying layer, conditionally adds effluent, and deducts percolation, lateral flow, and any layer tile flow. A separate call handles evapotranspiration earlier in [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L307-L307). Micropore routing requires more than `1.e-5` mm above field capacity and exits immediately for frozen layers, as shown in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L53-L58); following the biozone conductivity calculation owned in [Clogging Effect on Hydraulic Conductivity](clogging-effect-on-hydraulic-conductivity.md), lines 92–102 apply the 2 h floor, storage routing, and conductivity limit in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L92-L102):
+During daily simulation, soil-water routing executes in [`swr_percmain.f90#L86-L136`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L86-L136) before `sep_biozone` runs ([`hru_control.f90#L414-L419`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419)). When layer temperature exceeds `0 °C` ([`swr_percmicro.f90#L55-L58`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58)) and `sw_excess > 1.e-5` mm, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L92-L102) routes drainage and saves `bz_perc(j)` before later mass-balance caps (`#L109-L117`):
+
+[`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L92-L102)
 
 ```fortran
       soil(j)%phys(ly1)%hk = Max(2., soil(j)%phys(ly1)%hk)
@@ -105,13 +131,9 @@ For the `sep_biozone` effluent inflow and percolation volume conversions (`qi`, 
       end if
 ```
 
-In the active branch, the travel-time expression subtracts field capacity (mm) from baseline travel time (h) before dividing by conductivity. This is a suspected unit-mismatch bug. The 2 h floor can mask a negative intermediate. The failing branch uses `1.e10` h to suppress vertical drainage. `bz_perc` captures the conductivity-limited active seepage before later adjustments in [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L104-L117). It can retain a previous value when its only write is skipped, or hold only the last qualifying value when routing uses multiple passes.
+Inside the active biozone step, [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199) updates saturated storage from porosity, thickness, and plaque mass (kg/ha):
 
-#### Ponding and failure
-
-[swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L135-L136) calls the general saturation-excess routine. [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L69) moves water above saturation upward and checks remaining soil storage. [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L92) routes residual water to runoff without depressional storage. With storage, a weir test selects the outflow/runoff branch or adds the excess to ponded storage. This pathway can route ordinary soil water. The septic routine zeroes `qsrf` in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L107-L110) and has no dedicated septic overflow calculation.
-
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199)
+[`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199)
 
 ```fortran
     !! Saturated water content in the biozone - Eq. 4-7
@@ -120,28 +142,24 @@ In the active branch, the travel-time expression subtracts field capacity (mm) f
                           sep(isep)%thk-plqm(j) /(sep(isep)%bd*10.)
 ```
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) exits early for a system already failing and restores active operation and resets selected pools if the failure duration has elapsed, and triggers failure at lines 201–204 (both blocks are owned in [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md)). The failure counter increments only if already positive. Its initial and reset values are zero, and the transition to failing has no assignment to start it. A whole-tree search found no positive writer. This is a suspected recovery bug in the current SWAT+ source. A positive `t_fail` cannot be reached by this counter. A nonpositive threshold can be satisfied at zero.
+For hydraulic failure and recovery logic ([`sep_biozone.f90#L132-L160`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160), [`#L201-L204`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204)), see [Simulating Active and Failing Systems](../integration-of-biozone-algorithm/simulating-active-and-failing-systems.md). Suspected defects affecting this page—zero `qstemm`, `hk` unit mismatch, stale `bz_perc`, `por * thk` baseline omitting wilting point, and unseeded `sep_tsincefail`—are recorded in [MODEL_ISSUES.md](../../../../../MODEL_ISSUES.md).
 
-#### Equation-to-code status
+#### Input parameter mapping
 
-| Equation or behavior | Status | Implementation |
+| Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| (8) Plaque reduces saturation capacity | Direct | [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L196-L199) computes initial depth as porosity times thickness and deducts `plqm / (bd * 10)` for plaque mass in kg/ha. |
-| (9) Water balance | Modified | [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L92-L117) routes water across soil layers. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L117-L125) uses HRU area and receives zero septic inflow. |
-| (10) Conductivity limit | Direct | [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L98-L102) multiplies biozone conductivity by 24 h. |
-| (11) Storage routing and travel time | Modified | [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L96) retains the exponential with the altered travel time. |
-| (12) Minimum of the two depths | Direct | [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L94-L117) takes the minimum for active seepage before subsequent adjustments. |
-| Current-day biozone percolation | Modified | [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L98-L102) records only the active branch result. Reuse of stale or partial percolation in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L122-L123) is a suspected defect. |
-| Dedicated septic overflow | Not implemented | General soil saturation excess is handled in [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L92). |
-| Hydraulic failure and timed recovery | Modified | [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204) switches the system to failing. The zero-start counter in [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) stalls recovery for positive durations. |
-| Conductivity, travel time, and seepage bounds | Code-only safeguard | [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L79-L96) bounds conductivity, floors travel time and seepage, and substitutes the failing travel time. |
+| Biozone placement depth and thickness | `dp_bioz`, `thk_bioz` (mm) | Input ([dp_bioz](../../../../introduction-1/structural-practices/septic.str/dp_bioz.md), [thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md)) |
+| Biomass density and field-capacity parameters | `bm_dens`, `fc_lin`, `fc_exp` | Input ([bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md)) |
+| Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
+| Operation flag, start year, and recovery duration | `opt`, `yr`, `t_fail` (days) | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md), [t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
+| Per-capita effluent rate | `q_rate` (unread; `0.227` m³/person/day in [Osu_1hru](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/refdata/Osu_1hru/septic.sep#L2-L4)) | Input ([q_rate](../../../../introduction-1/databases/septic.sep/q_rate.md)) |
 
 ### Changes from SWAT 2009
 
-The SWAT 2009 theory report describes daily septic loading and starts the failure period after the upper layers become fully saturated. SWAT+ retains soil-water routing and the failure transition in the current source, with no working septic inflow assignment or start for the failure timer. [SWAT 2009 theory, pp. 398–402](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
+* SWAT+ retains Eqs. (8)–(12) for plaque-adjusted saturation, conductivity-limited percolation, and exponential storage routing within the HRU soil-water loop.
+* SWAT+ adds a 2 h minimum travel time, a $10^{10}$ h failing-system travel time, and a `1.e-5` mm drainable-water threshold, while routing excess saturated soil water through the general saturation-excess routine.
 
 ### Related literature
 
-- Neitsch et al. (2011), SWAT 2009 theory report, gives equations (8)–(12). The edition is listed in the [theory references](../../../references.md). [Original report, pp. 398–399](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425)
-- Neitsch et al. (2005), SWAT 2005 theory manual, gives the storage-routing exponential in section 2:3.2, the basis for (11). [Original report, pp. 146–147](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf#page=164)
-- Source constants: The conductivity floor, 2 h travel-time floor, and failing travel time come from [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L79-L96).
+* Neitsch et al. (2011), Section 6:4.1.5, Eqs. (8)–(12), pp. 398–399. Included in the [theory references](../../../references.md). [SWAT 2009 Theoretical Documentation, pp. 398–399](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=425).
+* Neitsch et al. (2005), Section 2:3.2, pp. 146–147, presents the exponential storage-routing formulation underlying Eq. (11) (included in the [theory references](../../../references.md)). [SWAT 2005 Theory](https://swat.tamu.edu/media/1292/SWAT2005theory.pdf#page=164).

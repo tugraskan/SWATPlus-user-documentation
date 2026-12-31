@@ -1,26 +1,32 @@
 # Soluble Phosphorus
 
-The vegetative filter strip model estimates dissolved phosphorus retention from the reduction in runoff over each treated segment. The regression omits the same four Dillaha et al. (1989) observations as the [nitrate regression](nitrate-nitrogen.md), where the strip generated additional runoff. The SWAT 2009 manual reports that runoff reduction explained 27% of the variation in soluble phosphorus reduction.
+The empirical soluble phosphorus regression predicts dissolved phosphorus retention in surface runoff from the runoff reduction over each treated filter-strip segment (White and Arnold, 2009). Developed from 42 observations—omitting the same four runoff-generating observations from Dillaha et al. (1989) censored in the [nitrate regression](nitrate-nitrogen.md)—this relationship is the weakest of the four nutrient models ($R^2 = 0.27$; see Figure 6:5-3 in [Total Nitrogen](total-nitrogen.md)), yet both its slope and intercept are statistically significant ($p = 0.01$):
 
 $$
-DP_{R} = 29.3 + 0.51 R_{R} \qquad \text{6:5.1.6}
+DP_R = 29.3 + 0.51 R_R \qquad \text{6:5.1.6}
 $$
 
-where $DP_{R}$ is the predicted dissolved phosphorus reduction (%) and $R_{R}$ is the runoff reduction (%) for the same strip segment.
+where:
 
-The intercept predicts 29.3% retention at zero net runoff reduction. Field observations near zero runoff reduction varied widely and included both retention and net export, so the intercept describes the fitted relationship across experiments.
+* $DP_R$ is the predicted dissolved phosphorus reduction (%), and
+* $R_R$ is the bounded segment runoff reduction (%; see Eq. 6:5.1.1 in [Empirical Model Development](../empirical-model-development.md)), evaluated on a 0–100 scale.
+
+As with nitrate, the positive intercept predicts 29.3 percent retention even at zero net runoff reduction. Field measurements near zero runoff reduction are highly variable—Dillaha et al. (1989) observed soluble phosphorus reductions ranging from 43 percent to -31 percent under near-zero runoff reduction—so the intercept may reflect mechanisms similar to those proposed for nitrate (infiltration offset by strip-generated rainfall runoff or vegetation uptake) or experimental variability across studies. Eq. 6:5.1.6 is evaluated separately on the broad (90%) and concentrated (10%) segments and combined using the [drainage-area weighting](README.md) with zero removal for channelized bypass.
 
 ### Source Code Implementation
 
-The hydrologic response unit (HRU) calls the filter after surface runoff, sediment, and nutrients have been lagged, if the filter strip flag is positive. The filter runs when surface runoff exceeds 0.0001 mm. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84)
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Soluble phosphorus reduction $DP_R$, segment 1 | 6:5.1.6 | Direct in [`smp_filter.f90#L222-L224`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224) using `29.3 + 0.51 * surq_remove1` (note the obsolete comment at `#L221`). |
+| Soluble phosphorus reduction $DP_R$, segment 2 | 6:5.1.6 | Not implemented in effective load reduction (suspected defect): [`smp_filter.f90#L226-L228`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L228) assigns Eq. 6:5.1.6 to unused `remove21` while clamping and using stale `remove2` from particulate P (`#L211-L213`). |
+| Drainage-area weighting and soluble P scaling | Modified | [`smp_filter.f90#L230-L231`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L230-L231) weights segment-1 soluble P (`remove1`) with segment-2 particulate P (`remove2`) over `hru(j)%area_ha` and scales `surqsolp(j)`. |
+| Daily gate and 0–100% bounds | Code-only safeguard | Requires `vfsi > 0.` ([`hru_control.f90#L607-L611`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611)) and `surfq(j) > .0001` mm ([`smp_filter.f90#L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L84)); clamps `remove1` (ranging from `29.3%` to `80.3%` for bounded `surq_remove1`) and re-clamps stale `remove2`. |
 
-The lightly loaded segment uses its own bounded runoff reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224)
+#### Segment soluble phosphorus removal and suspected carryover defect
 
-The filter combines the segment percentages by drainage area and scales the soluble phosphorus load in surface runoff. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L230-L231)
+After evaluating bounded runoff reductions (`surq_remove1`, `surq_remove2`) at [`smp_filter.f90#L112-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L118), the routine computes soluble phosphorus removal on segment 1 and attempts the same on segment 2 before scaling `surqsolp(j)` (kg P/ha):
 
-**Suspected bug in the current SWAT+ source.** The concentrated segment evaluates the published soluble phosphorus regression and stores the result in `remove21`. The bounds and weighted average both use `remove2`, which still holds the bounded particulate phosphorus estimate from the immediately preceding calculation (owned in [Total Phosphorus](total-phosphorus.md)). The second soluble phosphorus estimate therefore never reaches the load calculation. The carryover is a suspected defect in the implementation of the runoff-based theory.
-
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224)
+[`smp_filter.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224)
 
 ```fortran
       remove1 = 29.3 + 0.51 * surq_remove1
@@ -28,7 +34,7 @@ The filter combines the segment percentages by drainage area and scales the solu
       if (remove1 < 0.) remove1 = 0.
 ```
 
-[smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L231)
+[`smp_filter.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L231)
 
 ```fortran
       remove21 = 29.3 + 0.51 * surq_remove2
@@ -39,33 +45,23 @@ The filter combines the segment percentages by drainage area and scales the solu
       surqsolp(j) = surqsolp(j) * (1. - solp_remove / 100.)
 ```
 
+Because line 226 assigns to `remove21` instead of `remove2`, the segment-2 soluble phosphorus estimate is never used; `remove2` still holds the bounded particulate phosphorus reduction (`0.903 * sed_remove2`) from [`smp_filter.f90#L211-L213`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L213) (suspected defect recorded in [MODEL_ISSUES.md](../../../../../../MODEL_ISSUES.md)). Active strips with `vfsratio = 0.` also divide by zero earlier at [`smp_filter.f90#L94-L95`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L94-L95) (also in [MODEL_ISSUES.md](../../../../../../MODEL_ISSUES.md)). After filtering, `surqsolp(j)` is combined with tile labile phosphorus, converted to kilograms, and exported on the surface-runoff hydrograph at [`hru_hyds.f90#L72`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L72).
+
 #### Input parameter mapping
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| Strip record selection | `vfs` matched to filter strip record | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122) |
-| Active flag | `vfsi` (positive enables strip) | Input ([flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| Field-to-strip area ratio | `vfsratio` (sets segment runoff depth and sediment loading; affects carried-over particulate P) | Input ([fld\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L93-L107) |
-| Concentrated drainage fraction | `vfscon` (sets `drain_vfs1`, `drain_vfs2`) | Input ([con\_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| Channelized bypass fraction | `vfsch` (sets bypass drainage area) | Input ([cha\_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) |
-| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil\_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L130) |
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| 6:5.1.6, lightly loaded segment | Direct | Uses the published intercept of 29.3 and slope of 0.51 with the segment's runoff reduction. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L224) |
-| 6:5.1.6, concentrated segment | Not implemented | Evaluates the regression, but its result is unused in the soluble phosphorus load calculation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L226-L231) |
-| Segment bounds | Code-only safeguard | Bounds the first segment's regression and rechecks the carried-over particulate value for the second segment. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L228) |
-| HRU weighting and soluble phosphorus load | Modified | Applies the area-weighted combination of the first segment's soluble phosphorus estimate and the second segment's particulate phosphorus estimate. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L88-L91) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L213) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L230-L231) |
-| Positive strip flag and runoff greater than 0.0001 mm | Code-only safeguard | Gates the daily calculation. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) |
+| Land-use strip pointer and flag | `vfs`, `vfsi` | Input ([vfs](../../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md), [flag](../../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) |
+| Field-to-strip area ratio | `vfsratio` (`0–300`) | Input ([fld_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [`structure_set_parms.f90#L58-L61`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L58-L61) |
+| Concentrated and bypass fractions | `vfscon`, `vfsch` | Input ([con_vfs](../../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md), [cha_q](../../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [`structure_set_parms.f90#L63-L68`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L63-L68) |
+| Top-layer saturated hydraulic conductivity | `soil(j)%phys(1)%k` (mm/h) | Input ([soil_k](../../../../../introduction-1/soils/soils.sol/soil_k.md)) via [`smp_filter.f90#L112-L116`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L116) |
 
 ### Changes from SWAT 2009
 
-SWAT 2009 describes a runoff-based soluble phosphorus regression for the treated segments. SWAT+ evaluates the same formula in both segments, but the suspected assignment defect makes the concentrated segment's applied reduction sediment-based. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L213) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L231)
+* SWAT+ evaluates the same Eq. 6:5.1.6 regression coefficients (`29.3` and `0.51`) on both treated segments with 0–100 percent clipping and area-weighted aggregation over the full HRU, and retains them on `surqsolp(j)` after surface lagging.
+* Filter-strip configuration parameters are assigned through named structural records referenced by land use rather than HRU-level inputs.
 
 ### Related literature
 
-- Neitsch et al. (2011) reproduces equation 6:5.1.6. [SWAT 2009 theory, p. 419](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=446)
-- White and Arnold (2009) developed the filter strip regressions. Dillaha et al. (1989) provided the low-runoff measurements discussed in the manual. [References](../../../../references.md)
-- Implementation safeguards: SWAT+ checks daily runoff and bounds the segment values used in the calculation. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L84) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L222-L228)
+* Neitsch et al. (2011), Section 6:5.1.3.4 and Eq. 6:5.1.6, p. 419. Included in the [theory references](../../../../references.md). [SWAT 2009 Theoretical Documentation, p. 419](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=446).
+* White and Arnold (2009) and Dillaha et al. (1989) document the filter-strip regressions and low-runoff soluble phosphorus field measurements (included in the [theory references](../../../../references.md)).

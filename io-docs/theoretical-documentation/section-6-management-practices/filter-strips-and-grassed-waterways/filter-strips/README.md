@@ -1,84 +1,28 @@
 # Filter Strips
 
-A vegetative filter strip intercepts runoff from an upslope drainage area. Vegetation slows the flow and promotes settling, while infiltration influences the transport of dissolved constituents. A given runoff volume produces deeper loading when it spreads over a smaller strip area. The model divides the strip into a broad section occupying 90% of its area and a heavily loaded section occupying the remaining 10%. A fully channelized share of the concentrated flow bypasses treatment.
+A vegetative filter strip intercepts runoff from an upslope drainage area before it enters a receiving stream. Vegetation slows overland flow to promote sediment settling while infiltration drives dissolved-constituent retention. Because concentrated flow directs disproportionate runoff onto a small portion of a field edge, SWAT+ represents a filter strip as two parallel vegetated segments—a broad section occupying 90 percent of the strip area and a heavily loaded section occupying the remaining 10 percent—plus an optional fully channelized bypass that receives zero treatment.
 
-Under the assumption of uniform runoff generation across the contributing field, the fraction of runoff assigned to each treated segment is also the fraction of field area contributing to it. For the broad section, the ratio of contributing area to strip area is
+Each treated segment has its own effective drainage-area-to-strip-area ratio, runoff loading depth, and sediment loading rate. Segment-level removal efficiencies are weighted by each segment's share of the contributing field area so that bypassed runoff contributes zero removal.
 
-$$
-D_1 = D\frac{1-f_{\mathrm{con}}}{0.9} \qquad \text{6:5.1.7}
-$$
+* [Empirical model development](empirical-model-development.md) — runoff reduction regression developed from VFSMOD simulations.
+* [Sediment reduction model](sediment-reduction-model.md) — sediment trapping efficiency as a function of loading and runoff reduction.
+* [Nutrient reduction models](nutrient-reduction-models/README.md) — total nitrogen, nitrate, total phosphorus, and soluble phosphorus retention equations.
+* [VFS model structure](vfs-model-structure.md) — two-segment drainage-to-strip ratios, channelized bypass, and area-weighted load reduction.
 
-where $D_1$ is the broad section's drainage-to-strip area ratio (dimensionless), $D$ is the whole-field drainage-to-strip area ratio (dimensionless), and $f_{\mathrm{con}}$ is the fraction of field runoff directed toward the heavily loaded 10% of the strip (dimensionless).
+### Model Implementation
 
-For the heavily loaded section, the corresponding ratio excludes the fully channelized share.
+Each hydrologic response unit (HRU) links to a filter-strip record through [vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md) in landuse.lum. Setup reads the [activation flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md), [whole-field drainage-area-to-strip ratio](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md) (bounded from 0 to 300), [concentrated-flow fraction](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md) (default 0.5 when nonpositive, bounded from 0.1 to 0.95), and [channelized bypass fraction](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md) (bounded from 0 to 0.95). Decision-table [actions](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md) referencing a [filter-strip name](../../../../introduction-1/decision-tables/lum.dtl/fp.md) can also install a strip during simulation.
 
-$$
-D_2 = D\frac{(1-f_{\mathrm{ch}})f_{\mathrm{con}}}{0.1} \qquad \text{6:5.1.8}
-$$
+During daily simulation, the filter-strip routine runs after surface-runoff lag and reduces sediment, particle-size, nutrient, and pesticide loads in place whenever surface runoff exceeds 0.0001 mm; the surface runoff depth itself remains available for downstream routing.
 
-where $D_2$ is the heavily loaded section's drainage-to-strip area ratio (dimensionless), $D$ is the whole-field drainage-to-strip area ratio (dimensionless), $f_{\mathrm{con}}$ is the fraction of field runoff directed toward the heavily loaded 10% (dimensionless), and $f_{\mathrm{ch}}$ is the fully channelized fraction of that concentrated runoff (dimensionless).
-
-The two segments receive separate runoff and sediment loadings. Their estimated removal efficiencies are weighted by each segment's contributing area over the whole field, so the bypass contributes zero removal. See [Empirical Model Development](empirical-model-development.md), the [Sediment Reduction Model](sediment-reduction-model.md), and [Nutrient Reduction Models](nutrient-reduction-models/README.md).
-
-### Source Code Implementation
-
-#### Input parameter mapping
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Initial filter-strip record pointer | `vfs` record lookup | Input ([vfs](../../../../introduction-1/landuse-and-management/landuse.lum/vfs.md)) via [landuse_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/landuse_read.f90#L115-L122), [structure_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_init.f90#L22-L24) |
-| Active flag | `vfsi` | Input ([flag](../../../../introduction-1/structural-practices/filterstrip.str/flag.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L55), [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) |
-| Whole-field ratio $D$ | `vfsratio` (capped at `300`, floored at `0`) | Input ([fld_vfs](../../../../introduction-1/structural-practices/filterstrip.str/fld_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L52-L61) |
-| Concentrated-flow fraction $f_{\mathrm{con}}$ | `vfscon` (default `0.5`, bounded `0.1–0.95`) | Input ([con_vfs](../../../../introduction-1/structural-practices/filterstrip.str/con_vfs.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L65) |
-| Channelized bypass fraction $f_{\mathrm{ch}}$ | `vfsch` (bounded `0–0.95`) | Input ([cha_q](../../../../introduction-1/structural-practices/filterstrip.str/cha_q.md)) via [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L66-L68) |
-| Decision-table strip installation | `act_typ = "fstrip_install"`, `file_pointer` | Input ([act_typ](../../../../introduction-1/decision-tables/lum.dtl/act_typ.md), [fp](../../../../introduction-1/decision-tables/lum.dtl/fp.md)) via [actions.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1183-L1197) |
-
-#### Contributing areas and delivered loads
-
-The code computes segment areas explicitly in [VFS SWAT+ Model Structure](vfs-model-structure.md). Setup bounds on `vfsratio`, `vfscon`, and `vfsch` are enforced in [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68):
-
-```fortran
-      case ("fstrip")
-        hru(j)%lumv%vfsi = filtstrip_db(istr)%vfsi
-        hru(j)%lumv%vfsratio = filtstrip_db(istr)%vfsratio
-        hru(j)%lumv%vfscon = filtstrip_db(istr)%vfscon
-        hru(j)%lumv%vfsch = filtstrip_db(istr)%vfsch
-
-        !! Set some defaults if needed
-        if (hru(j)%lumv%vfsratio <= 0.) hru(j)%lumv%vfsratio = 0.
-        !! minimum value for vfsratio is 0 max is 300
-        if (hru(j)%lumv%vfsratio <= 0.) hru(j)%lumv%vfsratio = 0.
-        if (hru(j)%lumv%vfsratio > 300) hru(j)%lumv%vfsratio = 300
-        !! minimum value for vfscon is 0.1 default is 0.5 max is 0.95
-        if (hru(j)%lumv%vfscon <= 0) hru(j)%lumv%vfscon = 0.5
-        if (hru(j)%lumv%vfscon <= 0.1) hru(j)%lumv%vfscon = 0.1
-        if (hru(j)%lumv%vfscon > 0.95) hru(j)%lumv%vfscon = 0.95
-        !! minimum value for vfsch is 0 max is .95
-        if (hru(j)%lumv%vfsch <= 0.) hru(j)%lumv%vfsch = 0.
-        if (hru(j)%lumv%vfsch > .95) hru(j)%lumv%vfsch = .95
-```
-
-The daily HRU controller calls the strip after surface storage, using shared HRU arrays for runoff, released sediment, and nutrients. The strip adjusts loads in place. The HRU output then reads those loads and the surface runoff depth remains available for routing. [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L601-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L28-L31) [stor_surfstor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/stor_surfstor.f90#L95-L99) [stor_surfstor.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/stor_surfstor.f90#L196-L201) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L676-L689) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L877-L884)
-
-#### Equation-to-code status
-
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| 6:5.1.7, broad segment | Direct | The drainage-area and strip-area calculations give `vfs_ratio1`. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L89-L98) |
-| 6:5.1.8, heavily loaded segment | Direct | The bypass fraction reduces the treated source area used to compute `vfs_ratio2`. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L90-L99) |
-| Whole-field weighting | Direct | The two segment estimates are weighted by treated source area and divided by the full HRU area. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L116-L132) |
-| Concentration and bypass input bounds | Code-only safeguard | The setter bounds both fractions and replaces a nonpositive concentration fraction with 0.5. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L68) |
-| Active strip with zero whole-field ratio | Modified | Suspected bug. The setter allows the ratio to be zero while preserving a positive flag. On a day above the runoff threshold, both strip area calculations divide by zero. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L61) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L607-L611) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L83-L99) |
-| Particulate phosphorus and soluble phosphorus | Modified | Suspected bug for soluble phosphorus. Segment 2 writes its soluble-P estimate to `remove21`, yet the weighted loss uses `remove2`, which still holds particulate-P removal. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L211-L231) |
-| Bulk sediment and size classes | Modified | Suspected bug. The deposited mass deducted from size classes is computed from the already-reduced total sediment yield. For partial removal this deducts less than the amount removed from the total. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L132-L145) |
-| Transported pesticide | Modified | Suspected bug. The strip returns the initially captured pesticide to the top soil layer, then applies the retention factors a second time to the runoff and sediment exports. The second deduction has no matching soil addition. [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L238-L246) |
+Four suspected defects recorded in the model-issues log affect the filter-strip routine: setup permits an active strip with a zero whole-field area ratio (causing division by zero on runoff days); sediment size-class deductions multiply the removal fraction by the already-reduced bulk sediment yield; section 2 soluble phosphorus assigns its estimate to an unused variable and reuses particulate phosphorus removal instead; and filtered pesticide mass is subtracted twice while only the first deduction returns to topsoil.
 
 ### Changes from SWAT 2009
 
-The original two-segment ratios and weighted retention are still used. The activation flag and the three area and flow controls now come from the named structural record. Both versions use calculated runoff retention to estimate constituent retention and continue routing the water. [Neitsch et al. (2011), SWAT 2009 theoretical documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447) [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L51-L68) [smp_filter.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/smp_filter.f90#L112-L132) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L676-L689)
+* SWAT+ retains the two-segment vegetative filter strip with channelized bypass, area-weighted efficiency aggregation, and runoff-based nutrient reduction.
+* Filter-strip activation and geometry parameters are supplied through named structural records linked from land use, and strips can be installed dynamically through decision tables.
 
 ### Related literature
 
-- [Neitsch et al. (2011), SWAT 2009 theoretical documentation](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=447), printed pp. 419–421, gives equations 6:5.1.7 and 6:5.1.8 and describes the channelized bypass. Listed in the [theory bibliography](../../../references.md).
-- [White and Arnold (2009)](https://doi.org/10.1002/hyp.7291) describes the field-scale partition. Listed in the [theory bibliography](../../../references.md).
-- Implementation safeguard: The setter's concentration and bypass bounds apply before the area split. [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L62-L68)
+* Neitsch et al. (2011), Section 6:5.1, pp. 411–421, presents the vegetative filter strip equations and structure. Included in the [theory references](../../../references.md). [SWAT 2009 Theoretical Documentation, pp. 419–421](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=446).
+* White and Arnold (2009), *Hydrol. Process.* 23:1602–1616, developed the field-scale two-segment filter strip model (included in the [theory references](../../../references.md)). [DOI](https://doi.org/10.1002/hyp.7291).

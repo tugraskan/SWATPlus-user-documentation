@@ -1,26 +1,34 @@
 # Simulating Active and Failing Systems
 
-An active drainfield treats effluent in the biozone as water passes into the soil below. Accumulated solids and microbial plaque occupy pore space, lowering the saturation storage. Live biomass can increase field capacity by retaining water. The remaining drainable storage is the difference between those two capacities. Hydraulic failure occurs when that difference closes:
+An active onsite wastewater system (typical service life 10–25 years) treats effluent within the biozone as water percolates into the subsoil. As suspended solids and microbial plaque fill pore space, saturated storage decreases while filamentous live biomass raises field capacity. Hydraulic failure—the sole failure mode modeled—occurs when drainable storage closes:
 
 $$
 S_{\text{sat}} \le S_{\text{fc}}
 $$
 
-where $S_{\text{sat}}$ is the biozone water storage capacity at saturation (mm of water), and $S_{\text{fc}}$ is the biozone water storage capacity at field capacity (mm of water, on the same storage basis).
+where:
 
-As downward drainage is restricted, water can back up into overlying layers. Once the soil can no longer store the excess, it can pond or leave the surface as runoff. In the historical formulation, upward-moving effluent carries constituents according to the effluent concentration and the transported volume. The model represents hydraulic failure from clogging and prescribes a repair interval. The assumptions start that interval after effluent saturates the overlying soil.
+* $S_{\text{sat}}$ is the biozone water storage capacity at saturation (mm), and
+* $S_{\text{fc}}$ is the biozone water storage capacity at field capacity (mm, on the same storage basis).
 
-![Figure 6:4-3. Historical schematic of active operation, hydraulic failure and repair.](<../../../../.gitbook/assets/new4 (1).jpg>)
+Once downward drainage is restricted, water backs up into overlying soil layers and can eventually pond at the surface or run off. In the conceptual cycle (Figure 6:4-3), failure days begin counting once effluent saturates overlying soil, upward-moving effluent transports untreated constituents with it, and after a user-specified repair period (typically 2–3 months) the system is reset to a fresh active state.
+
+![Figure 6:4-3. Biozone algorithm flowchart showing active-system updates (moisture capacity, biomass, plaque, N, P, BOD, and fecal coliform), transition on hydraulic failure, failure-day counting, surface ponding via upper-layer saturation, and parameter reinitialization after repair.](<../../../../.gitbook/assets/new4 (1).jpg>)
 
 ### Source Code Implementation
 
-#### State and transition to failure
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Hydraulic failure threshold $S_{\text{sat}} \le S_{\text{fc}}$ | Unnumbered | Direct in [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204); clamps `ul = fc` and sets `sep(isep)%opt = 2`. |
+| Failing-system percolation restriction | Modified | [`swr_percmicro.f90#L86-L96`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L86-L96) sets travel time `hk = 1.e10` h when `opt == 2`. |
+| Upward overflow and failing-effluent transport | Not implemented | General saturation excess runs in [`swr_satexcess.f90#L42-L93`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L93); `sep_biozone` returns early on failure with zero `qsrf` and zero `qstemm`. |
+| Failure-day counter and repair reset | Modified | [`sep_biozone.f90#L132-L160`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) increments `sep_tsincefail` only when `> 0`, stalling positive `tfail` durations (suspected defect). |
 
-`sep(isep)%opt` is the operation state: `0` is not operated, `1` is active, and `2` is failing. An unassigned HRU uses the zero index and its default nonoperating record. `sep(isep)%typ` selects the effluent chemistry, independent of the operation flag. The HRU controller also requires the configured operating year and a positive modelled biozone temperature. Because the flag is stored on the septic record, a transition changes the state seen by every HRU that references that record. The day counter and the pool resets are HRU-specific. Shared operation state can therefore change the treatment of other HRUs without resetting their local pools, a suspected state-scoping bug. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L49-L51) [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L66-L66) [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L19-L24) [sep_read.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L35-L45) [septic_data_module.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L20-L29) [structure_set_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L115-L116) [hru_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160).
+#### State scoping, failure transition, and repair logic
 
-The active branch updates `fc` using the previous stored biomass change and calculates `ul` from porosity, biozone thickness and plaque. The criterion compares those capacities, independent of the current stored water depth. When the criterion is met, the code clamps `ul` to `fc` and changes the flag. The routine continues through the remaining active equations on that call. The failed-only branch takes effect on subsequent eligible calls if the record is still failing. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L208) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L298-L309).
+`sep(isep)%opt` encodes `0` (not operated), `1` (active), or `2` (failing), while `sep(isep)%typ` independently selects effluent chemistry ([`septic_data_module.f90#L23-L29`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/septic_data_module.f90#L23-L29), [`sep_read.f90#L19-L28`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_read.f90#L19-L28), [`allocate_parms.f90#L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L66), [`structure_set_parms.f90#L115-L116`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/structure_set_parms.f90#L115-L116)). Daily calls require `opt /= 0`, `time%yrc >= yr`, and biozone soil temperature above `0 °C` ([`hru_control.f90#L414-L419`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L414-L419)). After updating `fc` and `ul` (`#L191-L199`), [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204) tests failure and continues through the remaining active equations on that call:
 
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204)
+[`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204)
 
 ```fortran
     if(soil(j)%phys(bz_lyr)%ul.le.soil(j)%phys(bz_lyr)%fc) then
@@ -29,13 +37,9 @@ The active branch updates `fc` using the previous stored biomass change and calc
     endif
 ```
 
-#### Failed-system drainage and repair
+On subsequent eligible calls with `opt == 2`, [`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L140) checks the repair duration and, once reached, resets `opt = 1`, `ul`, `fc`, nutrient pools, `biom`, `plqm`, `bio_bod`, `fcoli`, and `sep_tsincefail` (`#L141-L157`) before returning:
 
-At the failing biozone layer the matrix drainage routine sets the travel time to `1.e10` hours. That makes the exponential percolation factor effectively zero in single precision. The active branch instead derives conductivity, clamps travel time to at least 2 hours and caps the biozone percolation depth at 24 times the adjusted conductivity. The active travel-time expression subtracts field capacity in mm from travel time in hours, a suspected bug already recorded for this commit. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L102).
-
-General soil saturation-excess routing shifts water above a layer's upper storage limit upward. If excess reaches the top, the routine first tries to redistribute it into deeper layers. Any remainder can contribute to runoff or surface storage depending on the HRU's storage configuration. The septic failing branch supplies no separate effluent runoff or upward effluent nutrient load. Its local `qsrf` is set to zero and unused, and `qstemm` has only zero assignments. General saturation-excess runoff can still occur from other water inputs. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L86-L96) [swr_percmain.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L131-L134) [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L69) [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L71-L93) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L107-L110) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L160) [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51).
-
-[sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L140)
+[`sep_biozone.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L140)
 
 ```fortran
       ! increment the number of failing days
@@ -46,33 +50,24 @@ General soil saturation-excess routing shifts water above a layer's upper storag
          sep(isep)%opt  = 1
 ```
 
-The failure counter starts at zero. Neither the transition to failure nor saturation-excess routing sets it to a positive value. The increment therefore cannot start, a suspected bug. A positive `tfail` is never reached by elapsed failure days. A zero or negative `tfail` satisfies the comparison on the first eligible failing call and resets the operation flag, saturation and field capacities, selected nutrient pools, biomass, plaque, biochemical oxygen demand and fecal coliform. That call then returns. [allocate_parms.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50-L51) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L160) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204).
+Suspected defects recorded in [MODEL_ISSUES.md](../../../../../MODEL_ISSUES.md) affect this cycle: `sep(isep)%opt` is stored on the shared structural record (so one HRU failing changes state for all HRUs referencing that record without resetting their HRU-local pools); `sep_tsincefail` starts at `0` ([`allocate_parms.f90#L50`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/allocate_parms.f90#L50), [`zero1.f90#L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L51)) and is never seeded on entry to failure (so positive `tfail` values never expire, whereas `tfail <= 0` resets immediately); `qstemm` stays zero; and the active branch `hk` calculation has a unit mismatch ([`swr_percmicro.f90#L75-L88`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L88)).
+
+#### Input parameter mapping
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Operation state and start year | `sep(isep)%opt`, `sep(isep)%yr` | Input ([operation](../../../../introduction-1/structural-practices/septic.str/operation.md), [yr](../../../../introduction-1/structural-practices/septic.str/yr.md)) |
-| Effluent chemistry record index | `sep(isep)%typ` (`typ` unchanged on failure) | Input ([typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
-| Failure duration threshold | `sep(isep)%tfail` (days) | Input ([t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
+| Effluent chemistry record index | `sep(isep)%typ` | Input ([typ](../../../../introduction-1/structural-practices/septic.str/typ.md)) |
+| Repair duration threshold | `sep(isep)%tfail` (days) | Input ([t_fail](../../../../introduction-1/structural-practices/septic.str/t_fail.md)) |
 | Biozone capacity and biomass parameters | `thk`, `bm_dens`, `fc_lin`, `fc_exp` | Input ([thk_bioz](../../../../introduction-1/structural-practices/septic.str/thk_bioz.md), [bm_dens](../../../../introduction-1/structural-practices/septic.str/bm_dens.md), [fc_lin](../../../../introduction-1/structural-practices/septic.str/fc_lin.md), [fc_exp](../../../../introduction-1/structural-practices/septic.str/fc_exp.md)) |
 | Soil saturated hydraulic conductivity | `soil(j)%phys(bz_lyr)%k` (mm/h) | Input ([soil_k](../../../../introduction-1/soils/soils.sol/soil_k.md)) |
 
-| Equation or behavior | Status | Implementation |
-| --- | --- | --- |
-| Saturation capacity at or below field capacity | Direct | Tests `ul <= fc` and sets the failing flag. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L191-L204) |
-| Clamp saturation capacity to field capacity at failure | Code-only safeguard | Sets `ul = fc` at the transition. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L201-L204) |
-| Drainage during active operation | Modified | Uses the adjusted conductivity, travel-time floor and percolation cap. The travel-time expression has a units defect. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L75-L102) |
-| Restrict downward percolation during failure | Modified | Uses the standard percolation expression with a very large travel time. [swr_percmicro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L86-L96) |
-| Upward movement and surface overflow | Modified | General saturation excess can move upward, be redistributed, enter runoff or go to surface storage. [swr_satexcess.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_satexcess.f90#L42-L93) |
-| Transport failing septic effluent and its constituents to the surface | Not implemented | The failing branch returns before active loading and contains no effluent export calculation. The inflow depth has no nonzero producer. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L175) [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) |
-| Start counting after overlying soil saturates | Not implemented | The counter is zero at initialization and the increment requires a positive value. [zero1.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero1.f90#L48-L51) [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L132-L140) |
-| Repair at the configured interval | Modified | Reset logic exists, but with the counter stuck at zero it is reachable only for a nonpositive interval on an eligible failing call. [sep_biozone.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sep_biozone.f90#L135-L160) |
-
 ### Changes from SWAT 2009
 
-The original schematic shows a failed drainfield backing up, followed by repair and renewed operation. The pinned source carries the hydraulic capacity threshold and a repair branch. A zero effluent inflow and an unstarted failure counter interrupt the historical sequence. Runoff from general saturation excess remains possible.
+* SWAT+ retains the hydraulic-failure threshold ($S_{\text{sat}} \le S_{\text{fc}}$) and the pool-reinitialization branch after the configured failure interval.
+* SWAT+ clamps saturated storage to field capacity upon failure and sets a $10^{10}$ h travel time during failing-system percolation routing, while leaving general saturation excess to the HRU redistribution routine.
 
 ### Related literature
 
-- Neitsch et al. (2011), SWAT 2009 theoretical documentation, §6:4.1.8 and §6:4.2.1. The original SWAT model states the failure criterion and repair sequence in prose. The inequality above expresses that criterion without assigning it a new equation number. Listed in the [references](../../../references.md). [TR-406, pp. 402–405](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=430)
-- Siegrist et al. (2005), report WU-HT-00-27, is the biozone modelling reference cited by SWAT 2009. Listed in the [references](../../../references.md).
-- Implementation safeguards: The capacity clamp and large failing-layer travel time are implementation choices.
+* Neitsch et al. (2011), Sections 6:4.1.8 and 6:4.2.1, and Figure 6:4-3, pp. 402–405, describes active/failing septic cycling in prose (no numbered equations). Included in the [theory references](../../../references.md). [SWAT 2009 Theoretical Documentation, pp. 403–405](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=430).
+* Siegrist et al. (2005), Project No. WU-HT-00-27, provides the underlying biozone model (included in the [theory references](../../../references.md)).

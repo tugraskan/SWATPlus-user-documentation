@@ -46,29 +46,31 @@ where:
 An hourly release is limited to the volume above the crest. The storage and head fall after each hourly deduction, so the next hour begins with a lower discharge when water was released. The daily outlet volume is the emergency spill plus the sum of up to 24 hourly releases.
 
 $$
-V_{\text{hour}}=\min\!\left(3600q,\ 10000Ah\right) \qquad \text{8:1.2.24}
+V_{\text{hour}}=3600q \qquad \text{8:1.2.24}
 $$
 
 where:
 
 - $V_{\text{hour}}$ is the hourly release ($\text{m}^3$).
 - $q$ is discharge at the start of the hour ($\text{m}^3\,\text{s}^{-1}$).
-- $A$ is the paddy area ($\text{ha}$).
-- $h$ is head at the start of the hour ($\text{m}$).
 - $3600$ converts discharge to an hourly volume.
+
+The hourly release cannot exceed the water above the crest.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.21 Head above weir crest | $h = \max(0, V / (10000 A) - z_{\text{c}})$ | **Exact match** (`wetland_control` depth `dep`, `res_weir_release` head `hgt_above`) |
-| 8:1.2.22 Emergency spillway discharge | $V_{\text{spill}} = \max(0, V_{\text{start}} - V_{\text{em}})$ | **Gated match in `res_weir_release`** (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
-| 8:1.2.23 Instantaneous weir discharge | $q = (0.45 A) C_d W h^k$ | **Exact match in `res_weir_release`** (uses `wbody_wb%area_ha * 0.45`; `nstep > 1` sub-branch unreachable) |
-| 8:1.2.24 Hourly weir drawdown step | $V_{\text{hour}} = \min(3600 q, 10000 A h)$ | **Exact match in `res_weir_release`** (`ic = 1, 24` hourly loop with `0.001` m³ / `0.0001` m early exit) |
+| Head above weir crest | 8:1.2.21 | Direct in `wetland_control` (`dep`) and `res_weir_release` (`hgt_above`) |
+| Emergency spillway discharge | 8:1.2.22 | Gated in `res_weir_release` (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
+| Instantaneous weir discharge | 8:1.2.23 | Direct in `res_weir_release` (uses `wbody_wb%area_ha * 0.45`; only the hourly branch runs); see known implementation issues below |
+| Hourly weir drawdown step | 8:1.2.24 | Direct in `res_weir_release` (`ic = 1, 24` hourly loop, each release limited to the water above the crest, with `0.001` m³ / `0.0001` m early exit) |
 
 After adding precipitation and applied irrigation and accounting for seepage, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L81) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L130-L182) pass storage-derived depth, `wet_ob(j)%weir_hgt`, and `wet_ob(j)%evol` to `res_weir_release` when `wet_dat_c(ires)%hyd == "paddy"` ([hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md)); paddy wetted area stays equal to full HRU area ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L83-L105)).
 
-[`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L34-L64) fixes `nstep = 1` regardless of `time%step`, so the `nstep > 1` branch is unreachable at this revision. Requiring `hgt_above > 0 .and. iweir > 0`, [`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L69-L79) spills excess above `evol_m3` and sets remaining `vol_above` above the crest:
+[`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L39) fixes `nstep = 1` regardless of `time%step`, so only the hourly branch runs. Requiring `hgt_above > 0 .and. iweir > 0`, excess above `evol_m3` spills first and remaining `vol_above` above the crest is set:
+
+[res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L69-L79)
 
 ```fortran
         !! calculate weir discharge from scheduled management
@@ -84,7 +86,9 @@ After adding precipitation and applied irrigation and accounting for seepage, [`
           vol_above = hgt_above * wsa1 !m3
 ```
 
-[`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L101-L123) then integrates 24 hourly substeps, reducing `vol` and `hgt_above` after each hour and stopping early once `vol_above <= 0.001` m³ or `hgt_above <= 0.0001` m:
+Up to 24 hourly substeps are then integrated, reducing `vol` and `hgt_above` after each hour and stopping early once `vol_above <= 0.001` m³ or `hgt_above <= 0.0001` m:
+
+[res_weir_release.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L101-L123)
 
 ```fortran
             do ic = 1, 24
@@ -112,24 +116,31 @@ After adding precipitation and applied irrigation and accounting for seepage, [`
             end do
 ```
 
-The wetland object starts with `iweir = 1` ([`reservoir_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_module.f90#L52-L62)). At initialization ([`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L130-L149)), when a `weir.res` record is present ([`res_read_weir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_weir.f90#L23-L55)), row 1 overrides `weir_hgt` and `pvol` (with a `1.2` floor on `evol`); without a `weir.res` record, `weir_hgt` uses `pdep / 1000.`, though `res_weir_release` still indexes `res_weir(iweir)` if `hgt_above > 0`, risking an out-of-bounds read. A scheduled `weir` operation ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L25-L33), [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L523)) updates crest from `op3` (mm), sets `pvol` (with `1.1` floor on `evol`), and selects the `res_weir` row matching `op_char` ([op_data1](../../../../../introduction-1/landuse-and-management/management.sch/op_data1.md)); [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L939-L949) also supports `weir_height` on `wet`. Any trailing `WEIR` token ([weir](../../../../../introduction-1/wetlands/wetland.wet/weir.md)) in `wetland.wet` is unread ([`wet_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read.f90#L62-L68), [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L5-L14)).
-
-Inside [`res_weir_release.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L37-L49), the area branch checks `wet_hyd(ihyd)%name == 'paddy'` using the hydrology database pointer `ihyd`, whereas `wet_hyd` is allocated by HRU count ([`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L78-L85), [`hru_allo.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_allo.f90#L35-L53)). When `ihyd` is within HRU bounds, both branches use full HRU area because [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L67) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L92-L98) keep `wbody_wb%area_ha` equal to `hru(j)%area_ha` for paddies.
+The wetland object starts with `iweir = 1` ([`reservoir_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_module.f90#L52-L62)). At initialization ([`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L130-L149)), when a `weir.res` record is present ([`res_read_weir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_weir.f90#L23-L55)), row 1 overrides `weir_hgt` and `pvol` (with a `1.2` floor on `evol`); without a `weir.res` record, `weir_hgt` uses `pdep / 1000.`. A scheduled `weir` operation ([`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L25-L33), [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L508-L523)) updates crest from `op3` (mm), sets `pvol` (with `1.1` floor on `evol`), and selects the `res_weir` row matching `op_char` ([op_data1](../../../../../introduction-1/landuse-and-management/management.sch/op_data1.md)); [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L939-L949) also supports `weir_height` on `wet`. Any trailing `WEIR` token ([weir](../../../../../introduction-1/wetlands/wetland.wet/weir.md)) in `wetland.wet` is unread ([`wet_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_read.f90#L62-L68), [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L5-L14)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Head above crest $h$ | `hgt_above` | `max(0., dep - weir_hgt)` updated each hour in `res_weir_release` (m) |
 | Standing volume $V, V_{\text{start}}$ | `vol` (`wbody%flo`), `wet(j)%flo` | Active ponded storage entering outlet routing ($\text{m}^3$) |
 | Paddy area $A$ | `wbody_wb%area_ha` (`hru(j)%area_ha`) | Full HRU area (`10000.` m²/ha conversion via `wsa1` in `res_weir_release`; ha) |
-| Crest height $z_{\text{c}}$ | `wet_ob(j)%weir_hgt` | [vel_co](../../../../../introduction-1/reservoirs/weir.res/vel_co.md) in `weir.res` or [dp_ps](../../../../../introduction-1/wetlands/hydrology.wet/dp_ps.md)/`1000.`, updated by [op_data3](../../../../../introduction-1/landuse-and-management/management.sch/op_data3.md) (m) |
+| Crest height $z_{\text{c}}$ | `wet_ob(j)%weir_hgt` | [height](../../../../../introduction-1/reservoirs/weir.res/vel_co.md) in `weir.res` or [dp_ps](../../../../../introduction-1/wetlands/hydrology.wet/dp_ps.md)/`1000.`, updated by [op_data3](../../../../../introduction-1/landuse-and-management/management.sch/op_data3.md) (m) |
 | Emergency spill $V_{\text{spill}}$ | `wbody%flo - evol_m3` | Added to `ht2%flo` when `vol > evol_m3` in `res_weir_release` ($\text{m}^3$) |
 | Emergency storage $V_{\text{em}}$ | `wet_ob(j)%evol` (`evol_m3`) | [dp_es](../../../../../introduction-1/wetlands/hydrology.wet/dp_es.md) (floored to `1.2` or `1.1 * pvol` on weir init/schedule; $\text{m}^3$) |
 | Instantaneous / hourly discharge $q, V_{\text{hour}}$ | `qout`, `ht2%flo` increment | Hourly loop `do ic = 1, 24` in `res_weir_release` ($\text{m}^3\,\text{s}^{-1}$, $\text{m}^3$) |
-| Weir rating parameters $C_d, W, k$ | `res_weir(iweir)%c`, `%w`, `%k` | [disch_co](../../../../../introduction-1/reservoirs/weir.res/disch_co.md), [weir_wd](../../../../../introduction-1/reservoirs/weir.res/weir_wd.md), [energy_co](../../../../../introduction-1/reservoirs/weir.res/energy_co.md) |
+| Weir rating parameters $C_d, W, k$ | `res_weir(iweir)%c`, `%w`, `%k` | [linear_c](../../../../../introduction-1/reservoirs/weir.res/disch_co.md), [width](../../../../../introduction-1/reservoirs/weir.res/weir_wd.md), [exp_k](../../../../../introduction-1/reservoirs/weir.res/energy_co.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **An empty weir.res is still read:** the wetland weir number defaults to `1`, so a paddy with no `weir.res` rows reads `res_weir(1)`, which does not exist ([`res_weir_release.f90#L40`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L40), [`res_weir_release.f90#L103`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L103)) (from source reading).
+* **The hydrology record is looked up by the wrong number:** `wet_hyd(ihyd)` uses the `hydrology.wet` row number, but `wet_hyd` is filled by HRU number. A row number above the HRU count reads past the array ([`res_weir_release.f90#L43-L49`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_weir_release.f90#L43-L49), [`wet_initial.f90#L80-L82`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L80-L82)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-SWAT 2009 did not include a dedicated bunded paddy weir routine. SWAT+ adds a head-dependent weir rating integrated hourly with a crest height that can be adjusted by scheduled management or decision-table actions.
+- SWAT 2009 did not include a dedicated bunded paddy weir routine.
+- SWAT+ adds a head-dependent weir rating integrated hourly, with emergency spill above emergency storage and a crest height adjustable by scheduled management or decision-table actions.
 
 ### Related literature
 

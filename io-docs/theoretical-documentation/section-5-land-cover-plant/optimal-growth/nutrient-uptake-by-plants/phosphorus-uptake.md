@@ -186,7 +186,7 @@ where:
 
 * **Uptake total shared between plants:** As for [nitrogen](nitrogen-uptake/README.md), the running total `pplnt` is reset once a day ([`sim_initday.f90#L61`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sim_initday.f90#L61)) and not for each plant, so a later plant is credited with the earlier plants' uptake as well (from source reading).
 * **Root phosphorus counted twice:** The uptake routine adds the root share to the roots ([`pl_pup.f90#L77-L80`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L77-L80)), and the partitioning step then divides the whole uptake among the organs again, including the roots ([`pl_partition.f90#L144-L180`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L144-L180)) (from source reading).
-* **Calibrating the distribution parameter:** The denominator of equation 5:2.3.25 is calculated before calibration and is not updated when `p_updis` is calibrated ([`basin_prm_default.f90#L57`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L57)). The difference is negligible for values near the default (from source reading).
+* **Distribution parameter cannot be calibrated:** A `p_updis` change in the calibration files has no effect, because the routine that applies basin changes handles `n_updis` but has no entry for `p_updis` ([`cal_parm_select.f90#L460-L466`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L460-L466)) (from source reading).
 
 </details>
 

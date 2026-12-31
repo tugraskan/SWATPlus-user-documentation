@@ -20,13 +20,11 @@ Evaporation cannot exceed the water left in the reservoir after outflow, so the 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Evaporation volume | 8:1.1.6 | Direct in `res_control` using carried surface area and Hargreaves station PET (`0.6` reader fallback for nonpositive `evrsv`); the loss is then limited to the storage remaining after outflow |
+| Evaporation volume | 8:1.1.6 | Direct in `res_control` using carried surface area and station PET (`0.6` reader fallback for nonpositive `evrsv`); the loss is then limited to the storage remaining after outflow; see known implementation issues below |
 
 The [reservoir hydrology reader](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_hyd.f90#L60) substitutes `0.6` for a nonpositive evaporation coefficient (`if (res_hyddb(ires)%evrsv <= 0.) res_hyddb(ires)%evrsv = 0.6`), and the [selected hydrology record](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L113-L119) supplies that value to the reservoir.
 
 The potential loss calculation uses the area carried into the day. The area is [initialized from storage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L123-L124) and [updated after seepage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L194-L206) for the following day.
-
-The station value used here is always the Hargreaves estimate: the [daily climate routine](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210) recalculates it for every weather station, replacing any measured value, whatever PET method is selected ([Reading Measured or Estimated PET](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.2-potential-evapotranspiration/2-2.2.4-reading-measured-or-estimated-pet.md)).
 
 [res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L169)
 
@@ -52,9 +50,16 @@ Evaporation changes the water volume. The separate [nutrient routine](https://gi
 | --- | --- | --- |
 | Evaporation volume $V_{\text{evap}}$ | `res_wat_d(jres)%evap` | Calculated daily volume in m³, limited to available storage |
 | Evaporation coefficient $\eta_{\text{res}}$ | `res_hyd(jres)%evrsv` | [evap_co](../../../../introduction-1/reservoirs/hydrology.res/evap_co.md), with a reader fallback of `0.6` for nonpositive values |
-| Daily potential evapotranspiration $E_0$ | `wst(iwst)%weat%pet` | Hargreaves potential evapotranspiration at the reservoir's weather station, in mm |
+| Daily potential evapotranspiration $E_0$ | `wst(iwst)%weat%pet` | Daily potential evapotranspiration at the reservoir's weather station, in mm |
 | Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) (ha) |
 | Depth–area conversion | `10.` | Cubic meters per millimeter of depth over one hectare |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Reservoirs always use Hargreaves potential evapotranspiration:** the daily climate routine recalculates station PET with Hargreaves for every weather station ([`climate_control.f90#L199-L210`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L199-L210)). This replaces any measured value, whatever PET method is selected (from source reading). See [Reading Measured or Estimated PET](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.2-potential-evapotranspiration/2-2.2.4-reading-measured-or-estimated-pet.md).
+
+</details>
 
 ### Changes from SWAT 2009
 

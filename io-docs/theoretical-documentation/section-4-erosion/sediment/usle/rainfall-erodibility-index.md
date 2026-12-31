@@ -27,7 +27,7 @@ $$E_{\text{storm}} = \Delta R_{\text{day}}\left(12.1 + 8.9\log_{10}\!\left[\frac
 
 where:
 
-* $E_{\text{storm}}$ is storm kinetic energy during interval $\Delta t$ ($\text{m metric ton/m}^{2}$, unit-scaled),
+* $E_{\text{storm}}$ is storm kinetic energy during interval $\Delta t$, before the division by 1000 in Equation 4:1.2.6,
 * $\Delta R_{\text{day}}$ is the amount of rainfall during the time interval (mm H2O), and
 * $\Delta t$ is the time interval (hr).
 
@@ -37,7 +37,7 @@ $$E_{\text{storm}} = 12.1\int_0^{\infty} i_t\,dt + 8.9\int_0^{\infty} i_t\log_{1
 
 where:
 
-* $E_{\text{storm}}$ is total storm kinetic energy ($\text{m metric ton/m}^{2}$, unit-scaled),
+* $E_{\text{storm}}$ is total storm kinetic energy, before the division by 1000 in Equation 4:1.2.6,
 * $i_t$ is rainfall intensity at time $t$ (mm/hr), and
 * $t$ is time (hr).
 
@@ -104,10 +104,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Rainfall erodibility index | 4:1.2.2, 4:1.2.6, 4:1.2.10, 4:1.2.11 | Direct. Evaluates `pkrf` ($i_{mx}$), `pkrf30` ($I_{30}$), and combined `usle_ei` in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L60) whenever `w%precip > 1.e-4` (and `qday > 1.e-6`, `qp_cms > 1.e-6`), flooring values below `1.e-4` to zero. |
-| Exponential storm-intensity derivation | 4:1.2.3–4:1.2.5, 4:1.2.7–4:1.2.9 | Analytical derivation steps underlying Equations 4:1.2.6, 4:1.2.10, and 4:1.2.11; not evaluated individually at runtime. |
+| Rainfall erodibility index | 4:1.2.2, 4:1.2.6, 4:1.2.10, 4:1.2.11 | Direct; see known implementation issues below. |
+| Derivation of storm energy and intensity | 4:1.2.3–4:1.2.5, 4:1.2.7–4:1.2.9 | Not computed separately. These steps lead to the equations above. |
 
-The rainfall erodibility calculation is implemented in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L60):
+SWAT+ calculates the index on days with both [surface runoff](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L69-L70) and precipitation. On other days it is [zero](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/varinit.f90#L118):
 
 [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L60)
 
@@ -122,35 +122,32 @@ The rainfall erodibility calculation is implemented in [`ero_eiusle.f90`](https:
       endif
 ```
 
-From source reading, [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L57) uses raw daily weather station precipitation `w%precip` directly without separating rain from snowfall, so a snowfall day with runoff from another source (such as snowmelt or run-on) still receives rainfall erosivity. Scalar `usle_ei` is reset to `0.` daily in [`varinit.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/varinit.f90#L118) and is also read by [`swr_depstor.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_depstor.f90#L61) (`ei = usle_ei * 18.7633`), whereas `usle_eifac(j)` is updated on line 59 when `w%precip > 1.e-4`, zeroed only at startup, and not read elsewhere.
+The index is used in the [USLE](README.md) soil loss, which is for comparison only. It does not affect MUSLE sediment yield.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $EI_{\text{USLE}}$ | `usle_eifac(j)` (`usle_ei`) | Calculated daily in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L57-L59) |
-| $E_{\text{storm}}$ | `w%precip * (12.1 + 8.9 * (Log10(pkrf) - .4343)) / 1000.` | Combined inline into `usle_ei` in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L57) |
-| $I_{30}$ (mm/hr) | `pkrf30` | Intermediate variable in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L55) |
-| $i_{mx}$ (mm/hr) | `pkrf` | Intermediate variable in [`ero_eiusle.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L56) |
-| $R_{\text{day}}$ (mm H2O) | `w%precip` | Daily HRU weather station precipitation |
-| $\alpha_{0.5}$ | `wst(iwst)%weat%precip_half_hr` | Daily half-hour rainfall fraction; see [Chapter 1:2](../../../section-1-climate/chapter-1-2-atmospheric-water/1-2.2-maximum-half-hour-rainfall.md) |
-| $i_t$, $t$, $k_i$, $\Delta R_{\text{day}}$, $\Delta t$, $R_t$, $R_{0.5}$ | Analytical derivation terms | Eliminated analytically to yield Equations 4:1.2.6, 4:1.2.10, and 4:1.2.11 |
+| $EI_{\text{USLE}}$ | `usle_ei` | Calculated from the equations above |
+| $E_{\text{storm}}$ | `w%precip * (12.1 + 8.9 * (Log10(pkrf) - .4343)) / 1000.` | Calculated within the index equation |
+| $I_{30}$ (mm/hr) | `pkrf30` | Calculated from the equation above |
+| $i_{mx}$ (mm/hr) | `pkrf` | Calculated from the equation above |
+| $R_{\text{day}}$ (mm H2O) | `w%precip` | Daily precipitation at the HRU's weather station |
+| $\alpha_{0.5}$ | `wst(iwst)%weat%precip_half_hr` | Generated daily; see [Maximum Half-Hour Rainfall](../../../section-1-climate/chapter-1-2-atmospheric-water/1-2.2-maximum-half-hour-rainfall.md) |
+| $i_t$, $t$, $k_i$, $\Delta R_{\text{day}}$, $\Delta t$, $R_t$, $R_{0.5}$ | Not computed | Used only in the derivation |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Snowfall is treated as erosive rain:** the index uses [all precipitation](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_eiusle.f90#L53-L57), including precipitation that SWAT+ has [added to the snowpack](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sq_snom.f90#L54-L60). If a snowy day also has runoff, for example from snowmelt or upslope, the USLE soil loss is overestimated (from source reading).
+* **The index does not reach the tile drainage calculation:** with the DRAINMOD option of [tiledrain](../../../../introduction-1/basin-1/codes.bsn/tiledrain.md), the index is meant to wear down tillage roughness over time. The [tillage flag](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_depstor.f90#L61-L67) that starts this is never switched on, so the roughness stays at its [starting value of 20 mm](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/zero0.f90#L30) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Equations 4:1.2.2–4:1.2.11 are unchanged (correcting the printed `1n` typographical error in TR-406 Eq. 4:1.2.10 to $\ln$, and matching the code constant 0.4343 rather than rounded 0.434 in Eq. 4:1.2.6).
-* Replaces the SWAT 2009 soil, crop, management, and HRU input files summarized in Table 4:1-6 with SWAT+ weather and landscape data structures.
-
-Table 4:1-6: SWAT+ input variables that pertain to USLE rainfall erodibility and sediment yield.
-
-| SWAT 2009 variable | SWAT+ field | Origin |
-| --- | --- | --- |
-| `PCP`, `R0.5` | `w%precip`, `wst(iwst)%weat%precip_half_hr` | Daily HRU precipitation and half-hour rainfall fraction |
-| `USLE_K` | `soil(j)%ly(1)%usle_k` | [usle\_k](../../../../introduction-1/soils/soils.sol/usle_k.md) in `soils.sol` |
-| `ROCK` | `soil(j)%phys(1)%rock` | [rock](../../../../introduction-1/soils/soils.sol/rock.md) in `soils.sol` |
-| `USLE_P` | `hru(j)%lumv%usle_p` | [usle\_p](../../../../introduction-1/landuse-and-management/cons_practice.lum/usle_p.md) in `cons_practice.lum` |
-| `SLSUBBSN`, `HRU_SLP` | `hru(j)%topo%slope_len`, `hru(j)%topo%slope` | [slp\_len](../../../../introduction-1/hydrology/topography.hyd/slp_len.md), [slp](../../../../introduction-1/hydrology/topography.hyd/slp.md) in `topography.hyd` |
+* The equations are the same. The constant in Equation 4:1.2.6 is 0.4343; the report rounds it to 0.434.
+* The inputs for the other USLE factors (Table 4:1-6 in the report) are the same as for MUSLE. Table 4:1-5 on the [Coarse Fragment Factor](../musle/coarse-fragment-factor.md) page lists the SWAT+ files.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.2, Eqs. 4:1.2.2–4:1.2.11, Table 4:1-6, pp. 260–262. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=285)
-* Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.2.1, Eqs. 4:1.2.2–4:1.2.11, Table 4:1-6, pp. 260–262. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=285)
 * Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

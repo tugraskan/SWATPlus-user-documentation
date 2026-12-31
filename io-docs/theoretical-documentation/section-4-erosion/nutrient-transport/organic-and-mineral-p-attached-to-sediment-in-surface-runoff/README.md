@@ -1,41 +1,41 @@
 # Organic & Mineral P Attached to Sediment in Surface Runoff
 
-Organic and mineral phosphorus sorbed to soil particles in the surface soil layer may be transported with eroded sediment in surface runoff to the main channel. Because this form of phosphorus is associated with sediment loading from the HRU, changes in sediment yield are reflected directly in sediment-attached phosphorus loading. The amount of phosphorus transported with sediment is calculated with a loading function developed by McElroy et al. (1976) and modified by Williams and Hann (1978):
+Organic and mineral phosphorus attached to soil particles may be transported by surface runoff to the main channel. This form of phosphorus is associated with the sediment loading from the HRU, and changes in sediment loading will be reflected in the loading of these forms of phosphorus. The amount of phosphorus transported with sediment to the stream is calculated with a loading function developed by McElroy et al. (1976) and modified by Williams and Hann (1978):
 
 $$sedP_{\text{surf}} = 0.001\,conc_{\text{sedP}}\,\frac{sed}{\text{area}_{\text{hru}}}\,\varepsilon_{\text{P:sed}} \qquad \text{4:2.4.1}$$
 
 where:
 
-* $sedP_{\text{surf}}$ is the sediment-attached phosphorus transported to the main channel in surface runoff (kg P/ha),
-* $conc_{\text{sedP}}$ is the concentration of phosphorus attached to sediment in the surface soil layer (g P/metric ton soil),
+* $sedP_{\text{surf}}$ is the amount of phosphorus transported with sediment to the main channel in surface runoff (kg P/ha),
+* $conc_{\text{sedP}}$ is the concentration of phosphorus attached to sediment in the top 10 mm (g P/metric ton soil),
 * $sed$ is the sediment yield on a given day (metric tons),
 * $\text{area}_{\text{hru}}$ is the HRU area (ha), and
-* $\varepsilon_{\text{P:sed}}$ is the phosphorus enrichment ratio (dimensionless; see [Enrichment Ratio](enrichment-ratio.md)).
+* $\varepsilon_{\text{P:sed}}$ is the phosphorus [enrichment ratio](enrichment-ratio.md) (dimensionless).
 
-The concentration of phosphorus attached to sediment in layer 1 is calculated from the combined active mineral, stable mineral, humic organic, and fresh/manure organic phosphorus pools:
+The concentration of phosphorus attached to sediment in the soil surface layer is calculated:
 
-$$conc_{\text{sedP}} = 100\,\frac{\left(minP_{\text{act},1} + minP_{\text{sta},1} + orgP_{\text{hum},1} + orgP_{\text{frsh},1}\right)}{\rho_{b,1}\,d_{1}} \qquad \text{4:2.4.2}$$
+$$conc_{\text{sedP}} = 100\,\frac{minP_{\text{act},1} + minP_{\text{sta},1} + orgP_{\text{hum},1} + orgP_{\text{man},1}}{\rho_b\,depth_1} \qquad \text{4:2.4.2}$$
 
 where:
 
-* $conc_{\text{sedP}}$ is the concentration of phosphorus attached to sediment in the surface soil layer (g P/metric ton soil),
-* $minP_{\text{act},1}$ is the active mineral phosphorus in layer 1 (kg P/ha),
-* $minP_{\text{sta},1}$ is the stable mineral phosphorus in layer 1 (kg P/ha),
-* $orgP_{\text{hum},1}$ is the humic organic phosphorus in layer 1 (kg P/ha),
-* $orgP_{\text{frsh},1}$ is the fresh/manure organic phosphorus in layer 1 (kg P/ha),
-* $\rho_{b,1}$ is the bulk density of layer 1 ($\text{Mg/m}^{3}$), and
-* $d_{1}$ is the thickness of layer 1 (mm).
+* $conc_{\text{sedP}}$ is the concentration of phosphorus attached to sediment in the top 10 mm (g P/metric ton soil),
+* $minP_{\text{act},1}$ is the amount of phosphorus in the active mineral pool in the top 10 mm (kg P/ha),
+* $minP_{\text{sta},1}$ is the amount of phosphorus in the stable mineral pool in the top 10 mm (kg P/ha),
+* $orgP_{\text{hum},1}$ is the amount of phosphorus in the stable humus pool in the top 10 mm (kg P/ha),
+* $orgP_{\text{man},1}$ is the amount of phosphorus in the manure pool in the top 10 mm (kg P/ha),
+* $\rho_b$ is the bulk density of the first soil layer ($\text{Mg/m}^{3}$), and
+* $depth_1$ is the depth of the soil surface layer (mm).
 
-The factor $100$ converts kg/ha divided by $\text{Mg/m}^{3}\cdot\text{mm}$ (i.e., per $10\text{ Mg/ha}$ per mm) into g/metric ton ($10^{3}/10 = 100$), and the factor $0.001$ in Equation 4:2.4.1 converts g P/metric ton $\times$ metric ton/ha to kg P/ha. SWAT+ partitions the total sediment-bound load into organic phosphorus, active mineral phosphorus, and stable mineral phosphorus.
+The manure pool is used only with the [dynamic carbon model](../../../section-3-nutrients-pesticides/carbon/README.md). The phosphorus transported is divided into organic, active mineral, and stable mineral phosphorus, and each part is removed from its soil pool.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Sediment-attached P yield | 4:2.4.1 | Direct ([`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L66-L74)). Evaluates `1000. * frac * sedyld(j) / area_ha` using `erorgp` when `> 0.001` or `enratio` from `pest_enrsb`. |
-| Surface sediment-P concentration and partitioning | 4:2.4.2 | Divergent ([`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L98)). Double-counts `man(1)%p` in `sedp_attach`/`fr_orgp` (and double-subtracts it), and swaps `mp(1)%sta` vs. `mp(1)%act` fractions. |
+| Phosphorus attached to sediment | 4:2.4.1 | Direct. |
+| Concentration of phosphorus attached to sediment | 4:2.4.2 | Modified from SWAT 2009. The fresh organic pool is left out and a manure pool is added; see known implementation issues below. |
 
-In [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L64), SWAT+ sums the sediment-attached P pools in layer 1 (split to `10.` mm in [`soils_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L96) when the input first layer exceeds `19.5` mm), computes pool fractions (`fr_orgp`, `fr_actmin`, `fr_stamin`), and calculates the soil mass of layer 1 (`wt1`, kg/ha):
+This calculation runs on days with [surface runoff and rain or snowmelt](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L524-L538), after sediment yield is calculated. It first adds up the phosphorus pools and finds the share of each form:
 
 [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L64)
 
@@ -51,9 +51,9 @@ In [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4
         wt1 = 10000. * soil(j)%phys(1)%bd * soil(j)%phys(1)%d
 ```
 
-After selecting the enrichment ratio (`er`, see [Enrichment Ratio](enrichment-ratio.md)), [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L72-L105) evaluates Equations 4:2.4.1–4:2.4.2 (`1000. * frac * sedyld(j) / area_ha`) and updates the layer-1 soil P pools:
+It then calculates the total load, divides it, and reduces the mineral pools. Neither mineral form can lose more phosphorus than its pool contains:
 
-[`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L72-L105)
+[`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L72-L83)
 
 ```fortran
         frac = sedp_attach * er / wt1
@@ -68,50 +68,36 @@ After selecting the enrichment ratio (`er`, see [Enrichment Ratio](enrichment-ra
           sedminps(j) = sedp * fr_stamin
           sedminps(j) = amin1 (sedminps(j), soil1(j)%mp(1)%sta)
           soil1(j)%mp(1)%sta = soil1(j)%mp(1)%sta - sedminps(j)
-
-          sed_orgp = soil1(j)%hsta(1)%p + soil1(j)%man(1)%p
-          if (sed_orgp > 1.e-6) then
-            sed_hump = sedorgp(j) * (soil1(j)%hsta(1)%p / sed_orgp)
-            sed_hump = amin1 (sed_hump, soil1(j)%hsta(1)%p)
-            soil1(j)%hsta(1)%p = soil1(j)%hsta(1)%p - sed_hump
-
-            sed_manp = sedorgp(j) * (soil1(j)%man(1)%p / sed_orgp)
-            sed_manp = amin1 (sed_manp, soil1(j)%man(1)%p)
-            soil1(j)%man(1)%p = soil1(j)%man(1)%p - sed_manp
-
-            sed_rsd_manp = sedorgp(j) * (soil1(j)%man(1)%p / sed_orgp)
-            sed_rsd_manp = amin1 (sed_rsd_manp, soil1(j)%man(1)%p)
-            soil1(j)%man(1)%p = soil1(j)%man(1)%p - sed_rsd_manp
-          end if
-        else
-          sedorgp(j) = 0.
-          sedminpa(j) = 0.
-          sedminpa(j) = 0.
-          sedminps(j) = 0.
-          sedminps(j) = 0.
-        end if
 ```
 
-From source reading, [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L98) contains two pool-accounting discrepancies relative to Equations 4:2.4.1–4:2.4.2:
-
-* `soil1(j)%man(1)%p` is added twice in both `sedp_attach` and `fr_orgp` (instead of a separate residue-manure pool), and both `sed_manp` and `sed_rsd_manp` subtract from `soil1(j)%man(1)%p` inside the organic P update block.
-* `fr_actmin` reads `soil1(j)%mp(1)%sta` while `fr_stamin` reads `soil1(j)%mp(1)%act`, swapping the active and stable mineral fractions before capping and subtracting `sedminpa` from `mp(1)%act` and `sedminps` from `mp(1)%sta`.
+The organic part is [removed](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L85-L98) from the humus and manure pools in proportion to their size.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $sedP_{\text{surf}}$ | `sedorgp(j)`, `sedminpa(j)`, `sedminps(j)` (summed from `sedp`) | Calculated daily in [`nut_psed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L74-L83) (kg P/ha) |
-| $conc_{\text{sedP}}$ | `100. * sedp_attach / (bd * d)` | Surface sediment-attached P concentration (g P/metric ton soil) |
-| $sed$ | `sedyld(j)` | Daily HRU sediment yield (metric tons); see [Chapter 4:1](../../sediment/README.md) |
-| $\text{area}_{\text{hru}}$ | `hru(j)%area_ha` | Copied from `ob(iob)%area_ha` ([area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con`) |
-| $\varepsilon_{\text{P:sed}}$ | `er` (`hru(j)%hyd%erorgp` or `enratio`) | [Enrichment Ratio](enrichment-ratio.md) |
-| $minP_{\text{act},1}$, $minP_{\text{sta},1}$ | `soil1(j)%mp(1)%act`, `soil1(j)%mp(1)%sta` | Layer-1 active and stable mineral P pools (kg P/ha) |
-| $orgP_{\text{hum},1}$, $orgP_{\text{frsh},1}$ | `soil1(j)%hsta(1)%p`, `soil1(j)%man(1)%p` | Layer-1 humic and manure organic P pools (kg P/ha) |
-| $\rho_{b,1}$, $d_1$ | `soil(j)%phys(1)%bd`, `soil(j)%phys(1)%d` | [bd](../../../../introduction-1/soils/soils.sol/bd.md), [dp](../../../../introduction-1/soils/soils.sol/dp.md) in `soils.sol` ($\text{Mg/m}^{3}$, mm) |
+| $sedP_{\text{surf}}$ | `sedp`, divided into `sedorgp(j)`, `sedminpa(j)`, and `sedminps(j)` | Calculated from the equation above |
+| $conc_{\text{sedP}}$ | Combined with the enrichment ratio in `frac` | Calculated from the equation above |
+| $sed$ | `sedyld(j)` | Calculated daily; see [Sediment](../../sediment/README.md) |
+| $\text{area}_{\text{hru}}$ | `hru(j)%area_ha` | Input: [area](../../../../introduction-1/connectivity/hru.con/area.md) in `hru.con` |
+| $\varepsilon_{\text{P:sed}}$ | `er` | Input: [orgp\_enrich](../../../../introduction-1/hydrology/hydrology.hyd/orgp_enrich.md) in `hydrology.hyd` if greater than 0.001; otherwise [calculated](enrichment-ratio.md) |
+| $minP_{\text{act},1}$, $minP_{\text{sta},1}$ | `soil1(j)%mp(1)%act`, `soil1(j)%mp(1)%sta` | Tracked daily; see [Phosphorus](../../../section-3-nutrients-pesticides/phosphorus/README.md) |
+| $orgP_{\text{hum},1}$ | `soil1(j)%hsta(1)%p` | Tracked daily; see [Phosphorus](../../../section-3-nutrients-pesticides/phosphorus/README.md) |
+| $orgP_{\text{man},1}$ | `soil1(j)%man(1)%p` | Added by [manure applications](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_manure.f90#L98-L105) with dynamic carbon |
+| $\rho_b$ | `soil(j)%phys(1)%bd` | Input: [bd](../../../../introduction-1/soils/soils.sol/bd.md) in `soils.sol` |
+| $depth_1$ | `soil(j)%phys(1)%d` | [10 mm](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L81) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Active and stable mineral phosphorus are swapped:** the share for the active form is calculated from the [stable pool, and the reverse](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L59-L60). The stable pool normally starts [four times as large](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L109) as the active pool, so erosion removes about four times too much from the active pool and only about a quarter of the correct amount from the stable pool. The total reported for both forms is not affected unless a pool runs out (from source reading).
+* **Humus phosphorus is not eroded with the dynamic carbon model:** the calculation reads the stable humus pool, which is [filled only with static carbon](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L127-L144). The slow and passive humus pools that [hold phosphorus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L170-L179) in the dynamic carbon model are never read or reduced. Organic phosphorus lost with sediment is therefore zero unless manure has been applied (from source reading).
+* **Manure phosphorus is counted twice:** the manure pool is [added twice](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L56-L58) to the total, and the loss is [subtracted from it twice](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_psed.f90#L91-L97). This affects only the dynamic carbon model (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Retains Equations 4:2.4.1–4:2.4.2 using the first HRU soil layer (split to 10 mm during initialization when the input first layer exceeds 19.5 mm).
-* Replaces SWAT 2009 soil phosphorus arrays with SWAT+ carbon and phosphorus pool structures (current pool-accounting discrepancies are detailed under **Source Code Implementation**).
+* Phosphorus in the fresh organic pool of the soil is not included in the concentration.
+* With the dynamic carbon model, phosphorus in a separate manure pool is included.
 
 ### Related literature
 

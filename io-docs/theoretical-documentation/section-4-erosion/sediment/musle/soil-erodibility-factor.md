@@ -83,7 +83,7 @@ where:
 
 The four texture and carbon factors are defined as:
 
-$$f_{\text{csand}} = 0.2 + 0.3\exp\!\left[-0.256\,m_s\left(1 - \frac{m_{\text{silt}}}{100}\right)\right] \qquad \text{4:1.1.6}$$
+$$f_{\text{csand}} = 0.2 + 0.3\exp\!\left[-0.0256\,m_s\left(1 - \frac{m_{\text{silt}}}{100}\right)\right] \qquad \text{4:1.1.6}$$
 
 where:
 
@@ -113,13 +113,16 @@ where:
 * $f_{\text{hisand}}$ is the high-sand erodibility factor (dimensionless), and
 * $m_s$ is the percent sand content (0.05–2.00 mm diameter particles, %).
 
+Equation 4:1.1.5 gives values of $K_{\text{USLE}}$ from about 0.1 to 0.5 (Sharpley and Williams, 1990).
+
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Soil erodibility factor ($K_{\text{USLE}}$) | 4:1.1.2–4:1.1.9 | Input-supplied parameter. SWAT+ reads `usle_k` directly per soil layer rather than computing Equations 4:1.1.2–4:1.1.9 during simulation. |
+| Soil erodibility factor in MUSLE and USLE | None | Input. Uses the value entered for the top soil layer; see known implementation issues below. |
+| Estimates of the soil erodibility factor | 4:1.1.2–4:1.1.9 | Not computed. These equations can be used to prepare the input value. |
 
-Soil layer $K_{\text{USLE}}$ values (`soildb(isol)%ly(j)%usle_k`) default to `0.2` in [`soil_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_data_module.f90#L57), are read from `soils.sol` in [`soil_db_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_db_read.f90#L74), are copied to the HRU profile in [`soils_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L91) (documented in [Soil Profile Initialization](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.0-soil-profile-initialization.md)), and enter the HRU composite MUSLE multiplier via surface layer 1 (`soil(j)%ly(1)%usle_k`) in [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80):
+The factor is entered for each soil layer as [usle\_k](../../../../introduction-1/soils/soils.sol/usle_k.md) in `soils.sol` and [copied to the soil profile](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soils_init.f90#L91) at startup. Only the top layer affects erosion. It is stored in the multiplier used by [MUSLE](README.md) and [USLE](../usle/README.md):
 
 [`hydro_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L78-L80)
 
@@ -129,22 +132,29 @@ Soil layer $K_{\text{USLE}}$ values (`soildb(isol)%ly(j)%usle_k`) default to `0.
                                  hru(j)%lumv%usle_p * hru(j)%lumv%usle_ls * 11.8
 ```
 
-When Green & Ampt infiltration is enabled, overland-flow detachment also reads `soil(j)%ly(1)%usle_k` directly in [`ero_ovrsed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ovrsed.f90#L197). Hard calibration of `usle_k` recomputes `hru(ielem)%lumv%usle_mult` in [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L330-L335), whereas soft sediment calibration in [`calsoft_sed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/calsoft_sed.f90#L158) references `soil(iihru)%usle_k` and raw `soil(iihru)%phys(1)%rock` instead of layer 1 `ly(1)%usle_k` and `exp(-0.053 * rock)`. Deeper-layer `usle_k` values are stored and written to snapshots rather than entering MUSLE calculations.
+Calibrating `usle_k` [rebuilds the multiplier](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L330-L335) with the new top-layer value. With the Green & Ampt option, the [overland flow erosion](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ovrsed.f90#L197) calculation reads the top-layer value directly.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $K_{\text{USLE}}$ | `soil(j)%ly(1)%usle_k` (from `soildb(isol)%ly(j)%usle_k`) | [usle\_k](../../../../introduction-1/soils/soils.sol/usle_k.md) in `soils.sol` (struct default `0.2`) |
-| $M$, $OM$, $c_{\text{soilstr}}$, $c_{\text{perm}}$, $m_s$, $m_{\text{silt}}$, $m_{\text{vfs}}$, $m_c$, $orgC$, $f_{\text{csand}}$, $f_{\text{cl-si}}$, $f_{\text{orgc}}$, $f_{\text{hisand}}$ | Not computed in SWAT+ | Offline input-estimation quantities only (Wischmeier et al., 1971; Williams, 1995) |
+| $K_{\text{USLE}}$ | `soil(j)%ly(1)%usle_k` | Input: [usle\_k](../../../../introduction-1/soils/soils.sol/usle_k.md) in `soils.sol` |
+| All other symbols | Not computed | Used only to estimate $K_{\text{USLE}}$ before a run |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Soft calibration of sediment sets the stored multiplier to zero:** when [sed](../../../../introduction-1/calibration/codes.sft/sed.md) is switched on in `codes.sft`, the slope adjustment in [`calsoft_sed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/calsoft_sed.f90#L197-L199) rebuilds the multiplier with the profile value `soil(iihru)%usle_k` instead of the top-layer value. The profile value [starts at zero](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_module.f90#L84) and is never assigned, so an adjusted HRU has no MUSLE or USLE erosion (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* As in SWAT 2009, SWAT+ reads the soil erodibility factor directly from each soil layer input rather than computing Equations 4:1.1.2 through 4:1.1.9 during simulation.
-* Surface-layer erodibility is folded into the precomputed HRU MUSLE multiplier (along with the constant 11.8 and the coarse-fragment, support-practice, and topographic factors) and is also read directly by the Green & Ampt overland-flow detachment routine.
-* Table 4:1-1 is converted from a static image to a native Markdown table.
+* The factor is still an input, as in SWAT 2009.
+* The coefficient in Equation 4:1.1.6 is given as 0.0256, following the EPIC documentation (Sharpley and Williams, 1990, Eq. 2.96). The SWAT 2009 report prints 0.256, which gives lower values of $K_{\text{USLE}}$.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1, Eqs. 4:1.1.2–4:1.1.9, Table 4:1-1, pp. 253–256. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=278)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:1.1.1, Eqs. 4:1.1.2–4:1.1.9, Table 4:1-1, pp. 253–256. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=278)
+* Sharpley, A. N., and J. R. Williams (Eds.). (1990). *EPIC—Erosion/Productivity Impact Calculator: 1. Model Documentation*. USDA Agricultural Research Service, Technical Bulletin No. 1768, p. 26. [Report](https://agrilife.org/epicapex/files/2015/05/EpicModelDocumentation.pdf#page=32)
 * Williams, J. R. (1995). The EPIC model. In V. P. Singh (Ed.), *Computer Models of Watershed Hydrology* (pp. 909–1000). Water Resources Publications.
 * Wischmeier, W. H., C. B. Johnson, and B. V. Cross. (1971). A soil erodibility nomograph for farmland and construction sites. *Journal of Soil and Water Conservation*, 26(5), 189–193.
 * Wischmeier, W. H., and D. D. Smith. (1978). *Predicting Rainfall Erosion Losses: A Guide to Conservation Planning*. Agriculture Handbook No. 537, USDA Science and Education Administration.

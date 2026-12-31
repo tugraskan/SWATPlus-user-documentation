@@ -2,7 +2,7 @@
 
 The bacteria enrichment ratio, $\varepsilon_{\text{bact:sed}}$, is defined as the ratio of the concentration of bacteria transported with eroded sediment to the concentration of bacteria attached to soil particles in the surface soil layer.
 
-SWAT+ uses the shared daily storm-event CREAMS enrichment ratio calculated from surface runoff sediment concentration (Menzel, 1980), documented in Equations 4:2.2.6–4:2.2.7 on [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). Unlike organic nitrogen and phosphorus, bacteria transport has no user-defined HRU enrichment ratio override.
+SWAT+ uses the shared daily storm-event CREAMS enrichment ratio calculated from surface runoff sediment concentration (Menzel, 1980), documented in Equations 4:2.2.3–4:2.2.4 on [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). Unlike organic nitrogen and phosphorus, bacteria transport has no user-defined HRU enrichment ratio override.
 
 ### Model Implementation
 
@@ -10,7 +10,7 @@ Each storm day, SWAT+ evaluates the shared daily CREAMS enrichment ratio once (c
 
 ### Changes from SWAT 2009
 
-* Shares one daily CREAMS enrichment ratio calculation across organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon rather than defining separate duplicate equations (TR-406 Eqs. 4:4.2.5–4:4.2.6 now cross-reference Eqs. 4:2.2.6–4:2.2.7).
+* Shares one daily CREAMS enrichment ratio calculation across organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon rather than defining separate duplicate equations (TR-406 Eqs. 4:4.2.5–4:4.2.6 now cross-reference Eqs. 4:2.2.3–4:2.2.4).
 * Moves the legacy soil bulk density input into the SWAT+ soils file (input link given under Model Implementation above).
 
 ### Related literature

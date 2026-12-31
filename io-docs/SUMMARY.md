@@ -3847,6 +3847,7 @@
     * [Nitrate Movement](theoretical-documentation/section-4-erosion/nutrient-transport/nitrate-movement.md)
     * [Organic N in Surface Runoff](theoretical-documentation/section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/README.md)
       * [Enrichment Ratio](theoretical-documentation/section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md)
+      * [Organic Carbon Losses](theoretical-documentation/section-4-erosion/nutrient-transport/organic-n-in-surface-runoff/organic-carbon-losses.md)
     * [Soluble Phosphorus Movement](theoretical-documentation/section-4-erosion/nutrient-transport/soluble-phosphorus-movement.md)
     * [Organic & Mineral P Attached to  Sediment in Surface Runoff](theoretical-documentation/section-4-erosion/nutrient-transport/organic-and-mineral-p-attached-to-sediment-in-surface-runoff/README.md)
       * [Enrichment Ratio](theoretical-documentation/section-4-erosion/nutrient-transport/organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md)

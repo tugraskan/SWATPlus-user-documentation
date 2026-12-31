@@ -6,6 +6,7 @@ This chapter covers:
 
 * [Nitrate Movement](nitrate-movement.md): nitrate carried by surface runoff, lateral flow, tile flow, and percolation.
 * [Organic N in Surface Runoff](organic-n-in-surface-runoff/README.md): organic nitrogen attached to sediment, and its [enrichment ratio](organic-n-in-surface-runoff/enrichment-ratio.md).
+* [Organic Carbon Losses](organic-n-in-surface-runoff/organic-carbon-losses.md): organic carbon lost with sediment and water when the dynamic carbon model is used.
 * [Soluble Phosphorus Movement](soluble-phosphorus-movement.md): phosphorus dissolved in surface runoff, percolation, and tile flow.
 * [Organic & Mineral P Attached to Sediment in Surface Runoff](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/README.md): phosphorus attached to sediment, and its [enrichment ratio](organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md).
 * [Nutrient Lag in Surface Runoff and Lateral Flow](nutrient-lag-in-surface-runoff-and-lateral-flow.md): storage and delayed release of nutrient loads.

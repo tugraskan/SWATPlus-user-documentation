@@ -2,13 +2,13 @@
 
 As surface runoff flows over the soil surface, water energy preferentially detaches and transports fine clay particles over coarser sand and silt grains. Because sorbed pesticides bind predominantly to clay and colloidal organic matter, eroded sediment has a higher pesticide concentration than the bulk surface soil layer.
 
-The pesticide enrichment ratio, $\varepsilon_{\text{pst:sed}}$, is defined as the ratio of the concentration of sorbed pesticide transported with eroded sediment to its concentration in the surface soil layer. By default, SWAT+ uses the shared daily storm-event CREAMS enrichment ratio calculated from runoff sediment concentration (Menzel, 1980), documented in Equations 4:2.2.6–4:2.2.7 on [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). When a user supplies a constant enrichment ratio override greater than $0.001$ for an HRU, that value replaces the calculated daily ratio for all storms in the simulation.
+The pesticide enrichment ratio, $\varepsilon_{\text{pst:sed}}$, is defined as the ratio of the concentration of sorbed pesticide transported with eroded sediment to its concentration in the surface soil layer. By default, SWAT+ uses the shared daily storm-event CREAMS enrichment ratio calculated from runoff sediment concentration (Menzel, 1980), documented in Equations 4:2.2.3–4:2.2.4 on [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). When a user supplies a constant enrichment ratio override greater than $0.001$ for an HRU, that value replaces the calculated daily ratio for all storms in the simulation.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| CREAMS enrichment ratio and runoff sediment concentration | — | Cross-referenced process (owned in [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md), Eqs. 4:2.2.6–4:2.2.7). Evaluates shared `enratio` (capped at `3.0`) in `pest_enrsb`. |
+| CREAMS enrichment ratio and runoff sediment concentration | — | Cross-referenced process (owned in [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md), Eqs. 4:2.2.3–4:2.2.4). Evaluates shared `enratio` (capped at `3.0`) in `pest_enrsb`. |
 | Pesticide enrichment override | — | Divergent ([`pest_pesty.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_pesty.f90#L40-L44)). Checks HRU organic-N override `hru(j)%hyd%erorgn > 0.001` instead of a dedicated pesticide enrichment parameter. |
 
 The daily CREAMS enrichment ratio `enratio` is computed once per storm event in [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L25-L33) and owned by [Organic N Enrichment Ratio](../../nutrient-transport/organic-n-in-surface-runoff/enrichment-ratio.md). From source reading, [`pest_pesty.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_pesty.f90#L40-L44) checks the HRU organic-nitrogen enrichment override `hru(j)%hyd%erorgn` (`> 0.001`) instead of a separate pesticide enrichment input (`PSTENR` is absent in SWAT+):
@@ -29,7 +29,7 @@ The daily CREAMS enrichment ratio `enratio` is computed once per storm event in 
 
 ### Changes from SWAT 2009
 
-* Shares one daily CREAMS enrichment ratio calculation across organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon rather than defining separate duplicate equations (TR-406 Eqs. 4:3.3.5–4:3.3.6 now cross-reference Eqs. 4:2.2.6–4:2.2.7).
+* Shares one daily CREAMS enrichment ratio calculation across organic nitrogen, phosphorus, pesticides, pathogens, and organic carbon rather than defining separate duplicate equations (TR-406 Eqs. 4:3.3.5–4:3.3.6 now cross-reference Eqs. 4:2.2.3–4:2.2.4).
 * Removes the dedicated legacy pesticide enrichment input (`PSTENR`) summarized in Table 4:3-3 (active override behavior is documented under **Source Code Implementation**).
 
 Table 4:3-3: SWAT+ input variables that pertain to sorbed pesticide loading.

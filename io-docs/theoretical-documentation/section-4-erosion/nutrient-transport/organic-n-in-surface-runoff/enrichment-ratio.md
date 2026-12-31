@@ -4,7 +4,7 @@ As surface runoff flows over the soil surface, part of the water's energy is use
 
 The enrichment ratio is defined as the ratio of the concentration of a sediment-bound constituent transported with eroded sediment to its concentration in the surface soil layer. SWAT+ calculates a daily storm-event enrichment ratio using a logarithmic CREAMS relationship (Menzel, 1980), or allows the user to define a constant enrichment ratio override for specific constituents:
 
-$$\varepsilon = 0.78\,\left(conc_{\text{sed,surq}}\right)^{-0.2468} \qquad \text{4:2.2.6}$$
+$$\varepsilon = 0.78\,\left(conc_{\text{sed,surq}}\right)^{-0.2468} \qquad \text{4:2.2.3}$$
 
 where:
 
@@ -13,7 +13,7 @@ where:
 
 The concentration of sediment in surface runoff is calculated from daily sediment yield, HRU area, and surface runoff:
 
-$$conc_{\text{sed,surq}} = \frac{sed}{10\,\text{area}_{\text{hru}}\,Q_{\text{surf}}} \qquad \text{4:2.2.7}$$
+$$conc_{\text{sed,surq}} = \frac{sed}{10\,\text{area}_{\text{hru}}\,Q_{\text{surf}}} \qquad \text{4:2.2.4}$$
 
 where:
 
@@ -26,8 +26,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| CREAMS enrichment ratio | 4:2.2.6 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L27-L33)). Evaluates `0.78 * cy ** (-0.2468)` when `cy > 1.e-6` and caps `enratio` at `3.0`. |
-| Runoff sediment concentration | 4:2.2.7 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L26)). Zeroes `sedyld` and particle yields below `1.e-4` metric tons and adds `1.e-6` to the denominator. |
+| CREAMS enrichment ratio | 4:2.2.3 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L27-L33)). Evaluates `0.78 * cy ** (-0.2468)` when `cy > 1.e-6` and caps `enratio` at `3.0`. |
+| Runoff sediment concentration | 4:2.2.4 | Direct ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L26)). Zeroes `sedyld` and particle yields below `1.e-4` metric tons and adds `1.e-6` to the denominator. |
 | Organic N override | — | Direct ([`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) and [`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgnc2.f90#L70-L74)). Uses `hru(j)%hyd%erorgn` instead of `enratio` when `erorgn > 0.001`. |
 
 This page is the single owner in Section 4 for the daily CREAMS enrichment ratio calculation ([`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L16-L33)), which computes `enratio` once per storm event before `nut_orgn`/`nut_orgnc2`, `nut_psed`, and `pest_pesty` execute (capped at `3.0`). Override checks for other constituents are documented on their respective pages ([Phosphorus Enrichment Ratio](../organic-and-mineral-p-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), [Pesticide Enrichment Ratio](../../pesticide-transport/transport-of-sorbed-pesticide/enrichment-ratio.md), [Bacteria Enrichment Ratio](../../bacteria-transport/bacteria-attached-to-sediment-in-surface-runoff/enrichment-ratio.md), and [CBOD Enrichment Ratio](../../water-quality-parameters/carbonaceous-biological-oxygen-demand/enrichment-ratio.md)).
@@ -55,7 +55,7 @@ This page is the single owner in Section 4 for the daily CREAMS enrichment ratio
       if (enratio > 3.0) enratio = 3.0
 ```
 
-In [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L26), `.1 * sedyld(j) / (hru(j)%area_ha * surfq(j) + 1.e-6)` implements Equation 4:2.2.7 (`1 / 10`), zeroes `sedyld` and particle-size yields below `1.e-4` metric tons, sets `enratio = 0.` when `cy <= 1.e-6`, and caps `enratio` at `3.0`. User-specified organic N override `hru(j)%hyd%erorgn` (`> 0.001`) replaces `enratio` inside [`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) and [`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgnc2.f90#L70-L74) (documented in [Organic N in Surface Runoff](README.md)).
+In [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_enrsb.f90#L26), `.1 * sedyld(j) / (hru(j)%area_ha * surfq(j) + 1.e-6)` implements Equation 4:2.2.4 (`1 / 10`), zeroes `sedyld` and particle-size yields below `1.e-4` metric tons, sets `enratio = 0.` when `cy <= 1.e-6`, and caps `enratio` at `3.0`. User-specified organic N override `hru(j)%hyd%erorgn` (`> 0.001`) replaces `enratio` inside [`nut_orgn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgn.f90#L38-L42) and [`nut_orgnc2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_orgnc2.f90#L70-L74) (documented in [Organic N in Surface Runoff](README.md)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ In [`pest_enrsb.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2
 
 ### Changes from SWAT 2009
 
-* Renumbers SWAT 2009 Equations 4:2.2.3–4:2.2.4 sequentially as 4:2.2.6–4:2.2.7 following the added dynamic carbon equations on [Organic N in Surface Runoff](README.md).
+* The equations are the same and keep their SWAT 2009 numbers.
 * Moves the organic nitrogen enrichment ratio override and soil bulk density inputs into the SWAT+ files summarized in Table 4:2-2, and shares one daily CREAMS enrichment ratio calculation across nutrients, pesticides, pathogens, and organic carbon.
 
 Table 4:2-2: SWAT+ input variables that pertain to organic N loading.

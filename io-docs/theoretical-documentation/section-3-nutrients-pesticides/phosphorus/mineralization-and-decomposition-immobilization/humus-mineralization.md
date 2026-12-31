@@ -18,7 +18,7 @@ Phosphorus mineralized from the humus pool is added to the labile (solution) P p
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Humus P mineralization ($P_{\text{mina},ly}$) | 3:2.2.1 | Combines SWAT 2009 Eqs. 3:2.2.3 and 3:2.2.5, with a different phosphorus pool. SWAT+ reads and deducts only one humic organic P pool, `hsta%p`, scaling mineralized humus N (`hmn`) by `1.4 * hsta%p / (hsta%n + hact%n)` whenever `hsta%n + hact%n > 1.e-6` and capping `hmp` at `hsta%p`. |
+| Humus P mineralization ($P_{\text{mina},ly}$) | 3:2.2.1 | Combines SWAT 2009 Eqs. 3:2.2.3 and 3:2.2.5, with a different phosphorus pool. SWAT+ reads and deducts only one humic organic P pool, `hsta%p`, scaling mineralized humus N (`hmn`) by `1.4 * hsta%p / (hsta%n + hact%n)` whenever `hsta%n + hact%n > 1.e-6` and capping `hmp` at `hsta%p`; see known implementation issues below. |
 
 In static-carbon mode (`bsn_cc%cswat == 0`), `hmp` is computed from `hmn` and capped at `soil1(j)%hsta(k)%p` in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L130-L137):
 
@@ -53,7 +53,7 @@ and the daily nutrient-balance outputs are accumulated (after resetting `hnb_d(j
           hnb_d(j)%org_lab_p = hnb_d(j)%org_lab_p + hmp
 ```
 
-Although the source comment states "active organic p", the pool read and decremented is `soil1(j)%hsta(k)%p` (`soil1(j)%hact(k)%p` is initialized in `soil_nutcarb_init` and receives surface residue decomposition in `rsd_decomp`, but is never read by `nut_nminrl`). Using the stable pool in place of total humus organic P means phosphorus in the active organic pool is never mineralized (a suspected model defect, from source reading). The factor `1.4` is hardcoded, and temperature, moisture, and [`orgn\_min`](../../../../introduction-1/basin-1/parameters.bsn/orgn_min.md) (`cmn`) enter only through `hmn` (note that basin `cmn` calibration has the startup-order disconnect described in [3:1.2.1](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.1-humus-mineralization.md), and calibrating `hum_c_p` in [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1138-L1141) is overwritten by `soil_nutcarb_init`, indexes `ly` instead of `jj`, and targets `hact%p` rather than `hsta%p`).
+Although the source comment states "active organic p", the pool read and decremented is `soil1(j)%hsta(k)%p` (see known implementation issues below). The factor `1.4` is hardcoded, and temperature, moisture, and [`orgn\_min`](../../../../introduction-1/basin-1/parameters.bsn/orgn_min.md) (`cmn`) enter only through `hmn`.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -62,6 +62,13 @@ Although the source comment states "active organic p", the pool read and decreme
 | $\text{orgP}_{\text{hum},ly}$ | `soil1(j)%hsta(k)%p` | Stable humic organic P pool ($\text{kg P}\,\text{ha}^{-1}$) |
 | $\text{orgN}_{\text{act},ly}$ | `soil1(j)%hact(k)%n` | Active humic organic N pool ($\text{kg N}\,\text{ha}^{-1}$) |
 | $\text{orgN}_{\text{sta},ly}$ | `soil1(j)%hsta(k)%n` | Stable humic organic N pool ($\text{kg N}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Active organic phosphorus is never mineralized:** [`nut_nminrl.f90#L130-L137`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L130-L137) uses the stable pool `hsta%p` in place of total humus organic phosphorus. `hact%p` is initialized and receives surface residue phosphorus in [`rsd_decomp.f90#L123`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L123), but `nut_nminrl` never reads it (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

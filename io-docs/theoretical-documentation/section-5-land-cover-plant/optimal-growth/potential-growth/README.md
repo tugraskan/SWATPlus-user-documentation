@@ -17,7 +17,7 @@ For each plant that is growing and not dormant, SWAT+ calculates the day's bioma
 * Biomass is added only until the plant reaches maturity.
 * The biomass calculation applies the growth stresses in the same step as the potential growth.
 * New leaf area is reduced by water stress.
-* In a mixed community, each plant's new leaf area is scaled by its share of the total canopy height. The share uses canopy height alone, which appears to be a coding error.
+* In a mixed community, each plant's new leaf area is scaled by its share of the total canopy height.
 
 ### Changes from SWAT 2009
 

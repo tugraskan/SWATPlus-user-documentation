@@ -11,7 +11,12 @@ Trees are simulated as perennial plants.
 * The years to full development of each species are set by [years to maturity](../../../../../introduction-1/databases/plants.plt/yrs_mat.md), and the age at the start of the simulation by [the fraction of that period already completed](../../../../../introduction-1/landuse-and-management/plant.ini/yrs_init.md). The age increases by one at the end of each year, up to full development, and returns to one when the plant is killed.
 * The maximum leaf area increases with age, at a rate set by the [tree leaf area coefficient](../../../../../introduction-1/databases/plants.plt/bm_tree_acc.md). See [Canopy Cover and Height](../canopy-cover-and-height.md).
 * At the end of each year, aboveground biomass above the species' [maximum biomass](../../../../../introduction-1/databases/plants.plt/bm_tree_max.md) is partly moved to residue, along with the same share of the roots. This applies to any plant type.
-* The amount removed is the excess multiplied by one plus the [die-off fraction](../../../../../introduction-1/databases/plants.plt/bm_dieoff.md), which is twice the excess with the default of 1.0. Nothing is removed if that amount is as large as the aboveground biomass. This appears to be a model defect.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **More than the excess biomass is removed:** The amount removed at the end of the year is the excess multiplied by one plus the [die-off fraction](../../../../../introduction-1/databases/plants.plt/bm_dieoff.md), which is twice the excess with the default of 1.0. Nothing is removed if that amount is as large as the aboveground biomass (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

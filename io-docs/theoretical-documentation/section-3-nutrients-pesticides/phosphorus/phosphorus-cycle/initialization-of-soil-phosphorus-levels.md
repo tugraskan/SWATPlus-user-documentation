@@ -89,7 +89,7 @@ The conversion of layer concentrations to mass per area ($\text{kg}\,\text{ha}^{
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Solution P depth profile | 3:2.1.1 | Generalized from SWAT 2009. Multiplies `solt_db(isolt)%lab_p` (fallback `5.` when `<= 1.e-9`) by `dep_frac` and converts concentration to `kg P/ha` via `wt1`. |
-| Active mineral P initialization | 3:2.1.2, 3:2.1.3 | Direct (default `sol_P_model == 0`) using `psp = hru(ihru)%nut%psp`; Modified (`sol_P_model == 1`) using the Vadas and White (2010) natural-log regression clamped to `[0.10, 0.7]`. |
+| Active mineral P initialization | 3:2.1.2, 3:2.1.3 | Direct (default `sol_P_model == 0`) using `psp = hru(ihru)%nut%psp`; Modified (`sol_P_model == 1`) using the Vadas and White (2010) natural-log regression clamped to `[0.10, 0.7]`; see known implementation issues below. |
 | Stable mineral P initialization | 3:2.1.4–3:2.1.6 | Direct (default `sol_P_model == 0`) with `4. * act`; Modified (`sol_P_model == 1`) using `ssp = 25.044 * (actp + solp)**(-0.3833)` clamped to `[1., 7.]`. |
 | Humus organic P | 3:2.1.7 | Changed from SWAT 2009 (replaces SWAT 2009 Eq. 3:2.1.3). Divides active and stable humus carbon by `hum_c_p` when `cswat == 0`. |
 | Surface residue organic P | 3:2.1.8 | Changed from SWAT 2009 (replaces SWAT 2009 Eq. 3:2.1.4). Computed per plant from `rsdin` as `0.42 * rsdin / 100.`. |
@@ -147,7 +147,7 @@ Initial mineral phosphorus is computed in [`soil_nutcarb_init.f90`](https://gith
         end if
 ```
 
-In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to `0.` at [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L29) and the regression is evaluated only when `clay > 0.`; for a zero-clay layer, `psp` retains the previous layer's value (or `0.` clamped up to `0.10` on layer 1). In the static branch, `hru(ihru)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so basin calibration of `psp` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) does not update `hru(:)%nut%psp`; only HRU-level `psp_h` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) affects `soil_nutcarb_init` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L126)). Likewise, calibrating `lab_p` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1128-L1131), which also loops over `jj` while indexing `ly`) runs in `proc_cal` before `soil_nutcarb_init` overwrites `mp(ly)%lab`.
+In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to `0.` at [`soil_nutcarb_init.f90#L29`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L29) and the regression is evaluated only when `clay > 0.`. In the static branch, `hru(ihru)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90#L32`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)).
 
 In static-carbon mode, humus organic P is set for the active and stable pools in:
 
@@ -192,6 +192,14 @@ Surface residue P is set for each plant in the community from the initial residu
 | $\text{minP}_{\text{act},ly}$ | `actp` (`soil1(ihru)%mp(ly)%act / wt1`) | Active mineral P concentration ($\text{mg}\,\text{kg}^{-1}$; `mp(ly)%act` stored in $\text{kg P}\,\text{ha}^{-1}$) |
 | $ssp_{ly}$ | `ssp` (dynamic branch) | Regression with constants `25.044`, `-0.3833`, clamped to `[1., 7.]` |
 | $\text{minP}_{\text{sta},ly}$ | `soil1(ihru)%mp(ly)%sta / wt1` | Stable mineral P concentration ($\text{mg}\,\text{kg}^{-1}$; `mp(ly)%sta` stored in $\text{kg P}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Zero-clay layers reuse another layer's index:** With the dynamic model, [`soil_nutcarb_init.f90#L81-L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L81-L84) skips the regression when `clay <= 0.`, so `psp` keeps the previous value (or `0.`, raised to `0.10`, for the first layer calculated) (from source reading).
+* **Initial phosphorus calibration is overwritten:** `proc_cal` runs before `soil_nutcarb_init` ([`main.f90.in#L121-L127`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121-L127)), which sets `mp%lab`, `hact%p`, and `hsta%p` again. The `lab_p` ([`cal_parm_select.f90#L1128-L1131`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1128-L1131)) and `hum_c_p` ([`cal_parm_select.f90#L1138-L1141`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1138-L1141)) changes are therefore lost; both also loop over `jj` while indexing `ly`, and `hum_c_p` changes only `hact%p` (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

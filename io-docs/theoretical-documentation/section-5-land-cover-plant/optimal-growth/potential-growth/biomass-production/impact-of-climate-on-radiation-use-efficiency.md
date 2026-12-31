@@ -60,7 +60,7 @@ The radiation-use efficiency from the plant growth database, or the value adjust
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Carbon dioxide response | 5:2.1.4 | Implemented when the basin CO₂ value is above 350 ppmv |
+| Carbon dioxide response | 5:2.1.4 | Implemented when the basin CO₂ value is above 350 ppmv; see known implementation issues below |
 | Shape coefficients | 5:2.1.5, 5:2.1.6 | Implemented once for each plant at startup |
 | Vapor pressure deficit | 5:2.1.7, 5:2.1.8 | Implemented |
 
@@ -109,7 +109,7 @@ The fit itself is in [ascrv.f90](https://github.com/swat-model/swatplus/blob/43c
           end if
 ```
 
-The basin value is [co2](../../../../../introduction-1/basin-1/parameters.bsn/co2.md) in parameters.bsn; a value below 100 ppmv [becomes 400](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L51), so the adjustment is normally active. The test uses this basin value, while the curve uses the yearly value. With a basin value of 350 ppmv or less, higher yearly values in co2_yr.dat do not change radiation-use efficiency. With a basin value above 350, a yearly value below 330 ppmv lowers efficiency below the database value.
+The basin value is [co2](../../../../../introduction-1/basin-1/parameters.bsn/co2.md) in parameters.bsn; a value below 100 ppmv [becomes 400](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L51), so the adjustment is normally active. The test uses this basin value, while the curve uses the yearly value. With a basin value above 350, a yearly value below 330 ppmv lowers efficiency below the database value.
 
 **Vapor pressure deficit.** The deficit comes from the day's mean temperature and relative humidity. [et_pot.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L106-L108):
 
@@ -131,7 +131,13 @@ The basin value is [co2](../../../../../introduction-1/basin-1/parameters.bsn/co
           end if
 ```
 
-**Calibration.** A `bio_e` change in the calibration files with object type `plt` is [never applied](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_conditions.f90#L178-L232): the routine that would change it is skipped for plant parameters. This appears to be a model defect. The curve coefficients are also fitted before calibration runs.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Yearly carbon dioxide can be ignored:** The adjustment is switched on by the basin value, not the yearly value ([`pl_biomass_gro.f90#L43-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L43-L48)). With a basin value of 350 ppmv or less, higher yearly values in co2_yr.dat do not change radiation-use efficiency (confirmed by run).
+* **Calibration of radiation-use efficiency:** A `bio_e` change in the calibration files with object type `plt` is never applied: the routine that would change it is skipped for plant parameters ([`cal_conditions.f90#L178-L232`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_conditions.f90#L178-L232)). The curve coefficients are also fitted before calibration runs (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

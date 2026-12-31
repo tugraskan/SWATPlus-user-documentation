@@ -66,12 +66,12 @@ A positive value moves P from the active to the stable pool; reverse flow is one
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Phosphorus availability index | 3:2.3.1 | Conceptual laboratory definition (Sharpley et al., 1984); supplied as input [`p\_avail`](../../../introduction-1/basin-1/parameters.bsn/p_avail.md) in static mode or estimated by regression in dynamic mode. |
-| Static solution–active exchange | 3:2.3.2, 3:2.3.3 | Direct (with upper pool cap). `nut_pminrl` caps positive `rmp1` at `mp(l)%lab` (`Min(rmp1, lab)`), leaves negative release uncapped by `mp(l)%act`, and floors all pools at `0.`. |
+| Static solution–active exchange | 3:2.3.2, 3:2.3.3 | Direct (with upper pool cap). `nut_pminrl` caps positive `rmp1` at `mp(l)%lab` (`Min(rmp1, lab)`), leaves negative release uncapped by `mp(l)%act`, and floors all pools at `0.`; see known implementation issues below. |
 | Static active–stable exchange | 3:2.3.4, 3:2.3.5 | Modified rate constant. `nut_pminrl` sets `bk = 0.01` ($\text{d}^{-1}$) instead of SWAT 2009's `0.0006` and caps `roc` at `mp(l)%act` (`Min(roc, act)`). |
 
 Routine selection via [`soil\_p`](../../../introduction-1/basin-1/codes.bsn/soil_p.md) in `hru_control` (`nut_pminrl2` when `sol_P_model == 1`, otherwise `nut_pminrl`) is shown in the [Phosphorus overview](README.md).
 
-**Static model.** The exchange runs across all soil layers each day in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58), using the module parameter `bk = 0.01` ([`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L20)). Notice that `hru(j)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so basin-level `psp` calibration ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) leaves `hru(j)%nut%psp` unchanged; only HRU-level `psp_h` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) updates `hru(j)%nut%psp`. A negative solution–active transfer has no cap tied to `mp(l)%act`, so when `psp` exceeds roughly `0.625` the release can exceed `mp(l)%act` and the zero floor then creates P (a suspected model defect, from source reading):
+**Static model.** The exchange runs across all soil layers each day in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58), using the module parameter `bk = 0.01` ([`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L20)). `hru(j)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90#L32`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)):
 
 [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L34-L58)
 
@@ -110,6 +110,14 @@ Routine selection via [`soil\_p`](../../../introduction-1/basin-1/codes.bsn/soil
 | $P_{\text{solution},ly}$, $\text{minP}_{\text{act},ly}$, $\text{minP}_{\text{sta},ly}$ | `soil1(j)%mp(l)%lab`, `%act`, `%sta` | Soil mineral P pools ($\text{kg P}\,\text{ha}^{-1}$) |
 | $\beta_{\text{eqP}}$ | `bk` (`0.01`) | Built-in constant in [`nut_pminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L20) ($\text{d}^{-1}$) |
 | $P_{\text{sol}|\text{act},ly}$, $P_{\text{act}|\text{sta},ly}$ | `rmp1`, `roc` | Daily inter-pool transfers summed into [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) ($\text{kg P}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Basin `psp` calibration does not reach the HRUs:** `hru%nut%psp` is copied from `bsn_prm%psp` in `proc_hru` before `proc_cal` runs ([`main.f90.in#L71`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in#L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so calibrating `psp` ([`cal_parm_select.f90#L420-L422`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) leaves the HRU values unchanged, both here and in the static initialization; only the HRU-level `psp_h` ([`cal_parm_select.f90#L362-L364`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) has an effect (from source reading).
+* **Release from the active pool is not capped:** [`nut_pminrl.f90#L37-L54`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl.f90#L37-L54) does not limit a negative solution–active transfer to `mp(l)%act`. When `psp` exceeds roughly `0.625`, the release can exceed the active pool, and the zero floor then creates phosphorus (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

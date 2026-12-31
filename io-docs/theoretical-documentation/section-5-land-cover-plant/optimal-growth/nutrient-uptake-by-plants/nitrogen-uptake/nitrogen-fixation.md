@@ -107,7 +107,7 @@ The result is never more than the unmet demand or the maximum daily fixation set
 | Growth stage factor | 5:2.3.10–5:2.3.14 | Implemented |
 | Soil nitrate factor | 5:2.3.15–5:2.3.17 | Implemented |
 | Soil water factor | 5:2.3.18 | Implemented |
-| Blend with unmet demand | 5:2.3.19 | SWAT+ equation, not in the SWAT 2009 report |
+| Blend with unmet demand | 5:2.3.19 | SWAT+ equation, not in the SWAT 2009 report; see known implementation issues below |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -177,7 +177,12 @@ The result is never more than the unmet demand or the maximum daily fixation set
       fixn = Min(bsn_prm%nfixmx, fixn)
 ```
 
-**Mixed communities.** The value `fixn` is cleared once a day, and is [added after every plant's uptake](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95), including plants that do not fix nitrogen. A non-fixing plant processed after a legume therefore also receives the legume's fixed nitrogen. This appears to be a model defect.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Fixed nitrogen passed to later plants:** The value `fixn` is cleared once a day and is added after every plant's uptake ([`pl_nup.f90#L95`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L95)), including plants that do not fix nitrogen. A non-fixing plant processed after a legume therefore also receives the legume's fixed nitrogen (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

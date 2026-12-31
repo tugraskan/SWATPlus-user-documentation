@@ -77,7 +77,7 @@ The following heat unit fractions have been found to provide reasonable timings 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Daily base zero heat units | 5:1.1.4 | Implemented; each day's value is added as a fraction of $PHU_0$ |
-| Annual base zero heat units | 5:1.1.5 | Implemented from long-term monthly mean temperatures |
+| Annual base zero heat units | 5:1.1.5 | Implemented from long-term monthly mean temperatures; see known implementation issues below |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -155,11 +155,17 @@ The following heat unit fractions have been found to provide reasonable timings 
       end do
 ```
 
-**When the HRU fraction restarts.** The HRU base zero fraction restarts at zero at the [end of December 31](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L358-L363) in the Northern Hemisphere and on [day 181](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L251-L260) in the Southern Hemisphere. It also restarts after a scheduled [harvest and kill](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L331-L333) or a decision-table [kill](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L624-L625), but not after a scheduled kill or a decision-table harvest and kill. After such a restart, a later operation with a high base zero fraction, such as fall tillage at 0.95, is not reached that year and can hold back the schedule. This differs from the example above, where the total runs through the whole year, and appears to be a model defect.
-
-A scheduled harvest and kill also resets the heat unit fraction and stress values and totals of [every growing plant](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L268-L333) in the community, including plants the operation does not name.
+**When the HRU fraction restarts.** The HRU base zero fraction restarts at zero at the [end of December 31](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L358-L363) in the Northern Hemisphere and on [day 181](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L251-L260) in the Southern Hemisphere. It also restarts after a scheduled [harvest and kill](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L331-L333) or a decision-table [kill](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L624-L625), but not after a scheduled kill or a decision-table harvest and kill.
 
 **After maturity.** Biomass growth and nutrient uptake [stop](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L39), but a mature plant that still has leaf area [continues to transpire](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L115).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Base zero fraction restarts after some kills:** The HRU fraction returns to zero after a scheduled harvest and kill ([`mgt_sched.f90#L331-L333`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L331-L333)) or a decision-table kill ([`actions.f90#L624-L625`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L624-L625)). A later operation with a high base zero fraction, such as fall tillage at 0.95, is then not reached that year and can hold back the schedule. This differs from the example above, where the total runs through the whole year (from source reading).
+* **Harvest and kill resets other plants:** A scheduled harvest and kill also resets the heat unit fraction and the stress values and totals of every growing plant in the community, including plants the operation does not name ([`mgt_sched.f90#L268-L333`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L268-L333)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

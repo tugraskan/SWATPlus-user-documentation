@@ -45,7 +45,7 @@ At the beginning of the dormant period for trees and perennials, the seed or fru
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Threshold daylength | 5:1.2.1 | Implemented as a comparison: daylength minus $t_{\text{dorm}}$ against the minimum daylength |
+| Threshold daylength | 5:1.2.1 | Implemented as a comparison: daylength minus $t_{\text{dorm}}$ against the minimum daylength; see known implementation issues below |
 | Threshold by latitude | 5:1.2.2, 5:1.2.3 | Implemented |
 | Low latitudes | 5:1.2.4 | Implemented with $-1.0$ |
 
@@ -132,7 +132,7 @@ A cool season annual of type `cold_annual` becomes dormant only while its heat u
         end if  ! beginning of cool season annual dormant period
 ```
 
-For `herb_perennial`, the aboveground biomass is added to residue and 60% of its N and P is added to the roots, but it is [not removed from the plant](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L56-L77), so the mass is counted twice. This appears to be a model defect.
+For `herb_perennial`, the [entry rules](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L53-L77) add the aboveground biomass to residue and 60% of its N and P to the roots, and set LAI to zero.
 
 **Leaving dormancy.** [pl_dormant.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L89-L105):
 
@@ -168,9 +168,15 @@ For `herb_perennial`, the aboveground biomass is added to residue and 60% of its
       end do
 ```
 
-North of about 20° latitude, a warm season annual, a `cold_annual_tuber`, or a moisture-triggered plant that starts as growing is therefore dormant with no daylength rule to release it; it does not grow until a later operation or rule restarts it. A temperature-triggered perennial or cool season annual in a run that starts in summer is released on the first day, which sets its initial heat unit fraction to zero. This appears to be a model defect.
-
 **Water use while dormant.** Dormant plants do not grow or take up nutrients, but a growing plant with leaf area [still takes up water](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L104-L110).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Herbaceous perennial biomass counted twice:** On entering dormancy, the aboveground biomass of a `herb_perennial` is added to residue and 60% of its N and P to the roots, but it is not removed from the plant ([`pl_dormant.f90#L56-L77`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_dormant.f90#L56-L77)) (from source reading).
+* **Plants dormant from the start:** The start-of-simulation test uses a late December daylength and does not check the plant type or trigger ([`hydro_init.f90#L118-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hydro_init.f90#L118-L124)). North of about 20° latitude, a warm season annual, a `cold_annual_tuber`, or a moisture-triggered plant that starts as growing is therefore dormant with no daylength rule to release it; it does not grow until a later operation or rule restarts it. A temperature-triggered perennial or cool season annual in a run that starts in summer is released on the first day, which sets its initial heat unit fraction to zero (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -42,7 +42,7 @@ The daily increase added to the total is the potential increase after [growth st
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Intercepted radiation | 5:2.1.1 | Implemented with 0.05 added to the leaf area index |
+| Intercepted radiation | 5:2.1.1 | Implemented with 0.05 added to the leaf area index; see known implementation issues below |
 | Potential daily biomass | 5:2.1.2 | Implemented with the climate-adjusted radiation-use efficiency |
 | Total biomass | 5:2.1.3 | Kept as a running total of stress-reduced daily increases |
 
@@ -70,8 +70,6 @@ The daily increase added to the total is the potential increase after [growth st
         end do
 ```
 
-The plants of a mixed community do not share one total of incoming radiation, so their intercepted amounts can add up to more than the incoming photosynthetically active radiation. The code that would divide radiation among them [cannot run](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L112-L114).
-
 **Potential biomass.** This is calculated only [until the plant reaches maturity](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L39). [pl_biomass_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L65-L66):
 
 ```fortran
@@ -87,11 +85,16 @@ The plants of a mixed community do not share one total of incoming radiation, so
       pl_mass(j)%tot(ipl)%c = pl_mass(j)%tot(ipl)%c + pl_mass_up%c
 ```
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No light competition between plants:** The plants of a mixed community do not share one total of incoming radiation, so their intercepted amounts can add up to more than the incoming photosynthetically active radiation. The code that would divide radiation among them cannot run, because its switch is fixed to off ([`pl_community.f90#L112-L114`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_community.f90#L112-L114)) (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
 - Equation 5:2.1.1 adds 0.05 to the leaf area index, which the SWAT 2009 report does not show.
-- In a mixed community, each plant intercepts radiation on its own.
-
 ### Related literature
 
 - McCree, K.J. 1972. The action spectrum, absorption and quantum yield of photosynthesis in crop plants. Agric. Met. 9:191-216.

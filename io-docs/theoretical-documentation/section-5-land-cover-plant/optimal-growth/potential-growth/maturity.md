@@ -8,9 +8,15 @@ The [fraction of potential heat units](canopy-cover-and-height.md) keeps rising 
 
 * Biomass production, nitrogen and phosphorus uptake, and nitrogen fixation stop.
 * Water uptake and transpiration continue while the plant has leaf area.
-* The leaf area of annuals declines only while the fraction is between the [start of leaf decline](../../../../introduction-1/databases/plants.plt/untitled-10.md) and 1, and then keeps its last value. If leaf decline starts close to 1, a mature annual can keep most of its leaves and go on using water. This appears to be a model defect.
 * Perennials continue to lose leaves after maturity.
 * Dormancy sets the fraction of perennials and cool season annuals back to zero.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Mature annuals keep their leaves:** The leaf area of annuals declines only while the fraction is between the [start of leaf decline](../../../../introduction-1/databases/plants.plt/untitled-10.md) and 1, and then keeps its last value. If leaf decline starts close to 1, a mature annual can keep most of its leaves and go on using water (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

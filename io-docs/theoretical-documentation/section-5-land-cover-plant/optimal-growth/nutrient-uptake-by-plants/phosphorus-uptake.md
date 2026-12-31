@@ -103,8 +103,8 @@ where:
 | Shape coefficients | 5:2.3.21, 5:2.3.22 | Implemented once for each plant at startup |
 | Optimal phosphorus mass | 5:2.3.23 | Implemented with aboveground biomass |
 | Demand | 5:2.3.24 | Implemented differently: the second limit applies only to large demands |
-| Depth distribution | 5:2.3.25, 5:2.3.26 | Implemented, with the root depth extended to the bottom of its layer |
-| Actual uptake | 5:2.3.27 | Implemented |
+| Depth distribution | 5:2.3.25, 5:2.3.26 | Implemented, with the root depth extended to the bottom of its layer; see known implementation issues below |
+| Actual uptake | 5:2.3.27 | Implemented; see known implementation issues below |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -181,11 +181,14 @@ where:
       end do
 ```
 
-**Communities with several plants.** As for [nitrogen](nitrogen-uptake/README.md), the running total `pplnt` is [reset once a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sim_initday.f90#L61) and not for each plant, so a later plant is credited with the earlier plants' uptake as well. This appears to be a model defect.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
 
-**Phosphorus in the roots.** The uptake routine [adds the root share to the roots](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L77-L80), and the partitioning step then [divides the whole uptake among the organs again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L144-L180), including the roots. The root share is therefore counted twice. This appears to be a model defect.
+* **Uptake total shared between plants:** As for [nitrogen](nitrogen-uptake/README.md), the running total `pplnt` is reset once a day ([`sim_initday.f90#L61`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sim_initday.f90#L61)) and not for each plant, so a later plant is credited with the earlier plants' uptake as well (from source reading).
+* **Root phosphorus counted twice:** The uptake routine adds the root share to the roots ([`pl_pup.f90#L77-L80`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_pup.f90#L77-L80)), and the partitioning step then divides the whole uptake among the organs again, including the roots ([`pl_partition.f90#L144-L180`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_partition.f90#L144-L180)) (from source reading).
+* **Distribution parameter cannot be calibrated:** A `p_updis` change in the calibration files has no effect, because the routine that applies basin changes handles `n_updis` but has no entry for `p_updis` ([`cal_parm_select.f90#L460-L466`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L460-L466)) (from source reading).
 
-**Calibrating the distribution parameter.** The denominator of equation 5:2.3.25 is [calculated before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L57) and is not updated when `p_updis` is calibrated. The difference is negligible for values near the default.
+</details>
 
 ### Changes from SWAT 2009
 

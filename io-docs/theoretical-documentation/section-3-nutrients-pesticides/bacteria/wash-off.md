@@ -36,7 +36,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Foliar pathogen wash-off | 3:4.1.1 | Modified from SWAT 2009. Applies one wash-off equation per pathogen and per plant in the HRU when `w%precip >= 2.54` mm, capping transfer at the foliar pool. |
+| Foliar pathogen wash-off | 3:4.1.1 | Modified from SWAT 2009. Applies one wash-off equation per pathogen and per plant in the HRU when `w%precip >= 2.54` mm, capping transfer at the foliar pool; see known implementation issues below. |
 | Foliage and soil pool updates | 3:4.1.2, 3:4.1.3 | Modified from SWAT 2009. Subtracts `wash_off` from `cs_pl(j)%pl_on(ipl)%path(ipath)` and adds it to the single surface-soil pool `cs_soil(j)%ly(1)%path(ipath)`. |
 
 The wash-off lines are in [`path_ls_process.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L40-L47). Die-off and re-growth in the same loop are described on [Die-off and re-growth](bacteria-die-off-re-growth.md), and the daily calling order on the [Bacteria overview](README.md). For each pathogen and each plant in the HRU, the routine checks whether daily precipitation `w%precip` reaches `2.54` mm and moves `wash_off` from foliage to surface soil layer 1:
@@ -63,12 +63,17 @@ The daily wash-off balance `hpath_bal(j)%path(ipath)%wash` is zeroed at the star
 | $N_{fol}$, $N_{fol}^{\,new}$ | `cs_pl(j)%pl_on(ipl)%path(ipath)` before and after subtraction | Foliar pool ($\text{cfu/m}^{2}$); `pathogen_init` writes [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) only to `hpath_bal%plant` |
 | $N_{soil}$, $N_{soil}^{\,new}$ | `cs_soil(j)%ly(1)%path(ipath)` before and after addition | Surface soil pool ($\text{cfu/m}^{2}$); initialized from [`soil`](../../../introduction-1/initialization/path_hru.ini/soil.md) in `path_hru.ini` |
 
-The following implementation details apply in SWAT+ at this commit (from source reading):
+The following implementation details apply in SWAT+ at this commit:
 
 * The `2.54` mm precipitation threshold is hardcoded and applies to total daily precipitation with no dependence on rainfall intensity.
 * `path_db(ipath_db)%washoff` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), and values above `1.` are capped at the available foliar amount.
-* [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) allocates `cs_pl(ihru)%pl_on(ipl)%path` to `0.` and [`pathogen_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) assigns initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) values only to `hpath_bal(ihru)%path(ipath)%plant`, and no other routine adds pathogens to `cs_pl%pl_on%path`, so foliar wash-off is always zero (a suspected model defect, from source reading).
-* `ipath_db` is set from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every simulated pathogen reuses the same `path_db` row, which is a suspected model defect (see [Die-off and re-growth](bacteria-die-off-re-growth.md)).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Foliar wash-off is always zero:** [`pathogen_init.f90#L65`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L65) sets every foliar pool to `0.`, and [`pathogen_init.f90#L83`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_init.f90#L83) writes the initial [`plt`](../../../introduction-1/initialization/path_hru.ini/plt.md) amount only to the output variable `hpath_bal%plant`. No other routine, including fertilizer and manure application, adds pathogens to plants or soil, so nothing is ever washed off (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

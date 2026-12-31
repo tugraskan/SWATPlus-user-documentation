@@ -45,12 +45,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Surface residue photodegradation & decomposition | 3:5.1.7, 3:5.1.8 | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at `1.`, flushing below `1.e-10`). |
+| Surface residue photodegradation & decomposition | 3:5.1.7, 3:5.1.8 | Active (`cswat == 2`). Daily photodegradation plus moisture/temp/C:N/C:P transfer to layer-1 `abg` soil residue (`Max(decr_min, decr)`, capped at `1.`, flushing below `1.e-10`); see known implementation issues below. |
 | Soil residue partitioning | 3:5.1.9, 3:5.1.10 | Active (`cswat == 2`). Moves all layer soil residue (`decr = 1.0`) per origin into `meta`, `str`, and `lig` pools with `lmf` clamped to `[0.01, 0.7]`. |
 
 The equations above are in `cbn_surfrsd_decomp` and `cbn_rsd_transfer`.
-
-Photodegraded residue is subtracted from the surface residue but is not added to any emission or pool, so it leaves the carbon and nutrient balance ([`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L76); a suspected model defect, from source reading).
 
 Surface residue photodegradation and decomposition into soil layer 1 execute in [`cbn_surfrsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L121):
 
@@ -134,6 +132,13 @@ Soil residue origins (above- and below-ground) are partitioned into metabolic, s
 | $\delta_{\text{surf}}$, $r_{\text{pl}}$ | `decr`, `pldb(idp)%rsdco_pl` | Surface decay fraction using [`plnt\_decomp`](../../../introduction-1/databases/plants.plt/plnt_decomp.md) in `plants.plt` (floored at `decr_min`, capped at `1.`) |
 | $f_{\text{CN}}$, $f_{\text{CP}}$, $\text{C:N}_{\text{ref}}$, $\text{C:P}_{\text{ref}}$ | `cnrf`, `cprf`, `cnr_ref`, `cpr_ref` | Nutrient limitation factors using [`cnr\_ref`](../../../introduction-1/carbon/carbon.bsn/cnr_ref.md), [`cnr\_cap`](../../../introduction-1/carbon/carbon.bsn/cnr_cap.md), [`cpr\_ref`](../../../introduction-1/carbon/carbon.bsn/cpr_ref.md), and [`cpr\_cap`](../../../introduction-1/carbon/carbon.bsn/cpr_cap.md) |
 | $r_{\text{LN}}$, $f_{\text{lig}}$, $M_{\text{rsd}}$, $N_{\text{rsd}}$, $f_{\text{met}}$, $f_{\text{str}}$, $r_{\text{L}}$ | `rln`, `clg_o`, `t%m`, `t%n`, `lmf`, `lsf`, `rlr` | Residue origin partitioning in `cbn_rsd_transfer` (`lmf` clamped to `[0.01, 0.7]`) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Photodegraded residue leaves the mass balance:** [`cbn_surfrsd_decomp.f90#L74-L76`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_surfrsd_decomp.f90#L74-L76) subtracts the photodegraded mass from surface residue without adding it to any emission or pool, so its carbon and nutrients disappear (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

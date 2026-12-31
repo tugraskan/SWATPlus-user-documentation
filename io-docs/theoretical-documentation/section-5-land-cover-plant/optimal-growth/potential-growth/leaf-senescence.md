@@ -49,7 +49,7 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Senescence of annuals | 5:2.1.18 | SWAT+ form of SWAT 2009 equation 5:2.1.19 |
-| Senescence of perennials | 5:2.1.19–5:2.1.21 | SWAT+ equations; SWAT 2009 equation 5:2.1.20 is not used |
+| Senescence of perennials | 5:2.1.19–5:2.1.21 | SWAT+ equations; SWAT 2009 equation 5:2.1.20 is not used; see known implementation issues below |
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -102,7 +102,15 @@ where:
         pcom(j)%plg(ipl)%lai = max (pcom(j)%plg(ipl)%lai, pldb(idp)%alai_min)
 ```
 
-**Leaf mass.** Leaf fall moves leaf biomass to surface residue, and part of its nitrogen and phosphorus to the stem. [Temperature-triggered perennials](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L67-L75) record no carbon in the dropped leaves, and both perennial routines move 60% of all remaining leaf nitrogen and phosphorus to the stem on every day of leaf loss. These appear to be model defects.
+**Leaf mass.** Leaf fall moves leaf biomass to surface residue, and part of its nitrogen and phosphorus to the stem.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **No carbon in dropped leaves:** Temperature-triggered perennials record no carbon in the dropped leaves ([`pl_leaf_senes.f90#L67-L69`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L67-L69)) (from source reading).
+* **Repeated removal of leaf nutrients:** Both perennial routines move 60% of all remaining leaf nitrogen and phosphorus to the stem on every day of leaf loss, not 60% of what is in the dropped leaves ([`pl_leaf_senes.f90#L71-L75`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L71-L75), [`pl_leaf_senes.f90#L114-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_leaf_senes.f90#L114-L118)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

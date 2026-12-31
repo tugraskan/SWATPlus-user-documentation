@@ -36,8 +36,8 @@ SWAT+ applies the adjustment every day during the second half of the season, and
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Water deficit effect | 5:3.3.1 | Applied daily; the minimum differs for HRUs. |
-| Water deficiency factor | 5:3.3.2 | Plant transpiration from half of potential heat units. |
+| Water deficit effect | 5:3.3.1 | Applied daily; the minimum differs for HRUs; see known implementation issues below |
+| Water deficiency factor | 5:3.3.2 | Plant transpiration from half of potential heat units; see known implementation issues below |
 
 The calculation for HRUs is in [`pl_seed_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L35-L49):
 
@@ -59,13 +59,6 @@ The calculation for HRUs is in [`pl_seed_gro.f90`](https://github.com/swat-model
         end if
 ```
 
-The following behaviors were found by reading the source and have not been confirmed by a model run:
-
-- **Minimum harvest index.** HRUs use half of the potential harvest index as $HI_{\min}$, not the plant's [harv\_idx\_ws](../../../../introduction-1/databases/plants.plt/harv_idx_ws.md). The plant value is compared with the stored index only [at grain harvest](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L43), which does not change the yield.
-- **Unused adjustments.** A further water factor and a high-temperature factor are [calculated but not applied](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L58-L73).
-- **Sums between seasons.** The transpiration and evapotranspiration sums are [reset when a plant is planted](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_plantop.f90#L57-L58) or killed, not after a harvest or at a new season. For perennials they can cover several seasons.
-- **Mixed communities.** $E_a$ is the combined transpiration of all the plants in the HRU, so plants in a community share one water factor basis.
-
 The simplified HRUs (`hru-lte`) use the plant's `harv_idx_ws` as the minimum, with total actual evapotranspiration, [at the end of the season](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L809-L816).
 
 The coefficient 0.0883 is the one in the code. TR-406 prints 0.883 in equation 5:3.3.1.
@@ -78,6 +71,16 @@ The coefficient 0.0883 is the one in the code. TR-406 prints 0.883 in equation 5
 | $E_a$, $\sum E_a$ | `ep_day`, `pcom(j)%plg(ipl)%plet` | Plant transpiration |
 | $E_o$, $\sum E_o$ | `pet_day`, `pcom(j)%plg(ipl)%plpet` | Potential evapotranspiration |
 | $i$, $m$ | Days with `phuacc > 0.5` | Accumulated heat units |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Minimum harvest index:** HRUs use half of the potential harvest index as $HI_{\min}$, not the plant's [harv\_idx\_ws](../../../../introduction-1/databases/plants.plt/harv_idx_ws.md). The plant value is compared with the stored index only at grain harvest ([`mgt_harvgrain.f90#L43`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_harvgrain.f90#L43)), which does not change the yield (from source reading).
+* **Unused adjustments:** A further water factor and a high-temperature factor are calculated but not applied ([`pl_seed_gro.f90#L58-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L58-L73)) (from source reading).
+* **Sums between seasons:** The transpiration and evapotranspiration sums are reset when a plant is planted ([`mgt_plantop.f90#L57-L58`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_plantop.f90#L57-L58)) or killed, not after a harvest or at a new season. For perennials they can cover several seasons (from source reading).
+* **Mixed communities:** $E_a$ is the combined transpiration of all the plants in the HRU ([`pl_seed_gro.f90#L35-L37`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_seed_gro.f90#L35-L37)), so plants in a community share one water factor basis (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

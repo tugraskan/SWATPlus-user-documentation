@@ -84,8 +84,6 @@ The exemption for nitrogen-fixing plants and the effect of the day's uptake are 
 
 A plant with [no demand on the day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_nup.f90#L63-L65) has no nitrogen stress.
 
-By source reading, the uptake in the ratio is a running total over the plants in a community. In a mixed community, a plant processed later can therefore appear better supplied than it is.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $nstrs$ | One minus the result of `nuts` | Calculated in `nuts` |

@@ -19,7 +19,13 @@ where:
 
 ### Source Code Implementation
 
-**Classification: Direct implementation without domain guard.** [`res_hydro.f90#L245-L251`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251) evaluates `case ("natlake")` without guarding `vol < so` (fractional exponent `1.50` on a negative `sto`) or `smax == so`, and without dividing by `nstep` inside the subdaily loop:
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Natural lake release | 8:1.1.22 | Direct in `res_hydro` (`case ("natlake")`); see known implementation issues below |
+
+`case ("natlake")` evaluates equation 8:1.1.22 directly, with `const` multiplying `pvol_m3` as a fraction:
+
+[res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251)
 
 ```fortran
                 so    = dtbl_res(id)%act(iac)%const * pvol_m3                                   ! Inactive storage (% of Pvol)
@@ -35,15 +41,24 @@ where:
 | --- | --- | --- |
 | Requested lake outflow $V_{\text{lake}}$ | `ht2%flo` increment | Computed in `res_hydro` for [`option = "natlake"`](../../../../../introduction-1/decision-tables/res_rel.dtl/option.md) via [rel](../../../../../introduction-1/reservoirs/reservoir.res/rel.md) (m³) |
 | Release coefficient $\kappa$ | `dtbl_res(id)%act(iac)%const2` | [const2](../../../../../introduction-1/decision-tables/res_rel.dtl/const2.md) (1/d) |
-| Time step $\Delta t$ | Implicit daily step (`1.`) | No `nstep` division in `case ("natlake")` |
+| Time step $\Delta t$ | Implicit daily step (`1.`) | One day |
 | Current storage $V$ | `vol` | Reservoir storage in `res_hydro` (m³) |
 | Inactive storage $V_0$ | `so = const * pvol_m3` | [const](../../../../../introduction-1/decision-tables/res_rel.dtl/const.md) fraction of principal storage (m³) |
 | Principal storage $V_{\text{pr}}$ | `smax = pvol_m3` | [vol_ps](../../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) (m³) |
 | Power-law exponent | `alpha = 1.50` | Built-in constant in `res_hydro` |
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Storage below the inactive pool is not handled:** when `vol < so`, a negative number is raised to the power `1.50`, which gives an invalid number or stops the run. When `const` is 1, `smax - so` is zero and the calculation divides by zero ([`res_hydro.f90#L245-L251`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251)). A release table that applies this action only above the inactive pool avoids the first problem (from source reading).
+* **Releases are multiplied in sub-daily runs:** the full daily release is added on every time step ([`res_hydro.f90#L85-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L85-L99), [`res_hydro.f90#L251`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L251)) (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-SWAT 2009 did not include a dedicated power-law natural lake outflow option. SWAT+ adds `natlake` as a `res_rel.dtl` action based on the Döll et al. (2003) lake-release formulation. See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), and [Broad-Crested Weir Outflow](broad-crested-weir.md).
+- SWAT 2009 did not include a dedicated power-law natural lake outflow option.
+- SWAT+ adds `natlake` as a `res_rel.dtl` action based on the Döll et al. (2003) lake-release formulation. See also [Fixed-Rate and Inflow-Based Releases](average-annual-release-rate-for-uncontrolled-reservoir.md), [Drawdown and Emergency Spill Releases](drawdown-and-emergency-spill.md), and [Broad-Crested Weir Outflow](broad-crested-weir.md).
 
 ### Related literature
 

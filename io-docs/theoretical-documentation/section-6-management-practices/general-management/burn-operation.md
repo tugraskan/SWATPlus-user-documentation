@@ -1,63 +1,59 @@
 # Burn Operation
 
-A burn operation removes a specified fraction of surface soil humus, surface plant residue, and live aboveground plant biomass. SWAT+ accounts for the carbon removed from these three pools as separate emission fluxes, reduces organic nitrogen accordingly, and returns non-volatilized phosphorus from burned surface humus and residue to the top-layer passive humus pool. A fire-specific increment to the moisture-condition-II runoff curve number represents increased surface runoff potential after fire.
+Fire removes plants, surface residue, and part of the organic matter in the topsoil. It also leaves the soil less protected, so more rain runs off. A burn operation represents both effects in a hydrologic response unit (HRU). The user sets when the burn takes place, the fraction burned, and the change in the curve number.
 
-### Biomass and Nutrient Accounting
+#### Material Burned
 
-Each affected organic pool is reduced by the same burn fraction in a single application:
-
-$$
-X_{\text{burned}} = f_{\text{burn}}\,X_{\text{before}}, \qquad X_{\text{after}} = (1 - f_{\text{burn}})\,X_{\text{before}}
-$$
-
-where:
-
-* $X_{\text{burned}}$ is the pool mass removed by burning (kg/ha of dry matter, C, N, or P),
-* $X_{\text{after}}$ is the pool mass remaining after burning (kg/ha of dry matter, C, N, or P),
-* $X_{\text{before}}$ is the pool mass before burning (kg/ha of dry matter, C, N, or P), and
-* $f_{\text{burn}}$ is the burn fraction (dimensionless).
-
-Phosphorus removed from surface humus and surface residue is returned to the passive (stable) humus phosphorus pool in the surface soil layer:
+The same fraction is burned from three materials: humus in the top 10 mm of soil, residue on the surface, and living plants above the ground. For each of them:
 
 $$
-P_{\text{humus,new}} = (1 - f_{\text{burn}})\,P_{\text{humus,old}} + P_{\text{humus,burned}} + P_{\text{residue,burned}}
+X_{b} = f_{b}\,X
 $$
 
 where:
 
-* $P_{\text{humus,new}}$ is the surface passive humus phosphorus stock after the burn (kg P/ha),
-* $P_{\text{humus,old}}$ is the surface passive humus phosphorus stock before the burn (kg P/ha),
-* $f_{\text{burn}}$ is the burn fraction (dimensionless),
-* $P_{\text{humus,burned}}$ is the phosphorus removed from surface slow and passive humus pools (kg P/ha), and
-* $P_{\text{residue,burned}}$ is the phosphorus removed from all plants' surface residues (kg P/ha).
+* $X_{b}$ is the amount burned (kg/ha of dry matter, carbon, nitrogen, or phosphorus),
+* $f_{b}$ is the fraction burned (dimensionless), and
+* $X$ is the amount before the burn (kg/ha of dry matter, carbon, nitrogen, or phosphorus).
 
-### Runoff Curve Number
-
-The burn adds a fixed increment to the current moisture-condition-II runoff curve number and caps the result at 98:
+Roots do not burn. The carbon and nitrogen in the burned material leave the field. Phosphorus is not lost as a gas, so the phosphorus from burned humus and residue returns to the soil:
 
 $$
-CN_{\text{new}} = \min\!\left(98,\;CN_{\text{old}} + \Delta CN\right)
+P_{r} = f_{b}\,(P_{h} + P_{s})
 $$
 
 where:
 
-* $CN_{\text{new}}$ is the moisture-condition-II curve number after burning (dimensionless),
-* $CN_{\text{old}}$ is the moisture-condition-II curve number before burning (dimensionless), and
-* $\Delta CN$ is the fire-induced curve number increment (dimensionless).
+* $P_{r}$ is the phosphorus returned to the passive humus of the top 10 mm of soil (kg P/ha),
+* $f_{b}$ is the fraction burned (dimensionless),
+* $P_{h}$ is the phosphorus in the humus of the top 10 mm of soil before the burn (kg P/ha), and
+* $P_{s}$ is the phosphorus in the surface residue before the burn (kg P/ha).
+
+#### Runoff
+
+The burn raises the curve number, which increases surface runoff:
+
+$$
+CN_{\text{new}} = CN_{\text{old}} + \Delta CN
+$$
+
+where:
+
+* $CN_{\text{new}}$ is the curve number for average soil moisture after the burn (dimensionless),
+* $CN_{\text{old}}$ is the curve number for average soil moisture before the burn (dimensionless), and
+* $\Delta CN$ is the change caused by the burn (dimensionless).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Fractional pool removal and C emissions | Unnumbered | Direct in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L70); live `tot` is not updated inside `pl_burnop`. |
-| Passive humus P return | Unnumbered | Direct for humus and residue P in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L73); live-shoot P is omitted from `burn_p`. |
-| Curve number increment | Unnumbered | Direct with `98.0` cap in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L33-L38). |
+| Material burned | Unnumbered | Direct for [humus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L47) and for [residue and plants](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L52-L66); see known implementation issues below |
+| Phosphorus returned | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L72-L73); see known implementation issues below |
+| Curve number | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L33-L38), with an upper limit of 98 |
 
-#### Dispatch and pool updates
+**Starting a burn.** In [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md), `burn` starts a burn by date or heat units. In [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md), the `burn` action starts one when conditions are met, up to the [number of times per year](../../../introduction-1/decision-tables/lum.dtl/const2.md) set in the table. Both use a type of burn from [fire.ops](../../../introduction-1/management-practices/fire.ops/README.md).
 
-Scheduled `burn` operations ([`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L466-L476)) call `pl_burnop` once per event. In contrast, decision-table `burn` actions ([`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1263-L1282)) call the HRU-wide `pl_burnop` inside a loop over `ipl = 1, pcom(j)%npl` while both routines share the module-level `ipl` ([`pl_burnop.f90#L16`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L16)), burning the entire HRU repeatedly and corrupting the outer loop index.
-
-[`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L33-L38)
+**Curve number.** The change is permanent and each burn adds to the last one. The curve number does not recover with time. To lower it again, add an operation that changes the curve number to the schedule or decision table. [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L33-L38):
 
 ```fortran
       !!update curve number
@@ -68,7 +64,7 @@ Scheduled `burn` operations ([`mgt_sched.f90`](https://github.com/swat-model/swa
       call curno(cnop, j)
 ```
 
-[`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L49)
+**Humus.** [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L49):
 
 ```fortran
       pl_burn = fire_db(iburn)%fr_burn * (soil1(j)%hs(1) + soil1(j)%hp(1))
@@ -78,7 +74,7 @@ Scheduled `burn` operations ([`mgt_sched.f90`](https://github.com/swat-model/swa
       hsc_d(j)%emit_c = hsc_d(j)%emit_c + pl_burn%c        ! burned humus C -> soil carbon emission
 ```
 
-[`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L52-L73)
+**Residue, plants, and phosphorus.** Burned carbon is added up separately for soil, residue, and plants. Burned nitrogen is not listed in any output. [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L52-L73):
 
 ```fortran
       do ipl = 1, pcom(j)%npl
@@ -105,24 +101,35 @@ Scheduled `burn` operations ([`mgt_sched.f90`](https://github.com/swat-model/swa
       soil1(j)%hp(1)%p = soil1(j)%hp(1)%p + burn_p
 ```
 
-The source comment labels `soil1(j)%hp(1)%p` as stable humus P; in `cswat == 2`, `hp(1)` is the layer-1 passive humus pool. Notice also that burned live-shoot phosphorus (`pl_burn%p` at line 62) is never added to `burn_p`, no separate gaseous-N emission flux is tracked, and `pl_mass(j)%tot(ipl)` is not adjusted during lines 62–68. The nested-loop and live-shoot P defects are logged in [Model issues](../../../../MODEL_ISSUES.md).
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $X_{\text{before}}$, $X_{\text{burned}}$, $X_{\text{after}}$ | `hs(1)`, `hp(1)`, `abg_rsd(ipl)`, `ab_gr`, `stem`, `leaf`, `seed` (`pl_burn`) | Surface humus, surface residue, and aboveground pools in [`pl_burnop.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L45-L68) |
-| $f_{\text{burn}}$ | `fire_db(iburn)%fr_burn` | [frac_burn](../../../introduction-1/management-practices/fire.ops/frac_burn.md) in `fire.ops` |
-| $P_{\text{humus,old}}$, $P_{\text{humus,new}}$ | `soil1(j)%hp(1)%p` (before and after burn) | Layer-1 passive humus P pool |
-| $P_{\text{humus,burned}}$ | `pl_burn%p` at [`#L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L48) | Burned `hs(1) + hp(1)` phosphorus |
-| $P_{\text{residue,burned}}$ | Sum of `pl_burn%p` at [`#L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L59) | Burned `abg_rsd(ipl)` phosphorus across plants |
-| $CN_{\text{old}}$, $CN_{\text{new}}$ | `cn2(j)`, `cnop` (passed to `curno`) | Moisture-condition-II curve number (`98.0` upper cap) |
-| $\Delta CN$ | `fire_db(iburn)%cn2_upd` | [chg_cn2](../../../introduction-1/management-practices/fire.ops/chg_cn2.md) in `fire.ops` |
+| $X$ | `soil1(j)%hs(1) + soil1(j)%hp(1)`, `pl_mass(j)%abg_rsd(ipl)`, or `pl_mass(j)%ab_gr(ipl)` | Humus, surface residue, and living plants above the ground |
+| $X_{b}$ | `pl_burn` | Calculated |
+| $f_{b}$ | `fire_db(iburn)%fr_burn` | [frac_burn](../../../introduction-1/management-practices/fire.ops/frac_burn.md) |
+| $P_{r}$ | `burn_p` | Calculated |
+| $P_{h}$ | `soil1(j)%hs(1)%p + soil1(j)%hp(1)%p` | Phosphorus in slow and passive humus |
+| $P_{s}$ | `pl_mass(j)%abg_rsd(ipl)%p`, added up for all plants | Phosphorus in surface residue |
+| $CN_{\text{old}}$ | `cn2(j)` | Current curve number |
+| $CN_{\text{new}}$ | `cnop` | Calculated |
+| $\Delta CN$ | `fire_db(iburn)%cn2_upd` | [chg_cn2](../../../introduction-1/management-practices/fire.ops/chg_cn2.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (5)</summary>
+
+* **Plant total and leaf area:** The burn reduces the [plant parts above the ground](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L61-L66), but not the total plant mass or the leaf area. The burned mass, nitrogen, and phosphorus still count as part of the plant, and it keeps growing with all of its leaves. In a test, the reported plant mass stayed at 6365 kg/ha after everything above the ground had burned (confirmed by run).
+* **Static carbon:** With the static carbon option, organic matter is kept in [other pools](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L127-L144), so no humus burns. The phosphorus from residue is added to a pool that [mineralization](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L130-L142) does not use, so plants cannot take it up again (confirmed by run).
+* **Phosphorus in living plants:** The phosphorus in burned plants is [not returned](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_burnop.f90#L61-L68) to the soil (confirmed by run).
+* **Decision table with several plants:** The action calls the burn from [a loop over the plants](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1269-L1271), and the burn changes the counter of that loop. The result depends on the compiler used to build SWAT+. Tests gave one burn with GNU Fortran and Intel ifx, but one burn for each plant with LLVM Flang. A debug build with GNU Fortran stops with an error (confirmed in a small test program).
+* **Unknown burn name:** A name that is not in [fire.ops](../../../introduction-1/management-practices/fire.ops/README.md) is [not reported](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L167-L173), and nothing burns (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Adds a dedicated burn operation (absent from SWAT 2009 Chapter 6:1) supporting fractional removal of surface humus, surface residue, and aboveground biomass, explicit carbon-emission accounting across three pools, passive-humus phosphorus return, and a fire-specific curve number increment.
-* Supports triggering burns through either ordered management schedules or decision-table actions.
+* The SWAT 2009 report lists fire as an operation that can be scheduled, but gives no equations for it.
+* Decision tables can start a burn when conditions are met.
+* The burn is applied to every plant growing in the HRU.
 
 ### Related literature
 
-* Arnold, J. G., K. Bieger, M. J. White, R. Srinivasan, J. D. Dunbar, and P. M. Allen. (2018). Use of decision tables to simulate management in SWAT+. *Water*, 10(6), 713. [DOI](https://doi.org/10.3390/w10060713)
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 6:1, p. 355. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=382)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6, Chapter 1, p. 355. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=382)

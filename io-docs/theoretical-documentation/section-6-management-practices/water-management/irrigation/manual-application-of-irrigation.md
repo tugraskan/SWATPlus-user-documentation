@@ -1,42 +1,44 @@
 # Manual Application of Irrigation
 
-A manual irrigation event can be scheduled by calendar date or by reaching a heat-unit threshold. The specified irrigation depth serves as the starting depth for the event. The surface runoff ratio assigns part of that depth to immediate surface runoff, while the in-field efficiency scales the remaining fraction that enters the soil or ponded surface storage:
+A manual irrigation is applied at a set time, either on a calendar date or when the plants or the season have reached a set number of heat units. The user chooses the amount of water, the irrigation efficiency, and the runoff ratio. Together, these describe irrigation methods such as sprinklers, drip lines, and furrows.
+
+The water is divided into three parts. One part runs off the field, one part is lost, for example by evaporation, and the rest is applied to the field. The amount applied is:
 
 $$
-d_{\text{app}} = d_{\text{event}}\,\eta\,(1 - f_{\text{run}})
-$$
-
-where:
-
-* $d_{\text{app}}$ is the irrigation depth supplied to soil routing or ponded storage (mm),
-* $d_{\text{event}}$ is the specified event irrigation depth (mm),
-* $\eta$ is the in-field irrigation efficiency (dimensionless), and
-* $f_{\text{run}}$ is the irrigation surface runoff ratio (dimensionless).
-
-$$
-d_{\text{run}} = d_{\text{event}}\,f_{\text{run}}
+d_{\text{app}} = d\,\eta\,(1 - f_{\text{run}})
 $$
 
 where:
 
-* $d_{\text{run}}$ is the depth assigned to irrigation surface runoff (mm),
-* $d_{\text{event}}$ is the specified event irrigation depth (mm), and
-* $f_{\text{run}}$ is the irrigation surface runoff ratio (dimensionless).
+* $d_{\text{app}}$ is the amount applied to the field (mm),
+* $d$ is the irrigation amount (mm),
+* $\eta$ is the irrigation efficiency, the fraction of the water that is not lost (dimensionless), and
+* $f_{\text{run}}$ is the runoff ratio, the fraction of the water that runs off (dimensionless).
 
-On an unponded field, the applied water enters the top soil layer and moves downward through [soil water routing](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.2-percolation.md); field capacity sets the threshold for gravity drainage, and a prescribed event depth can exceed the soil water deficit. On a wetland or paddy hydrologic response unit (HRU), applied water enters aboveground ponded storage before seeping into the soil. Drip, sprinkler, flood, and furrow practices are represented through the event depth, efficiency, and runoff ratio.
+The amount that runs off is:
+
+$$
+d_{\text{run}} = d\,f_{\text{run}}
+$$
+
+where:
+
+* $d_{\text{run}}$ is the amount that runs off the field (mm),
+* $d$ is the irrigation amount (mm), and
+* $f_{\text{run}}$ is the runoff ratio (dimensionless).
+
+For example, take an irrigation of 50 mm with an efficiency of 0.7 and a runoff ratio of 0.2. Of this, 28 mm is applied, 10 mm runs off, and 12 mm is lost.
+
+The water applied enters the top soil layer and moves down as described under [Percolation](../../../section-2-hydrology/chapter-2-3-soil-water/2-3.2-percolation.md). The amount is not limited by how dry the soil is, so extra water can be applied to wash salts out of the soil. On a flooded field, the water is added to the standing water instead.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Applied irrigation depth $d_{\text{app}}$ | Unnumbered | Direct in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L358-L363) (and `irpm` at `#L572-L576`, missing reader crosswalk). |
-| Irrigation runoff depth $d_{\text{run}}$ | Unnumbered | Direct in [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L362); applied before efficiency loss (unlike `irr_demand` / `wet_irrp`). |
+| Amount applied | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L361) |
+| Amount that runs off | Unnumbered | [Direct](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L362); see known implementation issues below |
 
-#### Schedule execution and routing
-
-[`mgt_operatn.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operatn.f90#L46-L85) triggers scheduled operations by date or heat units (capping same-date dispatch at one pass through the schedule). [`mgt_read_irrops.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_read_irrops.f90#L39-L52) reads `irr.ops` into `irrop_db` (defined in [`mgt_operations_module.f90#L5-L15`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L5-L15)), and [`read_mgtops.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105) resolves names for `irrm` and `irrp` only.
-
-[`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L358-L363)
+**Starting an irrigation.** In [management.sch](../../../../introduction-1/landuse-and-management/management.sch/README.md), `irrm` starts an irrigation by date or heat units and names a record in [irr.ops](../../../../introduction-1/management-practices/irr.ops/README.md). The water is not taken from a channel, reservoir, or aquifer. [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L358-L363):
 
 ```fortran
           case ("irrm")  !! date scheduled irrigation operation
@@ -47,31 +49,44 @@ On an unponded field, the applied water enters the top soil layer and moves down
             pcom(j)%days_irr = 1            ! reset days since last irrigation
 ```
 
-Scheduled `irrm` performs no withdrawal from a source object and ignores `dep_mm`, `no3`, `po4`, and `salt` in `irrop_db` (only continuous paddy scheduling copies `no3` and `salt`, and only `no3` is added to ponded storage in [`wetland_control.f90#L80-L81`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L80-L81)). On unponded HRUs, [`surface.f90#L56-L57`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L56-L57) adds `irrig(j)%runoff` into `surfq(j)` before [`hru_control.f90#L345-L352`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L345-L352) computes `inflpcp = max(0., precip_eff - surfq(j))`, while [`swr_percmain.f90#L71-L75`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L71-L75) adds `irrig(j)%applied` separately into `sepday`.
+**Adding the water.** The amount applied is [added to the soil](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmain.f90#L71-L75) with the rain that infiltrates, or to the [standing water](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L80) of a flooded field. The runoff is [added to the surface runoff](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L57) of the day.
 
-[`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L80-L81)
-
-```fortran
-      wet(j)%flo =  wet(j)%flo + irrig(j)%applied * wsa1 !m3
-      wet(j)%no3 = wet(j)%no3 + irrig(j)%no3 * irrig(j)%applied * wsa1 * 0.001 !kg
-```
-
-Suspected defects tracked in [Model issues](../../../../../MODEL_ISSUES.md): repeated same-day `irrm` events overwrite `irrig(j)%applied` and `%runoff` while adding both to `hru(j)%irr_yr` ([`mgt_sched.f90#L366`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L366)); `read_mgtops` omits `"irpm"`, leaving `mgt%op1 == 0` ([`mgt_sched.f90#L572-L580`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L572-L580)); and adding `irrig%runoff` to `surfq` before subtracting `surfq` from `precip_eff` reduces rainfall infiltration on irrigated wet days.
+**Inputs without effect.** For this operation, the depth of subsurface irrigation and the concentrations of salt, nitrate, and phosphate in [irr.ops](../../../../introduction-1/management-practices/irr.ops/README.md) are read but not used.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $d_{\text{app}}$ | `irrig(j)%applied` | Computed in [`mgt_sched.f90#L361`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L361) |
-| $d_{\text{run}}$ | `irrig(j)%runoff` | Computed in [`mgt_sched.f90#L362`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L362) |
-| $d_{\text{event}}$ | `irrop_db(irrop)%amt_mm` | [amt_mm](../../../../introduction-1/management-practices/irr.ops/irr_amt.md) in `irr.ops` |
-| $\eta$ | `irrop_db(irrop)%eff` | [eff_frac](../../../../introduction-1/management-practices/irr.ops/irr_eff.md) in `irr.ops` |
-| $f_{\text{run}}$ | `irrop_db(irrop)%surq` | [sumq_frac](../../../../introduction-1/management-practices/irr.ops/surq_rto.md) in `irr.ops` |
+| $d_{\text{app}}$ | `irrig(j)%applied` | Calculated |
+| $d_{\text{run}}$ | `irrig(j)%runoff` | Calculated |
+| $d$ | `irrop_db(irrop)%amt_mm` | [amt_mm](../../../../introduction-1/management-practices/irr.ops/irr_amt.md) |
+| $\eta$ | `irrop_db(irrop)%eff` | [eff_frac](../../../../introduction-1/management-practices/irr.ops/irr_eff.md) |
+| $f_{\text{run}}$ | `irrop_db(irrop)%surq` | [sumq_frac](../../../../introduction-1/management-practices/irr.ops/surq_rto.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Irrigation on a rainy day:** The irrigation runoff is subtracted from the [rain that infiltrates](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L350), although it is not rain. In a test, 10 mm of irrigation runoff on a day with 47 mm of rain reduced the infiltration of rain from 34 to 24 mm (confirmed by run).
+* **Flooded fields:** The irrigation runoff is [set to zero](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L316-L320) and not added to the standing water, so this water is lost (confirmed by run).
+* **Several irrigations on one day:** Only the last one is applied, because each one [replaces the one before](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L361-L362). All of them are still listed in the management output file and counted in the total for the year (confirmed by run).
+* **Scheduled rice irrigation:** The `irpm` operation applies no water, because the name of its irrigation record is [not looked up](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/read_mgtops.f90#L94-L105) (confirmed by run).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Retains date and heat-unit scheduling, irrigation efficiency, and surface runoff ratio while moving irrigation parameters into named irrigation operation records.
-* Applies the scheduled depth without debiting a source object (source-constrained withdrawals use decision tables, continuous paddy refills, or water allocation).
-* Leaves declared subsurface application depth, phosphate, and bulk salt fields unused on the manual scheduled pathway.
+* The water is not taken from a source in the watershed. In SWAT 2009, the user had to name a source, and irrigation was limited to the water available there.
+* The amount, efficiency, and runoff ratio are stored in named records that several schedules can share.
+
+The manual irrigation inputs of SWAT 2009 (Table 6:2-1) correspond to these SWAT+ inputs:
+
+| SWAT 2009 input | SWAT+ input |
+| --- | --- |
+| MONTH/DAY or HUSC | [mon](../../../../introduction-1/landuse-and-management/management.sch/mon.md) and [day](../../../../introduction-1/landuse-and-management/management.sch/day.md), or [hu_sch](../../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) |
+| MGT_OP = 2 | [op_typ](../../../../introduction-1/landuse-and-management/management.sch/op_typ.md) `irrm` |
+| IRR_AMT | [amt_mm](../../../../introduction-1/management-practices/irr.ops/irr_amt.md), in the record named in [op_data1](../../../../introduction-1/landuse-and-management/management.sch/op_data1.md) |
+| IRR_EFM | [eff_frac](../../../../introduction-1/management-practices/irr.ops/irr_eff.md) |
+| IRR_SQ | [sumq_frac](../../../../introduction-1/management-practices/irr.ops/surq_rto.md) |
+| IRRSC, IRRNO, FLOWMIN, DIVMAX, FLOWFR | None for this operation |
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:2.1.1 and Table 6:2-1, pp. 375–376. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=402)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:2.1.1, Table 6:2-1, pp. 375–376. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=402)

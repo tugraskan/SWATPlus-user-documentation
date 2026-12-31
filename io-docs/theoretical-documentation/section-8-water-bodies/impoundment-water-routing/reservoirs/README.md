@@ -30,9 +30,7 @@ A separate withdrawal for water supply reduces the water available for release a
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily reservoir water balance | 8:1.1.1 | Applied in steps: inflow, any withdrawal, then precipitation, outflow, evaporation, and seepage; each loss is cut back so storage cannot fall below zero |
-
-A reservoir is updated only when at least one object sends flow to it ([`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316)). One with no incoming connection is never updated: it receives no rain and has no evaporation, seepage, or release.
+| Daily reservoir water balance | 8:1.1.1 | Applied in steps: inflow, any withdrawal, then precipitation, outflow, evaporation, and seepage; each loss is cut back so storage cannot fall below zero; see known implementation issues below |
 
 The year and month that operation begins come from [hydrology.res](../../../../introduction-1/reservoirs/hydrology.res/README.md). A reservoir operating from the start of the simulation begins with the fraction of its principal spillway volume set in [om_water.ini](../../../../introduction-1/initialization/om_water.ini/README.md); one built during the simulation starts empty.
 
@@ -85,6 +83,14 @@ A water-allocation withdrawal, if any, is taken next ([`wallo_withdraw.f90`](htt
 | Downstream release $V_{\text{out}}$ | `ht2%flo` after cap | [Outflow](outflow/README.md) via [res_rel.dtl](../../../../introduction-1/decision-tables/res_rel.dtl/README.md) or [res_conds.dat](../../../../introduction-1/reservoirs/res_conds.dat/README.md) (m³) |
 | Evaporation loss $V_{\text{evap}}$ | `res_wat_d(jres)%evap` after cap | [Evaporation](evaporation.md) (m³) |
 | Net seepage $V_{\text{seep}}$ | `res_wat_d(jres)%seep` after cap | [Seepage](seepage.md) (m³; positive = loss, negative = groundwater gain) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Reservoir with no inflow is never calculated:** [`command.f90#L312-L316`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L312-L316) calls `res_control` only when `ob(icmd)%rcv_tot > 0`. A reservoir with no incoming connection gets no rain and has no evaporation, seepage, or release (from source reading).
+* **Withdrawals can go below the minimum storage:** [`wallo_withdraw.f90#L100-L109`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L100-L109) uses the minimum only to decide whether a withdrawal may start. The amount withdrawn is not limited to the water above that minimum (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

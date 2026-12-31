@@ -33,8 +33,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:4.3.1 Water-column mass balance | $\Delta pst_{\text{lkwtr}} = pst_{\text{in}} - (pst_{\text{sol,o}} + pst_{\text{sorb,o}}) - pst_{\text{deg,wtr}} - pst_{\text{vol,wtr}} - pst_{\text{stl,wtr}} + pst_{\text{rsp,wtr}} \pm pst_{\text{dif}}$ | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_water` |
-| 8:4.3.2 Benthic sediment mass balance | $\Delta pst_{\text{lksed}} = -pst_{\text{deg,sed}} + pst_{\text{stl,wtr}} - pst_{\text{rsp,wtr}} - pst_{\text{bur}} \mp pst_{\text{dif}}$ | **Implemented sequentially in `res_pest`** with non-negativity caps, a `1.e-10` cleanup floor, and optional daughter-metabolite additions into `res_benthic` |
+| Water-column mass balance | 8:4.3.1 | Applied one process at a time in `res_pest`; see known implementation issues below |
+| Benthic sediment mass balance | 8:4.3.2 | Applied one process at a time in `res_pest` |
 
 When stored reservoir volume exceeds 1 cubic meter, [`res_pest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90) loops over every simulated pesticide, records incoming load, and initializes the working water (`tpest1`) and benthic (`tpest2`) pools:
 
@@ -53,7 +53,7 @@ When stored reservoir volume exceeds 1 cubic meter, [`res_pest.f90`](https://git
         tpest2 = res_benthic(jres)%pest(ipst)
 ```
 
-Within each daily iteration, `res_pest` updates `tpest1` and `tpest2` sequentially in this order: (1) water-column and benthic partitioning (`fd1`, `fp1`, `fd2`, `fp2`), (2) water-column degradation and daughter-metabolite addition, (3) volatilization, (4) settling from `tpest1` into `tpest2`, (5) resuspension from `tpest2` into `tpest1`, (6) diffusion (`difus > 0.` transfers sediment to water), (7) benthic degradation and daughter-metabolite addition, (8) burial from `tpest2`, and (9) dissolved then sorbed outflow from `tpest1`. At the end of the iteration, remaining pools below `1.e-10` are zeroed, final storage is written back to `res_water`, `res_benthic`, and `respst_d`, and total outflow is assigned to `hcs2%pest`:
+Within each day, `res_pest` updates the water pool `tpest1` and the benthic pool `tpest2` in this order: partitioning, water decay, volatilization, settling, resuspension, diffusion, benthic decay, burial and outflow. Decay also adds breakdown products to storage; see the [water](pesticide-in-the-water/degradation.md) and [sediment](pesticide-in-the-sediment/degradation.md) degradation pages. Pools below `1.e-10` are then set to zero, storage is saved, and the outflow load is assigned to `hcs2%pest`:
 
 [res_pest.f90#L192-L206](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L192-L206)
 
@@ -75,33 +75,36 @@ Within each daily iteration, `res_pest` updates `tpest1` and `tpest2` sequential
       end if    ! res(jres)%flo > 1.
 ```
 
-Four implementation details affect overall mass closure and reporting:
-
-- **Initialization, dry-reservoir skip, and unit comments:** [`res_initial.f90#L106-L111`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L106-L111) copies `pest_water_ini` values directly into `res_water` and `res_benthic` without volume/mass scaling. When `res(jres)%flo <= 1.` cubic meters ([`res_pest.f90#L40`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L40)), `res_pest` skips the entire loop without zeroing `respst_d(jres)`, leaving prior-day diagnostics in memory while `hcs2%pest` stays `0.` ([`res_control.f90#L41`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L41)). Inline comments in `res_pest` retain `mg pst`, whereas routed constituent hydrographs and `res_pesticide_module` outputs use unscaled `kg`.
-- **Daughter-metabolite mass additions:** Equations 8:4.3.1–8:4.3.2 show single-compound flux terms without parent-to-daughter transfers; in `res_pest`, parent decay adds daughter mass directly into `res_water` and `res_benthic`, subject to the cumulative `%metab` re-add, benthic water-`%react`, `soil_fr`, and loop-order defects documented on the water and sediment [degradation](pesticide-in-the-water/degradation.md) pages.
-- **Residual truncation:** Floor checks at [`res_pest.f90#L193-L194`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L193-L194) snap remaining `tpest1` and `tpest2` below `1.e-10` to `0.0`.
-- **Output aggregation caveats:** By source reading, the reservoir pesticide averaging operator (`respest_ave`) is a no-op and yearly accumulators (`respst_y`, `brespst_y`) are never reset between years, so printed monthly, yearly, and average-annual storage columns report sums rather than daily means.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $\Delta pst_{\text{lkwtr}}$ | End-of-day `res_water(jres)%pest(ipst)` minus start-of-day value | Updated from `tpest1` in [`res_pest.f90#L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L48) and [`#L193-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L193-L199) (`kg`) |
-| $\Delta pst_{\text{lksed}}$ | End-of-day `res_benthic(jres)%pest(ipst)` minus start-of-day value | Updated from `tpest2` in [`res_pest.f90#L49`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L49) and [`#L194-L200`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L194-L200) (`kg`) |
-| $pst_{\text{in}}$ | `respst_d(jres)%pest(ipst)%tot_in = obcs(icmd)%hin(1)%pest(ipst)` | Incoming pesticide load in [`res_pest.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L47-L48) (`kg`) |
-| $pst_{\text{sol,o}}$ | `respst_d(jres)%pest(ipst)%sol_out = solpesto` | Dissolved export; see [Outflow](pesticide-in-the-water/outflow.md) |
-| $pst_{\text{sorb,o}}$ | `respst_d(jres)%pest(ipst)%sor_out = sorpesto` | Particulate export; see [Outflow](pesticide-in-the-water/outflow.md) (`solpesto + sorpesto` routed via `hcs2%pest`) |
-| $pst_{\text{deg,wtr}}$ | `respst_d(jres)%pest(ipst)%react` | Water-column degradation loss; see [Degradation (Water)](pesticide-in-the-water/degradation.md) |
-| $pst_{\text{vol,wtr}}$ | `respst_d(jres)%pest(ipst)%volat = volatpst` | Volatilization loss; see [Volatilization](pesticide-in-the-water/volatilization.md) |
-| $pst_{\text{stl,wtr}}$ | `respst_d(jres)%pest(ipst)%settle = setlpst` | Settling transfer from water to sediment; see [Settling](pesticide-in-the-water/settling.md) |
-| $pst_{\text{rsp,wtr}}$ | `respst_d(jres)%pest(ipst)%resus = resuspst` | Resuspension transfer from sediment to water; see [Resuspension](pesticide-in-the-sediment/resuspension.md) |
-| $pst_{\text{dif}}$ | `respst_d(jres)%pest(ipst)%difus = difus` | Diffusive transfer (`> 0.` sediment to water); see [Diffusion](pesticide-in-the-sediment/diffusion.md) |
-| $pst_{\text{deg,sed}}$ | `respst_d(jres)%pest(ipst)%react_bot` | Benthic degradation loss; see [Degradation (Sediment)](pesticide-in-the-sediment/degradation.md) |
-| $pst_{\text{bur}}$ | `respst_d(jres)%pest(ipst)%bury = bury` | Deep-sediment burial loss; see [Burial](pesticide-in-the-sediment/burial.md) |
+| $\Delta pst_{\text{lkwtr}}$ | Change in `res_water(jres)%pest(ipst)` | Calculated in `res_pest` (`kg`) |
+| $\Delta pst_{\text{lksed}}$ | Change in `res_benthic(jres)%pest(ipst)` | Calculated in `res_pest` (`kg`) |
+| $pst_{\text{in}}$ | `tot_in` | Incoming routed load |
+| $pst_{\text{sol,o}}$ | `sol_out` | [Outflow](pesticide-in-the-water/outflow.md) |
+| $pst_{\text{sorb,o}}$ | `sor_out` | [Outflow](pesticide-in-the-water/outflow.md) |
+| $pst_{\text{deg,wtr}}$ | `react` | [Degradation in water](pesticide-in-the-water/degradation.md) |
+| $pst_{\text{vol,wtr}}$ | `volat` | [Volatilization](pesticide-in-the-water/volatilization.md) |
+| $pst_{\text{stl,wtr}}$ | `settle` | [Settling](pesticide-in-the-water/settling.md) |
+| $pst_{\text{rsp,wtr}}$ | `resus` | [Resuspension](pesticide-in-the-sediment/resuspension.md) |
+| $pst_{\text{dif}}$ | `difus` (positive from sediment to water) | [Diffusion](pesticide-in-the-sediment/diffusion.md) |
+| $pst_{\text{deg,sed}}$ | `react_bot` | [Degradation in sediment](pesticide-in-the-sediment/degradation.md) |
+| $pst_{\text{bur}}$ | `bury` | [Burial](pesticide-in-the-sediment/burial.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Incoming pesticide is lost when the reservoir is nearly empty:** when stored volume is `1.` cubic meter or less, `res_pest` is skipped. The day's incoming pesticide is not added to storage, and the outflow load stays zero ([`res_pest.f90#L40`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L40), [`res_control.f90#L41`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L41), [`res_control.f90#L217-L220`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L217-L220)) (from source reading).
+* **Initial values are used as total mass:** the [water](../../../introduction-1/initialization/pest_water.ini/water.md) and [benthic](../../../introduction-1/initialization/pest_water.ini/benthic.md) values in `pest_water.ini` are copied into reservoir storage as kilograms, with no conversion by water or sediment volume ([`res_initial.f90#L110-L111`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L110-L111)). Channels treat the same values as concentrations (from source reading).
+* **Printed storage and long-term totals are sums:** monthly and yearly averaging does nothing, so stored amounts print as sums of daily values. The yearly totals are never reset, so yearly and average-annual results keep growing ([`res_pesticide_module.f90#L118-L136`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pesticide_module.f90#L118-L136), [`res_pesticide_output.f90#L64-L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pesticide_output.f90#L64-L84)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-SWAT 2009 (§8:4.3, Eqs. 8:4.3.1–8:4.3.2) wrote the water and sediment balances in `mg pst` from simultaneous daily fluxes (with a sign typo writing $+pst_{\text{deg,sed}}$ instead of $-pst_{\text{deg,sed}}$ in Eq. 8:4.3.2). SWAT+ tracks mass in unscaled `kg` (though inline comments retain `mg pst`), evaluates all processes sequentially on `tpest1` and `tpest2` with non-negativity caps, subtracts benthic degradation correctly, adds parent-to-daughter metabolite transfers inside the loop, zeroes residual pools below `1.e-10`, skips `res_pest` when stored volume is `<= 1.` cubic meter, and applies the opposite sign convention (`difus > 0.` sediment to water) across the two compartments.
+- SWAT 2009 (§8:4.3, Eq. 8:4.3.2) prints the sediment degradation term with a positive sign; it is a loss and is shown here as negative.
+- Pesticide mass is carried in kilograms, the processes are applied one after another, each limited to the available pesticide, and breakdown products are added to storage.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.3, Eqs. 8:4.3.1–8:4.3.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:4.3, Eqs. 8:4.3.1–8:4.3.2, pp. 559–560. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=588)
 - Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.

@@ -22,7 +22,7 @@ A spatial groundwater model can instead calculate lateral exchange across connec
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Bed seepage | 8:1.1.7 | Direct in `res_control` when `bsn_cc%gwflow == 0`, acting on water volume only; the loss is then limited to the storage remaining after precipitation, outflow, and evaporation |
-| Gridded groundwater exchange | — | Optional cell-level exchange in `gwflow_reservoir` when `gwflow == 1` and `gw_res_flag == 1`, returning signed `res_wat_d%seep` |
+| Gridded groundwater exchange | — | Optional cell-level exchange in `gwflow_reservoir` when `gwflow == 1` and `gw_res_flag == 1`, returning signed `res_wat_d%seep`; see known implementation issues below |
 
 Equation 8:1.1.7 is evaluated when [`bsn_cc%gwflow`](../../../../introduction-1/basin-1/codes.bsn/gwflow.md) `== 0`; otherwise `gwflow_reservoir` is called and the [k](../../../../introduction-1/reservoirs/hydrology.res/k.md) value in hydrology.res is not used:
 
@@ -48,7 +48,7 @@ After precipitation, outflow, and evaporation, `seep` is deducted and positive s
         end if
 ```
 
-When `gwflow == 1` and `gw_res_flag == 1`, Darcy exchange is computed across each connected cell (configured in [`rescell.gw`](../../../../introduction-1/gwflow/rescell.gw/README.md)) using cell ground elevation `elev(k)` rather than reservoir stage (and multiplying by `res_thick` while dividing by `res_thick`, so bed thickness cancels):
+When `gwflow == 1` and `gw_res_flag == 1`, Darcy exchange is computed across each connected cell (configured in [`rescell.gw`](../../../../introduction-1/gwflow/rescell.gw/README.md)):
 
 [gwflow_reservoir.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L64-L67)
 
@@ -59,7 +59,7 @@ When `gwflow == 1` and `gw_res_flag == 1`, Darcy exchange is computed across eac
               Q = res_K * (head_diff / res_thick) * (res_thick * conn_length)
 ```
 
-[`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L70-L81) skips an outward transfer exceeding current storage and limits inward transfer by cell storage, transfers dissolved mass when enabled ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L103-L205)), and stores signed net exchange in `res_wat_d%seep` ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L215)). Because cell updates occur before `res_control` deducts outflow and evaporation, capping positive seepage at line 197 can leave reservoir and groundwater balances using different volumes.
+[`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L70-L81) skips an outward transfer exceeding current storage and limits inward transfer by cell storage, transfers dissolved mass when enabled ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L103-L205)), and stores signed net exchange in `res_wat_d%seep` ([`gwflow_reservoir.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L215)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -67,6 +67,14 @@ When `gwflow == 1` and `gw_res_flag == 1`, Darcy exchange is computed across eac
 | Bed hydraulic conductivity $K_{\text{res}}$ | `res_hyd(jres)%k` | [k](../../../../introduction-1/reservoirs/hydrology.res/k.md) (mm/h) |
 | Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) (ha) |
 | Conversion factor | `240.` | `24 h/d * 10 m³/(mm·ha)` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Reservoir water level does not affect groundwater exchange:** `res_stage` is read, but the reservoir head is set to the cell's ground elevation ([`gwflow_read.f90#L1146-L1155`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_read.f90#L1146-L1155)). Bed thickness also cancels out of the flux ([`gwflow_reservoir.f90#L64-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L64-L67)) (from source reading).
+* **Reservoir and groundwater can record different seepage volumes:** groundwater cells are updated before outflow and evaporation are removed ([`gwflow_reservoir.f90#L70-L86`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/gwflow_reservoir.f90#L70-L86)). When the reservoir runs low, its seepage is then reduced but the groundwater amount is not ([`res_control.f90#L195-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L195-L199)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

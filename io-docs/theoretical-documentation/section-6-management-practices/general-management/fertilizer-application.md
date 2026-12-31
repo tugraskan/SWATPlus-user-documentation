@@ -175,7 +175,7 @@ The factor $10^{-4}$ converts kg/ha of water to mm.
 | $w$ | `manure_om(ifrt)%frac_water` | [frac_water](../../../introduction-1/databases/manure_om.frt/frac_water.md) |
 
 <details>
-<summary>Known implementation issues in the reviewed SWAT+ build (11)</summary>
+<summary>Known implementation issues in the reviewed SWAT+ build (12)</summary>
 
 With static soil carbon:
 
@@ -195,6 +195,7 @@ In general:
 * **Salts and other constituents:** Scheduled fertilizer on a field without standing water [adds none](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L391-L393). For manure, constituents meant for the second layer go to the [surface layer](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cs_fert.f90#L34-L52) (from source reading).
 * **Bacteria in manure:** No bacteria are added to the soil or to plants (from source reading).
 * **Manure allocation:** Manure can be drawn from sources listed in [manure_allo.mnu](../../../introduction-1/landuse-and-management/manure_allo.mnu/README.md), but in practice none is applied. The routine applies manure only if [the amount exceeds what is stored](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L52-L56), and it makes that test before the amount and the source have been set, so the amount is still zero. Monthly production is also added to [a source that does not exist](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mallo_control.f90#L31-L36), always with the January value (from source reading).
+* **Unknown application method:** A method name that is not in [chem_app.ops](../../../introduction-1/management-practices/chem_app.ops/README.md) is not reported. Its [surface fraction is zero](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_operations_module.f90#L104), so all of the fertilizer or manure goes into the second soil layer (from source reading).
 * **Decision table for another HRU:** An action that names another HRU fertilizes the [current HRU](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L44) instead (from source reading).
 
 </details>

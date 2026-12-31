@@ -9,7 +9,7 @@ e^{-L_{\uparrow}} V_t^{\text{raw}} + (1 - e^{-L_{\uparrow}}) V_{t-1}^{\text{smoo
 V_t^{\text{raw}} > V_{t-1}^{\text{smooth}}\\
 e^{-L_{\downarrow}} V_t^{\text{raw}} + (1 - e^{-L_{\downarrow}}) V_{t-1}^{\text{smooth}}, &
 V_t^{\text{raw}} \le V_{t-1}^{\text{smooth}}
-\end{cases} \qquad \text{8:1.1.34}
+\end{cases} \qquad \text{8:1.1.28}
 $$
 
 where:
@@ -24,7 +24,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Rising and receding outflow lag | 8:1.1.34 | Direct in `res_control` on the decision-table path (`rel_tbl == "d"`), with sub-`1.e-15` flush to zero and `prev_flo` saved before the storage cap |
+| Rising and receding outflow lag | 8:1.1.28 | Direct in `res_control` on the decision-table path (`rel_tbl == "d"`), with sub-`1.e-15` flush to zero and `prev_flo` saved before the storage cap |
 
 [`res_initial.f90#L57-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) loads `lag_up` and `lag_down` from the repurposed shape-coefficient columns. Each day, `res_control` flushes sub-`1.e-15` values to zero, blends using `exp(-lag)`, and saves `prev_flo` before the storage cap ([`res_control.f90#L177-L185`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185)):
 

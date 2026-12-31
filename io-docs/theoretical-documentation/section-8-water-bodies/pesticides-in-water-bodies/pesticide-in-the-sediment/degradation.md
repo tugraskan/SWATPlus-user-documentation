@@ -2,7 +2,7 @@
 
 Pesticides in both the particulate and dissolved forms in the sediment layer are subject to degradation. SWAT+ computes daily benthic pesticide degradation using exact first-order exponential decay over the one-day time step:
 
-$$pst_{\text{deg,sed}} = pst_{\text{lksed}} \cdot \left(1 - \exp(-k_{p,\text{sed}})\right) \qquad \text{8:4.2.8}$$
+$$pst_{\text{deg,sed}} = pst_{\text{lksed}} \cdot \left(1 - \exp(-k_{p,\text{sed}})\right) \qquad \text{8:4.2.3}$$
 
 where:
 
@@ -12,7 +12,7 @@ where:
 
 The rate constant is related to the sediment half-life:
 
-$$k_{p,\text{sed}} = \frac{0.693}{t_{1/2,\text{sed}}} \qquad \text{8:4.2.9}$$
+$$k_{p,\text{sed}} = \frac{0.693}{t_{1/2,\text{sed}}} \qquad \text{8:4.2.4}$$
 
 where:
 
@@ -23,8 +23,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Exponential daily benthic decay | 8:4.2.8 | Direct in `res_pest` (`pest_end = tpest2 * decay_b`, evaluated when `tpest2 > 1.e-12`), without temperature adjustment; see known implementation issues below |
-| Rate constant from half-life | 8:4.2.9 | Precomputed inside `decay_b` in `pest_parm_read`; see known implementation issues below |
+| Exponential daily benthic decay | 8:4.2.3 | Direct in `res_pest` (`pest_end = tpest2 * decay_b`, evaluated when `tpest2 > 1.e-12`), without temperature adjustment; see known implementation issues below |
+| Rate constant from half-life | 8:4.2.4 | Precomputed inside `decay_b` in `pest_parm_read`; see known implementation issues below |
 
 During database initialization, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90) precomputes the daily benthic survival factor `pestcp(ip)%decay_b` from [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) (`pestdb(ip)%ben_hlife`) in `pesticide.pes`:
 

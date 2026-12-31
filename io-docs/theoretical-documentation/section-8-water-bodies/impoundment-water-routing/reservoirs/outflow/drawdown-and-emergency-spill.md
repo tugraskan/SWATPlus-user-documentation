@@ -5,7 +5,7 @@ Drawdown rules release a fraction of storage above a reference level over a spec
 A drawdown rule releases a fraction of the water above a reference storage. The reference can be zero or a selected fraction of principal or emergency spillway storage. Increasing the drawdown time reduces the daily share.
 
 $$
-V_{\text{draw}} = \frac{V - V_{\text{ref}}}{N_d} \qquad \text{8:1.1.15}
+V_{\text{draw}} = \frac{V - V_{\text{ref}}}{N_d} \qquad \text{8:1.1.12}
 $$
 
 where:
@@ -18,7 +18,7 @@ where:
 A combined rule adds a fixed share of principal storage. A release is never negative.
 
 $$
-V_{\text{draw+rate}} = \frac{V - V_{\text{ref}}}{N_d} + \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.16}
+V_{\text{draw+rate}} = \frac{V - V_{\text{ref}}}{N_d} + \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.13}
 $$
 
 where:
@@ -39,7 +39,7 @@ V_{\text{pr}} + (V_{\text{em}} - V_{\text{pr}})x & \text{fraction above principa
 (V_{\text{em}} - V_{\text{pr}}) + x & \text{band shifted upward}\\
 (V_{\text{em}} - V_{\text{pr}}) - x & \text{band shifted downward}\\
 (V_{\text{em}} - V_{\text{pr}})/x & \text{divided band}
-\end{cases} \qquad \text{8:1.1.17}
+\end{cases} \qquad \text{8:1.1.14}
 $$
 
 where:
@@ -52,7 +52,7 @@ where:
 A separate emergency spill action requests the entire excess above emergency storage.
 
 $$
-V_{\text{spill}} = \max(0, V - V_{\text{em}}) \qquad \text{8:1.1.18}
+V_{\text{spill}} = \max(0, V - V_{\text{em}}) \qquad \text{8:1.1.15}
 $$
 
 where:
@@ -65,9 +65,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Drawdown | 8:1.1.15 | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`; see known implementation issues below |
-| Combined drawdown and rate | 8:1.1.16, 8:1.1.17 | Direct in `res_hydro` (`dyrt`, `dyrt1`); see known implementation issues below |
-| Emergency spill | 8:1.1.18 | Direct in `res_hydro` (`case ("ab_emer")`); see known implementation issues below |
+| Drawdown | 8:1.1.12 | Direct in `res_hydro` (`case ("days")`), dividing by `const * nstep`; see known implementation issues below |
+| Combined drawdown and rate | 8:1.1.13, 8:1.1.14 | Direct in `res_hydro` (`dyrt`, `dyrt1`); see known implementation issues below |
+| Emergency spill | 8:1.1.15 | Direct in `res_hydro` (`case ("ab_emer")`); see known implementation issues below |
 
 All volume above emergency storage is released when `wbody%flo > evol_m3`:
 

@@ -2,7 +2,7 @@
 
 Pesticide in the dissolved phase is available for diffusion, which transfers pesticide between the water and sediment layers. The direction of movement is controlled by the dissolved pesticide concentration, with pesticide moving from areas of higher dissolved concentration to areas of lower dissolved concentration. The amount of pesticide transferred between the water and sediment by diffusion is:
 
-$$pst_{\text{dif}} = \left| v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right| \qquad \text{8:4.2.12}$$
+$$pst_{\text{dif}} = \left| v_d \cdot SA \cdot \left( \frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} - \frac{F_d \cdot pst_{\text{lkwtr}}}{V} \right) \right| \qquad \text{8:4.2.7}$$
 
 where:
 
@@ -20,7 +20,7 @@ If $\frac{F_{d,\text{sed}} \cdot pst_{\text{lksed}}}{V_{\text{tot}}} > \frac{F_d
 
 The diffusive mixing velocity $v_d$ can be estimated from an empirical formula based on sediment porosity and molecular weight (Chapra, 1997):
 
-$$v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3} \qquad \text{8:4.2.13}$$
+$$v_d = \frac{69.35}{365} \cdot \phi \cdot MW^{-2/3} \qquad \text{8:4.2.8}$$
 
 where:
 
@@ -32,10 +32,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Diffusive exchange | 8:4.2.12 | Calculated in `res_pest` as a signed flux, limited to the pesticide in the source layer |
-| Diffusive mixing velocity | 8:4.2.13 | Calculated in `res_initial` with a different formula; see known implementation issues below |
+| Diffusive exchange | 8:4.2.7 | Calculated in `res_pest` as a signed flux, limited to the pesticide in the source layer |
+| Diffusive mixing velocity | 8:4.2.8 | Calculated in `res_initial` with a different formula; see known implementation issues below |
 
-In `res_pest`, surface area cancels out of Equation 8:4.2.12. A positive `difus` moves pesticide from the sediment to the water, and a negative value moves it from the water to the sediment. The benthic dissolved fraction `fd2` is described under [solid-liquid partitioning](solid-liquid-partitioning.md).
+In `res_pest`, surface area cancels out of Equation 8:4.2.7. A positive `difus` moves pesticide from the sediment to the water, and a negative value moves it from the water to the sediment. The benthic dissolved fraction `fd2` is described under [solid-liquid partitioning](solid-liquid-partitioning.md).
 
 [res_pest.f90#L123-L143](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L123-L143)
 
@@ -96,7 +96,7 @@ The mixing velocity `aq_mix` is set once, during reservoir initialization:
 <details>
 <summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
 
-* **The mixing velocity formula is wrong:** `aq_mix = mol_wt * (1. - bd / 2.65)` leaves out the factor `69.35 / 365` and the exponent `-2/3` on molecular weight ([`res_initial.f90#L113`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L113)). For a molecular weight of 200, the value is tens of thousands of times larger than Equation 8:4.2.13 gives, so the daily transfer is usually limited only by the pesticide in the source layer (from source reading).
+* **The mixing velocity formula is wrong:** `aq_mix = mol_wt * (1. - bd / 2.65)` leaves out the factor `69.35 / 365` and the exponent `-2/3` on molecular weight ([`res_initial.f90#L113`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L113)). For a molecular weight of 200, the value is tens of thousands of times larger than Equation 8:4.2.8 gives, so the daily transfer is usually limited only by the pesticide in the source layer (from source reading).
 * **Another sediment record is used:** bulk density is taken from `res_sed(ires)`, the reservoir's position, instead of its own `sediment.res` record ([`res_initial.f90#L113`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L113)). A table shorter than the number of reservoirs is read past its end (confirmed by run).
 * **No diffusion in reservoirs that start later:** initialization skips a reservoir that is not yet operating, and `aq_mix` stays `0.` after it starts ([`res_initial.f90#L92-L93`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L92-L93), [`res_control.f90#L43-L44`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L43-L44)) (from source reading).
 * **Active layer depth is not checked:** the sediment concentration divides by `ben_act_dep` with no positive check ([`res_pest.f90#L125`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L125)). A zero depth gives an infinite or invalid result, and a negative depth corrupts the direction of transfer (from source reading).

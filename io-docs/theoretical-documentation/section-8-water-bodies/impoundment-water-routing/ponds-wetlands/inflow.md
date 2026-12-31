@@ -15,7 +15,7 @@ Water returned from saturated soil is a separate adjustment to the soil and pond
 A managed paddy can request irrigation to make up the depth shortfall after allowing for the day's precipitation. It checks whether ponding is below a trigger before evaluating this request.
 
 $$
-V_{\text{demand}} = 10 A_{\text{H}}(D_{\text{target}}-D_{\text{stored}}-R) \qquad \text{8:1.2.13}
+V_{\text{demand}} = 10 A_{\text{H}}(D_{\text{target}}-D_{\text{stored}}-R) \qquad \text{8:1.2.12}
 $$
 
 where:
@@ -35,7 +35,7 @@ For a linked reach, the wetland's emergency storage defines the upper target for
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Paddy irrigation demand | 8:1.2.13 | Direct in `wet_irrp`; see known implementation issues below |
+| Paddy irrigation demand | 8:1.2.12 | Direct in `wet_irrp`; see known implementation issues below |
 
 #### Land run-on and overbank flow
 

@@ -7,7 +7,7 @@ E_{\text{max}} =
 \begin{cases}
 \eta_{\text{wet}} \left(1-\dfrac{L}{4}\right) E_{\text{rem}}, & L \le 4,\\
 0, & L > 4.
-\end{cases} \qquad \text{8:1.2.14}
+\end{cases} \qquad \text{8:1.2.13}
 $$
 
 where:
@@ -20,7 +20,7 @@ where:
 Snow can consume part or all of this demand through sublimation on days with mean air temperature above freezing. The remaining demand is met from standing water up to the volume already ponded when evaporation is calculated. Any demand still left after the ponded water is exhausted is available for soil evaporation.
 
 $$
-V_{\text{evap}} = 10 A_{\text{HRU}} E_{\text{surf}} \qquad \text{8:1.2.15}
+V_{\text{evap}} = 10 A_{\text{HRU}} E_{\text{surf}} \qquad \text{8:1.2.14}
 $$
 
 where:
@@ -38,8 +38,8 @@ This calculation expresses evaporation over the full response unit even when the
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Canopy-shaded demand | 8:1.2.14 | Direct in `et_act`; see known implementation issues below |
-| Standing-water evaporation | 8:1.2.15 | Direct in `et_act` over full HRU area, evaluated before rain and irrigation and limited to the standing volume; see known implementation issues below |
+| Canopy-shaded demand | 8:1.2.13 | Direct in `et_act`; see known implementation issues below |
+| Standing-water evaporation | 8:1.2.14 | Direct in `et_act` over full HRU area, evaluated before rain and irrigation and limited to the standing volume; see known implementation issues below |
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L305-L310) calls `et_act` before management and before the wetland balance in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) adds the day's rain and irrigation. [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L110) subtracts canopy storage from `pet_day`, and remaining `pet` must exceed `1.0e-6` mm to reach the wetland calculation.
 
@@ -103,7 +103,7 @@ Soil-layer extraction is gated by `wet(j)%flo < 1.e-6` ([`et_act.f90`](https://g
 ### Changes from SWAT 2009
 
 - SWAT 2009 Eq. 8:1.2.9 multiplied daily potential evapotranspiration by a fixed `0.6` coefficient and the variable water surface area.
-- SWAT+ applies canopy shading to post-interception evaporative demand (Eq. 8:1.2.14), allows snow sublimation to consume part of that demand, and limits the full-HRU-area volume loss to standing storage (Eq. 8:1.2.15).
+- SWAT+ applies canopy shading to post-interception evaporative demand (Eq. 8:1.2.13), allows snow sublimation to consume part of that demand, and limits the full-HRU-area volume loss to standing storage (Eq. 8:1.2.14).
 
 ### Related literature
 

@@ -5,7 +5,7 @@ A controlled reservoir adjusts its release to meet an operating objective such a
 A target can be specified as a fraction of principal storage.
 
 $$
-V_{\text{target}} = f_{\text{target}} V_{\text{pr}} \qquad \text{8:1.1.23}
+V_{\text{target}} = f_{\text{target}} V_{\text{pr}} \qquad \text{8:1.1.20}
 $$
 
 where:
@@ -20,7 +20,7 @@ The rule releases the day's inflow plus the storage above the target. A deficit 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Target storage | 8:1.1.23 | Direct in `res_hydro` (`case ("inflo_targ")`); reads `lim_const` from condition row `int(const)`; see known implementation issues below |
+| Target storage | 8:1.1.20 | Direct in `res_hydro` (`case ("inflo_targ")`); reads `lim_const` from condition row `int(const)`; see known implementation issues below |
 
 The release is then added to `ht2%flo` in the same `case ("inflo_targ")` block, using condition row `int(const)` and `pvol_m3`:
 

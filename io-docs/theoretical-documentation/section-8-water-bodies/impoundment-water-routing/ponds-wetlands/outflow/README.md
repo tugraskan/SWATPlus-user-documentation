@@ -5,7 +5,7 @@ A pond or wetland temporarily stores surface water. Its outlet determines how mu
 To express a released volume as an equivalent runoff depth, spread it over the entire hydrologic response unit.
 
 $$
-R_{\text{out}}=\frac{V_{\text{out}}}{10A} \qquad \text{8:1.2.20}
+R_{\text{out}}=\frac{V_{\text{out}}}{10A} \qquad \text{8:1.2.19}
 $$
 
 where:
@@ -24,7 +24,7 @@ Release formulations are split across two pages:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Equivalent runoff depth | 8:1.2.20 | Direct in `wetland_control` (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
+| Equivalent runoff depth | 8:1.2.19 | Direct in `wetland_control` (`surfq(j) = ht2%flo / wsa1` with `wsa1 = 10 * area_ha`) |
 
 The hydrology record name (`wet_dat_c(ires)%hyd`, [hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md)) in [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L62) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L179-L193) selects `res_weir_release` (initialized from [weir.res](../../../../../introduction-1/reservoirs/weir.res/README.md); the [weir](../../../../../introduction-1/wetlands/wetland.wet/weir.md) token in `wetland.wet` is unread by `wet_read`) when `hyd == "paddy"`, and otherwise evaluates `conditions` and `res_hydro` via the release table pointer (`wet_dat(ires)%release`, [rel](../../../../../introduction-1/wetlands/wetland.wet/rel.md) -> [res_rel.dtl](../../../../../introduction-1/decision-tables/res_rel.dtl/README.md); see [Impounded and Depressional Areas](../../../../section-6-management-practices/water-management/impounded-depressional-areas.md) for the dispatch block). `wetland_control` then converts `ht2%flo` into equivalent HRU runoff depth `surfq(j)` (and splits equally into `hhsurfq` when `time%step > 1`):
 

@@ -14,7 +14,7 @@ Typical values for fine-grained sediments are $\phi = 0.8\text{--}0.95$ and $\rh
 
 The fraction of pesticide in each phase is then calculated as:
 
-$$F_{d,\text{sed}} = \frac{1}{\phi + (1 - \phi) \cdot \rho_s \cdot K_d} \qquad \text{8:4.2.6}$$
+$$F_{d,\text{sed}} = \frac{1}{\phi + (1 - \phi) \cdot \rho_s \cdot K_d} \qquad \text{8:4.2.1}$$
 
 where:
 
@@ -23,7 +23,7 @@ where:
 - $\rho_s$ is the particle density ($\text{g/m}^3$), and
 - $K_d$ is the pesticide partition coefficient ($\text{m}^3\text{/g}$).
 
-$$F_{p,\text{sed}} = 1 - F_{d,\text{sed}} \qquad \text{8:4.2.7}$$
+$$F_{p,\text{sed}} = 1 - F_{d,\text{sed}} \qquad \text{8:4.2.2}$$
 
 where:
 
@@ -36,8 +36,8 @@ The pesticide partition coefficient $K_d$ used for the sediment layer is the sam
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Benthic dissolved factor | 8:4.2.6 | Calculated with fixed constants and limited to `1.`; see known implementation issues below |
-| Benthic particulate fraction | 8:4.2.7 | Calculated as `fp2 = 1. - fd2` but not used |
+| Benthic dissolved factor | 8:4.2.1 | Calculated with fixed constants and limited to `1.`; see known implementation issues below |
+| Benthic particulate fraction | 8:4.2.2 | Calculated as `fp2 = 1. - fd2` but not used |
 
 `res_pest` uses the same partition coefficient `kd` as for the [water column](../pesticide-in-the-water/solid-liquid-partitioning.md) ([`res_pest.f90#L57`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L57)). It first calculates a benthic dissolved fraction from `sediment.res` bulk density ([`res_pest.f90#L63-L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L63-L66)) and then replaces it with the lines below. The result is limited to `1.`, and only `fd2` is used later, in [diffusive exchange](diffusion.md) ([`res_pest.f90#L125`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L125)).
 
@@ -60,7 +60,7 @@ The pesticide partition coefficient $K_d$ used for the sediment layer is the sam
 <details>
 <summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
 
-* **Benthic partitioning is replaced by fixed constants:** the dissolved fraction is calculated from the sediment bulk density [bd](../../../../introduction-1/reservoirs/sediment.res/bd.md) and then overwritten with `1. / (.8 + .026 * kd)` ([`res_pest.f90#L63-L70`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L63-L70)). Bulk density has no effect on it, and the sorption term is 20 times smaller than Equation 8:4.2.6 gives for a porosity of 0.8 and a particle density of 2.6 metric tons per cubic meter, which is `0.52 * kd` (from source reading).
+* **Benthic partitioning is replaced by fixed constants:** the dissolved fraction is calculated from the sediment bulk density [bd](../../../../introduction-1/reservoirs/sediment.res/bd.md) and then overwritten with `1. / (.8 + .026 * kd)` ([`res_pest.f90#L63-L70`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L63-L70)). Bulk density has no effect on it, and the sorption term is 20 times smaller than Equation 8:4.2.1 gives for a porosity of 0.8 and a particle density of 2.6 metric tons per cubic meter, which is `0.52 * kd` (from source reading).
 
 </details>
 

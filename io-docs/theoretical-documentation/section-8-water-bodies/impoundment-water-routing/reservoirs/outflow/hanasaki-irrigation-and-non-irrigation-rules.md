@@ -3,7 +3,7 @@
 Hanasaki et al. (2006) calculate a provisional monthly release from the reservoir's operating purpose, then adjust it for storage and recent inflow. The capacity ratio measures how much of a typical year's inflow the reservoir can hold.
 
 $$
-c = \frac{\max(V_{\text{pr}}, V_{\text{em}})}{T_y \bar I} \qquad \text{8:1.1.25}
+c = \frac{\max(V_{\text{pr}}, V_{\text{em}})}{T_y \bar I} \qquad \text{8:1.1.21}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 A storage coefficient reduces releases following low starting storage and increases them when starting storage is high.
 
 $$
-k_r = \frac{S_{\text{start}}}{a \max(V_{\text{pr}}, V_{\text{em}})} \qquad \text{8:1.1.26}
+k_r = \frac{S_{\text{start}}}{a \max(V_{\text{pr}}, V_{\text{em}})} \qquad \text{8:1.1.22}
 $$
 
 where:
@@ -31,7 +31,7 @@ where:
 For non-irrigation reservoirs, the provisional mean daily rate for the month is the long-term mean inflow.
 
 $$
-R_{\text{nonirr},m}^{(0)} = \bar I \qquad \text{8:1.1.27}
+R_{\text{nonirr},m}^{(0)} = \bar I \qquad \text{8:1.1.23}
 $$
 
 where:
@@ -43,7 +43,7 @@ where:
 For irrigation reservoirs, the rule compares long-term mean demand with a threshold share of long-term mean inflow. When demand is high, the provisional release follows the ratio of monthly to average demand. When demand is low, the monthly demand departure is added to the mean inflow.
 
 $$
-R_{\text{irr},m}^{(0)} = \bar I + D_m - \bar D \qquad (\bar D < \beta \bar I) \qquad \text{8:1.1.28}
+R_{\text{irr},m}^{(0)} = \bar I + D_m - \bar D \qquad (\bar D < \beta \bar I) \qquad \text{8:1.1.24}
 $$
 
 where:
@@ -61,7 +61,7 @@ R_{j,m} =
 \begin{cases}
 k_r R_{j,m}^{(0)}, & c \ge 0.5\\
 (2c)^2 k_r R_{j,m}^{(0)} + [1 - (2c)^2] I_m, & 0 \le c < 0.5
-\end{cases} \qquad \text{8:1.1.29}
+\end{cases} \qquad \text{8:1.1.25}
 $$
 
 where:
@@ -79,8 +79,8 @@ Because the release is expressed as a daily rate, one day's release volume has t
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Non-irrigation rule (`nonirr-h06`) | 8:1.1.25–8:1.1.27, 8:1.1.29 | Direct in `res_hydro`; see known implementation issues below |
-| Irrigation rule (`irr-h06`) | 8:1.1.25, 8:1.1.26, 8:1.1.28, 8:1.1.29 | Direct for low demand, using the `beta * I_mean` threshold; see known implementation issues below |
+| Non-irrigation rule (`nonirr-h06`) | 8:1.1.21–8:1.1.23, 8:1.1.25 | Direct in `res_hydro`; see known implementation issues below |
+| Irrigation rule (`irr-h06`) | 8:1.1.21, 8:1.1.22, 8:1.1.24, 8:1.1.25 | Direct for low demand, using the `beta * I_mean` threshold; see known implementation issues below |
 
 [`res_initial.f90#L37-L55`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L37-L55) initializes `S_ini` to `max(pvol, evol)` and zeroes the 60-month rolling history arrays. [`res_control.f90#L71-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L71-L124) updates the rolling histories at month end before release calculation. For `nonirr-h06`, after refreshing `S_ini` on day 1 of the month ([`res_hydro.f90#L253-L275`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L253-L275)), the fill coefficient and release are computed as:
 

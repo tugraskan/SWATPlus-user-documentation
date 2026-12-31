@@ -5,7 +5,7 @@ Natural lake outflow increases nonlinearly with active storage above an inactive
 $$
 V_{\text{lake}} = \kappa \Delta t\,(V - V_0)
 \left(\frac{V - V_0}{V_{\text{pr}} - V_0}\right)^{1.5}
-\qquad (V \ge V_0,\ V_{\text{pr}} > V_0) \qquad \text{8:1.1.22}
+\qquad (V \ge V_0,\ V_{\text{pr}} > V_0) \qquad \text{8:1.1.19}
 $$
 
 where:
@@ -21,9 +21,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Natural lake release | 8:1.1.22 | Direct in `res_hydro` (`case ("natlake")`); see known implementation issues below |
+| Natural lake release | 8:1.1.19 | Direct in `res_hydro` (`case ("natlake")`); see known implementation issues below |
 
-`case ("natlake")` evaluates equation 8:1.1.22 directly, with `const` multiplying `pvol_m3` as a fraction:
+`case ("natlake")` evaluates equation 8:1.1.19 directly, with `const` multiplying `pvol_m3` as a fraction:
 
 [res_hydro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L245-L251)
 

@@ -3,7 +3,7 @@
 Standing water can infiltrate through the bed of a pond, wetland, or rice paddy into the soil below. In the conductivity-based calculation, the bed's effective saturated hydraulic conductivity sets the potential depth of drainage under a unit hydraulic gradient. Water can pass through the bed faster when conductivity is higher or when more of the bed is wetted.
 
 $$
-V_{\text{pot}} = 240 K_{\text{bed}} SA \qquad \text{8:1.2.16}
+V_{\text{pot}} = 240 K_{\text{bed}} SA \qquad \text{8:1.2.15}
 $$
 
 where:
@@ -18,7 +18,7 @@ For a paddy the wetted area is taken as the full hydrologic response unit. For o
 The initial seepage estimate is capped at the water standing after precipitation and irrigation have been added, before the daily release. This volume is expressed as an equivalent depth over the full response unit for the soil calculation. When that depth exceeds 0.1 mm, the model tests whether the soil can accept the water. From the top down, each layer temporarily receives the incoming depth. Only water above 99.9% of the layer's saturated storage is passed down, up to the layer's saturated conductivity multiplied by 24 hours. In a second pass from the bottom up, the model checks for water above full saturation. Water rejected at the top stays in surface storage.
 
 $$
-V_{\text{seep}} = V_{\text{lim}} - 10 A_{\text{HRU}} D_{\text{rej}} \qquad \text{8:1.2.17}
+V_{\text{seep}} = V_{\text{lim}} - 10 A_{\text{HRU}} D_{\text{rej}} \qquad \text{8:1.2.16}
 $$
 
 where:
@@ -33,7 +33,7 @@ Seepage is never negative.
 The resulting seepage is supplied to soil water routing. The model transfers a share of the wetland nutrient mass to the top layer using the fraction of standing volume that seeps.
 
 $$
-f_{\text{seep}} = \frac{V_{\text{seep}}}{V_{\text{before}}} \qquad \text{8:1.2.18}
+f_{\text{seep}} = \frac{V_{\text{seep}}}{V_{\text{before}}} \qquad \text{8:1.2.17}
 $$
 
 where:
@@ -49,7 +49,7 @@ No nutrient mass is transferred when there is no standing water.
 With the spatial groundwater model and wetland exchange enabled, the difference between the wetland surface elevation and the water table in each connected cell determines the direction of flow. Flow increases with the head difference and the overlap area, and decreases as the bed gets thicker.
 
 $$
-Q = K_{\text{bed,day}} A_{\text{cell}} \frac{H_{\text{wet}}-H_{\text{gw}}}{B} \qquad \text{8:1.2.19}
+Q = K_{\text{bed,day}} A_{\text{cell}} \frac{H_{\text{wet}}-H_{\text{gw}}}{B} \qquad \text{8:1.2.18}
 $$
 
 where:
@@ -67,10 +67,10 @@ Inflow from each cell is limited by its available groundwater storage and is add
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Potential bed seepage | 8:1.2.16 | Direct when `gwflow == 0` (`hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.`) |
-| Net seepage after soil check | 8:1.2.17 | Direct in `wetland_control` when proposed seepage depth exceeds `0.1` mm; see known implementation issues below |
-| Seepage mass transfer fraction | 8:1.2.18 | Guarded by `0.01` m³ floor (`wet_wat_d(j)%seep + wet(j)%flo > 0.01` in `wetland_control`); see known implementation issues below |
-| Darcy groundwater exchange | 8:1.2.19 | Active when `bsn_cc%gwflow == 1` and `gw_wet_flag == 1` in `gwflow_wetland`; see known implementation issues below |
+| Potential bed seepage | 8:1.2.15 | Direct when `gwflow == 0` (`hru(j)%wet_hc * 24. * wet_wat_d(j)%area_ha * 10.`) |
+| Net seepage after soil check | 8:1.2.16 | Direct in `wetland_control` when proposed seepage depth exceeds `0.1` mm; see known implementation issues below |
+| Seepage mass transfer fraction | 8:1.2.17 | Guarded by `0.01` m³ floor (`wet_wat_d(j)%seep + wet(j)%flo > 0.01` in `wetland_control`); see known implementation issues below |
+| Darcy groundwater exchange | 8:1.2.18 | Active when `bsn_cc%gwflow == 1` and `gw_wet_flag == 1` in `gwflow_wetland`; see known implementation issues below |
 
 [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L99) initializes `wsa1` as `10 * hru(j)%area_ha`, adds precipitation and irrigation, and computes `wet_wat_d(j)%area_ha` (using bounded `wet_fr` when `hyd /= 'paddy'`, or full HRU area for `'paddy'`). `wetland_control` selects either `gwflow_wetland` or the storage-capped conductivity estimate before release is calculated ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L168-L193)):
 
@@ -157,7 +157,7 @@ When `bsn_cc%gwflow == 1` and `gw_wet_flag == 1`, `gwflow_wetland` computes bed 
 ### Changes from SWAT 2009
 
 - SWAT 2009 Eq. 8:1.2.10 calculated seepage from bed conductivity and water surface area.
-- SWAT+ retains that formula as the uncapped conductivity estimate (Eq. 8:1.2.16), caps loss by ponded storage and a soil acceptance check (Eq. 8:1.2.17), routes accepted seepage into the HRU soil profile with proportional nutrient transfer (Eq. 8:1.2.18), and adds an optional Darcy groundwater-exchange path (Eq. 8:1.2.19).
+- SWAT+ retains that formula as the uncapped conductivity estimate (Eq. 8:1.2.15), caps loss by ponded storage and a soil acceptance check (Eq. 8:1.2.16), routes accepted seepage into the HRU soil profile with proportional nutrient transfer (Eq. 8:1.2.17), and adds an optional Darcy groundwater-exchange path (Eq. 8:1.2.18).
 
 ### Related literature
 

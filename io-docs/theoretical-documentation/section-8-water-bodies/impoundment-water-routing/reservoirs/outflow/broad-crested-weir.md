@@ -5,7 +5,7 @@ A broad-crested weir computes outflow from water depth above the weir crest. Onl
 Water depth is estimated from current storage and a fixed surface area.
 
 $$
-h_{\text{above}} = \max\!\left(0, \frac{V}{10000 SA} - h_{\text{crest}}\right) \qquad \text{8:1.1.19}
+h_{\text{above}} = \max\!\left(0, \frac{V}{10000 SA} - h_{\text{crest}}\right) \qquad \text{8:1.1.16}
 $$
 
 where:
@@ -19,7 +19,7 @@ where:
 Instantaneous weir discharge scales with head raised to an empirical exponent.
 
 $$
-q_{\text{weir}} = 0.45\,SA\, C_d W h_{\text{above}}^k \qquad \text{8:1.1.20}
+q_{\text{weir}} = 0.45\,SA\, C_d W h_{\text{above}}^k \qquad \text{8:1.1.17}
 $$
 
 where:
@@ -34,7 +34,7 @@ where:
 The daily calculation sums up to 24 hourly releases, updating water depth after each hourly deduction.
 
 $$
-V_{\text{hour}} = 3600 q_{\text{weir}} \qquad \text{8:1.1.21}
+V_{\text{hour}} = 3600 q_{\text{weir}} \qquad \text{8:1.1.18}
 $$
 
 where:
@@ -49,8 +49,8 @@ The hourly release cannot exceed the water above the crest.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Head above crest | 8:1.1.19 | Direct in `res_hydro` (`case ("weir")`); see known implementation issues below |
-| Weir discharge and hourly step | 8:1.1.20, 8:1.1.21 | Direct 24-hour loop on daily steps, with each release limited to the water above the crest (`vol_above`) |
+| Head above crest | 8:1.1.16 | Direct in `res_hydro` (`case ("weir")`); see known implementation issues below |
+| Weir discharge and hourly step | 8:1.1.17, 8:1.1.18 | Direct 24-hour loop on daily steps, with each release limited to the water above the crest (`vol_above`) |
 
 [`dtbl_res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dtbl_res_read.f90#L80-L88) resolves the named `weir.res` record. `case ("weir")` computes head above the crest from storage and `wsa1` (`area_ha * 10000.` at [`res_hydro.f90#L78`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L78)):
 

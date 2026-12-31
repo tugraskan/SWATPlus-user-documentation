@@ -2,7 +2,7 @@
 
 Pesticide in the sediment layer is available for resuspension into the overlying water column:
 
-$$pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.10}$$
+$$pst_{\text{rsp,wtr}} = v_r \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.5}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 The volume of the active sediment layer is defined as:
 
-$$V_{\text{tot}} = SA \cdot D_{\text{sed}} \qquad \text{8:4.2.11}$$
+$$V_{\text{tot}} = SA \cdot D_{\text{sed}} \qquad \text{8:4.2.6}$$
 
 where:
 
@@ -28,10 +28,10 @@ Mass resuspended from sediment is added to the water layer.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Benthic pesticide resuspension | 8:4.2.10 | Calculated in `res_pest` as `aq_resus * tpest2 / ben_act_dep`, limited to `tpest2`; see known implementation issues below |
-| Active sediment volume | 8:4.2.11 | Not stored; surface area cancels when substituted into Equation 8:4.2.10 |
+| Benthic pesticide resuspension | 8:4.2.5 | Calculated in `res_pest` as `aq_resus * tpest2 / ben_act_dep`, limited to `tpest2`; see known implementation issues below |
+| Active sediment volume | 8:4.2.6 | Not stored; surface area cancels when substituted into Equation 8:4.2.5 |
 
-Substituting Equation 8:4.2.11 into Equation 8:4.2.10 cancels the surface area, so only the resuspension velocity and the active sediment depth enter the calculation:
+Substituting Equation 8:4.2.6 into Equation 8:4.2.5 cancels the surface area, so only the resuspension velocity and the active sediment depth enter the calculation:
 
 [res_pest.f90#L111-L121](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L111-L121)
 

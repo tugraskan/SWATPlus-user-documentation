@@ -5,7 +5,7 @@ A bunded rice field can retain a shallow layer of water for crop growth. Water a
 The paddy is treated as flat with a fixed water surface equal to the area of its hydrologic response unit. Ponded depth is the stored volume divided by that area, expressed in square meters. Head is the part of that depth above the outlet crest.
 
 $$
-h=\max\!\left(0,\frac{V}{10000A}-z_{\text{c}}\right) \qquad \text{8:1.2.21}
+h=\max\!\left(0,\frac{V}{10000A}-z_{\text{c}}\right) \qquad \text{8:1.2.20}
 $$
 
 where:
@@ -19,7 +19,7 @@ where:
 If the weir is active and there is positive head at the start of release, any storage above emergency capacity spills first.
 
 $$
-V_{\text{spill}}=\max(0,V_{\text{start}}-V_{\text{em}}) \qquad \text{8:1.2.22}
+V_{\text{spill}}=\max(0,V_{\text{start}}-V_{\text{em}}) \qquad \text{8:1.2.21}
 $$
 
 where:
@@ -31,7 +31,7 @@ where:
 After emergency spill, the remaining storage determines the head for the first hourly calculation. For a positive head exponent, runoff over a wider crest or under a larger head gives a higher instantaneous flow. The area multiplier is empirical and uses the numerical field area in hectares.
 
 $$
-q= (0.45 A) C_d W h^k \qquad \text{8:1.2.23}
+q= (0.45 A) C_d W h^k \qquad \text{8:1.2.22}
 $$
 
 where:
@@ -46,7 +46,7 @@ where:
 An hourly release is limited to the volume above the crest. The storage and head fall after each hourly deduction, so the next hour begins with a lower discharge when water was released. The daily outlet volume is the emergency spill plus the sum of up to 24 hourly releases.
 
 $$
-V_{\text{hour}}=3600q \qquad \text{8:1.2.24}
+V_{\text{hour}}=3600q \qquad \text{8:1.2.23}
 $$
 
 where:
@@ -61,10 +61,10 @@ The hourly release cannot exceed the water above the crest.
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Head above weir crest | 8:1.2.21 | Direct in `wetland_control` (`dep`) and `res_weir_release` (`hgt_above`) |
-| Emergency spillway discharge | 8:1.2.22 | Gated in `res_weir_release` (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
-| Instantaneous weir discharge | 8:1.2.23 | Direct in `res_weir_release` (uses `wbody_wb%area_ha * 0.45`; only the hourly branch runs); see known implementation issues below |
-| Hourly weir drawdown step | 8:1.2.24 | Direct in `res_weir_release` (`ic = 1, 24` hourly loop, each release limited to the water above the crest, with `0.001` m³ / `0.0001` m early exit) |
+| Head above weir crest | 8:1.2.20 | Direct in `wetland_control` (`dep`) and `res_weir_release` (`hgt_above`) |
+| Emergency spillway discharge | 8:1.2.21 | Gated in `res_weir_release` (requires `hgt_above > 0`, `iweir > 0`, and `vol > evol_m3`) |
+| Instantaneous weir discharge | 8:1.2.22 | Direct in `res_weir_release` (uses `wbody_wb%area_ha * 0.45`; only the hourly branch runs); see known implementation issues below |
+| Hourly weir drawdown step | 8:1.2.23 | Direct in `res_weir_release` (`ic = 1, 24` hourly loop, each release limited to the water above the crest, with `0.001` m³ / `0.0001` m early exit) |
 
 After adding precipitation and applied irrigation and accounting for seepage, [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L52-L81) and [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L130-L182) pass storage-derived depth, `wet_ob(j)%weir_hgt`, and `wet_ob(j)%evol` to `res_weir_release` when `wet_dat_c(ires)%hyd == "paddy"` ([hyd](../../../../../introduction-1/wetlands/wetland.wet/hyd.md)); paddy wetted area stays equal to full HRU area ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L83-L105)).
 

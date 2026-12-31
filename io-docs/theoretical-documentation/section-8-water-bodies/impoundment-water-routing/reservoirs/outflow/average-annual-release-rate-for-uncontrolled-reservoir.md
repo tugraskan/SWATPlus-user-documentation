@@ -5,7 +5,7 @@ Fixed-rate and inflow-based rules compute a requested daily release from a presc
 A fixed flow rate represents a constant average operating discharge. Its daily volume is the same each day the action applies.
 
 $$
-V_{\text{fixed}} = 86400 q_{\text{fixed}} \qquad \text{8:1.1.11}
+V_{\text{fixed}} = 86400 q_{\text{fixed}} \qquad \text{8:1.1.8}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 A fixed volume can instead be specified as a share of principal storage.
 
 $$
-V_{\text{percent}} = \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.12}
+V_{\text{percent}} = \frac{P}{100} V_{\text{pr}} \qquad \text{8:1.1.9}
 $$
 
 where:
@@ -29,7 +29,7 @@ where:
 An inflow-based rule can add a signed offset to incoming volume and enforce a minimum release rate.
 
 $$
-V_{\text{offset}} = \max(V_{\text{in}} + 86400 q_{\text{adj}},\, 86400 q_{\min}) \qquad \text{8:1.1.13}
+V_{\text{offset}} = \max(V_{\text{in}} + 86400 q_{\text{adj}},\, 86400 q_{\min}) \qquad \text{8:1.1.10}
 $$
 
 where:
@@ -43,7 +43,7 @@ where:
 An inflow fraction lets the release follow changes in incoming volume directly.
 
 $$
-V_{\text{fraction}} = f V_{\text{in}} \qquad \text{8:1.1.14}
+V_{\text{fraction}} = f V_{\text{in}} \qquad \text{8:1.1.11}
 $$
 
 where:
@@ -56,10 +56,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Fixed discharge | 8:1.1.11 | Direct in `res_hydro` (`case ("rate")`); see known implementation issues below |
-| Percentage of principal volume | 8:1.1.12 | Direct in `res_hydro` (`case ("rate_pct")`) |
-| Inflow with offset and minimum | 8:1.1.13 | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`) |
-| Inflow fraction | 8:1.1.14 | Direct in `res_hydro` (`case ("inflo_frac")`) |
+| Fixed discharge | 8:1.1.8 | Direct in `res_hydro` (`case ("rate")`); see known implementation issues below |
+| Percentage of principal volume | 8:1.1.9 | Direct in `res_hydro` (`case ("rate_pct")`) |
+| Inflow with offset and minimum | 8:1.1.10 | Direct in `res_hydro` (`case ("inflo_rate")`); applies `const` as a lower bound (`max`) |
+| Inflow fraction | 8:1.1.11 | Direct in `res_hydro` (`case ("inflo_frac")`) |
 
 All four actions are evaluated inside the release loop ([`res_hydro.f90#L85-L99`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_hydro.f90#L85-L99)):
 

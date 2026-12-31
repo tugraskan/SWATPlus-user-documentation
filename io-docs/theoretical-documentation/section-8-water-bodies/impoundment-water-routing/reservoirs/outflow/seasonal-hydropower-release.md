@@ -7,7 +7,7 @@ A seasonal factor is meant to raise and lower production through the year, follo
 Production limits are represented with two storage thresholds set at 20% and 50% of principal capacity.
 
 $$
-F_{\text{storage}} = \min\!\left(1, \max\!\left(0, \frac{V - 0.20 V_{\text{pr}}}{0.50 V_{\text{pr}} - 0.20 V_{\text{pr}}}\right)\right) \qquad \text{8:1.1.32}
+F_{\text{storage}} = \min\!\left(1, \max\!\left(0, \frac{V - 0.20 V_{\text{pr}}}{0.50 V_{\text{pr}} - 0.20 V_{\text{pr}}}\right)\right) \qquad \text{8:1.1.26}
 $$
 
 where:
@@ -17,7 +17,7 @@ where:
 - $V_{\text{pr}}$ is principal spillway storage ($\text{m}^3$).
 
 $$
-V_{\text{power}} = F_{\text{storage}} F_{\text{season}} \bar I\,\Delta t \qquad \text{8:1.1.33}
+V_{\text{power}} = F_{\text{storage}} F_{\text{season}} \bar I\,\Delta t \qquad \text{8:1.1.27}
 $$
 
 where:
@@ -32,7 +32,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Storage factor and turbine release | 8:1.1.32, 8:1.1.33 | Direct in `res_hydro` (`case ("hydrop")`); the seasonal factor it multiplies by differs from the intended cycle, see known implementation issues below |
+| Storage factor and turbine release | 8:1.1.26, 8:1.1.27 | Direct in `res_hydro` (`case ("hydrop")`); the seasonal factor it multiplies by differs from the intended cycle, see known implementation issues below |
 
 The `case ("hydrop")` block evaluates the storage and seasonal factors and adds their product times `I_mean` to `ht2%flo`:
 

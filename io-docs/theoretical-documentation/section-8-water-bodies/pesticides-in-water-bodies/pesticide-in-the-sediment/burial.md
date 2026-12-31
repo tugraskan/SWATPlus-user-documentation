@@ -2,7 +2,7 @@
 
 Pesticide in the sediment layer may be lost permanently from the active layer by burial:
 
-$$pst_{\text{bur}} = v_b \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.14}$$
+$$pst_{\text{bur}} = v_b \cdot SA \cdot \frac{pst_{\text{lksed}}}{V_{\text{tot}}} \qquad \text{8:4.2.9}$$
 
 where:
 
@@ -16,9 +16,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Benthic pesticide burial | 8:4.2.14 | Calculated in `res_pest` as `ben_bury * tpest2 / ben_act_dep`, limited to `tpest2`; see known implementation issues below |
+| Benthic pesticide burial | 8:4.2.9 | Calculated in `res_pest` as `ben_bury * tpest2 / ben_act_dep`, limited to `tpest2`; see known implementation issues below |
 
-Substituting the sediment-layer volume into Equation 8:4.2.14 cancels the surface area, so only the burial velocity and the active sediment depth enter the calculation:
+Substituting the sediment-layer volume into Equation 8:4.2.9 cancels the surface area, so only the burial velocity and the active sediment depth enter the calculation:
 
 [res_pest.f90#L162-L170](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L162-L170)
 

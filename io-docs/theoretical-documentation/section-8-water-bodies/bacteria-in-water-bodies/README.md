@@ -2,7 +2,7 @@
 
 Pathogens and indicator bacteria reach water bodies from land areas in the watershed. In reservoirs, bacteria die-off is the only process described.
 
-- [Bacteria Decay](bacteria-decay.md) presents the first-order, temperature-adjusted water-body die-off equations and documents their current implementation status and parameter mappings in SWAT+.
+- [Bacteria Decay](bacteria-decay.md) describes temperature-adjusted die-off in water bodies and how SWAT+ handles it.
 
 ### Model Implementation
 

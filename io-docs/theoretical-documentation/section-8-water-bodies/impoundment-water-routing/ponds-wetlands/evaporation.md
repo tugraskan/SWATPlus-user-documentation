@@ -20,16 +20,17 @@ where:
 Snow can consume part or all of this demand through sublimation on days with mean air temperature above freezing. The remaining demand is met from standing water up to the volume already ponded when evaporation is calculated. Any demand still left after the ponded water is exhausted is available for soil evaporation.
 
 $$
-V_{\text{evap}} = \min\!\left(V_{\text{pond}},\;10 A_{\text{HRU}} E_{\text{surf}}\right) \qquad \text{8:1.2.15}
+V_{\text{evap}} = 10 A_{\text{HRU}} E_{\text{surf}} \qquad \text{8:1.2.15}
 $$
 
 where:
 
 - $V_{\text{evap}}$ is the volume evaporated over the day ($\text{m}^3$).
-- $V_{\text{pond}}$ is the standing volume before this evaporation step ($\text{m}^3$).
 - $A_{\text{HRU}}$ is the full area of the hydrologic response unit ($\text{ha}$).
 - $E_{\text{surf}}$ is the daily evaporation demand remaining after any snow sublimation ($\text{mm}$).
 - $10$ converts a millimeter over a hectare to cubic meters.
+
+Evaporation cannot exceed the standing volume.
 
 This calculation expresses evaporation over the full response unit even when the wetted surface is smaller. It removes water from storage while leaving dissolved mass in the remaining water.
 
@@ -37,12 +38,14 @@ This calculation expresses evaporation over the full response unit even when the
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:1.2.14 Canopy-shaded demand | $E_{\text{max}} = \eta_{\text{wet}}(1 - L/4) E_{\text{rem}}$ ($L \le 4$) or $0$ | **Exact match in `et_act`** (uses `ihyd` database index to read HRU-indexed `wet_hyd`) |
-| 8:1.2.15 Standing-water evaporation | $V_{\text{evap}} = \min(V_{\text{pond}}, 10 A_{\text{HRU}} E_{\text{surf}})$ | **Exact match in `et_act`** (over full HRU area; evaluated before rain and irrigation) |
+| Canopy-shaded demand | 8:1.2.14 | Direct in `et_act`; see known implementation issues below |
+| Standing-water evaporation | 8:1.2.15 | Direct in `et_act` over full HRU area, evaluated before rain and irrigation and limited to the standing volume; see known implementation issues below |
 
 [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L305-L310) calls `et_act` before management and before the wetland balance in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L326-L342) adds the day's rain and irrigation. [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L84-L110) subtracts canopy storage from `pet_day`, and remaining `pet` must exceed `1.0e-6` mm to reach the wetland calculation.
 
-The coefficient lookup uses the wrong array index. [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L78-L85) populates `wet_hyd(iihru)` by HRU number and stores the hydrology database row ([hyd](../../../../introduction-1/wetlands/wetland.wet/hyd.md)) in `wet_dat(isstor)%hyd`. With `wet(j)%flo > 0.`, [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L141-L146) retrieves that database row as `ihyd` and indexes `wet_hyd(ihyd)` (see [Evaporation from Ponded Water](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.4-evaporation-from-ponded-water.md) for full evapotranspiration context):
+With `wet(j)%flo > 0.`, `et_act` computes the canopy-shaded demand (see [Evaporation from Ponded Water](../../../section-2-hydrology/chapter-2-2-evapotranspiration/2-2.3-actual-evapotranspiration/2-2.3.4-evaporation-from-ponded-water.md) for full evapotranspiration context):
+
+[et_act.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L141-L146)
 
 ```fortran
           if (pcom(j)%lai_sum <= 4.0) then
@@ -53,9 +56,9 @@ The coefficient lookup uses the wrong array index. [`wet_initial.f90`](https://g
           endif
 ```
 
-If the database row differs from the HRU number, this reads another HRU's `evrsv` or the `0.7` struct default defined in [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L89), and can exceed the HRU allocation in [`hru_allo.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_allo.f90#L45-L53) if the hydrology row number exceeds the HRU count.
+[`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L165-L181) initializes `esleft` and deducts snow sublimation when `w%tave > 0.`. `et_act` then converts `wet(j)%flo` to depth over `hru(j)%area_ha`, takes evaporation from ponded water first, and records `wet_wat_d(j)%evap` ($\text{m}^3$) and `hru(j)%water_evap` (mm):
 
-[`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L165-L181) initializes `esleft` and deducts snow sublimation when `w%tave > 0.`. [`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L184-L200) then converts `wet(j)%flo` to depth over `hru(j)%area_ha`, takes evaporation from ponded water first, and records `wet_wat_d(j)%evap` ($\text{m}^3$) and `hru(j)%water_evap` (mm):
+[et_act.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L184-L200)
 
 ```fortran
         wet_wat_d(j)%evap = 0.
@@ -77,24 +80,32 @@ If the database row differs from the HRU number, this reads another HRU's `evrsv
         endif
 ```
 
-Soil-layer extraction is gated by `wet(j)%flo < 1.e-6` ([`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L202-L207)). While [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L137-L141) resets `hru(j)%water_evap` daily, `wet_wat_d(j)%evap` is reset only inside the positive-demand block and is read by [`wetland_output.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_output.f90#L19-L34).
+Soil-layer extraction is gated by `wet(j)%flo < 1.e-6` ([`et_act.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L202-L207)).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Surface demand $E_{\text{max}}$ | `es_max` | Canopy-shaded ground/water demand in `et_act` (mm) |
-| Evaporation coefficient $\eta_{\text{wet}}$ | `wet_hyd(ihyd)%evrsv` | [evap](../../../../introduction-1/wetlands/hydrology.wet/evap.md) (`0.6` if `<= 0` in `wet_read_hyd`; indexed by `ihyd`) |
+| Evaporation coefficient $\eta_{\text{wet}}$ | `wet_hyd(ihyd)%evrsv` | [evap](../../../../introduction-1/wetlands/hydrology.wet/evap.md) (`0.6` if `<= 0` in `wet_read_hyd`) |
 | Summed leaf area index $L$ | `pcom(j)%lai_sum` | Plant community leaf area index across HRU plants ($\text{m}^2/\text{m}^2$) |
 | Post-interception PET $E_{\text{rem}}$ | `pet` | `pet_day` minus canopy interception storage in `et_act` (mm) |
 | Evaporated volume $V_{\text{evap}}$ | `wet_wat_d(j)%evap` | Volume removed from `wet(j)%flo` in `et_act` ($\text{m}^3$) |
-| Pre-evaporation ponding $V_{\text{pond}}$ | `wet(j)%flo` | Active wetland volume converted via `wetvol_mm` ($\text{m}^3$) |
 | HRU area $A_{\text{HRU}}$ | `hru(j)%area_ha` | [hru-data.hru](../../../../introduction-1/hydrologic-response-units/hru-data.hru/README.md) (ha) |
 | Post-sublimation demand $E_{\text{surf}}$ | `esleft` | Remaining `es_max` after snow sublimation in `et_act` (mm) |
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **The evaporation coefficient can come from the wrong wetland:** `et_act` uses the `hydrology.wet` row number `ihyd` to index `wet_hyd`, which is filled by HRU number ([`wet_initial.f90#L80-L82`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L80-L82), [`et_act.f90#L142-L143`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L142-L143)). An HRU can get another HRU's `evrsv` or the `0.7` default, and a row number above the HRU count reads past the array (from source reading).
+* **Reported evaporation can repeat the previous day:** `wet_wat_d(j)%evap` is reset only on days with evaporative demand left ([`et_act.f90#L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L110), [`et_act.f90#L184`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_act.f90#L184)), and the output routine does not clear it ([`wetland_output.f90#L34`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_output.f90#L34)) (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-SWAT 2009 equation 8:1.2.9 multiplies daily potential evapotranspiration by a coefficient of 0.6 and the water surface area. SWAT+ applies canopy shading to the demand remaining after interception, allows snow sublimation to consume part of that demand, and caps the full-HRU-area volume conversion against standing storage. [SWAT 2009 Theoretical Documentation, p. 523](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=552).
+- SWAT 2009 Eq. 8:1.2.9 multiplied daily potential evapotranspiration by a fixed `0.6` coefficient and the variable water surface area.
+- SWAT+ applies canopy shading to post-interception evaporative demand (Eq. 8:1.2.14), allows snow sublimation to consume part of that demand, and limits the full-HRU-area volume loss to standing storage (Eq. 8:1.2.15).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.2.4, Eq. 8:1.2.9. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=552)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.2.4, Eq. 8:1.2.9, p. 523. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=552)
 - Sakaguchi, A., S. Eguchi, T. Kato, M. Kasuya, K. Ono, A. Miyata, and N. Tase. (2014b). Development and evaluation of a paddy module for improving hydrological simulation in SWAT. *Agricultural Water Management*, 137, 116–122. [DOI](https://doi.org/10.1016/j.agwat.2014.01.009)

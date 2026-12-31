@@ -1,6 +1,8 @@
 # Tillage
 
-Mechanical tillage incorporates surface residue and redistributes soil constituents through the depth reached by the implement. The mixing depth locates the disturbed soil zone, and the mixing efficiency specifies the fraction of each disturbed layer's pool that enters a common mixed pool. A soil layer partially intersected by the implement contributes in proportion to the fraction of that layer reached:
+The tillage operation redistributes residue, nutrients, and pesticides in the soil profile. Two properties of the implement control the result: the depth it reaches, and its mixing efficiency, which is the fraction of the material within that depth that is mixed.
+
+All soil constituents are treated in the same way. The mixed part of each layer goes into a common pool, which is then spread evenly over the mixing depth. A layer that is only partly within the mixing depth contributes in proportion to the part that is reached:
 
 $$
 f_i = E\,\frac{h_i}{H_i}
@@ -8,12 +10,12 @@ $$
 
 where:
 
-* $f_i$ is the fraction of soil layer $i$ mixed (dimensionless),
-* $E$ is the implement mixing efficiency (dimensionless),
+* $f_i$ is the fraction of soil layer $i$ that is mixed (dimensionless),
+* $E$ is the mixing efficiency of the implement (dimensionless),
 * $h_i$ is the thickness of layer $i$ within the mixing depth (mm), and
 * $H_i$ is the full thickness of layer $i$ (mm).
 
-The mixed portions across all affected layers sum into a single mixed pool:
+The mixed parts of all layers are added together:
 
 $$
 Q_{\text{mix}} = \sum_i f_i\,Q_i
@@ -21,11 +23,11 @@ $$
 
 where:
 
-* $Q_{\text{mix}}$ is the total mixed mass of a constituent across the disturbed zone (kg/ha),
-* $f_i$ is the fraction of soil layer $i$ mixed (dimensionless), and
-* $Q_i$ is the initial mass of the constituent in layer $i$ (kg/ha).
+* $Q_{\text{mix}}$ is the total mass of a constituent that is mixed (kg/ha),
+* $f_i$ is the fraction of soil layer $i$ that is mixed (dimensionless), and
+* $Q_i$ is the mass of the constituent in layer $i$ before tillage (kg/ha).
 
-Each affected layer retains its unmixed fraction and receives a share of the mixed pool proportional to its thickness within the mixing depth:
+Each layer keeps its unmixed part and receives a share of the mixed pool in proportion to its thickness:
 
 $$
 Q'_i = (1 - f_i)\,Q_i + \frac{h_i}{D}\,Q_{\text{mix}}
@@ -33,16 +35,16 @@ $$
 
 where:
 
-* $Q'_i$ is the constituent mass in layer $i$ after mixing (kg/ha),
-* $f_i$ is the fraction of soil layer $i$ mixed (dimensionless),
-* $Q_i$ is the initial mass of the constituent in layer $i$ (kg/ha),
+* $Q'_i$ is the mass of the constituent in layer $i$ after tillage (kg/ha),
+* $f_i$ is the fraction of soil layer $i$ that is mixed (dimensionless),
+* $Q_i$ is the mass of the constituent in layer $i$ before tillage (kg/ha),
 * $h_i$ is the thickness of layer $i$ within the mixing depth (mm),
-* $D$ is the tillage mixing depth (mm), and
-* $Q_{\text{mix}}$ is the total mixed constituent mass (kg/ha).
+* $D$ is the mixing depth (mm), and
+* $Q_{\text{mix}}$ is the total mass of the constituent that is mixed (kg/ha).
 
-When the modeled layers span the full mixing depth, the redistribution weights $h_i / D$ sum to one. To illustrate this redistribution, consider a soil profile with the following initial nitrate distribution (replaces legacy Table image):
+To illustrate, assume a soil profile with the following distribution of nitrate:
 
-| Layer | Depth (mm) | Initial nitrate (kg/ha) |
+| Layer | Depth (mm) | Nitrate (kg/ha) |
 | --- | --- | --- |
 | Surface layer | 0–10 | 50 |
 | 1 | 10–100 | 25 |
@@ -50,32 +52,34 @@ When the modeled layers span the full mixing depth, the redistribution weights $
 | 3 | 400–1050 | 10 |
 | 4 | 1050–2000 | 10 |
 
-Tilling this profile with a field cultivator to a depth of 100 mm at 30% mixing efficiency redistributes nitrate in the surface layer and layer 1 as follows (replaces legacy Table image):
+A field cultivator mixes the soil to a depth of 100 mm with an efficiency of 30 percent. Only the nitrate in the surface layer and layer 1 is redistributed:
 
-| Layer | Depth (mm) | Initial nitrate (kg/ha) | Unmixed (70%, kg/ha) | Mixed (30%, kg/ha) | Redistribution of mixed pool (kg/ha) | Final nitrate (kg/ha) |
+| Layer | Depth (mm) | Initial nitrate (kg/ha) | Unmixed, 70% (kg/ha) | Mixed, 30% (kg/ha) | Share of mixed nitrate (kg/ha) | Final nitrate (kg/ha) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Surface layer | 0–10 | 50 | 35.0 | 15.0 | $22.5 \times 10/100 = 2.25$ | 37.25 |
+| Surface layer | 0–10 | 50 | 35 | 15 | $22.5 \times 10/100 = 2.25$ | 37.25 |
 | 1 | 10–100 | 25 | 17.5 | 7.5 | $22.5 \times 90/100 = 20.25$ | 37.75 |
-| 2 | 100–400 | 20 | 20.0 | — | — | 20.00 |
-| 3 | 400–1050 | 10 | 10.0 | — | — | 10.00 |
-| 4 | 1050–2000 | 10 | 10.0 | — | — | 10.00 |
-| **Total mixed** | — | — | — | **22.5** | — | — |
+| 2 | 100–400 | 20 | 20 | — | — | 20 |
+| 3 | 400–1050 | 10 | 10 | — | — | 10 |
+| 4 | 1050–2000 | 10 | 10 | — | — | 10 |
+| Total mixed | | | | 22.5 | | |
 
-Surface residue begins in a separate aboveground pool, and tillage incorporates part of it into soil-layer residue where it can decompose. [Biological mixing](biological-mixing.md) redistributes material between mechanical tillage operations. Curve number adjustments are handled by separate operations rather than inside tillage.
+Residue on the soil surface is worked into the soil in the same way. The mixing efficiency gives the fraction that is buried, and the buried residue is spread over the mixing depth.
+
+[Biological mixing](biological-mixing.md) redistributes material between tillage operations. Tillage can also speed up the decay of organic matter; see [Environmental and Tillage Factors](../../../section-3-nutrients-pesticides/carbon/environmental-and-tillage-factors.md).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Layer mixed fraction $f_i$ | Unnumbered | Direct in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L131-L150) and [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L135-L158); positive `dtil < 10.` is raised to `11.` mm. |
-| Mixed pool $Q_{\text{mix}}$ | Unnumbered | Direct for mineral N/P, organic matter, water, and texture in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L152-L186) and [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L160-L182); residue and pesticide pooling contain defects noted below. |
-| Layer redistribution $Q'_i$ | Unnumbered | Direct for mineral and total organic pools in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L194-L197) and [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L207-L209); weights sum `< 1` if `dtil` exceeds the profile bottom. |
+| Fraction of a layer that is mixed | Unnumbered | Direct in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L131-L150) |
+| Total mass that is mixed | Unnumbered | Direct for nutrients in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L160-L162); see known implementation issues below for residue and pesticides |
+| Mass in a layer after tillage | Unnumbered | Direct for nutrients in [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L204-L209); see known implementation issues below for residue and pesticides |
 
-#### Dispatch and mixing routines
+**Starting a tillage operation.** A `till` operation in [management.sch](../../../../introduction-1/landuse-and-management/management.sch/README.md) or a `till` action in [lum.dtl](../../../../introduction-1/decision-tables/lum.dtl/README.md) names an implement in [tillage.til](../../../../introduction-1/databases/tillage.til/README.md).
 
-[`till_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/till_parm_read.f90#L46-L54) reads implement records from `tillage.til`, and both [`mgt_sched.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350) and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L430-L441) call `mgt_newtillmix_cswat1` when `bsn_cc%cswat == 2` and `mgt_newtillmix_cswat0` otherwise (calling `mgt_tillfactor` only in `cswat == 2` at [`mgt_newtillmix_cswat1.f90#L250`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L250)). Neither dispatcher modifies `cn2`; separate curve number updates execute under `cnup`. Wet/ponded mixing during puddling is documented in [Paddy Irrigation, Puddling and Weirs](../paddy-operations.md).
+**Two versions.** The [carbon](../../../../introduction-1/basin-1/codes.bsn/carbon.md) setting [selects the routine](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_sched.f90#L343-L350): `mgt_newtillmix_cswat1` for the five-pool carbon model and `mgt_newtillmix_cswat0` otherwise. The equations are the same in both. Mixing in ponded fields is described under [Paddy Irrigation, Puddling and Weirs](../paddy-operations.md).
 
-[`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L131-L150)
+**Layer fractions.** A mixing depth above zero but below 10 mm is raised to 11 mm. [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L131-L150):
 
 ```fortran
         if (dtil < 10.0) dtil = 11.0
@@ -100,7 +104,15 @@ Surface residue begins in a separate aboveground pool, and tillage incorporates 
           frac_mixed = sol_msm(l) / sol_mass(l)
 ```
 
-[`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L204-L209)
+**Mixed pool.** [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L160-L162):
+
+```fortran
+          mix_mn = mix_mn + frac_mixed * soil1(jj)%mn(l)
+          mix_mp = mix_mp + frac_mixed * soil1(jj)%mp(l)
+          mix_org%tot = mix_org%tot + frac_mixed * soil1(jj)%tot(l)
+```
+
+**Layers after tillage.** [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L204-L209):
 
 ```fortran
           frac_non_mixed = sol_msn(l) / sol_mass(l)
@@ -111,28 +123,48 @@ Surface residue begins in a separate aboveground pool, and tillage incorporates 
           soil1(jj)%tot(l) = frac_non_mixed * soil1(jj)%tot(l) + frac_dep(l) * mix_org%tot
 ```
 
-Both routines share several implementation caveats and suspected defects logged in [Model issues](../../../../../MODEL_ISSUES.md):
-
-* **Residue balance:** In [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L165-L167) and [`#L200-L208`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L200-L208), the first loop pools surface `abg_rsd` into `mix_org%rsd%abg` and the second loop incorporates surface residue again while subtracting only the second transfer. In [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L191-L198) and [`#L212-L219`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L212-L219), soil residue is pooled using `frac_dep(l) * emix` while deducted with `frac_non_mixed`, and surface residue is pooled from its initial value while deducted sequentially from the shrinking surface pool.
-* **Pesticides:** In `mgt_newtillmix_cswat0`, `csmix%pest(:)` is cleared inside the layer loop ([`#L170-L175`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L170-L175)) and local `npmx` remains `0` (`#L47`), skipping the writeback loop ([`#L234-L236`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L234-L236)). In `mgt_newtillmix_cswat1`, `csmix%pest` is accumulated without a per-event reset ([`#L185-L188`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L185-L188), [`#L245-L247`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L245-L247)).
-* **Other pools and soil properties:** Both routines compute `sol_mass(l)` using layer-1 bulk density `soil(jj)%phys(1)%bd` (`cswat0` [`#L125-L127`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L125-L127), `cswat1` [`#L125-L128`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L125-L128)); leave pathogen blocks empty (`cswat0` [`#L119-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L119-L121), `cswat1` [`#L115-L117`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L115-L117)) with no salt redistribution; and comment out bulk-density updates (`cswat0` [`#L231`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L231), `cswat1` [`#L242`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L242)).
+Soil water, sand, silt, clay, and rock are [mixed in the same way](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L221-L230). Bulk density is not changed.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $f_i$ | `frac_mixed` (`sol_msm(l) / sol_mass(l)`) | Computed in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L150) / [`mgt_newtillmix_cswat1.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L158) |
-| $E$ | `emix` (`tilldb(idtill)%effmix`) | [mix_eff](../../../../introduction-1/databases/tillage.til/mix_eff.md) in `tillage.til` |
-| $h_i$ | `thick` (full layer) or `dtil - phys(l-1)%d` (partial) | Intersected layer thickness (`soil(jj)%phys`) |
-| $H_i$ | `soil(jj)%phys(l)%thick` | Full soil layer thickness (mm) |
-| $Q_{\text{mix}}$ | `mix_mn`, `mix_mp`, `mix_org%tot`, etc. | Accumulated mixed constituent pool across disturbed layers |
-| $Q_i$, $Q'_i$ | `soil1(jj)%mn(l)`, `%mp(l)`, `%tot(l)`, etc. | Layer constituent mass before and after redistribution |
-| $D$ | `dtil` (`tilldb(idtill)%deptil`, raised to `11.` if `0 < dtil < 10.`) | [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) in `tillage.til` |
+| $f_i$ | `frac_mixed` | Calculated |
+| $E$ | `tilldb(idtill)%effmix` | [mix_eff](../../../../introduction-1/databases/tillage.til/mix_eff.md) |
+| $h_i$ | `soil(jj)%phys(l)%thick`, or `dtil - soil(jj)%phys(l-1)%d` for a partly mixed layer | Soil layer depths and mixing depth |
+| $H_i$ | `soil(jj)%phys(l)%thick` | Soil layer depths |
+| $D$ | `tilldb(idtill)%deptil` | [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) |
+| $Q_{\text{mix}}$ | `mix_mn`, `mix_mp`, `mix_org%tot` | Calculated |
+| $Q_i$, $Q'_i$ | `soil1(jj)%mn(l)`, `%mp(l)`, `%tot(l)` | Before and after tillage |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (7)</summary>
+
+* **Residue created by tillage, static soil carbon:** Surface residue is added to the soil twice but removed from the surface once. It is [pooled for every mixed layer](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L164-L167) and then [added again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L200-L208). The pool should hold the residue already in the soil, which is lost in the mixed fraction instead. In the field cultivator example above, 4000 kg/ha of surface residue becomes 6400 kg/ha in total, with the nitrogen and phosphorus it contains (from source reading and a calculation).
+* **Residue balance, five-pool carbon model:** Residue is [pooled](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L190-L198) and [removed](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L211-L219) with different fractions. For the same example, the 4000 kg/ha becomes 4032 kg/ha, and some of the residue already in the soil is lost. The error grows with mixing efficiency (from source reading and a calculation).
+* **Pesticides, static soil carbon:** Tillage does not move pesticides. The step that returns them to the layers runs over [zero pesticides](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L233-L236), because their number is never set (from source reading).
+* **Pesticides, five-pool carbon model:** The pesticide pool is [not cleared](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat1.f90#L184-L188) between operations. Mass from earlier tillage, also in other HRUs, is added to the soil again (from source reading).
+* **Implement deeper than the soil:** The shares are based on the full mixing depth, so part of the mixed mass is lost when the soil profile is shallower than the [mixing depth](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L133-L147) (from source reading).
+* **Bacteria and salts:** They are not mixed. The [bacteria step](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L118-L121) is empty (from source reading).
+* **Decay after tillage in a partly mixed layer:** With the five-pool carbon model, the increase in decay is multiplied by the [part of the layer that was not reached](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_tillfactor.f90#L46-L48) instead of the part that was (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Splits tillage mixing into separate routines depending on the soil carbon modeling option (standard vs. coupled carbon–nitrogen cycling), and adds wet mixing for puddled paddy soils.
-* Moves moisture-condition-II curve number updates into separate operations instead of optional tillage-line inputs.
-* Omits active bacterial incorporation and bulk-density updates from the mechanical tillage mixers.
+* The curve number is changed by a separate operation.
+* Soil water and texture are mixed along with the constituents.
+* Tillage of ponded rice fields has its own calculation.
+
+The tillage inputs of SWAT 2009 (Table 6:1-6) correspond to these SWAT+ inputs. [Biological Mixing](biological-mixing.md) covers its own input.
+
+| SWAT 2009 input | SWAT+ input |
+| --- | --- |
+| MONTH/DAY or HUSC | [mon](../../../../introduction-1/landuse-and-management/management.sch/mon.md) and [day](../../../../introduction-1/landuse-and-management/management.sch/day.md), or [hu_sch](../../../../introduction-1/landuse-and-management/management.sch/hu_sch.md) |
+| MGT_OP = 6 | [op_typ](../../../../introduction-1/landuse-and-management/management.sch/op_typ.md) `till`, or decision-table action `till` |
+| TILLAGE_ID | [op_data1](../../../../introduction-1/landuse-and-management/management.sch/op_data1.md) |
+| CNOP | Separate operation: [op_typ](../../../../introduction-1/landuse-and-management/management.sch/op_typ.md) `cnup`, or action `cn_update` |
+| EFFMIX | [mix_eff](../../../../introduction-1/databases/tillage.til/mix_eff.md) |
+| DEPTIL | [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) |
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.6, pp. 360–361. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=387)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:1.6, Table 6:1-6, pp. 360–362. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=387)

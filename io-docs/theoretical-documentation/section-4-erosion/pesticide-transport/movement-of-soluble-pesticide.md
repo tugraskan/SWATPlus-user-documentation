@@ -255,7 +255,7 @@ Layer partitioning (`kd` and `zdb1`, Equations 4:3.1.2 and 4:3.2.6) is documente
 | $conc_{\text{pst,flow}}$ | `co` | Solubility-capped mobile concentration ($\text{kg pst/(ha mm)}$) |
 | $pst_{\text{sol}}$ | `pestdb(ipest_db)%solub` | [solub](../../../introduction-1/databases/pesticide.pes/solub.md) in `pesticide.pes` ($\text{mg/L}$) |
 | $\beta_{\text{pst}}$ | `bsn_prm%percop` | [pest\_perc](../../../introduction-1/basin-1/parameters.bsn/pest_perc.md) in `parameters.bsn` |
-| $pst_{\text{surf}}$, $pst_{\text{tile},ly}$, $pst_{\text{lat},1}$, $pst_{\text{lat},ly}$, $pst_{\text{perc},ly}$ | `hpestb_d(j)%pest(k)%surq`, `%tileq`, `%latq`, `%perc` | Calculated daily in `pest_lch`; called via [Leaching](../../section-3-nutrients-pesticides/pesticides/leaching.md) |
+| $pst_{\text{surf}}$, $pst_{\text{tile},ly}$, $pst_{\text{lat},1}$, $pst_{\text{lat},ly}$, $pst_{\text{perc},ly}$ | `hpestb_d(j)%pest(k)%surq`, `%tileq`, `%latq`, `%perc` | Calculated daily in `pest_lch`; called from [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L520-L521) |
 
 ### Changes from SWAT 2009
 

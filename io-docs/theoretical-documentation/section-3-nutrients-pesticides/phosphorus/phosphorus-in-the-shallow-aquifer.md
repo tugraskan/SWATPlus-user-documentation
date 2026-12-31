@@ -1,24 +1,22 @@
 # Phosphorus in the Shallow Aquifer
 
-Groundwater flow entering a channel from the shallow aquifer can carry soluble phosphorus. SWAT+ does not simulate a dynamic soluble P pool in the shallow aquifer. Instead, the user specifies a fixed concentration of soluble P in the aquifer, and the daily soluble P load leaving the aquifer is that concentration multiplied by a water volume:
+Groundwater flow entering the main channel from the shallow aquifer can contain soluble phosphorus. SWAT+ does not directly model a soluble phosphorus pool in the shallow aquifer. However, a concentration of soluble phosphorus in the shallow aquifer and groundwater flow can be specified to account for loadings of phosphorus with groundwater. This concentration remains constant throughout the simulation period. The load is the concentration multiplied by the groundwater flow volume:
 
-$$P_{\text{gw}} = \frac{V\, C_{P}}{1000}$$
+$$P_{\text{gw}} = \frac{V\, C_{P}}{1000} \qquad \text{3:2.5.1}$$
 
 where:
 
 * $P_{\text{gw}}$ is the soluble P load leaving the aquifer ($\text{kg P}$),
-* $V$ is the water volume applied to the load ($\text{m}^{3}$), and
+* $V$ is the groundwater flow volume leaving the aquifer ($\text{m}^{3}$), and
 * $C_{P}$ is the fixed aquifer soluble P concentration ($\text{mg P}\,\text{L}^{-1}$).
-
-In SWAT+, this volume is the water entering the aquifer as recharge on that day rather than the groundwater flow leaving it, so the soluble P load follows recharge rather than baseflow. The concentration never changes dynamically during the simulation, and no P is added to or removed from an aquifer P store.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | — | Modified from SWAT 2009 (replaces Eq. 3:2.5.1). Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
+| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | 3:2.5.1 | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step; see known implementation issues below. |
 
-The daily soluble P calculation appears twice in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) (after nitrate seepage, and again at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L273-L275)) with identical assignments:
+The daily soluble P calculation appears twice in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) (after nitrate seepage, and again at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L273-L275)) with identical assignments.
 
 [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175)
 
@@ -41,13 +39,21 @@ The aquifer water balance is documented in [Chapter 2:4 Groundwater](../../secti
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $P_{\text{gw}}$ | `aqu_d(iaq)%minp`, `ob(icmd)%hd(1)%solp` | Soluble P load passed downstream ($\text{kg P}$) |
-| $V$ | `ob(icmd)%hin%flo` | Recharge water volume entering the aquifer object ($\text{m}^{3}$, not return flow `aqu_d(iaq)%flo`) |
+| $V$ | `ob(icmd)%hin%flo` | Recharge water volume entering the aquifer object ($\text{m}^{3}$) |
 | $C_{P}$ | `aqu_dat(iaq)%minp` | [`sol\_p`](../../../introduction-1/aquifers/aquifer.aqu/sol_p.md) in `aquifer.aqu` ($\text{mg P}\,\text{L}^{-1}$, calibratable via `minp_init`) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Load follows recharge instead of baseflow:** [`aqu_1d_control.f90#L173-L175`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) multiplies the concentration by the water entering the aquifer as recharge that day, not the groundwater flow leaving it (from source reading).
+* **Output unit label:** The `minp` output column is labeled kg P per hectare ([`aquifer_module.f90#L149`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aquifer_module.f90#L149)), but it holds a total in kg (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* The fixed concentration is read per aquifer object from `aquifer.aqu` (`sol_p`) rather than `GWSOLP` in `.gw`, and it is multiplied by incoming recharge volume (`ob(icmd)%hin%flo`) instead of groundwater return flow (SWAT 2009 Eq. 3:2.5.1).
+* The fixed concentration is set for each aquifer object. SWAT 2009 gives no equation for the load.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.5, Eq. 3:2.5.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.5, p. 217. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=241)

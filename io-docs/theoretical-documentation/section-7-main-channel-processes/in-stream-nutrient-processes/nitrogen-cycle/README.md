@@ -2,35 +2,27 @@
 
 In aerobic water, there is a stepwise transformation from organic nitrogen to ammonia, to nitrite, and finally to nitrate. Organic nitrogen may also be removed from the stream by settling. This section summarizes the equations used to simulate the nitrogen cycle in the stream.
 
-### Source Code Implementation
+This section covers:
 
-**Classification: Significantly modified (temperature adjustment factors `thrs3`, `thrs4`, `thbc1`–`thbc3` match QUAL2E, but `ch_watqual4` doubles `bc1_k` and `bc3_k`, omits `cordo` and algal N exchange, and `wq_semianalyt` bypasses nitrogen reactions whenever `tday <= rt_delt`).**
+* [Organic Nitrogen](organic-nitrogen.md)
+* [Ammonium](ammonium.md)
+* [Nitrite](nitrite.md)
+* [Nitrate](nitrate.md)
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) defines the nitrogen temperature adjustment factors in `ch_watqual4`:
+### Model Implementation
 
-[ch_watqual4.f90#L39-L40](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L39-L40)
+SWAT+ carries organic nitrogen, ammonium, nitrite, and nitrate in the stream water, using rate coefficients from [nutrients.cha](../../../../introduction-1/channels/nutrients.cha/README.md).
 
-```fortran
-      real :: thrs3 = 1.074
-      real :: thrs4 = 1.024
-```
+* In the current calculations, the reaction and settling steps do not change organic nitrogen, nitrite, or nitrate. Algae do not take up nitrogen.
+* Ammonium changes only by the amount released from the stream bed sediment.
+* Setting [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) to 1 in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/README.md) moves nitrate into organic nitrogen. The amount is a share of the incoming organic nitrogen, set by [n\_sol\_part](../../../../introduction-1/channels/sed_nut.cha/n_sol_part.md) and the travel time, and no more than the incoming nitrate.
 
-[ch_watqual4.f90#L42-L44](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L42-L44)
+### Changes from SWAT 2009
 
-```fortran
-      real :: thbc1 = 1.083
-      real :: thbc2 = 1.047
-      real :: thbc3 = 1.047
-```
-
-Because `tday <= rt_delt` holds on every call to `wq_k2m` and `wq_semianalyt`, outgoing `orgn`, `no2`, and `no3` return unchanged from `ch_watqual4`, `nh3` only gains benthic loading `ammoin`, and when `bsn_cc%qual2e == 1`, `sd_channel_control3` overwrites `ht2%orgn` and `ht2%no3` directly from inflow masses `ht1` via `n_sol_part`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Ammonium benthic $\theta$ | `thrs3 = 1.074` | Hardcoded in `ch_watqual4` |
-| Organic N settling $\theta$ | `thrs4 = 1.024` | Hardcoded in `ch_watqual4` |
-| NH3->NO2, NO2->NO3, OrgN->NH3 $\theta$ | `thbc1 = 1.083`, `thbc2 = 1.047`, `thbc3 = 1.047` | Hardcoded in `ch_watqual4` |
+* SWAT+ tracks the same four nitrogen forms as SWAT 2009.
+* An optional simplified transfer from nitrate to organic nitrogen has been added.
 
 ### Related literature
 
-- Brown, L.C., and T.O. Barnwell, Jr. 1987. *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Model*.
+* Brown, L. C., and T. O. Barnwell, Jr. (1987). *The Enhanced Stream Water Quality Models QUAL2E and QUAL2E-UNCAS: Documentation and User Manual*. EPA/600/3-87/007, U.S. Environmental Protection Agency, Athens, GA.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:3.2, p. 475. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=503)

@@ -4,7 +4,7 @@ Chick's Law first-order decay is used to determine the quantity of bacteria remo
 
 For a pathogen pool, the amount on day $i$ is calculated from the amount on the previous day:
 
-$$N_{i} = N_{i-1}\exp\left(-\mu_{net}\right) - N_{min}$$
+$$N_{i} = N_{i-1}\exp\left(-\mu_{net}\right) - N_{min} \qquad \text{3:4.2.1}$$
 
 where:
 
@@ -17,7 +17,7 @@ A positive $\mu_{net}$ gives net die-off and a negative $\mu_{net}$ gives net re
 
 The overall rate constant is the difference between the die-off and growth rate constants defined by the user at 20 °C:
 
-$$\mu_{net,20} = \mu_{die,20} - \mu_{gro,20}$$
+$$\mu_{net,20} = \mu_{die,20} - \mu_{gro,20} \qquad \text{3:4.2.2}$$
 
 where:
 
@@ -27,7 +27,7 @@ where:
 
 The impact of temperature on die-off and re-growth is accounted for with the equation proposed by Mancini (1978):
 
-$$\mu_{net} = \mu_{net,20}\,\theta^{\,T_{av}-20}$$
+$$\mu_{net} = \mu_{net,20}\,\theta^{\,T_{av}-20} \qquad \text{3:4.2.3}$$
 
 where:
 
@@ -39,11 +39,11 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature-adjusted rate constant | $\mu_{net}$ (unnumbered) | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
-| Foliar pathogen die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`. |
-| Surface-soil die-off and re-growth | $N_{i}$, $\mu_{net,20}$ (unnumbered) | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
+| Temperature-adjusted rate constant | 3:4.2.3 | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
+| Foliar pathogen die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`; see known implementation issues below. |
+| Surface-soil die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
 
-This page owns the die-off and re-growth steps of `path_ls_process` and the temperature helper `theta`; foliar wash-off lines in the same loop are owned by [Wash-off](wash-off.md), and daily dispatch is owned by the [Bacteria overview](README.md). The temperature adjustment in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) implements QUAL2E equation III-52:
+The die-off and re-growth steps are in `path_ls_process` and use the temperature helper `theta`. Foliar wash-off in the same loop is described on [Wash-off](wash-off.md), and the daily calling order on the [Bacteria overview](README.md). The temperature adjustment in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) implements QUAL2E equation III-52:
 
 [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17)
 
@@ -99,21 +99,28 @@ Surface soil layer die-off and re-growth follow, and the combined daily foliage-
 | $N_{min}$ | `path_db(ipath_db)%conc_min` | Input: [`conc\_min`](../../../introduction-1/databases/pathogens.pth/conc_min.md) in `pathogens.pth` |
 | $\mu_{net}$ | `Theta(rate, t_adj, tave)` | Computed as $r_{20}\,\theta^{T-20}$ in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) (`1/day`) |
 
-The following behaviors follow from source reading at this commit:
+The following implementation details apply at this commit:
 
-* After subtracting `conc_min` and clamping at `0.`, any pool below `conc_min` is reset up to `conc_min`, so a zero pool is raised to `conc_min` and recorded as negative `die_off` when `conc_min > 0.`.
-* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`. Because `t_adj` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L13), leaving `t_adj = 0.` evaluates `0 ** (w%tave - 20.)`, which is undefined or infinite when `w%tave <= 20.` °C.
+* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`.
 * Soil die-off applies only to layer 1; `do_sorb`, `gr_sorb`, and `det_thrshd` in `pathogens.pth` are not used here.
-* `ipath_db` is resolved from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every pathogen in the `ipath` loop reuses the same `path_db` parameter row.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Empty pools are raised to `conc_min`:** After subtracting `conc_min` and clamping at `0.`, [`path_ls_process.f90#L51-L56`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L51-L56) and [`path_ls_process.f90#L63-L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L63-L66) reset any pool below `conc_min` up to `conc_min`. When `conc_min > 0.`, a zero pool is raised and recorded as negative `die_off` (from source reading).
+* **`t_adj = 0.` is not guarded:** `t_adj` defaults to `0.` in [`pathogen_data_module.f90#L12`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L12), so [`theta.f90#L17`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) evaluates `0 ** (w%tave - 20.)`, which is infinite when `w%tave` is below `20.` °C and zero when it is above (from source reading).
+* **All pathogens use one parameter record:** `ipath_db` is taken from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)` ([`path_ls_process.f90#L34-L35`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L34-L35)), so every pathogen reuses the same `path_db` row. The same lookup is used for wash-off, leaching, runoff, and initialization (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* The six SWAT 2009 pools (persistent and less persistent bacteria on foliage, in soil solution, and sorbed to soil; equations `3:4.2.1` to `3:4.2.18`) are replaced by one foliage pool per plant and one surface-soil pool per simulated pathogen, omitting separate solution and sorbed die-off/growth constants.
+* One foliage amount per plant and one surface-soil amount replace the six SWAT 2009 pools (Eqs. 3:4.2.1–3:4.2.18), so there are no separate die-off and growth rates for sorbed bacteria.
 
 ### Related literature
 
 * Crane, S. R., and J. A. Moore. (1986). Modeling enteric bacterial die-off: A review. *Water, Air, and Soil Pollution*, 27(3–4), 411–439.
 * Mancini, J. L. (1978). Numerical estimates of coliform mortality rates under various conditions. *Journal of the Water Pollution Control Federation*, 50(11), 2477–2484.
 * Moore, J. A., J. D. Smyth, E. S. Baker, J. R. Miner, and D. C. Moffitt. (1989). Modeling bacteria movement in livestock manure systems. *Transactions of the ASAE*, 32(3), 1049–1053.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.2, Eqs. 3:4.2.1–3:4.2.18. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:4.2, Eqs. 3:4.2.1–3:4.2.18, pp. 229–232. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=253)
 * Reddy, K. R., R. Khaleel, and M. R. Overcash. (1981). Behavior and transport of microbial pathogens and indicator organisms in soils treated with organic wastes. *Journal of Environmental Quality*, 10(3), 255–266.

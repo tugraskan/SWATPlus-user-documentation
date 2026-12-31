@@ -144,4 +144,18 @@ Do not take these from earlier commits, existing page links or the logs: they re
     - Print each linked source line with its line number and confirm it holds what the sentence says.
     - Check how inputs that are absent are read: a day left out of a weather file can be read as zero rather than as missing.
 12. **Review One Page at a Time:** Report findings in plain language, preview the change, apply it when the user approves, and wait before the next page. Commit locally and push only when the user asks. This overrides the commit-and-push step under Workflow. Run `--check-numbering` on the whole folder: a single page can report a false numbering error. `SPLIT_CANDIDATE` lines are notices, not failures.
-13. **Where Model Defects Are Mentioned:** Keep phrases such as "model defect" or "appears to be defective" out of the theory text at the top of a page and out of `### Changes from SWAT 2009`. Mention a suspected defect only under `### Model Implementation` or `### Source Code Implementation`. Do not leave a change bullet that presents defective behavior as intended: remove the bullet and describe the behavior in one of those two sections.
+13. **Where Model Defects Are Mentioned (Collapsible Known-Issues Block):**
+    - Keep overview `README.md` pages completely free of individual source-code defect notes; document each defect once on its owning detail page (and log it in `MODEL_ISSUES.md` at the repository root).
+    - Keep phrases such as `"model defect"`, `"appears to be a defect in source code"`, `"appears to be defective"`, and `"from reading the code"` out of the theory text at the top of a page, out of the equation summary table, out of normal inline prose, and out of `### Changes from SWAT 2009`. Do not leave a change bullet that presents defective behavior as intended: remove the bullet and describe the behavior in the collapsible block instead.
+    - Consolidate all known implementation issues owned by a detail page into **one** collapsible HTML `<details>` block placed at the end of `### Source Code Implementation` (equation pages) or `### Model Implementation` (equation-free detail pages), with a blank line immediately after `</summary>` and immediately before `</details>` so GitBook renders inner Markdown cleanly:
+
+      ```html
+      <details>
+      <summary>Known implementation issues in the reviewed SWAT+ build (N)</summary>
+
+      * **Issue title:** Concise behavior and practical impact (note "confirmed by run" where confirmed in `MODEL_ISSUES.md`, or "from source reading").
+
+      </details>
+      ```
+
+    - On equation-free detail pages (`### Model Implementation`), write the `<details>` bullets in **plain language only** (no backticks, `.f90` filenames, GitHub URLs, `%` struct access, Fortran identifiers, or `MODEL_ISSUES.md` mentions). On equation pages (`### Source Code Implementation`), include pinned `#L` GitHub links and relevant identifiers inside the `<details>` bullets (never naming or linking `MODEL_ISSUES.md`), and note `"see known implementation issues below"` neutrally in the equation summary table where applicable.

@@ -1,49 +1,50 @@
 # Plant Types
 
-Legacy SWAT versions categorized all land covers using seven numeric IDC classes combining seasonality, life cycle, and nitrogen fixation: warm-season annual legume, cold-season annual legume, perennial legume, warm-season annual, cold-season annual, perennial, and trees.
+SWAT+ categorizes plants by their life cycle and growing season. Nitrogen fixation and the way growth is triggered are set separately for each plant species, so any plant type can be a legume. The differences between the plant types, as modeled by SWAT+, are as follows:
 
-In SWAT+, those life-form, phenology-trigger, and nitrogen-fixation attributes are separated into distinct crop database properties:
+1. **Warm season annual**
+   * root depth varies during the growing season due to root growth
+2. **Cold season annual**
+   * root depth varies during the growing season due to root growth
+   * fall-planted land covers go dormant when daylength is less than the threshold daylength
+3. **Warm season and cold season annuals harvested below ground (tubers and roots)**
+   * root depth varies during the growing season due to root growth
+   * a large share of the plant mass is in the roots and harvested organs
+4. **Perennial, including trees**
+   * root depth increases with the age of the plant toward the maximum allowed for the plant species and soil
+   * maximum leaf area, the leaf share of new growth, and nutrient content change with age relative to the number of years required for full development
+   * the plant goes dormant when daylength is less than the threshold daylength, or, where growth depends on moisture, loses leaves in dry periods
+5. **Herbaceous perennial**
+   * the aboveground biomass dies back when the plant goes dormant
 
-1. **Plant category** distinguishes warm-season annual, cold-season annual, warm-season annual tuber, cold-season annual tuber, perennial (which includes grasses, shrubs, and woody trees parameterized by maturity years and maximum perennial biomass), and herbaceous perennial (recognized in dormancy handling).
-2. **Phenology trigger** selects temperature-driven midlatitude seasonal growth versus moisture-driven tropical or arid growth.
-3. **Nitrogen fixation coefficient** enables symbiotic fixation (positive coefficient) independently for any legume annual or perennial rather than duplicating separate legume class codes.
+Legumes of any type simulate nitrogen fixation.
 
-### Source Code Implementation
+### Model Implementation
 
-**Classification: Structural change (`pldb%typ`, `trig`, and `nfix_co` replace numeric `IDC`).**
+The type, growth trigger, and nitrogen fixation coefficient of each species are read from [plants.plt](../../../introduction-1/databases/plants.plt/README.md) as [plant type](../../../introduction-1/databases/plants.plt/untitled-21.md), [growth trigger](../../../introduction-1/databases/plants.plt/untitled-20.md), and [nitrogen fixation coefficient](../../../introduction-1/databases/plants.plt/nfix_co.md).
 
-In [`plant_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_data_module.f90#L25-L36), SWAT+ declares the plant category string `typ`, phenology trigger `trig`, and nitrogen fixation coefficient `nfix_co`:
-
-```fortran
-      type plant_db
-        character(len=40) :: plantnm = ""  !none              |crop name
-        character(len=18) :: typ = ""    !none              |plant category
-                                         !                  |warm_annual
-                                         !                  |cold_annual
-                                         !                  |warm_annual_tuber
-                                         !                  |cold_annual_tuber
-                                         !                  |perennial
-        character(len=18) :: trig = ""   !none              |phenology trigger
-                                         !                  |moisture_gro
-                                         !                  |temp_gro
-        real :: nfix_co = 0.             !none              |n fixation coefficient (0.5 legume; 0 non-legume)
-```
-
-Note that `herb_perennial` is additionally handled inside `pl_dormant` even though it is not listed in the `plant_data_module` comment block above. Root development, leaf senescence, and tree maturity calculations branch directly on `typ`, `trig`, and `mat_yrs` (`> 0` for woody perennials/trees).
-
-Table 5:1-3: SWAT+ input variables that pertain to plant type classification.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Plant type category | `pldb(idp)%typ` | Crop category in `plants.plt`; see [plants.plt](../../../introduction-1/databases/plants.plt/README.md) |
-| Phenology trigger | `pldb(idp)%trig` | `"temp_gro"` or `"moisture_gro"` in `plants.plt` |
-| Nitrogen fixation coefficient | `pldb(idp)%nfix_co` | Replaces separate legume class codes; see [Section 3 Fixation](../../section-3-nutrients-pesticides/chapter-3-1-nitrogen/3-1.6-fixation.md) |
-| Plant vegetation class | `pl_class` | General plant class label ([vclass](../../../introduction-1/databases/plants.plt/vclass.md) in `plants.plt`) |
-
-### Related literature
-
-Plant functional grouping follows the SWAT crop classification structure described in Neitsch et al. (2011).
+* Nitrogen fixation is simulated for any plant with a coefficient above zero.
+* Trees are not a separate type. They are perennials, and their parameter values, such as years to maturity and maximum biomass, set them apart.
+* Cold season annuals harvested below ground have no dormancy rule.
+* Herbaceous perennials are only partly supported. The type is not among the documented input values, and apart from root depth and dormancy these plants are not handled as perennials. They also have no end-of-season leaf decline.
+* The vegetation class in the database is read but not used.
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces the seven integer `IDC` classes with string categories `pldb(idp)%typ` (adding tuber annuals and herbaceous perennials, and handling trees under `"perennial"` with `mat_yrs > 0`), adds `trig` (`"temp_gro"` vs. `"moisture_gro"`), and separates nitrogen fixation into `nfix_co`.
+* Seven numbered classes are replaced by a plant type, a growth trigger, and a nitrogen fixation coefficient.
+* Types for annuals harvested below ground are added.
+* Perennial and tree root depth increases with age instead of always being at the maximum.
+
+| SWAT 2009 land cover class | SWAT+ plant type | Nitrogen fixation |
+| --- | --- | --- |
+| 1. Warm season annual legume | Warm season annual | Yes |
+| 2. Cold season annual legume | Cold season annual | Yes |
+| 3. Perennial legume | Perennial | Yes |
+| 4. Warm season annual | Warm season annual | No |
+| 5. Cold season annual | Cold season annual | No |
+| 6. Perennial | Perennial | No |
+| 7. Trees | Perennial | No |
+
+### Related literature
+
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5:1.3, p. 312. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=338)

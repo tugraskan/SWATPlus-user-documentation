@@ -25,7 +25,7 @@ The plant growth database distributed with SWAT+ includes parameters for most of
 | [name](untitled.md) | Name of the plant/landcover | string | n/a | n/a | n/a |
 | [plnt_typ](untitled-21.md) | Plant/landcover type | string | n/a | n/a | n/a |
 | [gro_trig](untitled-20.md) | Phenology trigger | string | n/a | n/a | n/a |
-| [nfix_co](untitled-19.md) | Nitrogen fixation coefficient | real | none | 0.0 | n/a |
+| [nfix_co](nfix_co.md) | Nitrogen fixation coefficient | real | none | 0.0 | n/a |
 | [days_mat](untitled-18.md) | Days to maturity | integer | days | 110 | 0-300 |
 | [bm_e](untitled-17.md) | Biomass-energy ratio | real | (kg/ha/(MJ/m^2) | 15.0 | 10.0-90.0 |
 | [harv_idx](untitled-16.md) | Harvest index for optimal growth conditions | real | (kg/ha)/(kg/ha) | 0.76 | 0.01-1.25 |

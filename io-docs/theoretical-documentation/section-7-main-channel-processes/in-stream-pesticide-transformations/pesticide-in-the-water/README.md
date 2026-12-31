@@ -1,51 +1,30 @@
 # Pesticide in the Water
 
-Pesticide mass in the reach water layer increases through upstream and landscape inflow, benthic sediment resuspension, dissolved upward diffusion from bed sediment, and aqueous parent-pesticide metabolite production. Water-column pesticide mass decreases through downstream outflow, aqueous chemical or biological degradation, volatilization to the atmosphere, particulate settling to bed sediment, and downward dissolved diffusion.
+The water layer is the part of the stream where a pesticide can be carried downstream. Pesticide is added by inflow, by resuspension and diffusion from the streambed sediment, and by the breakdown of a parent compound. It is removed by outflow, degradation, volatilization, settling, and diffusion into the sediment.
 
-### Source Code Implementation
+This section covers:
 
-**Classification: Direct structure with SWAT+ temperature weighting (`ch_rtpest` mixes inflow and storage water temperature and caps flow travel time at 1 day).**
+* [Solid-Liquid Partitioning](solid-liquid-partitioning.md)
+* [Degradation](degradation.md)
+* [Volatilization](volatilization.md)
+* [Settling](settling.md)
+* [Outflow](outflow.md)
 
-For each simulated pesticide (`ipest = 1, cs_db%num_pests`), total reach water volume (`wtrin = ht1%flo + ch_stor(jrch)%flo`) and volume-weighted water temperature (`temp_wat`, floored at `0.1` °C) are evaluated in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L55-L69):
+### Model Implementation
 
-```fortran
-      do ipest = 1, cs_db%num_pests
-        jpst = cs_db%pest_num(ipest)
+SWAT+ adds the day's incoming pesticide to the amount already stored in the channel water. It splits this into dissolved and particulate parts, using the [soil\_ads](../../../../introduction-1/databases/pesticide.pes/soil_ads.md) value of the pesticide, the organic carbon content of the channel sediment, and the incoming sediment load.
 
-        !! volume of water entering reach and stored in reach
-        wtrin = ht1%flo + ch_stor(jrch)%flo
+Degradation, volatilization, settling, resuspension, and diffusion are scaled by the travel time through the channel, up to one day. The share of the remaining pesticide that leaves the channel equals the outflow volume divided by the sum of outflow and stored water.
 
-        !! use channel water temperature (inflow + storage weighted) for aquatic/benthic decay
-        if (wtrin > 1.e-6) then
-          temp_wat = (ht1%flo * ht1%temp + ch_stor(jrch)%flo * ch_stor(jrch)%temp) / wtrin
-        else if (ch_stor(jrch)%flo > 1.e-6) then
-          temp_wat = ch_stor(jrch)%temp
-        else
-          temp_wat = ht1%temp
-        end if
-        if (temp_wat <= 0.) temp_wat = 0.1
-```
-
-Whenever daily inflow plus storage flow rate exceeds `1.e-9` $\text{m}^3/\text{s}$, in-stream flow duration $TT$ (`tday`) is converted from hours and capped at one day in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117):
-
-```fortran
-          tday = rttime / 24.0
-          if (tday > 1.0) tday = 1.0
-```
-
-Table: SWAT+ water-column timing and thermal controls in `ch_rtpest`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| Total channel water volume ($\text{m}^3$) | `wtrin = ht1%flo + ch_stor(jrch)%flo` | Combined inflow and stored water in `ch_rtpest` |
-| Mixed water temperature ($^{\circ}\text{C}$) | `temp_wat` (floored at `0.1` °C) | Volume-weighted inflow and storage temperature |
-| Reaction travel time ($\text{days}$) | `tday = min(1.0, rttime / 24.0)` | Flow duration factor gating daily water processes |
-
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.1.
+Degradation can be adjusted for water temperature with the [exp\_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) switch in parameters.bsn. The temperature used is the volume-weighted mean of the inflow and stored water.
 
 ### Changes from SWAT 2009
 
-SWAT+ computes flow duration `tday = min(1.0, rttime / 24.0)` identically, extends routing across all simulated pesticides in `cs_db%pest_num`, and evaluates a volume-weighted water-column temperature (`temp_wat`) for optional temperature-dependent aqueous decay.
+* The partition coefficient is calculated from the soil adsorption coefficient and sediment carbon content instead of being entered for the channel.
+* Degradation has an optional water temperature adjustment.
+* Each listed pesticide is handled separately.
+
+### Related literature
+
+* Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.1, pp. 494–497. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=522)

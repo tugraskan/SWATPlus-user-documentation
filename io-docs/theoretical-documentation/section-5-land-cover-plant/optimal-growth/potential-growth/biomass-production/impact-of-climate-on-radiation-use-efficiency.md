@@ -1,36 +1,84 @@
 # Impact of Climate on Radiation-Use Efficiency
 
-Radiation-use efficiency responds to both atmospheric $\text{CO}_{2}$ concentration and vapor pressure deficit (VPD). SWAT+ adjusts baseline plant radiation-use efficiency using equations developed for climate impact assessment.
-
-## Elevated Atmospheric $\text{CO}_{2}$ Adjustment
-
-To represent elevated $\text{CO}_{2}$ fertilization, SWAT+ adjusts radiation-use efficiency using the logistic function of Stockle et al. (1992):
+Radiation-use efficiency is sensitive to variations in atmospheric CO₂ concentrations, and equations have been incorporated into SWAT+ to modify the default radiation-use efficiency values in the plant database for climate change studies. The relationship used to adjust the radiation-use efficiency for effects of elevated CO₂ is (Stockle et al., 1992):
 
 $$RUE = \frac{100\,CO_2}{CO_2 + \exp(r_1 - r_2\,CO_2)} \qquad \text{5:2.1.4}$$
 
-where $RUE$ is radiation-use efficiency ($\text{(kg/ha)/(MJ/m}^{2}\text{)}$), $CO_2$ is atmospheric carbon dioxide concentration ($\text{ppmv}$), and $r_1$, $r_2$ are shape coefficients calibrated from ambient ($CO_{2,\text{amb}} = 330\,\text{ppmv}$, $RUE_{\text{amb}}$) and elevated ($CO_{2,\text{hi}}$, $RUE_{\text{hi}}$) points:
+where:
+
+- $RUE$ is the radiation-use efficiency of the plant ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $CO_2$ is the concentration of carbon dioxide in the atmosphere (ppmv)
+- $r_1$ and $r_2$ are shape coefficients
+
+The shape coefficients are calculated by solving equation 5:2.1.4 using two known points, $(RUE_{\text{amb}}, CO_{2,\text{amb}})$ and $(RUE_{\text{hi}}, CO_{2,\text{hi}})$:
 
 $$r_1 = \ln\!\left[\frac{CO_{2,\text{amb}}}{0.01\,RUE_{\text{amb}}} - CO_{2,\text{amb}}\right] + r_2\,CO_{2,\text{amb}} \qquad \text{5:2.1.5}$$
 
+where:
+
+- $r_1$ is the first shape coefficient
+- $r_2$ is the second shape coefficient
+- $CO_{2,\text{amb}}$ is the ambient atmospheric CO₂ concentration, 330 ppmv
+- $RUE_{\text{amb}}$ is the radiation-use efficiency of the plant at ambient CO₂ concentration ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+
 $$r_2 = \frac{\ln\!\left[\dfrac{CO_{2,\text{amb}}}{0.01\,RUE_{\text{amb}}} - CO_{2,\text{amb}}\right] - \ln\!\left[\dfrac{CO_{2,\text{hi}}}{0.01\,RUE_{\text{hi}}} - CO_{2,\text{hi}}\right]}{CO_{2,\text{hi}} - CO_{2,\text{amb}}} \qquad \text{5:2.1.6}$$
 
-Equation 5:2.1.4 was parameterized for $330\text{–}660\,\text{ppmv}$ $\text{CO}_{2}$. When climate adjustment is inactive, SWAT+ sets $RUE = RUE_{\text{amb}}$.
+where:
 
-## Vapor Pressure Deficit Decline
+- $r_2$ is the second shape coefficient
+- $CO_{2,\text{amb}}$ is the ambient atmospheric CO₂ concentration (ppmv)
+- $RUE_{\text{amb}}$ is the radiation-use efficiency at ambient CO₂ concentration ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $CO_{2,\text{hi}}$ is an elevated atmospheric CO₂ concentration (ppmv)
+- $RUE_{\text{hi}}$ is the radiation-use efficiency at the elevated CO₂ concentration ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
 
-High atmospheric vapor pressure deficit above a $1.0\,\text{kPa}$ threshold reduces effective radiation-use efficiency linearly (Neitsch et al., 2011):
+Equation 5:2.1.4 was developed when the ambient atmospheric CO₂ concentration was 330 ppmv and is valid for carbon dioxide concentrations in the range 330–660 ppmv. Even though the ambient atmospheric concentration of carbon dioxide is now higher than 330 ppmv, this value is still used in the calculation. SWAT+ applies the adjustment only when the CO₂ concentration set for the basin is above 350 ppmv; otherwise $RUE = RUE_{\text{amb}}$.
+
+Stockle and Kiniry (1990) have shown that a plant's radiation-use efficiency is affected by vapor pressure deficit. For a plant, a threshold vapor pressure deficit is defined at which the plant's radiation-use efficiency begins to drop in response to the vapor pressure deficit. The adjusted radiation-use efficiency is calculated:
 
 $$RUE = RUE_{\text{vpd}=1} - \Delta rue_{\text{dcl}}\,(vpd - vpd_{\text{thr}}) \qquad \text{if } vpd > vpd_{\text{thr}} \qquad \text{5:2.1.7}$$
 
+where:
+
+- $RUE$ is the radiation-use efficiency adjusted for vapor pressure deficit ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $RUE_{\text{vpd}=1}$ is the radiation-use efficiency at a vapor pressure deficit of 1 kPa ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $\Delta rue_{\text{dcl}}$ is the rate of decline in radiation-use efficiency per unit increase in vapor pressure deficit ((kg/ha)/(MJ/m²) per kPa)
+- $vpd$ is the vapor pressure deficit (kPa)
+- $vpd_{\text{thr}}$ is the threshold vapor pressure deficit (kPa)
+
 $$RUE = RUE_{\text{vpd}=1} \qquad \text{if } vpd \le vpd_{\text{thr}} \qquad \text{5:2.1.8}$$
 
-where $RUE_{\text{vpd}=1}$ is baseline or $\text{CO}_{2}$-adjusted radiation-use efficiency ($\text{(kg/ha)/(MJ/m}^{2}\text{)}$), $\Delta rue_{\text{dcl}}$ is the rate of RUE decline per unit VPD ($\text{(kg/ha)/(MJ/m}^{2}\text{)/kPa}$), $vpd$ is daily vapor pressure deficit ($\text{kPa}$), and $vpd_{\text{thr}} = 1.0\,\text{kPa}$. Effective $RUE$ is prevented from dropping below $0.27\,RUE_{\text{amb}}$.
+where:
+
+- $RUE$ is the adjusted radiation-use efficiency ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $RUE_{\text{vpd}=1}$ is the radiation-use efficiency at a vapor pressure deficit of 1 kPa ((kg/ha)/(MJ/m²), or $10^{-1}$ g/MJ)
+- $vpd$ is the vapor pressure deficit (kPa)
+- $vpd_{\text{thr}}$ is the threshold vapor pressure deficit (kPa)
+
+The radiation-use efficiency from the plant growth database, or the value adjusted for carbon dioxide with equation 5:2.1.4, is used for $RUE_{\text{vpd}=1}$. The threshold vapor pressure deficit is assumed to be 1.0 kPa for all plants ($vpd_{\text{thr}} = 1.0$). When the deficit exceeds the threshold, the radiation-use efficiency is never allowed to fall below 27% of $RUE_{\text{amb}}$. This minimum value was based on field observations (Kiniry, personal communication, 2001).
 
 ### Source Code Implementation
 
-**Classification: Direct implementation (`plantparm_init` curve fit; `pl_biomass_gro` $\text{CO}_{2}$ gating bug).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Carbon dioxide response | 5:2.1.4 | Implemented when the basin CO₂ value is above 350 ppmv; see known implementation issues below |
+| Shape coefficients | 5:2.1.5, 5:2.1.6 | Implemented once for each plant at startup |
+| Vapor pressure deficit | 5:2.1.7, 5:2.1.8 | Implemented |
 
-Shape coefficients `ruc1` and `ruc2` (Equations 5:2.1.5 and 5:2.1.6) are fitted once during plant database initialization in [`plantparm_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L56-L62) using fixed ambient $\text{CO}_{2}$ `c1 = 330.`:
+| Term or result | Source-code value | Origin |
+| --- | --- | --- |
+| $RUE$ | `beadj` | Calculated daily in `pl_biomass_gro` |
+| $CO_2$ | `co2y(time%yrs)` | Yearly value from [co2_yr.dat](../../../../../introduction-1/climate/co2_yr.dat/README.md), or the basin value |
+| $r_1$, $r_2$ | `plcp(idp)%ruc1`, `ruc2` | Fitted in `plantparm_init` |
+| $CO_{2,\text{amb}}$ | `c1 = 330.` | Built-in constant |
+| $RUE_{\text{amb}}$ | `pldb(idp)%bio_e` | [bm_e](../../../../../introduction-1/databases/plants.plt/untitled-17.md) in plants.plt |
+| $CO_{2,\text{hi}}$ | `pldb(idp)%co2hi` | [co2_hi](../../../../../introduction-1/databases/plants.plt/co2_hi.md); a value of 330 is replaced by 660 |
+| $RUE_{\text{hi}}$ | `pldb(idp)%bioehi` | [bm_e_hi](../../../../../introduction-1/databases/plants.plt/bm_e_hi.md) |
+| $RUE_{\text{vpd}=1}$ | `beadj` before the deficit step | Database or CO₂-adjusted value |
+| $\Delta rue_{\text{dcl}}$ | `pldb(idp)%wavp` | [ru_vpd](../../../../../introduction-1/databases/plants.plt/ru_vpd.md) |
+| $vpd$ | `vpd` | Calculated in `et_pot` |
+| $vpd_{\text{thr}}$ | `1.0` | Built-in constant |
+
+**Shape coefficients.** The efficiencies are multiplied by 0.01 before the curve is fitted. [plantparm_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plantparm_init.f90#L56-L62):
 
 ```fortran
           c1 = 330.                        !! ambient CO2
@@ -42,7 +90,15 @@ Shape coefficients `ruc1` and `ruc2` (Equations 5:2.1.5 and 5:2.1.6) are fitted 
           call ascrv(b1, b2, c1, pldb(ic)%co2hi, plcp(ic)%ruc1, plcp(ic)%ruc2)
 ```
 
-Daily climate adjustment executes in [`pl_biomass_gro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L43-L56):
+The fit itself is in [ascrv.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ascrv.f90#L31-L33):
+
+```fortran
+      xx = Log(x3/x1 - x3)
+      x6 = (xx - Log(x4/x2 - x4)) / (x4 - x3)
+      x5 = xx + (x3 * x6)
+```
+
+**Carbon dioxide adjustment.** [pl_biomass_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L43-L48):
 
 ```fortran
           if (bsn_prm%co2 > 350.) then
@@ -51,7 +107,21 @@ Daily climate adjustment executes in [`pl_biomass_gro.f90`](https://github.com/s
           else
             beadj = pldb(idp)%bio_e
           end if
+```
 
+The basin value is [co2](../../../../../introduction-1/basin-1/parameters.bsn/co2.md) in parameters.bsn; a value below 100 ppmv [becomes 400](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L51), so the adjustment is normally active. The test uses this basin value, while the curve uses the yearly value. With a basin value above 350, a yearly value below 330 ppmv lowers efficiency below the database value.
+
+**Vapor pressure deficit.** The deficit comes from the day's mean temperature and relative humidity. [et_pot.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/et_pot.f90#L106-L108):
+
+```fortran
+      ea = Ee(w%tave)
+      ed = ea * w%rhum
+      vpd = ea - ed
+```
+
+[pl_biomass_gro.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L50-L56):
+
+```fortran
           !! adjust radiation-use efficiency for vapor pressure deficit
           !!assumes vapor pressure threshold of 1.0 kPa
           if (vpd > 1.0) then
@@ -61,22 +131,21 @@ Daily climate adjustment executes in [`pl_biomass_gro.f90`](https://github.com/s
           end if
 ```
 
-By source reading, line 43 gates dynamic $\text{CO}_{2}$ adjustment on static `bsn_prm%co2 > 350.` rather than `co2y(time%yrs) > 350.`, so simulations with annual `co2_yr.dat` values above `350. ppmv` keep `beadj = pldb(idp)%bio_e` unless basin `co2` also exceeds `350.`.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
 
-Table: SWAT+ input variables that pertain to climate adjustment of radiation-use efficiency.
+* **Yearly carbon dioxide can be ignored:** The adjustment is switched on by the basin value, not the yearly value ([`pl_biomass_gro.f90#L43-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_biomass_gro.f90#L43-L48)). With a basin value of 350 ppmv or less, higher yearly values in co2_yr.dat do not change radiation-use efficiency (confirmed by run).
+* **Calibration of radiation-use efficiency:** A `bio_e` change in the calibration files with object type `plt` is never applied: the routine that would change it is skipped for plant parameters ([`cal_conditions.f90#L178-L232`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_conditions.f90#L178-L232)). The curve coefficients are also fitted before calibration runs (from source reading).
 
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| $RUE_{\text{amb}}$ | `pldb(idp)%bio_e` | Baseline RUE in [plants.plt](../../../../../introduction-1/databases/plants.plt/README.md) |
-| $CO_{2,\text{hi}}$ (ppmv), $RUE_{\text{hi}}$ | `pldb(idp)%co2hi`, `pldb(idp)%bioehi` | [co2\_hi](../../../../../introduction-1/databases/plants.plt/co2_hi.md), [bm\_e\_hi](../../../../../introduction-1/databases/plants.plt/bm_e_hi.md) in `plants.plt` |
-| $\Delta rue_{\text{dcl}}$ | `pldb(idp)%wavp` | [ru\_vpd](../../../../../introduction-1/databases/plants.plt/ru_vpd.md) in `plants.plt` |
-| Atmospheric $CO_2$ (ppmv) | `bsn_prm%co2`, `co2y(time%yrs)` | [co2](../../../../../introduction-1/basin-1/parameters.bsn/co2.md) in `parameters.bsn` or `co2_yr.dat` |
-| Adjusted daily RUE | `beadj` | Computed daily in `pl_biomass_gro` |
-
-### Related literature
-
-Stockle et al. (1992) formulated the elevated $\text{CO}_{2}$ response equation (Equation 5:2.1.4), and Neitsch et al. (2011) document the VPD response and 27% lower floor.
+</details>
 
 ### Changes from SWAT 2009
 
-Equations 5:2.1.4–5:2.1.8 are retained, using `co2y(time%yrs)` for dynamic annual $\text{CO}_{2}$ time series whenever `bsn_prm%co2 > 350.`.
+- The carbon dioxide adjustment applies above 350 ppmv; the SWAT 2009 report describes it from 330 ppmv.
+- The carbon dioxide concentration can change from year to year.
+
+### Related literature
+
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 5:2.1.1, Equations 5:2.1.4–5:2.1.8, pp. 318–320. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=344)
+- Stockle, C.O. and J.R. Kiniry. 1990. Variability in crop radiation-use efficiency associated with vapor-pressure deficit. Field Crops Res. 25:171-181.
+- Stockle, C.O., J.R. Williams, N.J. Rosenberg, and C.A. Jones. 1992. A method for estimating the direct and climatic effects of rising atmospheric carbon dioxide on growth and yield of crops: Part 1—Modification of the EPIC model for climate change analysis. Agricultural Systems 38:225-238.

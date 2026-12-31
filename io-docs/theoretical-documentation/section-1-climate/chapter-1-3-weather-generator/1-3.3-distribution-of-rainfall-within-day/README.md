@@ -60,8 +60,6 @@ The peak is recalculated if the storm duration reaches its cap (see [1:3.3.3 Tot
 | $R_{day}$: Daily precipitation | `wst(iwst)%weat%precip` | [1:2.1 Precipitation](../../chapter-1-2-atmospheric-water/1-2.1-precipitation.md) |
 | $\alpha_{0.5}$: Maximum half-hour rainfall fraction | `wst(iwst)%weat%precip_half_hr` | [1:3.2.2 Daily Maximum Half-Hour Rain Value](../1-3.2-maximum-half-hour-rainfall/1-3.2.2-daily-maximum-half-hour-rain-value.md) |
 
-The current code appears to have defects in how sub-daily rainfall reaches the simulation, including zero sub-daily precipitation on simulated-precipitation stations; see [1:3.3.3 Total Rainfall and Duration](1-3.3.3-total-rainfall-and-duration.md) and [1:2.6 Sub-daily and Missing Weather Data](../../chapter-1-2-atmospheric-water/1-2.6-sub-daily-precipitation-inputs.md).
-
 ### Changes from SWAT 2009
 
 * Equation 1:3.3.1 is unchanged. Daily rainfall is distributed within the day for any sub-daily time step, whichever infiltration method is used.

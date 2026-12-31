@@ -7,11 +7,11 @@ Weather records rarely describe every part of a watershed, or every climate that
 
 ### Model Implementation
 
-The elevation adjustment is switched on with [lapse](../../../introduction-1/basin-1/codes.bsn/lapse.md) in codes.bsn. The rates are [plaps](../../../introduction-1/basin-1/parameters.bsn/plaps.md) and [tlaps](../../../introduction-1/basin-1/parameters.bsn/tlaps.md) in parameters.bsn. SWAT+ compares the elevation of each object with that of the weather station's gage, or of its weather generator station when the variable is simulated. The adjustment is applied to standard HRUs only; channels, reservoirs, and simplified HRUs use the station values, which appears to be a defect in source code.
+The elevation adjustment is switched on with [lapse in codes.bsn](../../../introduction-1/basin-1/codes.bsn/lapse.md). The rates are [plaps in parameters.bsn](../../../introduction-1/basin-1/parameters.bsn/plaps.md) and [tlaps in parameters.bsn](../../../introduction-1/basin-1/parameters.bsn/tlaps.md). SWAT+ compares the elevation of each object with that of the weather station's gage, or of its weather generator station when the variable is simulated. The adjustment is applied to standard HRUs only.
 
-Annual carbon dioxide concentrations are read from [co2_yr.dat](../../../introduction-1/climate/co2_yr.dat/README.md). Without that file, the [co2](../../../introduction-1/basin-1/parameters.bsn/co2.md) value in parameters.bsn applies to every year. The concentration affects canopy resistance in the Penman-Monteith method and the radiation-use efficiency of plants.
+Annual carbon dioxide concentrations are read from [co2_yr.dat](../../../introduction-1/climate/co2_yr.dat/README.md). Without that file, the [co2 in parameters.bsn](../../../introduction-1/basin-1/parameters.bsn/co2.md) value applies to every year. The concentration affects canopy resistance in the Penman-Monteith method and the radiation-use efficiency of plants.
 
-SWAT+ also has calculations for monthly adjustments to precipitation, temperature, solar radiation, and relative humidity, but no input sets them, which appears to be a defect in source code. To simulate those changes, edit the weather inputs.
+To simulate monthly changes to precipitation, temperature, solar radiation, or relative humidity, edit the weather inputs directly.
 
 ### Changes from SWAT 2009
 
@@ -22,4 +22,4 @@ SWAT+ also has calculations for monthly adjustments to precipitation, temperatur
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:4, pp. 90–95. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=112)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406. §1:4, pp. 90–96. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=112)

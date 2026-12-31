@@ -3,6 +3,8 @@ structure:
   readme: README.md
   summary: SUMMARY.md
 redirects:
+  introduction-1/databases/plants.plt/untitled-19.md: introduction-1/databases/plants.plt/nfix_co.md
+  theoretical-documentation/section-3-nutrients-pesticides/carbon/analytical-solutions.md: theoretical-documentation/section-3-nutrients-pesticides/carbon/README.md
   theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.2-hourly-air-temperature.md: theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.1-daily-air-temperature.md
   theoretical-documentation/section-1-climate/chapter-1-1-energy/1-1-4-wind-speed.md: theoretical-documentation/section-1-climate/chapter-1-3-weather-generator/1-3.6a-measured-wind-speed.md
   theoretical-documentation/section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-bands.md: theoretical-documentation/section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md

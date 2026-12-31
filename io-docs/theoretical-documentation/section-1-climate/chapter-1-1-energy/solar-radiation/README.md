@@ -15,12 +15,12 @@ Solar radiation is the main source of energy for the processes that move water a
 
 ### Model Implementation
 
-Each day SWAT+ calculates the maximum possible solar radiation for every weather station. The actual daily radiation is either measured or generated, with measured days marked as missing filled by the weather generator. The choice is set in the [slr](../../../../introduction-1/climate/weather-sta.cli/slr.md) column of weather-sta.cli. Measured values come from the files listed in [slr.cli](../../../../introduction-1/climate/slr.cli-and-solar-radiation-data-files.md). Generated values currently equal the station's [monthly average radiation](../../../../introduction-1/climate/weather-wgn.cli/slr_ave.md) in weather-wgn.cli, with no day-to-day variation, which appears to be a model defect. Net radiation is calculated for each standard HRU when the evapotranspiration method set in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/pet.md) needs it, using the reflectivity of the surface, which depends on snow, plant cover, and [soil albedo](../../../../introduction-1/soils/soils.sol/alb.md) in soils.sol. Simplified HRUs use a simpler calculation.
+Each day SWAT+ calculates the maximum possible solar radiation for every weather station. The actual daily radiation is either measured or generated, with measured days marked as missing filled by the weather generator. The choice is set in the [slr](../../../../introduction-1/climate/weather-sta.cli/slr.md) column of weather-sta.cli. Measured values come from the files listed in [slr.cli](../../../../introduction-1/climate/slr.cli-and-solar-radiation-data-files.md), and generated values use the station's [monthly average radiation](../../../../introduction-1/climate/weather-wgn.cli/slr_ave.md) in weather-wgn.cli. Net radiation is calculated for each standard HRU when the evapotranspiration method set by [pet in codes.bsn](../../../../introduction-1/basin-1/codes.bsn/pet.md) needs it, using the reflectivity of the surface, which depends on snow, plant cover, and [soil albedo](../../../../introduction-1/soils/soils.sol/alb.md) in soils.sol. Simplified HRUs use a simpler calculation.
 
 ### Changes from SWAT 2009
 
 * Radiation inputs and calculations are organized by weather station instead of by subbasin.
-* Hourly radiation is not calculated.
+* Hourly solar radiation amounts are not calculated.
 
 ### Related literature
 

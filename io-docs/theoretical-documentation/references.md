@@ -408,7 +408,7 @@ Perrin de Brichambaut, Chr. 1975. Cahiers A.F.E.D.E.S., supplément au no 1. Edi
 
 Peters, K., J. Kiesel, I. Oswald, B. Guse, E. Noa-Yarasca, J.G. Arnold, J.M. Osorio Leyton, K. Bieger, and N. Fohrer. 2025. The integration of hydrological and heat exchange processes improves stream temperature simulations in an ecohydrological model. _Hydrological Processes_ 39(4):e70059. doi:10.1002/hyp.70059.
 
-Phillips, E.E. 1950. Heat summation theory as applied to canning crops. The
+Phillips, E.E. 1950. Heat summation theory as applied to canning crops. The Canner 27:13-15.
 
 Pitt, R. 1979. Demonstration of non-point pollution abatement through improved street cleaning practices. EPA-600/2-79-161 (NTIS PB80-108988), U.S. Environmental Protection Agency, Cincinnati, OH.
 

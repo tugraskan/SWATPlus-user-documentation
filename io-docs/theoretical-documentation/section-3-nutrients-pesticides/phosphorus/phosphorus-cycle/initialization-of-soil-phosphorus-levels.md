@@ -4,7 +4,7 @@ Users may define the initial soluble (labile) phosphorus concentration and the h
 
 The concentration of solution phosphorus at the soil surface is set to a user-defined value, with a fallback of $5\ \text{mg}\,\text{kg}^{-1}$ soil. This concentration is representative of unmanaged land under native vegetation; about $25\ \text{mg}\,\text{kg}^{-1}$ soil in the plow layer is considered representative of cropland (Cope et al., 1981). Solution P decreases with depth through the same exponential attenuation factor used for nitrate in [3:1.1.1](../../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md):
 
-$$P_{\text{solution},ly} = C_{P,0}\, f_{\text{dep},ly}$$
+$$P_{\text{solution},ly} = C_{P,0}\, f_{\text{dep},ly} \qquad \text{3:2.1.1}$$
 
 where:
 
@@ -14,7 +14,7 @@ where:
 
 The concentration of phosphorus in the active mineral pool is initialized to (Jones et al., 1984):
 
-$$\text{minP}_{\text{act},ly} = P_{\text{solution},ly}\,\frac{1 - pai}{pai} \qquad \text{3:2.1.1}$$
+$$\text{minP}_{\text{act},ly} = P_{\text{solution},ly}\,\frac{1 - pai}{pai} \qquad \text{3:2.1.2}$$
 
 where:
 
@@ -24,7 +24,7 @@ where:
 
 By default, $pai$ is a single user-defined value; SWAT+ optionally replaces it with a layer-specific regression estimate (Vadas and White, 2010):
 
-$$pai_{ly} = 0.43 - 0.045\,\ln(\text{clay}_{ly}) + 0.001\,P_{\text{solution},ly} - 0.035\,\text{orgC}_{ly}$$
+$$pai_{ly} = 0.43 - 0.045\,\ln(\text{clay}_{ly}) + 0.001\,P_{\text{solution},ly} - 0.035\,\text{orgC}_{ly} \qquad \text{3:2.1.3}$$
 
 where:
 
@@ -35,7 +35,7 @@ where:
 
 The concentration of phosphorus in the stable mineral pool is initialized to (Jones et al., 1984):
 
-$$\text{minP}_{\text{sta},ly} = 4\,\text{minP}_{\text{act},ly} \qquad \text{3:2.1.2}$$
+$$\text{minP}_{\text{sta},ly} = 4\,\text{minP}_{\text{act},ly} \qquad \text{3:2.1.4}$$
 
 where:
 
@@ -44,7 +44,7 @@ where:
 
 In the optional dynamic model, the fixed factor $4$ is replaced by a ratio that declines with total inorganic P, following the regression from Sharpley et al. (2004) used by Vadas and White (2010):
 
-$$ssp_{ly} = 25.044\left(\text{minP}_{\text{act},ly} + P_{\text{solution},ly}\right)^{-0.3833}$$
+$$ssp_{ly} = 25.044\left(\text{minP}_{\text{act},ly} + P_{\text{solution},ly}\right)^{-0.3833} \qquad \text{3:2.1.5}$$
 
 where:
 
@@ -52,7 +52,7 @@ where:
 * $\text{minP}_{\text{act},ly}$ is the active mineral P concentration of layer $ly$ ($\text{mg}\,\text{kg}^{-1}$), and
 * $P_{\text{solution},ly}$ is the solution P concentration of layer $ly$ ($\text{mg}\,\text{kg}^{-1}$).
 
-$$\text{minP}_{\text{sta},ly} = ssp_{ly}\left(\text{minP}_{\text{act},ly} + P_{\text{solution},ly}\right)$$
+$$\text{minP}_{\text{sta},ly} = ssp_{ly}\left(\text{minP}_{\text{act},ly} + P_{\text{solution},ly}\right) \qquad \text{3:2.1.6}$$
 
 where:
 
@@ -61,16 +61,39 @@ where:
 * $\text{minP}_{\text{act},ly}$ is the active mineral P concentration of layer $ly$ ($\text{mg}\,\text{kg}^{-1}$), and
 * $P_{\text{solution},ly}$ is the solution P concentration of layer $ly$ ($\text{mg}\,\text{kg}^{-1}$).
 
-Organic phosphorus in the humus pools is obtained from humus carbon and a user-specified humus C:P ratio rather than from a fixed N:P ratio, and fresh organic phosphorus in surface residue is set from the initial residue mass assuming a carbon fraction and C:P ratio; both are documented in [3:1.1.1](../../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md), as is the conversion of layer concentrations to areal mass ($\text{kg}\,\text{ha}^{-1}$) using bulk density and layer thickness. The pools of this chapter are described in [Phosphorus Cycle](README.md); with the Century-based carbon option, the organic P pools are initialized as described in [Carbon](../../carbon/README.md).
+With static carbon, the organic phosphorus in soil humus is calculated from the organic carbon content and the humus carbon-to-phosphorus ratio:
+
+$$\text{orgP}_{\text{hum},ly} = 10^{4}\,\frac{\text{orgC}_{ly}}{r_{\text{C:P}}} \qquad \text{3:2.1.7}$$
+
+where:
+
+* $\text{orgP}_{\text{hum},ly}$ is the humus organic phosphorus concentration of layer $ly$ ($\text{mg}\,\text{kg}^{-1}$),
+* $\text{orgC}_{ly}$ is the soil organic carbon content of layer $ly$ ($\%$), and
+* $r_{\text{C:P}}$ is the humus carbon-to-phosphorus ratio (dimensionless).
+
+The humus phosphorus is divided between the active and stable organic pools in the same proportions as the humus carbon.
+
+Fresh organic phosphorus in surface residue is set for each plant from its initial residue mass, assuming a carbon fraction of $0.42$ and a carbon-to-phosphorus ratio of $100$:
+
+$$\text{orgP}_{\text{rsd,surf}} = \frac{0.42\, \text{rsd}_{\text{in}}}{100} = 0.0042\, \text{rsd}_{\text{in}} \qquad \text{3:2.1.8}$$
+
+where:
+
+* $\text{orgP}_{\text{rsd,surf}}$ is the phosphorus in the surface residue of a plant ($\text{kg P}\,\text{ha}^{-1}$), and
+* $\text{rsd}_{\text{in}}$ is the initial surface residue of that plant ($\text{kg}\,\text{ha}^{-1}$).
+
+The conversion of layer concentrations to mass per area ($\text{kg}\,\text{ha}^{-1}$) using bulk density and layer thickness is described in [3:1.1.1](../../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md). The pools of this chapter are described in [Phosphorus Cycle](README.md); with the Century-based carbon option, the organic P pools are initialized as described in [Carbon](../../carbon/README.md).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Solution P depth profile | — | Generalized from SWAT 2009. Multiplies `solt_db(isolt)%lab_p` (fallback `5.` when `<= 1.e-9`) by `dep_frac` and converts concentration to `kg P/ha` via `wt1`. |
-| Active mineral P initialization | 3:2.1.1 | Direct (default `sol_P_model == 0`) using `psp = hru(ihru)%nut%psp`; Modified (`sol_P_model == 1`) using the Vadas and White (2010) natural-log regression clamped to `[0.10, 0.7]`. |
-| Stable mineral P initialization | 3:2.1.2 | Direct (default `sol_P_model == 0`) with `4. * act`; Modified (`sol_P_model == 1`) using `ssp = 25.044 * (actp + solp)**(-0.3833)` clamped to `[1., 7.]`. |
-| Organic P and unit conversion | — | Relocated to [3:1.1.1](../../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md) (superseding SWAT 2009 Eqs. 3:2.1.3–3:2.1.5). |
+| Solution P depth profile | 3:2.1.1 | Generalized from SWAT 2009. Multiplies `solt_db(isolt)%lab_p` (fallback `5.` when `<= 1.e-9`) by `dep_frac` and converts concentration to `kg P/ha` via `wt1`. |
+| Active mineral P initialization | 3:2.1.2, 3:2.1.3 | Direct (default `sol_P_model == 0`) using `psp = hru(ihru)%nut%psp`; Modified (`sol_P_model == 1`) using the Vadas and White (2010) natural-log regression clamped to `[0.10, 0.7]`; see known implementation issues below. |
+| Stable mineral P initialization | 3:2.1.4–3:2.1.6 | Direct (default `sol_P_model == 0`) with `4. * act`; Modified (`sol_P_model == 1`) using `ssp = 25.044 * (actp + solp)**(-0.3833)` clamped to `[1., 7.]`. |
+| Humus organic P | 3:2.1.7 | Changed from SWAT 2009 (replaces SWAT 2009 Eq. 3:2.1.3). Divides active and stable humus carbon by `hum_c_p` when `cswat == 0`. |
+| Surface residue organic P | 3:2.1.8 | Changed from SWAT 2009 (replaces SWAT 2009 Eq. 3:2.1.4). Computed per plant from `rsdin` as `0.42 * rsdin / 100.`. |
+| Unit conversion | — | Owned by [3:1.1.1](../../chapter-3-1-nitrogen/3-1.1-nitrogen-cycle-in-the-soil/3-1.1.1-initialization-of-soil-nitrogen-levels.md) (SWAT 2009 Eq. 3:2.1.5). |
 
 Initial mineral phosphorus is computed in [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L66-L110) after nitrate initialization, with dynamic-model selection controlled by [`soil\_p`](../../../../introduction-1/basin-1/codes.bsn/soil_p.md) (`bsn_cc%sol_P_model`):
 
@@ -124,7 +147,36 @@ Initial mineral phosphorus is computed in [`soil_nutcarb_init.f90`](https://gith
         end if
 ```
 
-In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to `0.` at [`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L29) and the regression is evaluated only when `clay > 0.`; for a zero-clay layer, `psp` retains the previous layer's value (or `0.` clamped up to `0.10` on layer 1). In the static branch, `hru(ihru)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L71), [`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), so basin calibration of `psp` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L420-L422)) does not update `hru(:)%nut%psp`; only HRU-level `psp_h` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L362-L364)) affects `soil_nutcarb_init` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L126)). Likewise, calibrating `lab_p` ([`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1128-L1131), which also loops over `jj` while indexing `ly`) runs in `proc_cal` before `soil_nutcarb_init` overwrites `mp(ly)%lab`.
+In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to `0.` at [`soil_nutcarb_init.f90#L29`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L29) and the regression is evaluated only when `clay > 0.`. In the static branch, `hru(ihru)%nut%psp` is copied from `bsn_prm%psp` during `proc_hru` ([`hrudb_init.f90#L32`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hrudb_init.f90#L32)).
+
+In static-carbon mode, humus organic P is set for the active and stable pools in:
+
+[`soil_nutcarb_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L133-L143)
+
+```fortran
+          !initialize active humus pool
+          soil1(ihru)%hact(ly)%m = frac_hum_active * soil1(ihru)%tot(ly)%m
+          soil1(ihru)%hact(ly)%c = frac_hum_active * soil1(ihru)%tot(ly)%c
+          soil1(ihru)%hact(ly)%n = soil1(ihru)%hact(ly)%c / solt_db(isolt)%hum_c_n
+          soil1(ihru)%hact(ly)%p = soil1(ihru)%hact(ly)%c / solt_db(isolt)%hum_c_p
+
+          !initialize stable humus pool
+          soil1(ihru)%hsta(ly)%m = (1. - frac_hum_active) * soil1(ihru)%tot(ly)%m
+          soil1(ihru)%hsta(ly)%c = (1. - frac_hum_active) * soil1(ihru)%tot(ly)%c
+          soil1(ihru)%hsta(ly)%n = soil1(ihru)%hsta(ly)%c / solt_db(isolt)%hum_c_n
+          soil1(ihru)%hsta(ly)%p = soil1(ihru)%hsta(ly)%c / solt_db(isolt)%hum_c_p
+```
+
+Surface residue P is set for each plant in the community from the initial residue in [`plant.ini`](../../../../introduction-1/landuse-and-management/plant.ini/README.md):
+
+[`plant_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/plant_init.f90#L136-L139)
+
+```fortran
+          pl_mass(j)%abg_rsd(ipl)%m = pl_mass(j)%abg_rsd(ipl)%m + pcomdb(icom)%pl(ipl)%rsdin
+          pl_mass(j)%abg_rsd(ipl)%c = pl_mass(j)%abg_rsd(ipl)%c + 0.42 * pcomdb(icom)%pl(ipl)%rsdin
+          pl_mass(j)%abg_rsd(ipl)%n = pl_mass(j)%abg_rsd(ipl)%n + 0.42 * pcomdb(icom)%pl(ipl)%rsdin / 10.
+          pl_mass(j)%abg_rsd(ipl)%p = pl_mass(j)%abg_rsd(ipl)%p + 0.42 * pcomdb(icom)%pl(ipl)%rsdin / 100.
+```
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -135,21 +187,31 @@ In the dynamic branch (`bsn_cc%sol_P_model == 1`), local `psp` is initialized to
 | $pai_{ly}$ | `psp` (dynamic branch) | Daily/initial regression with constants `-0.045`, `0.001`, `-0.035`, `0.43`, clamped to `[0.10, 0.7]` |
 | $\text{clay}_{ly}$ | `soil(ihru)%phys(ly)%clay` | [`clay`](../../../../introduction-1/soils/soils.sol/clay.md) in `soils.sol` ($\%$) |
 | $\text{orgC}_{ly}$ | `soil1(ihru)%cbn(ly)` | [`carbon`](../../../../introduction-1/soils/soils.sol/carbon.md) in `soils.sol` ($\%$, floored at `0.001%`) |
+| $\text{orgP}_{\text{hum},ly}$, $r_{\text{C:P}}$ | `hact(ly)%p + hsta(ly)%p`, `solt_db(isolt)%hum_c_p` | [`hum\_c\_p`](../../../../introduction-1/soils/nutrients.sol/hum_c_p.md) in `nutrients.sol` (default `80`) |
+| $\text{orgP}_{\text{rsd,surf}}$, $\text{rsd}_{\text{in}}$ | `pl_mass(j)%abg_rsd(ipl)%p`, `pcomdb(icom)%pl(ipl)%rsdin` | [`rsd_init`](../../../../introduction-1/landuse-and-management/plant.ini/rsd_init.md) in `plant.ini` |
 | $\text{minP}_{\text{act},ly}$ | `actp` (`soil1(ihru)%mp(ly)%act / wt1`) | Active mineral P concentration ($\text{mg}\,\text{kg}^{-1}$; `mp(ly)%act` stored in $\text{kg P}\,\text{ha}^{-1}$) |
 | $ssp_{ly}$ | `ssp` (dynamic branch) | Regression with constants `25.044`, `-0.3833`, clamped to `[1., 7.]` |
 | $\text{minP}_{\text{sta},ly}$ | `soil1(ihru)%mp(ly)%sta / wt1` | Stable mineral P concentration ($\text{mg}\,\text{kg}^{-1}$; `mp(ly)%sta` stored in $\text{kg P}\,\text{ha}^{-1}$) |
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Zero-clay layers reuse another layer's index:** With the dynamic model, [`soil_nutcarb_init.f90#L81-L84`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L81-L84) skips the regression when `clay <= 0.`, so `psp` keeps the previous value (or `0.`, raised to `0.10`, for the first layer calculated) (from source reading).
+* **Initial phosphorus calibration is overwritten:** `proc_cal` runs before `soil_nutcarb_init` ([`main.f90.in#L121-L127`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121-L127)), which sets `mp%lab`, `hact%p`, and `hsta%p` again. The `lab_p` ([`cal_parm_select.f90#L1128-L1131`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1128-L1131)) and `hum_c_p` ([`cal_parm_select.f90#L1138-L1141`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L1138-L1141)) changes are therefore lost; both also loop over `jj` while indexing `ly`, and `hum_c_p` changes only `hact%p` (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-* SWAT 2009 read initial solution and humic organic P (`SOL_SOLP`, `SOL_ORGP`) from `.chm`, with `SOL_ORGP` computed from an $8:1$ N:P ratio when absent. SWAT+ reads `lab_p`, `exp_co`, and `hum_c_p` (default `80`) from `nutrients.sol`, and surface solution P decays exponentially with depth.
-* The availability index `psp` is read from `parameters.bsn` (`p_avail`) rather than `.bsn`, and an optional dynamic regression (`soil_p = 1`) computes layer-specific `psp` and stable-pool ratio `ssp`.
-* Fresh organic P in surface residue is initialized per plant from initial residue in `plant.ini` ($0.42$ carbon fraction, C:P of $100$) rather than $0.03\%$ of residue in the top $10\ \text{mm}$ soil layer.
+* Initial solution phosphorus decreases with depth instead of being uniform.
+* Humus phosphorus comes from a humus C:P ratio (default 80) instead of an N:P ratio of $8:1$.
+* The dynamic option calculates the availability index and the stable-pool ratio for each layer.
+* Surface residue phosphorus is set for each plant from its initial residue (carbon fraction $0.42$, C:P of 100) instead of $0.03\%$ of the residue in the top soil layer.
 
 ### Related literature
 
 * Cope, J. T., C. E. Evans, and H. C. Williams. (1981). Soil test fertility recommendations for Alabama crops. *Alabama Agric. Station Circular*, No. 251.
 * Jones, C. A., C. V. Cole, A. N. Sharpley, and J. R. Williams. (1984). A simplified soil and plant phosphorus model. I. Documentation. *Soil Science Society of America Journal*, 48, 800–805.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.1, Eqs. 3:2.1.1–3:2.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
-* Sharpley, A. N., C. Gray, C. A. Jones, and C. V. Cole. (1984). A simplified soil and plant phosphorus model. II. Prediction of labile, organic, and sorbed P amounts. *Soil Science Society of America Journal*, 48, 805–809.
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:2.1.1, Eqs. 3:2.1.1–3:2.1.5, pp. 208–210. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=232)
 * Sharpley, A. N., R. W. McDowell, and P. J. A. Kleinman. (2004). Amounts, forms, and solubility of phosphorus in soils receiving manure. *Soil Science Society of America Journal*, 68(6), 2048–2057.
 * Vadas, P. A., and M. J. White. (2010). Validating soil phosphorus routines in the SWAT model. *Transactions of the ASABE*, 53(5), 1469–1476.

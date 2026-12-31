@@ -1,35 +1,20 @@
 # Oxygen Saturation Concentration
 
-The amount of oxygen that can be dissolved in water is a function of temperature, concentration of dissolved solids, and atmospheric pressure. An equation developed by APHA (1985) is used to calculate the saturation concentration of dissolved oxygen:
+The saturation concentration is the most dissolved oxygen that water can hold in equilibrium with the air. It sets how much oxygen a stream can gain by reaeration, because the gain depends on how far the water is below saturation. In general it depends on temperature, dissolved solids, and atmospheric pressure, and colder water holds more oxygen.
 
-$$Ox_{\text{sat}} = \exp\left[-139.34410 + \frac{1.575701 \cdot 10^5}{T_{\text{wat,K}}} - \frac{6.642308 \cdot 10^7}{T_{\text{wat,K}}^2} + \frac{1.243800 \cdot 10^{10}}{T_{\text{wat,K}}^3} - \frac{8.621949 \cdot 10^{11}}{T_{\text{wat,K}}^4}\right] \qquad \text{7:3.5.3}$$
+The American Public Health Association (1985) relationship gives the saturation concentration from water temperature at 1.00 atm. It has no term for dissolved solids. The equation is shown under [Oxygen Saturation Concentration](../../../section-4-erosion/water-quality-parameters/dissolved-oxygen/oxygen-saturation-concentration.md) in Section 4 as equation 4:5.3.2, and it is the same as equation 7:3.5.3 of SWAT 2009.
 
-where $Ox_{\text{sat}}$ is the equilibrium saturation oxygen concentration at $1.00\,\text{atm}$ ($\text{mg O}_{2}\text{/L}$), and $T_{\text{wat,K}}$ is the water temperature in Kelvin ($273.15 + T_{\text{water}}$ in $^\circ\text{C}$).
+### Model Implementation
 
-### Source Code Implementation
+SWAT+ applies this relationship to each channel with flow, using a [water temperature](../../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.4-water-temperature.md) estimated from the day's average air temperature. A result below 0.000001 mg/L is set to zero.
 
-**Classification: Directly implemented (`ch_watqual4` evaluates the APHA 1985 Kelvin polynomial for `soxy` with a `< 1.e-6` zero floor).**
+The saturation value is used only in the reaeration part of the channel [oxygen](README.md) balance. In the current calculations, that balance does not change the dissolved oxygen concentration, so the saturation value has no effect on it.
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) implements Equation 7:3.5.3 from stream temperature `wtmp`:
+### Changes from SWAT 2009
 
-[ch_watqual4.f90#L141-L146](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L141-L146)
-
-```fortran
-        ww = -139.34410 + (1.575701e05 / (wtmp + 273.15))
-        xx = 6.642308e07 / ((wtmp + 273.15)**2)
-        yy = 1.243800e10 / ((wtmp + 273.15)**3)
-        zz = 8.621949e11 / ((wtmp + 273.15)**4)
-        soxy = Exp(ww - xx + yy - zz)
-        if (soxy < 1.e-6) soxy = 0.
-```
-
-`soxy` is computed on every call with flow and multiplies `rk2` to form `rk2_m`, although downstream `wq_semianalyt` bypasses the dissolved oxygen update whenever `tday <= rt_delt`.
-
-| Term or result | Source-code value | Origin |
-| --- | --- | --- |
-| $T_{\text{wat,K}}$ (`K`) | `wtmp + 273.15` | Stream water temperature in `ch_watqual4` |
-| $Ox_{\text{sat}}$ (`mg O2/L`) | `soxy = Exp(ww - xx + yy - zz)` | Equation 7:3.5.3 in `ch_watqual4` (floored to `0.` if `< 1.e-6`) |
+- The equation is unchanged.
 
 ### Related literature
 
-- American Public Health Association. 1985. *Standard Methods for the Examination of Water and Wastewater*, 16th ed.
+- American Public Health Association. (1985). *Standard Methods for the Examination of Water and Wastewater* (16th ed.). American Public Health Association.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:3.5.1, equation 7:3.5.3, pp. 484–485. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=512)

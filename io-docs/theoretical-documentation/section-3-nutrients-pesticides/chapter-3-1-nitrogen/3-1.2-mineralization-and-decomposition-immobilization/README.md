@@ -13,13 +13,13 @@ where:
 * $\text{CO}_{2}$ is carbon dioxide, and
 * $\text{H}_{2}\text{O}$ is water.
 
-The energy released by the oxidation of glucose is used for cell processes, including protein synthesis, which requires nitrogen. If the decomposing residue contains enough nitrogen to meet bacterial demand, excess nitrogen is released into soil solution; if residue nitrogen is insufficient, microbes immobilize inorganic $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ from soil solution. A general relationship between residue $\text{C:N}$ ratio and net mineralization/immobilization is:
+The energy released by the oxidation of glucose is used for cell processes, including protein synthesis, which requires nitrogen. If the decomposing residue contains enough nitrogen to meet bacterial demand, excess nitrogen is released into soil solution as $\text{NH}_{4}^{+}$; if residue nitrogen is insufficient, microbes immobilize inorganic $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$ from soil solution. A general relationship between residue $\text{C:N}$ ratio and net mineralization/immobilization is:
 
 * $\text{C:N} > 30:1$: net immobilization occurs (net decrease in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
 * $20:1 \le \text{C:N} \le 30:1$: approximate equilibrium (little net change between immobilization and mineralization)
 * $\text{C:N} < 20:1$: net mineralization occurs (net gain in soil $\text{NH}_{4}^{+}$ and $\text{NO}_{3}^{-}$)
 
-In its default static-carbon mode, SWAT+ uses net mineralization algorithms adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two subsurface organic pools are considered: the active organic N pool associated with soil humus ([3:1.2.1 Humus Mineralization](3-1.2.1-humus-mineralization.md)) and the fresh organic N pool associated with subsurface crop residue ([3:1.2.2 Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md)), alongside surface residue decay. Mineralization and decomposition in a soil layer occur only when the regulating soil layer temperature is above $0\,^\circ\text{C}$ (for the thin $10\ \text{mm}$ surface layer, temperature and moisture are taken from the second soil layer). When coupled carbon–nitrogen cycling is enabled instead, multi-pool litter and humus transformations are simulated as documented in [Carbon](../../carbon/README.md).
+In its default static-carbon mode, SWAT+ uses net mineralization algorithms adapted from the PAPRAN mineralization model (Seligman and van Keulen, 1981). Two subsurface organic pools are considered: the active organic N pool associated with soil humus ([3:1.2.1 Humus Mineralization](3-1.2.1-humus-mineralization.md)) and the fresh organic N pool associated with subsurface crop residue ([3:1.2.2 Residue Decomposition & Mineralization](3-1.2.2-residue-decomposition-and-mineralization.md)), alongside surface residue decay. Mineralization and decomposition in a soil layer occur only when its temperature is above $0\,^\circ\text{C}$. Soil in the thin $10\ \text{mm}$ surface layer takes its temperature and water from the second layer, while surface residue uses the surface layer itself. SWAT+ does not calculate immobilization as a separate step: residue poor in nitrogen or phosphorus decomposes more slowly, and mineralized nitrogen is added to nitrate. When coupled carbon–nitrogen cycling is enabled instead, multi-pool litter and humus transformations are simulated as documented in [Carbon](../../carbon/README.md).
 
 Two environmental factors account for temperature and moisture effects on mineralization and decomposition. The nutrient cycling temperature factor is calculated as:
 
@@ -37,7 +37,7 @@ $$\gamma_{\text{sw},ly} = 0.1 + 0.9 \sqrt{\frac{SW_{k}}{FC_{k}}} \qquad \text{3:
 where:
 
 * $\gamma_{\text{sw},ly}$ is the nutrient cycling water factor for layer $ly$ (dimensionless),
-* $SW_{k}$ is the soil water content of the regulating layer ($\text{mm H}_{2}\text{O}$), and
+* $SW_{k}$ is the soil water content of the regulating layer above the wilting point ($\text{mm H}_{2}\text{O}$), and
 * $FC_{k}$ is the available water content at field capacity of the regulating layer ($\text{mm H}_{2}\text{O}$).
 
 These factors are combined into a composite environmental scaling factor:
@@ -103,10 +103,10 @@ Note that `soil(j)%phys(kk)%fc` stores available water capacity between wilting 
 
 ### Changes from SWAT 2009
 
-* SWAT+ replaces the SWAT 2009 linear soil-water factor $\gamma_{\text{sw},ly} = SW_{ly}/FC_{ly}$ (`3:1.2.2`) with `0.1 + 0.9 * Sqrt(st / fc)` floored at `0.05`, and substitutes soil layer 2 temperature and water (`kk = 2`) when evaluating the added $10\ \text{mm}$ surface layer (`k = 1`).
-* Fixed the legacy $\text{C:N}$ inequality typo (immobilization occurs for $\text{C:N} > 30:1$, not $\text{C:N} < 30:1$) and balanced the glucose oxidation stoichiometry ($+ 6\text{O}_{2}$).
+* The soil-water factor (Eq. 3:1.2.2) is now $0.1 + 0.9\sqrt{SW/FC}$ rather than the simple ratio $SW/FC$ of SWAT 2009. The new form never falls below $0.1$, so the $0.05$ lower limit of SWAT 2009 no longer comes into play.
+* The thin surface layer takes its temperature and water from the second soil layer.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.2, Eqs. 3:1.2.1–3:1.2.2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:1.2, Eqs. 3:1.2.1–3:1.2.2, pp. 187–188. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=211)
 * Seligman, N. G., and H. van Keulen. (1981). PAPRAN: A simulation model of annual pasture production limited by rainfall and nitrogen. In M. J. Frissel and J. A. van Veen (eds.), *Simulation of Nitrogen Behaviour of Soil-Plant Systems*, Proc. Workshop, Wageningen, Jan.–Feb. 1980, pp. 192–221.

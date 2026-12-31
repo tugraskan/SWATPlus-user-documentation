@@ -1,32 +1,48 @@
 # Mass Balance
 
-Individual transformation and transport fluxes combine into daily mass balances for the well-mixed stream water layer and the underlying well-mixed active sediment layer:
+The processes that act on a pesticide in a channel combine into one daily mass balance for the water layer and one for the active sediment layer:
 
 $$\Delta pst_{\text{rchwtr}} = pst_{\text{in}} - \left(pst_{\text{sol,o}} + pst_{\text{sorb,o}}\right) - pst_{\text{deg,wtr}} - pst_{\text{vol,wtr}} - pst_{\text{stl,wtr}} + pst_{\text{rsp,wtr}} \pm pst_{\text{dif}} \qquad \text{7:4.3.1}$$
+
+where:
+
+- $\Delta pst_{\text{rchwtr}}$ is the change in pesticide mass in the water layer (mg).
+- $pst_{\text{in}}$ is the pesticide added by inflow (mg).
+- $pst_{\text{sol,o}}$ is the dissolved pesticide leaving in the outflow (mg).
+- $pst_{\text{sorb,o}}$ is the particulate pesticide leaving in the outflow (mg).
+- $pst_{\text{deg,wtr}}$ is the pesticide degraded in the water (mg).
+- $pst_{\text{vol,wtr}}$ is the pesticide lost by volatilization (mg).
+- $pst_{\text{stl,wtr}}$ is the pesticide removed by settling (mg).
+- $pst_{\text{rsp,wtr}}$ is the pesticide added by resuspension (mg).
+- $pst_{\text{dif}}$ is the pesticide exchanged by diffusion (mg), added when it moves into the water and subtracted when it moves into the sediment.
 
 $$\Delta pst_{\text{rchsed}} = -pst_{\text{deg,sed}} + pst_{\text{stl,wtr}} - pst_{\text{rsp,wtr}} - pst_{\text{bur}} \pm pst_{\text{dif}} \qquad \text{7:4.3.2}$$
 
 where:
 
-- $\Delta pst_{\text{rchwtr}}$ and $\Delta pst_{\text{rchsed}}$ are daily changes in pesticide mass in the water and sediment layers ($\text{mg pst}$).
-- $pst_{\text{in}}$ is incoming pesticide mass transported into the reach segment ($\text{mg pst}$).
-- $pst_{\text{sol,o}}$ and $pst_{\text{sorb,o}}$ are dissolved and particulate pesticide removed via outflow ($\text{mg pst}$).
-- $pst_{\text{deg,wtr}}$ and $pst_{\text{deg,sed}}$ are water and sediment degradation losses ($\text{mg pst}$).
-- $pst_{\text{vol,wtr}}$ is water-column volatilization loss ($\text{mg pst}$).
-- $pst_{\text{stl,wtr}}$ and $pst_{\text{rsp,wtr}}$ are settling and resuspension exchanges ($\text{mg pst}$).
-- $pst_{\text{dif}}$ is water-sediment dissolved diffusion transfer ($\text{mg pst}$).
-- $pst_{\text{bur}}$ is permanent burial loss from active bed sediment ($\text{mg pst}$).
+- $\Delta pst_{\text{rchsed}}$ is the change in pesticide mass in the sediment layer (mg).
+- $pst_{\text{deg,sed}}$ is the pesticide degraded in the sediment (mg).
+- $pst_{\text{stl,wtr}}$ is the pesticide added by settling (mg).
+- $pst_{\text{rsp,wtr}}$ is the pesticide removed by resuspension (mg).
+- $pst_{\text{bur}}$ is the pesticide removed by burial (mg).
+- $pst_{\text{dif}}$ is the pesticide exchanged by diffusion (mg), added when it moves into the sediment and subtracted when it moves into the water.
 
-In SWAT+, water-column and benthic pesticide pools additionally receive daughter-metabolite formation from parent pesticide degradation, and total remaining water-layer pesticide is split between channel storage and downstream outflow regardless of soluble/sorbed partitioning.
+Each term is described on its own page under [Pesticide in the Water](pesticide-in-the-water/README.md) and [Pesticide in the Sediment](pesticide-in-the-sediment/README.md).
 
 ### Source Code Implementation
 
-**Classification: Extended implementation (`ch_rtpest` tracks mass sequentially in mg, zeroes trace totals below `1.e-12`, and adds metabolite production).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Water layer balance | 7:4.3.1 | Transformed. Daughter formation is added, and dissolved pesticide above the solubility limit moves to the sediment. |
+| Sediment layer balance | 7:4.3.2 | Transformed. Daughter formation and the solubility transfer are added. |
 
-Incoming water-column pesticide mass assembly (`chpstmass = pstin + ch_water`), benthic mass retrieval (`sedpstmass = ch_benthic`), and trace-mass cutoff (`< 1.e-12`) execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L71-L89):
+SWAT+ does not evaluate the two equations as single sums. It updates the water and sediment masses one process at a time, so each process acts on what the earlier ones left. The order is water degradation, volatilization, settling, resuspension, diffusion, burial, the solubility limit, sediment degradation, and outflow.
+
+Each pesticide starts from the incoming load and the two stored amounts:
+
+[ch_rtpest.f90#L72-L78](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L72-L78)
 
 ```fortran
-        !! pesticide transported into reach during day
         pstin = hcs1%pest(ipest)
 
         !! calculate mass of pesticide in reach
@@ -34,23 +50,27 @@ Incoming water-column pesticide mass assembly (`chpstmass = pstin + ch_water`), 
 
         !! calculate mass of pesticide in bed sediment
         sedpstmass = ch_benthic(jrch)%pest(ipest)
-
-        if (chpstmass + sedpstmass < 1.e-12) then
-          ch_water(jrch)%pest(ipest) = 0.
-          ch_benthic(jrch)%pest(ipest) = 0.
-          !! BUG FIX
-          !! zero outflow/accumulators so values from a previous channel
-          !! are not forwarded downstream or into basin totals
-          hcs2%pest(ipest) = 0.
-          chpst%pest(ipest) = ch_pestbz
-          cycle
-        end if
 ```
 
-After all transformation, transport, and benthic decay steps complete, post-process water and bed storage pools are updated (collapsing water-layer pesticide into benthic sediment whenever `wtrin <= 1.e-6` $\text{m}^3$) in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L238-L244):
+If the two together are below 10⁻¹², both are set to zero and the pesticide is [skipped](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L80-L89). After burial, dissolved pesticide above the solubility limit moves to the sediment:
+
+[ch_rtpest.f90#L202-L206](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L202-L206)
 
 ```fortran
-        !! set new pesticide mass of (in + store) after processes
+          solmax = pestdb(jpst)%solub * wtrin
+          if (solmax < chpstmass * frsol) then
+            sedpstmass = sedpstmass + (chpstmass * frsol - solmax)
+            chpstmass = chpstmass - (chpstmass * frsol - solmax)
+          end if
+```
+
+This compares the solubility times the water volume, which is in grams, with a pesticide mass in kilograms, so the limit is 1,000 times higher than the solubility entered.
+
+After sediment degradation, the two amounts are stored before the [outflow split](pesticide-in-the-water/outflow.md):
+
+[ch_rtpest.f90#L239-L244](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L239-L244)
+
+```fortran
         if (wtrin > 1.e-6) then
           hcs1%pest(ipest) = chpstmass
         else
@@ -59,19 +79,27 @@ After all transformation, transport, and benthic decay steps complete, post-proc
         ch_benthic(jrch)%pest(ipest) = sedpstmass
 ```
 
-Table: SWAT+ mass-balance state variables in `ch_rtpest`.
+The routine runs only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193), so the stored amounts do not change on other days. A daughter compound formed in the water is lost from the balance if it is listed before its parent.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $pst_{\text{in}}$ ($\text{mg}$) | `hcs1%pest(ipest)` | Incoming reach pesticide mass in `ch_rtpest` |
-| Water & bed pools ($\text{mg}$) | `chpstmass`, `sedpstmass` -> `ch_water`, `ch_benthic` | Sequentially updated across processes in `ch_rtpest` |
-| Trace pool floor | `1.e-12` mg | Zeroes reach pools, `hcs2%pest`, and `chpst%pest` diagnostics |
-
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling* (two-compartment stream pesticide mass balance).
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.3 (Equations 7:4.3.1–7:4.3.2).
+| $pst_{\text{in}}$ | `pstin` | Incoming channel load |
+| $\Delta pst_{\text{rchwtr}}$ | `chpstmass`, `ch_water` | Water mass updated process by process, then stored |
+| $\Delta pst_{\text{rchsed}}$ | `sedpstmass`, `ch_benthic` | Sediment mass updated process by process, then stored |
+| $pst_{\text{sol,o}}$, $pst_{\text{sorb,o}}$ | `hcs2%pest` | [Outflow](pesticide-in-the-water/outflow.md) |
+| $pst_{\text{deg,wtr}}$, $pst_{\text{deg,sed}}$ | `react`, `react_bot` | [Water](pesticide-in-the-water/degradation.md) and [sediment](pesticide-in-the-sediment/degradation.md) degradation |
+| $pst_{\text{vol,wtr}}$ | `volat` | [Volatilization](pesticide-in-the-water/volatilization.md) |
+| $pst_{\text{stl,wtr}}$ | `settle` | [Settling](pesticide-in-the-water/settling.md) |
+| $pst_{\text{rsp,wtr}}$ | `resus` | [Resuspension](pesticide-in-the-sediment/resuspension.md) |
+| $pst_{\text{dif}}$ | `difus` | [Diffusion](pesticide-in-the-sediment/diffusion.md) |
+| $pst_{\text{bur}}$ | `bury` | [Burial](pesticide-in-the-sediment/burial.md) |
 
 ### Changes from SWAT 2009
 
-SWAT+ sequentially modifies `chpstmass` and `sedpstmass` through each transformation step in `ch_rtpest` (so later fluxes see depleted pools), resets negligible channel totals (`< 1.e-12` mg) together with diagnostics, and routes parent-pesticide decay fractions into daughter metabolite pools.
+- The balance is kept for every listed pesticide, not one.
+- Daughter compound formation and a solubility limit are added.
+
+### Related literature
+
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.3, equations 7:4.3.1–7:4.3.2, pp. 501–502. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=529)

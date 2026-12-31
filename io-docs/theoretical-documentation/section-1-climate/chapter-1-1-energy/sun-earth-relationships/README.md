@@ -1,4 +1,4 @@
-# ☀️ 1:1.1 Sun-Earth Relationships
+# 1:1.1 Sun-Earth Relationships
 
 Solar radiation calculations depend on the position of the Earth relative to the Sun and on where a location sits on the Earth's surface. The Earth–Sun distance and solar declination change through the year. Together with latitude, they control the length of the day and the amount of radiation reaching the location. Daylength also affects plant dormancy. This section gives the underlying solar relationships:
 
@@ -8,12 +8,12 @@ Solar radiation calculations depend on the position of the Earth relative to the
 
 ### Model Implementation
 
-At the start of each simulation day, SWAT+ uses the day of the year, which follows from the simulation dates in [time.sim](../../../../introduction-1/simulation-settings/time.sim/README.md), to find the Earth–Sun distance factor and solar declination. For each weather station, listed in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md), it combines these with the [latitude](../../../../introduction-1/climate/weather-wgn.cli/latitude.md) of the assigned generator station in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md) to get daylength and maximum possible solar radiation. Daylength also helps decide when plants enter and leave dormancy, using a threshold that can be set with [dorm_hr](../../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md) in parameters.bsn. Solar noon, sunrise time, and sunset time are not calculated as separate values.
+At the start of each simulation day, SWAT+ uses the day of the year, which follows from the simulation dates in [time.sim](../../../../introduction-1/simulation-settings/time.sim/README.md), to find the Earth–Sun distance factor and solar declination. For each weather station, listed in [weather-sta.cli](../../../../introduction-1/climate/weather-sta.cli/README.md), it combines these with the [latitude](../../../../introduction-1/climate/weather-wgn.cli/latitude.md) of the assigned generator station in [weather-wgn.cli](../../../../introduction-1/climate/weather-wgn.cli/README.md) to get daylength and maximum possible solar radiation. Daylength also helps decide when plants enter and leave dormancy, using a threshold that can be set with [dorm_hr in parameters.bsn](../../../../introduction-1/basin-1/parameters.bsn/dorm_hr.md). Solar noon, sunrise time, and sunset time are not calculated as separate values.
 
 ### Changes from SWAT 2009
 
 * Latitude comes from the weather generator station instead of the subbasin.
-* The separate sunrise and sunset time equations are replaced by one hour angle for both.
+* Relative to the SWAT 2009 documentation, the separate sunrise and sunset time equations are replaced by one hour angle for both.
 * The Earth–Sun distance and solar declination equations are unchanged.
 
 ### Related literature

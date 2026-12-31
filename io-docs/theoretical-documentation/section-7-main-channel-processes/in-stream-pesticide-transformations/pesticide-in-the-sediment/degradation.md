@@ -1,24 +1,51 @@
 # Degradation
 
-Dissolved and sediment-sorbed pesticide in the active benthic sediment layer undergo chemical and biological degradation. In the linearized SWAT 2009 formulation, daily benthic degradation loss is proportional to the first-order sediment decay constant $k_{p,\text{sed}}$ ($1/\text{day}$) and current bed pesticide mass $pst_{\text{rchsed}}$ ($\text{mg pst}$):
+Dissolved and particulate pesticide in the active sediment layer both break down by chemical and biological processes. SWAT+ applies first-order decay over one day, so the amount removed is:
 
-$$pst_{\text{deg,sed}} = k_{p,\text{sed}}\,pst_{\text{rchsed}} \qquad \text{7:4.2.8}$$
+$$pst_{\text{deg,sed}} = pst_{\text{rchsed}} \left(1 - e^{-k_{p,\text{sed}}}\right)$$
 
-where $k_{p,\text{sed}}$ is derived from the benthic sediment half-life $t_{1/2,\text{sed}}$ ($\text{days}$):
+where:
+
+- $pst_{\text{deg,sed}}$ is the pesticide removed from the sediment by degradation (mg).
+- $pst_{\text{rchsed}}$ is the pesticide in the sediment before degradation (mg).
+- $k_{p,\text{sed}}$ is the decay rate constant in the sediment (day⁻¹).
+
+The decay rate constant is related to the half-life of the pesticide in the sediment:
 
 $$k_{p,\text{sed}} = \frac{0.693}{t_{1/2,\text{sed}}} \qquad \text{7:4.2.9}$$
 
-In SWAT+, benthic decay runs daily (even when flow travel time is short or flow is below the in-stream process cutoff, without a travel-time multiplier), applying exact exponential decay via the precomputed benthic survival factor $\exp(-\ln(2)/t_{1/2,\text{sed}})$ or a temperature-adjusted survival factor when temperature decay is active, and adds benthic metabolite mass to daughter bed sediment pools.
+where:
+
+- $k_{p,\text{sed}}$ is the decay rate constant in the sediment (day⁻¹).
+- $t_{1/2,\text{sed}}$ is the half-life in the sediment (days).
+
+The half-life can optionally be adjusted for water temperature, using the relationship described under [pesticide degradation](../../../section-3-nutrients-pesticides/pesticides/degradation.md).
+
+Some of the degraded pesticide can become a daughter compound. The amount formed is:
+
+$$pst_{\text{daughter}} = pst_{\text{deg,sed}} \cdot fr_{\text{ben}} \cdot \frac{MW_{\text{daughter}}}{MW_{\text{parent}}}$$
+
+where:
+
+- $pst_{\text{daughter}}$ is the daughter compound formed in the sediment (mg).
+- $pst_{\text{deg,sed}}$ is the parent pesticide degraded (mg).
+- $fr_{\text{ben}}$ is the fraction of degraded parent that becomes this daughter in the sediment.
+- $MW_{\text{daughter}}$ is the molecular weight of the daughter (g/mol).
+- $MW_{\text{parent}}$ is the molecular weight of the parent (g/mol).
 
 ### Source Code Implementation
 
-**Classification: Extended implementation (`ch_rtpest` applies exponential `decay_b` or `decay_temp_adjust(ben_hlife, temp_wat)` daily and accumulates benthic daughter metabolites).**
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Degradation in the sediment | Unnumbered | Exponential decay over one day; replaces 7:4.2.8. |
+| Decay rate constant | 7:4.2.9 | Direct. |
+| Daughter formation | Unnumbered | Added in SWAT+. |
 
-Daily benthic degradation and parent-to-daughter metabolite accumulation in bed sediment execute in [`ch_rtpest.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L214-L236):
+[ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L216-L236) applies the decay and forms the daughter compounds:
+
+[ch_rtpest.f90#L216-L236](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L216-L236)
 
 ```fortran
-        !! benthic processes
-        !! calculate loss of pesticide from bed sediments by reaction
         pest_init = sedpstmass
         if (pest_init > 1.e-12) then
           if (bsn_prm%temp_decay == 1) then
@@ -42,21 +69,32 @@ Daily benthic degradation and parent-to-daughter metabolite accumulation in bed 
         end if
 ```
 
-Note that `decay_t` here uses mixed water temperature `temp_wat` over a full 1-day step (not raised to `tday`), and the daughter loop assumes sequential order `ipseq > ipest` if daughters are to decay in the same daily call.
+Decay here covers a full day, whatever the travel time, but only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193). Two points affect the results:
 
-Table: SWAT+ benthic pesticide degradation inputs in `ch_rtpest`.
+- A half-life of zero or less removes all of the pesticide in the sediment.
+- Calibrating the sediment half-life changes channel degradation only when the temperature adjustment is on, because the fixed survival factor is [computed before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L74-L78).
+
+A daughter listed after its parent can start to degrade on the day it forms; one listed before its parent starts on a later day.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $t_{1/2,\text{sed}}$ ($\text{days}$) | `pestdb(jpst)%ben_hlife` | Benthic half-life in [ben\_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md) (`pesticide.pes`) |
-| Daily survival factor | `pestcp(jpst)%decay_b`, `decay_t` | $\exp(-0.693/t_{1/2,\text{sed}})$ or `decay_temp_adjust` |
-| Benthic metabolite fraction | `pestcp(jpst)%daughter(imeta)%ben_fr` | Parent-to-daughter fraction in [ben\_fr](../../../../introduction-1/databases/pest_metabolite.pes/ben_fr.md) (`pest_metabolite.pes`) |
+| $pst_{\text{deg,sed}}$ | `chpst%pest(ipest)%react_bot` | Mass before decay minus mass after |
+| $pst_{\text{rchsed}}$ | `sedpstmass` | Sediment pesticide after the other exchanges with the water |
+| $k_{p,\text{sed}}$, $t_{1/2,\text{sed}}$ | `pestcp(jpst)%decay_b`, `pestdb(jpst)%ben_hlife` | [ben_hlife](../../../../introduction-1/databases/pesticide.pes/ben_hlife.md); `decay_b` is the fraction left after one day |
+| $pst_{\text{daughter}}$ | `metab_ben` | Added to the daughter's sediment store |
+| $fr_{\text{ben}}$ | `pestcp(jpst)%daughter(imeta)%ben_fr` | [ben_fr](../../../../introduction-1/databases/pest_metabolite.pes/ben_fr.md) |
+| $MW_{\text{daughter}}$, $MW_{\text{parent}}$ | `pestdb(ipdb)%mol_wt`, `pestdb(jpst)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
 
-### Related literature
-
-- Chapra, S.C. (1997), *Surface Water-Quality Modeling*.
-- Neitsch et al. (2011), *SWAT Theoretical Documentation, Version 2009*, Section 7:4.2.2 (Equations 7:4.2.8–7:4.2.9).
+The temperature adjustment is turned on with [exp_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) in parameters.bsn.
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces linear `k_p,sed` degradation (`sedpst_rea`) with exact exponential survival `decay_b` driven by `ben_hlife` (`pesticide.pes`), adds optional `temp_decay == 1` adjustment using channel water temperature `temp_wat`, and adds benthic daughter metabolite formation.
+- Degradation is exponential over one day, instead of the linear form of equation 7:4.2.8.
+- The half-life can be adjusted for water temperature.
+- Degradation can form daughter compounds.
+- The half-life is set for each pesticide in pesticide.pes instead of the channel rate constant SEDPST_REA (.swq).
+
+### Related literature
+
+- Chapra, S. C. (1997). *Surface Water-Quality Modeling*. McGraw-Hill, Boston.
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 7:4.2.2, equations 7:4.2.8–7:4.2.9, pp. 499–500. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=527)

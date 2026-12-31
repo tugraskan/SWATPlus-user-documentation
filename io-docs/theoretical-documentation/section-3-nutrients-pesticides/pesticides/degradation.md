@@ -50,7 +50,7 @@ where:
 
 SWAT+ advances the pesticide pools in daily steps. For $t = 1$ day, the fraction of the pesticide that survives one day follows from equations 3:3.2.1 to 3:3.2.4:
 
-$$f_{surv}=\exp\left[-\frac{0.693}{t_{1/2}}\right]$$
+$$f_{surv}=\exp\left[-\frac{0.693}{t_{1/2}}\right] \qquad \text{3:3.2.5}$$
 
 where:
 
@@ -63,7 +63,7 @@ The amount that degrades during the day is $pst_{o}\,(1 - f_{surv})$.
 
 Microbial and chemical degradation rates increase with temperature. When the temperature adjustment is switched on, the entered half-life is taken to be the half-life at 25 °C and is adjusted with a $Q_{10}$ relationship:
 
-$$t_{1/2}(T) = t_{1/2,25}\,Q_{10}^{\,(25-T)/10}$$
+$$t_{1/2}(T) = t_{1/2,25}\,Q_{10}^{\,(25-T)/10} \qquad \text{3:3.2.6}$$
 
 where:
 
@@ -78,7 +78,7 @@ The survival fraction $f_{surv}$ above is then evaluated with $t_{1/2}(T)$. For 
 
 A parent pesticide can degrade into one or more daughter pesticides (metabolites). The mass of daughter pesticide $d$ formed from the parent mass that degrades in a soil layer, or on the foliage of a plant, during a day is:
 
-$$\Delta pst_{d} = \Delta pst_{p}\,\phi_{d}\,\frac{M_{d}}{M_{p}}$$
+$$\Delta pst_{d} = \Delta pst_{p}\,\phi_{d}\,\frac{M_{d}}{M_{p}} \qquad \text{3:3.2.7}$$
 
 where:
 
@@ -94,12 +94,12 @@ The molecular weight ratio converts the mass of parent to the equivalent mass of
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Soil and foliar pesticide degradation | `3:3.2.1`, `3:3.2.3` | Transformed. SWAT+ evaluates daily decay by multiplying layer or plant mass by the daily survival fraction $f_{surv}$ ($t = 1$ day). |
-| Soil and foliar half-life rate constant | `3:3.2.2`, `3:3.2.4` | Direct with zero-half-life fallback. Constant survival fractions `decay_s` and `decay_f` are precomputed when reading `pesticide.pes`; nonpositive half-lives set $f_{surv} = 0$. |
-| Temperature adjustment of half-life | $t_{1/2}(T)$ (unnumbered) | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
-| Daughter pesticide formation | $\Delta pst_{d}$ (unnumbered) | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
+| Soil and foliar pesticide degradation | `3:3.2.1`, `3:3.2.3`, `3:3.2.5` | Transformed. SWAT+ evaluates daily decay by multiplying layer or plant mass by the daily survival fraction $f_{surv}$ ($t = 1$ day). |
+| Soil and foliar half-life rate constant | `3:3.2.2`, `3:3.2.4` | Direct with zero-half-life fallback. Constant survival fractions `decay_s` and `decay_f` are precomputed when reading `pesticide.pes`; nonpositive half-lives set $f_{surv} = 0$; see known implementation issues below. |
+| Temperature adjustment of half-life | 3:3.2.6 | New in SWAT+. Active only when [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) (`bsn_prm%temp_decay`) equals `1`, recomputing $f_{surv}$ daily per layer and plant using $Q_{10} = 2.58$. |
+| Daughter pesticide formation | 3:3.2.7 | New in SWAT+. Multiplies degraded parent mass by the soil or foliar metabolite fraction and daughter-to-parent molecular weight ratio, adding it to the daughter's soil layer or plant pool. |
 
-When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.` without warning, removing the entire pool in one day rather than disabling decay:
+When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) precomputes the constant daily survival fractions using `exp_w` (which returns `0.` for arguments below `-80.`). A half-life of zero or less sets the survival fraction to `0.`:
 
 [`pest_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67)
 
@@ -115,8 +115,6 @@ When reading `pesticide.pes`, [`pest_parm_read.f90`](https://github.com/swat-mod
             pestcp(ip)%decay_s = 0.
           endif
 ```
-
-Because startup calls `proc_db` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L42)) before `proc_cal` ([`main.f90.in`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L642-L648) modifies `pestdb(ielem)%foliar_hlife` and `pestdb(ielem)%soil_hlife` without recomputing `pestcp(ielem)%decay_f` or `pestcp(ielem)%decay_s`, calibrating `pst_foliar_hlife` or `pst_soil_hlife` has no effect on HRU degradation when `bsn_prm%temp_decay /= 1` (`exp_sed /= 1`, the default).
 
 When temperature adjustment is enabled (`bsn_prm%temp_decay == 1` via [`exp\_sed`](../../../introduction-1/basin-1/parameters.bsn/exp_sed.md)), `pest_decay` calls `decay_temp_adjust` without the optional `q10` argument, so `q10_local = 2.58`; again `hl_25 <= 0.` sets survival to `0.`:
 
@@ -203,7 +201,7 @@ Foliar pesticide on each plant degrades using `soil(j)%phys(1)%tmp` when `bsn_pr
           end do
 ```
 
-Three implementation behaviors follow from the loop structure (from source reading). First, `hpestb_d(j)%pest(k)%decay_s` and `%decay_f` record gross parent loss, including the fraction transferred to daughters. Second, because `pest_decay` updates daughter pools in place inside the `k` loop, a daughter listed after its parent in the basin pesticide list decays on the same day it forms, whereas an earlier-listed daughter waits until the next day. Third, [`pest_metabolite_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_metabolite_read.f90#L66-L71) leaves `daughter(imeta)%num = 0` for any unmatched daughter name, and `pest_decay` indexes `ipseq` without checking `ipseq > 0` or `mol_wt > 0.`.
+`hpestb_d(j)%pest(k)%decay_s` and `%decay_f` record gross parent loss, including the fraction transferred to daughters.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -221,12 +219,23 @@ Three implementation behaviors follow from the loop structure (from source readi
 | $M_{d}$, $M_{p}$ | `pestdb(ipdb)%mol_wt`, `pestdb(ipest_db)%mol_wt` | Input: [`mol\_wt`](../../../introduction-1/databases/pesticide.pes/mol_wt.md) in `pesticide.pes` (g/mol) |
 | $\Delta pst_{d}$ | `metab_decay` (soil), `metab_fol` (foliage) | Daughter mass formed (`kg/ha`) |
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Zero half-life removes the pool:** [`pest_parm_read.f90#L58-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L58-L67) and `decay_temp_adjust` set survival to `0.` without warning for a half-life of zero or less, removing the entire pool in one day rather than disabling decay (from source reading).
+* **Half-life calibration has no effect with the default setting:** `proc_db` ([`main.f90.in#L42`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L42)) precomputes the survival fractions before `proc_cal` ([`main.f90.in#L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90#L642-L648`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L642-L648) changes `foliar_hlife` and `soil_hlife` without recomputing `decay_f` or `decay_s`. Calibrating `pst_foliar_hlife` or `pst_soil_hlife` therefore does not change HRU degradation when `bsn_prm%temp_decay /= 1` (from source reading).
+* **Daughter decay depends on list order:** [`pest_decay.f90#L60-L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_decay.f90#L60-L66) adds daughter mass in place inside the pesticide loop, so a daughter listed after its parent decays on the day it forms, while an earlier-listed daughter waits until the next day (from source reading).
+* **Unmatched daughter name is not checked:** [`pest_metabolite_read.f90#L66-L71`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_metabolite_read.f90#L66-L71) leaves `daughter(imeta)%num = 0` for an unmatched name, and `pest_decay` indexes with `ipseq` without checking `ipseq > 0` or `mol_wt > 0.` (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-* Equations `3:3.2.1` to `3:3.2.4` are unchanged.
-* SWAT+ adds optional $Q_{10}$ temperature adjustment of half-lives (`bsn_prm%temp_decay == 1`), adds parent-to-daughter metabolite formation, and applies foliar degradation separately to each plant in the HRU community.
+* Equations 3:3.2.1 to 3:3.2.4 are unchanged.
+* Half-lives can optionally be adjusted for temperature.
+* Degraded pesticide can form metabolites.
+* Foliar degradation is calculated for each plant in the community.
 
 ### Related literature
 
-* Leonard, R. A., W. G. Knisel, and D. A. Still. (1987). GLEAMS: Groundwater loading effects of agricultural management systems. *Transactions of the ASAE*, 30, 1403–1418.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §3:3.2, Eqs. 3:3.2.1–3:3.2.4, pp. 223–224. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=247)

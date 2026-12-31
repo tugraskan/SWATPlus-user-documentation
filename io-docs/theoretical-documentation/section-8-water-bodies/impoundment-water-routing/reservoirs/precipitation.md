@@ -19,7 +19,7 @@ The calculation assumes the same rainfall depth across the water surface and hol
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Direct precipitation volume | 8:1.1.5 | Direct in `res_control` using unlapsed station precipitation and carried surface area from the previous day |
+| Direct precipitation volume | 8:1.1.5 | Direct in `res_control` using station precipitation and carried surface area from the previous day; see known implementation issues below |
 
 Equation 8:1.1.5 is evaluated using station precipitation and the carried surface area:
 
@@ -37,14 +37,19 @@ After evaluating potential evaporation and seepage, direct precipitation is adde
         res(jres)%flo = res(jres)%flo + res_wat_d(jres)%precip
 ```
 
-When `bsn_cc%lapse == 1`, [`res_control.f90#L49-L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L49-L51) saves station weather `w`, invokes `cli_lapse` (see [Elevation Lapse Rates](../../../section-1-climate/chapter-1-4-climate-customization/1-4.1-elevation-lapse-rates.md)), and restores the unlapsed station weather `w` (`cli_lapse` updates only `ob%plaps` and `ob%tlaps`), so reservoir precipitation uses station values without elevation lapse adjustment.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | Direct precipitation $V_{\text{pcp}}$ | `res_wat_d(jres)%precip` | Calculated daily volume added to `res(jres)%flo` (m³) |
-| Daily precipitation $R_{\text{day}}$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm; `cli_lapse` offsets when [lapse](../../../../introduction-1/basin-1/codes.bsn/lapse.md) `= 1` are not applied) |
+| Daily precipitation $R_{\text{day}}$ | `wst(iwst)%weat%precip` | Daily weather-station precipitation (mm) |
 | Water surface area $SA$ | `res_wat_d(jres)%area_ha` | Carried surface area from [Surface Area](surface-area.md) using [area_ps](../../../../introduction-1/reservoirs/hydrology.res/area_ps.md), [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md), [vol_ps](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md), and [vol_es](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) (ha) |
 | Unit conversion | `10.` | Cubic meters per millimeter of depth over one hectare |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No elevation adjustment for reservoir rainfall:** with [lapse](../../../../introduction-1/basin-1/codes.bsn/lapse.md) switched on, [`res_control.f90#L48-L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L48-L51) calls [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L18-L36), which stores offsets in `ob%plaps` and `ob%tlaps`, but never adds them to the weather it uses. Reservoir rainfall is the station value (confirmed by run).
+
+</details>
 
 ### Changes from SWAT 2009
 

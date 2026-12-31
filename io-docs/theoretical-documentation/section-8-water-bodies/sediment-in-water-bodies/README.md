@@ -6,10 +6,16 @@ Reservoirs and wetland surface stores receive sediment with inflow. SWAT+ treats
 - [Sediment settling and its inputs](settling.md) describes suspended sediment concentration, particle-size-based settling, and equilibrium concentration.
 - [Sediment outflow](sediment-outflow.md) describes how released water exports suspended sediment remaining after settling.
 
+### Model Implementation
+
+Reservoirs and HRU wetland, pond, and paddy stores share the same sediment settling and export calculation, using parameters from [sediment.res](../../../introduction-1/reservoirs/sediment.res/README.md). For reservoirs, it runs before precipitation, outflow, evaporation, and seepage are applied to storage. For wetlands and paddies, it runs after seepage and release deductions, followed by an additional dry-flush sediment calculation when initial ponding depth is near zero and outflow occurs.
+
 ### Changes from SWAT 2009
 
-SWAT 2009 described identical sediment routines across four water-body types (ponds, wetlands, reservoirs, and potholes). SWAT+ shares a single water-body sediment routine between reservoirs and HRU wetland, pond, and paddy stores, but the calling order differs: reservoirs run sediment settling only on the decision-table release path before water-balance storage updates (skipping it on the condition-table path), whereas wetlands and paddies run it after seepage and release deductions and apply an additional dry-flush sediment check.
+- SWAT 2009 described identical sediment routines across four water-body types: ponds, wetlands, reservoirs, and potholes.
+- SWAT+ uses one shared sediment routine for reservoir objects and HRU surface stores, with different call timing between reservoirs and field impoundments.
+- Field impoundments also add a dry-flush sediment calculation when an almost empty store produces outflow.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 8:2. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=562)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Chapter 8:2, p. 533. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=562)

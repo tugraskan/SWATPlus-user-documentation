@@ -22,7 +22,13 @@ where:
 
 ### Source Code Implementation
 
-**Classification: Direct implementation.** [`res_initial.f90#L57-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) loads `lag_up` and `lag_down` from the repurposed shape-coefficient columns, and [`res_control.f90#L147-L159`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L147-L159) flushes sub-`1.e-15` values to zero, blends using `exp(-lag)`, and saves `prev_flo` before the storage cap ([`res_control.f90#L177-L185`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185)):
+| Process | Equation | Relationship to current SWAT+ code |
+| --- | --- | --- |
+| Rising and receding outflow lag | 8:1.1.34 | Direct in `res_control` on the decision-table path (`rel_tbl == "d"`), with sub-`1.e-15` flush to zero and `prev_flo` saved before the storage cap |
+
+[`res_initial.f90#L57-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) loads `lag_up` and `lag_down` from the repurposed shape-coefficient columns. Each day, `res_control` flushes sub-`1.e-15` values to zero, blends using `exp(-lag)`, and saves `prev_flo` before the storage cap ([`res_control.f90#L177-L185`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L177-L185)):
+
+[res_control.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L147-L159)
 
 ```fortran
           alpha_up = Exp(-res_ob(jres)%lag_up)
@@ -50,10 +56,18 @@ This smoothing runs only on the decision-table path (`rel_tbl == "d"`); the alte
 | Rising lag $L_{\uparrow}$ | `res_ob(jres)%lag_up` | [shp_co1](../../../../../introduction-1/reservoirs/hydrology.res/shp_co1.md) (dimensionless) |
 | Receding lag $L_{\downarrow}$ | `res_ob(jres)%lag_down` | [shp_co2](../../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md) (dimensionless) |
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Day-of-year conditions in condition tables never see the actual day:** `res_rel_conds` compares the variable `day` ([`res_rel_conds.f90#L33-L34`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_rel_conds.f90#L33-L34)), which is set to zero where it is declared ([`reservoir_conditions_module.f90#L8`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_conditions_module.f90#L8)) and never updated (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-SWAT 2009 did not apply rising and receding exponential smoothing to reservoir releases; its two shape-coefficient inputs were intended for surface-area power curves. SWAT+ repurposes those two columns to smooth decision-table release jumps. See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Hanasaki Irrigation and Non-Irrigation Rules](hanasaki-irrigation-and-non-irrigation-rules.md), and [Seasonal Hydropower Release](seasonal-hydropower-release.md).
+- SWAT 2009 did not apply rising and receding exponential smoothing to reservoir releases.
+- SWAT+ reuses the two shape-coefficient columns of hydrology.res as the lag parameters for decision-table releases. See also [Target Release for Controlled Reservoir](target-release-for-controlled-reservoir.md), [Hanasaki Irrigation and Non-Irrigation Rules](hanasaki-irrigation-and-non-irrigation-rules.md), and [Seasonal Hydropower Release](seasonal-hydropower-release.md).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*, Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=547)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:1.1.5, p. 517. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=546)

@@ -16,7 +16,7 @@ With the Century-based carbon option enabled, organic phosphorus is instead carr
 
 SWAT+ keeps these pools separately for every soil layer of each hydrologic response unit (HRU), in kilograms of phosphorus per hectare. Fresh residue phosphorus is kept for each plant in the community.
 
-With static carbon, [humus phosphorus is mineralized](../mineralization-and-decomposition-immobilization/humus-mineralization.md) from the stable organic pool rather than the active pool shown in Figure 3:2-2, and no phosphorus moves between the active and stable organic pools.
+With static carbon, [humus phosphorus is mineralized](../mineralization-and-decomposition-immobilization/humus-mineralization.md) each day, and no phosphorus moves between the active and stable organic pools.
 
 ### Changes from SWAT 2009
 

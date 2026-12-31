@@ -22,8 +22,6 @@ SWAT+ simulates the pesticides listed in [constituents.cs](../../../introduction
 
 Each day the model works through wash-off, plant uptake, degradation, leaching, and then transport with surface runoff and sediment, and totals the pesticide in the soil profile at the end of the day.
 
-In an HRU with several plants, the reported amounts on and in plants and the reported wash-off cover only the last plant, although each plant's own amounts are simulated correctly. A starting amount of pesticide on plants, given in [pest_hru.ini](../../../introduction-1/initialization/pest_hru.ini/README.md), is currently not placed on the plants; only the starting soil amounts are used.
-
 ### Changes from SWAT 2009
 
 * Pesticide on and inside plants is tracked for each plant in the community instead of as one amount for the HRU.

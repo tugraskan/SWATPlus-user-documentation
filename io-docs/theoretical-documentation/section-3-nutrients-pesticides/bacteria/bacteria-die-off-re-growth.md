@@ -40,7 +40,7 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Temperature-adjusted rate constant | 3:4.2.3 | Direct helper (`theta`). Evaluates QUAL2E equation III-52 using mean daily air temperature `w%tave` and `path_db(ipath_db)%t_adj`. |
-| Foliar pathogen die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`. |
+| Foliar pathogen die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Loops over simulated pathogens and plants (`cs_pl(j)%pl_on(ipl)%path(ipath)`), subtracts `conc_min`, and floors the ending pool at `conc_min`; see known implementation issues below. |
 | Surface-soil die-off and re-growth | 3:4.2.1, 3:4.2.2 | Modified from SWAT 2009. Applies the same net rate and `conc_min` floor to surface soil layer 1 (`cs_soil(j)%ly(1)%path(ipath)`). |
 
 The die-off and re-growth steps are in `path_ls_process` and use the temperature helper `theta`. Foliar wash-off in the same loop is described on [Wash-off](wash-off.md), and the daily calling order on the [Bacteria overview](README.md). The temperature adjustment in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) implements QUAL2E equation III-52:
@@ -99,12 +99,19 @@ Surface soil layer die-off and re-growth follow, and the combined daily foliage-
 | $N_{min}$ | `path_db(ipath_db)%conc_min` | Input: [`conc\_min`](../../../introduction-1/databases/pathogens.pth/conc_min.md) in `pathogens.pth` |
 | $\mu_{net}$ | `Theta(rate, t_adj, tave)` | Computed as $r_{20}\,\theta^{T-20}$ in [`theta.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) (`1/day`) |
 
-The following behaviors follow from source reading at this commit:
+The following implementation details apply at this commit:
 
-* After subtracting `conc_min` and clamping at `0.`, any pool below `conc_min` is reset up to `conc_min`, so a zero pool is raised to `conc_min` and recorded as negative `die_off` when `conc_min > 0.` (a suspected model defect).
-* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`. Because `t_adj` defaults to `0.` in [`pathogen_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L12), leaving `t_adj = 0.` evaluates `0 ** (w%tave - 20.)`, which is infinite when `w%tave` is below `20.` °C and zero when it is above (a suspected model defect).
+* Both foliage and surface soil use mean daily air temperature `w%tave` (not soil temperature) and the single temperature factor `t_adj`.
 * Soil die-off applies only to layer 1; `do_sorb`, `gr_sorb`, and `det_thrshd` in `pathogens.pth` are not used here.
-* `ipath_db` is resolved from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)`, so every pathogen in the `ipath` loop reuses the same `path_db` parameter row (a suspected model defect).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Empty pools are raised to `conc_min`:** After subtracting `conc_min` and clamping at `0.`, [`path_ls_process.f90#L51-L56`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L51-L56) and [`path_ls_process.f90#L63-L66`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L63-L66) reset any pool below `conc_min` up to `conc_min`. When `conc_min > 0.`, a zero pool is raised and recorded as negative `die_off` (from source reading).
+* **`t_adj = 0.` is not guarded:** `t_adj` defaults to `0.` in [`pathogen_data_module.f90#L12`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pathogen_data_module.f90#L12), so [`theta.f90#L17`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/theta.f90#L17) evaluates `0 ** (w%tave - 20.)`, which is infinite when `w%tave` is below `20.` °C and zero when it is above (from source reading).
+* **All pathogens use one parameter record:** `ipath_db` is taken from `sol_plt_ini(isp_ini)%path` rather than `cs_db%path_num(ipath)` ([`path_ls_process.f90#L34-L35`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/path_ls_process.f90#L34-L35)), so every pathogen reuses the same `path_db` row. The same lookup is used for wash-off, leaching, runoff, and initialization (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

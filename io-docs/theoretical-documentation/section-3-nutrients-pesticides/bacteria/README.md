@@ -18,12 +18,6 @@ Transport of pathogens in surface runoff and with sediment, and their delivery t
 
 SWAT+ simulates the pathogens listed in [constituents.cs](../../../introduction-1/constituents/constituents.cs.md), each day in every hydrologic response unit (HRU). Their properties come from [pathogens.pth](../../../introduction-1/databases/pathogens.pth/README.md), and their starting amounts in the soil from [path_hru.ini](../../../introduction-1/initialization/path_hru.ini/README.md). Each day they are leached first, then carried off by runoff, and then washed off foliage and subjected to die-off and re-growth.
 
-The current code has these limits:
-
-* Fertilizer and manure applications add no pathogens to the HRU, so only the starting amounts are simulated. The starting amount on foliage is not placed on the plants either.
-* All pathogens in an HRU use the same set of properties.
-* All pathogen left in the surface soil after leaching is removed as surface runoff load every day, whether or not there is runoff.
-
 ### Changes from SWAT 2009
 
 * A user-defined list of pathogens replaces the two fixed populations (less persistent and persistent).

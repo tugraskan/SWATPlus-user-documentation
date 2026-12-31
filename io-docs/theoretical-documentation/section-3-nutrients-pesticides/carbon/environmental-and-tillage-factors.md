@@ -53,7 +53,7 @@ When soil water conditions satisfy the denitrification threshold, nitrate denitr
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Environmental & tillage controls | 3:5.1.11–3:5.1.14 | Active (`cswat == 2`). Evaluates [`watf`](../../../introduction-1/carbon/carbon.bsn/watf.md) (`1` or `2`), [`tmpf`](../../../introduction-1/carbon/carbon.bsn/tmpf.md) (`1`, `2` via `fcgd`, or `3`), depth `ox`, [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` or `3`; `2` and `4` are empty stubs), and caps combined `cs` at `15.`. |
+| Environmental & tillage controls | 3:5.1.11–3:5.1.14 | Active (`cswat == 2`). Evaluates [`watf`](../../../introduction-1/carbon/carbon.bsn/watf.md) (`1` or `2`), [`tmpf`](../../../introduction-1/carbon/carbon.bsn/tmpf.md) (`1`, `2` via `fcgd`, or `3`), depth `ox`, [`idc\_till`](../../../introduction-1/basin-1/codes.bsn/idc_till.md) (`1` or `3`; `2` and `4` are empty stubs), and caps combined `cs` at `15.`; see known implementation issues below. |
 
 Soil water, tillage, temperature, oxygen, and combined environmental modifiers are computed per active soil layer in [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L341-L429):
 
@@ -151,8 +151,6 @@ Soil water, tillage, temperature, oxygen, and combined environmental modifiers a
           org_con%cs = min(15., sqrt(org_con%cdg * org_con%sut) * 0.9* org_con%ox * org_con%till_eff)
 ```
 
-Notice two implementation details in the block above (from source reading): `idc_till` values `2` and `4` are empty placeholders leaving `org_con%till_eff = 1.0`, and layer `k == 1` sets `kk = 2` at [`cbn_zhang2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L318-L320) so `mid_depth` uses layer 2 rather than layer 1 midpoint depth.
-
 Temperature option 2 evaluates the cardinal beta function in [`fcgd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fcgd.f90#L21-L27):
 
 [`fcgd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fcgd.f90#L21-L27)
@@ -193,6 +191,14 @@ The daily tillage-persistence timer when `bsn_cc%cswat == 2` is updated in [`hru
 | $\gamma_{\text{sw}}$, $w_{1}$, $w_{2}$, $x_{1}$, $x_{2}$ | `org_con%sut`, `w1`, `w2`, `xx1`, `xx2` | Soil moisture factor (`watf = 1` or `2`) in `cbn_zhang2` |
 | $\gamma_{\text{tmp}}$, $T$, $T_{n}$, $T_{\text{opt}}$, $T_{x}$, $q$ | `org_con%cdg`, `stemp`, `org_con%tn`, `%top`, `%tx`, `qq` | Soil temperature factor (`tmpf = 1`, `2` via `fcgd`, or `3`) using [`tn`](../../../introduction-1/carbon/carbon.bsn/tn.md), [`top`](../../../introduction-1/carbon/carbon.bsn/top.md), and [`tx`](../../../introduction-1/carbon/carbon.bsn/tx.md) |
 | $\gamma_{\text{ox}}$, $z_{\text{mid}}$, $\gamma_{\text{till}}$, $c_{s}$ | `org_con%ox`, `mid_depth`, `org_con%till_eff`, `org_con%cs` | Depth oxygen, tillage, and combined environmental scalar (capped at `15.`) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Two tillage options do nothing:** `idc_till` values `2` and `4` are empty placeholders in [`cbn_zhang2.f90#L374-L403`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L374-L403), which leave `org_con%till_eff = 1.0` without a warning (from source reading).
+* **Surface layer uses the second layer's depth:** For `k == 1`, [`cbn_zhang2.f90#L318-L320`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L318-L320) sets `kk = 2`, so `mid_depth` ([`cbn_zhang2.f90#L424`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cbn_zhang2.f90#L424)) and the oxygen factor use layer 2 rather than layer 1 (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -15,7 +15,7 @@ The residue C:N and C:P ratios and the decay rate constant are owned by the [nit
 
 ### Model Implementation
 
-With static carbon, SWAT+ calculates phosphorus mineralization each day together with nitrogen mineralization, using the same temperature and water factors. It does this for every soil layer of each hydrologic response unit (HRU). Humus phosphorus is mineralized from the stable organic pool, not the active organic pool.
+With static carbon, SWAT+ calculates phosphorus mineralization each day together with nitrogen mineralization, using the same temperature and water factors. It does this for every soil layer of each hydrologic response unit (HRU).
 
 ### Changes from SWAT 2009
 

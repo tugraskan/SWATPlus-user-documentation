@@ -14,11 +14,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | 3:2.5.1 | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step. |
+| Shallow-aquifer soluble P loading ($P_{\text{gw}}$) | 3:2.5.1 | Departs from SWAT 2009, which gives no equation for this load. Multiplies constant concentration `aqu_dat(iaq)%minp` by daily incoming recharge volume `ob(icmd)%hin%flo` ($\text{m}^{3}$) rather than groundwater return flow `aqu_d(iaq)%flo`, and executes identically twice per step; see known implementation issues below. |
 
 The daily soluble P calculation appears twice in [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) (after nitrate seepage, and again at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L273-L275)) with identical assignments.
-
-The volume used is the water entering the aquifer as recharge on that day, not the groundwater flow leaving it, so the load follows recharge rather than baseflow (a suspected model defect, from source reading). The `minp` output column is labeled kg P per hectare, but it holds a total in kg (a suspected model defect, from source reading).
 
 [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175)
 
@@ -41,8 +39,16 @@ The aquifer water balance is documented in [Chapter 2:4 Groundwater](../../secti
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $P_{\text{gw}}$ | `aqu_d(iaq)%minp`, `ob(icmd)%hd(1)%solp` | Soluble P load passed downstream ($\text{kg P}$) |
-| $V$ | `ob(icmd)%hin%flo` | Recharge water volume entering the aquifer object ($\text{m}^{3}$, not return flow `aqu_d(iaq)%flo`) |
+| $V$ | `ob(icmd)%hin%flo` | Recharge water volume entering the aquifer object ($\text{m}^{3}$) |
 | $C_{P}$ | `aqu_dat(iaq)%minp` | [`sol\_p`](../../../introduction-1/aquifers/aquifer.aqu/sol_p.md) in `aquifer.aqu` ($\text{mg P}\,\text{L}^{-1}$, calibratable via `minp_init`) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Load follows recharge instead of baseflow:** [`aqu_1d_control.f90#L173-L175`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L173-L175) multiplies the concentration by the water entering the aquifer as recharge that day, not the groundwater flow leaving it (from source reading).
+* **Output unit label:** The `minp` output column is labeled kg P per hectare ([`aquifer_module.f90#L149`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aquifer_module.f90#L149)), but it holds a total in kg (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

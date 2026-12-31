@@ -78,7 +78,7 @@ A total mineral P concentration above a threshold suspends transformations, and 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Dynamic Vadas & White (2010) model | 3:2.3.6–3:2.3.11 | SWAT+ addition (`soil_p == 1`). `nut_pminrl2` adds smoothed `psp` (`[0.1, 0.7]`) and `ssp` (`[0.7, 10.]`), bounded `k_in` (`[0.1, 0.5]`), `k_out` (`[0.1, 1.0]`), `k_as` (`[0.002, 0.05]`), moisture scaling (`[0.25, 1.0]`), a `10000. mg/kg` total-P cutoff, and `watp = lab / 5.`. |
+| Dynamic Vadas & White (2010) model | 3:2.3.6–3:2.3.11 | SWAT+ addition (`soil_p == 1`). `nut_pminrl2` adds smoothed `psp` (`[0.1, 0.7]`) and `ssp` (`[0.7, 10.]`), bounded `k_in` (`[0.1, 0.5]`), `k_out` (`[0.1, 1.0]`), `k_as` (`[0.002, 0.05]`), moisture scaling (`[0.25, 1.0]`), a `10000. mg/kg` total-P cutoff, and `watp = lab / 5.`; see known implementation issues below. |
 
 Routine selection via [`soil\_p`](../../../introduction-1/basin-1/codes.bsn/soil_p.md) in `hru_control` (`nut_pminrl2` when `sol_P_model == 1`, otherwise `nut_pminrl`) is shown in the [Phosphorus overview](README.md).
 
@@ -122,7 +122,7 @@ The availability index is computed, bounded to `[0.1, 0.7]`, smoothed, and store
       soil(j)%ly(l)%psp_store = psp
 ```
 
-The solution–active transfer is computed in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118). The coefficient `arate` ($k_{\text{in}}$) is bounded to `[0.1, 0.5]` (the source comment states `0.05` to `.5`), `varc` ($k_{\text{out}}$) to `[0.1, 1.0]`, and `b_days` is incremented without ever being read. The caps `Max(rmp1, (-1 * lab))` (in the `>= 0.` branch) and `Min(rmp1, act)` (in the `< 0.` branch) have no effect on $R_{ly}$ as written (a suspected model defect, from source reading):
+The solution–active transfer is computed in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118). The coefficient `arate` ($k_{\text{in}}$) is bounded to `[0.1, 0.5]` (the source comment states `0.05` to `.5`), and `varc` ($k_{\text{out}}$) to `[0.1, 1.0]`:
 
 [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L78-L118)
 
@@ -212,7 +212,7 @@ The soil-water factor `wetness` is bounded to `[0.25, 1.]` in [`nut_pminrl2.f90`
          roc  = roc  * wetness
 ```
 
-The pools are updated only when total mineral P concentration (`solp + actpp + stap`) is below `10000.` `mg P/kg`, while `soil(j)%ly(l)%watp` and the daily balance outputs [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) are updated unconditionally in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167). The outputs therefore report transfers even when the pools are not changed (a suspected model defect, from source reading):
+The pools are updated only when total mineral P concentration (`solp + actpp + stap`) is below `10000.` `mg P/kg`, while `soil(j)%ly(l)%watp` and the daily balance outputs [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) are updated unconditionally in [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167):
 
 [`nut_pminrl2.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167)
 
@@ -248,6 +248,14 @@ The pools are updated only when total mineral P concentration (`solp + actpp + s
 | $ssp^{*}$, $ssp_{t}$, $ssp_{t-1}$ | `ssp`, `soil(j)%ly(l)%ssp_store` | Computed daily in `nut_pminrl2`, clamped to `[0.7, 10.]`, and smoothed over `100` days |
 | $k_{\text{as}}$ | `as_p_coeff` | Active–stable rate constant clamped to `[0.002, 0.05]` ($\text{d}^{-1}$) |
 | $P_{\text{sol}|\text{act},ly}$, $P_{\text{act}|\text{sta},ly}$ | `rmp1`, `roc` | Daily inter-pool transfers summed into [`lab\_min\_p`](../../../swat+-output-files/nutrient-balance/lab_min_p.md) and [`act\_sta\_p`](../../../swat+-output-files/nutrient-balance/act_sta_p.md) ($\text{kg P}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Transfer caps have no effect:** In [`nut_pminrl2.f90#L91-L118`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L91-L118), `Max(rmp1, (-1 * lab))` in the `>= 0.` branch and `Min(rmp1, act)` in the `< 0.` branch never change the imbalance. The counter `b_days` is also incremented without being read (from source reading).
+* **Outputs report transfers that were not applied:** [`nut_pminrl2.f90#L153-L167`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_pminrl2.f90#L153-L167) updates the pools only below the total-P cutoff, but adds `rmp1` and `roc` to the daily balance outputs unconditionally (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

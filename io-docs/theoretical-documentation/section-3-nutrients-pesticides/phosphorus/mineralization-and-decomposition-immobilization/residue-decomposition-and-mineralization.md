@@ -32,9 +32,9 @@ Phosphorus decomposed from the fresh organic pool is added to the humic organic 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Fresh organic P mineralization | 3:2.2.2 | Direct (corresponds to SWAT 2009 Eq. 3:2.2.10). Splits `0.8 * decomp%p` into labile P (`mp(k)%lab`) across all soil layers in `nut_nminrl` (subsurface residue) and into `mp(1)%lab` in `rsd_decomp` (surface residue; note `rsd_decomp` overwrites `decr = bsn_prm%decr_min`). |
-| Fresh organic P humification | 3:2.2.3 | Divergent (corresponds to SWAT 2009 Eq. 3:2.2.11). Sends `0.2 * decomp%p` to `hsta(k)%p` in `nut_nminrl` but to `hact(1)%p` in `rsd_decomp` (which static-carbon humus P mineralization never reads). |
-| Daily residue P output summary | — | Divergent. `hnb_d(j)%rsd_laborg_p` is incremented only in `rsd_decomp`, then immediately zeroed by `nut_nminrl`. |
+| Fresh organic P mineralization | 3:2.2.2 | Direct (corresponds to SWAT 2009 Eq. 3:2.2.10). Splits `0.8 * decomp%p` into labile P (`mp(k)%lab`) across all soil layers in `nut_nminrl` (subsurface residue) and into `mp(1)%lab` in `rsd_decomp` (surface residue). |
+| Fresh organic P humification | 3:2.2.3 | Divergent (corresponds to SWAT 2009 Eq. 3:2.2.11). Sends `0.2 * decomp%p` to `hsta(k)%p` in `nut_nminrl` but to `hact(1)%p` in `rsd_decomp`; see known implementation issues below. |
+| Daily residue P output summary | — | Divergent. `hnb_d(j)%rsd_laborg_p` is incremented only in `rsd_decomp`; see known implementation issues below. |
 
 In static-carbon mode (`bsn_cc%cswat == 0`), subsurface residue P per plant in each layer is partitioned in [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L191-L192):
 
@@ -62,14 +62,22 @@ and the surface residue P summary is accumulated in [`rsd_decomp.f90`](https://g
           hnb_d(j)%rsd_laborg_p = hnb_d(j)%rsd_laborg_p + .8 * decomp%p
 ```
 
-The humic P pool receiving the $20\%$ share differs between the two routines. `nut_nminrl` adds it to `soil1(j)%hsta(k)%p`, which humus P mineralization draws from ([Humus Mineralization](humus-mineralization.md)), whereas `rsd_decomp` adds it to `soil1(j)%hact(1)%p`, which static-carbon humus P mineralization never reads. Under static carbon, layer-1 surface residue P humified here therefore enters a pool that is not mineralized by `nut_nminrl` (a suspected model defect, from source reading). The surface decay rate is also lost: `rsd_decomp` overwrites `decr = bsn_prm%decr_min` at [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L114) (a suspected model defect, from source reading). The daily output is lost too: `hnb_d(j)%rsd_laborg_p` is zeroed in [`rsd_decomp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L67), [incremented](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127), and then zeroed again at [`nut_nminrl.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L88) immediately afterward in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L388-L394), leaving [`rsd\_laborg\_p`](../../../../swat+-output-files/nutrient-balance/rsd_laborg_p.md) zero in static-carbon mode (a suspected model defect, from source reading). The decay rate `decr` and C:N / C:P ratios are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). When the coupled Century carbon model is active (`bsn_cc%cswat == 2`), these routines are replaced by the [Carbon](../../carbon/README.md) routines.
+The humic P pool receiving the $20\%$ share differs between the two routines. `nut_nminrl` adds it to `soil1(j)%hsta(k)%p`, which humus P mineralization draws from ([Humus Mineralization](humus-mineralization.md)), whereas `rsd_decomp` adds it to `soil1(j)%hact(1)%p` (see known implementation issues below). The decay rate `decr` and C:N / C:P ratios are owned by the [nitrogen residue page](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md). When the coupled Century carbon model is active (`bsn_cc%cswat == 2`), these routines are replaced by the [Carbon](../../carbon/README.md) routines.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $P_{\text{minf},ly}$ | `.8 * decomp%p` | Mineralized residue P added to `soil1(j)%mp(k)%lab` ($\text{kg P}\,\text{ha}^{-1}$) |
 | $P_{\text{dec},ly}$ | `.2 * decomp%p` | Humified residue P added to `soil1(j)%hsta(k)%p` (`nut_nminrl`) or `soil1(j)%hact(1)%p` (`rsd_decomp`) ($\text{kg P}\,\text{ha}^{-1}$) |
-| $\delta_{\text{ntr},ly}$ | `decr` | Residue decay rate owned by [3:1.2.2](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md); depends on [`plnt\_decomp`](../../../../introduction-1/databases/plants.plt/plnt_decomp.md) (overwritten by `bsn_prm%decr_min` in `rsd_decomp`) |
+| $\delta_{\text{ntr},ly}$ | `decr` | Residue decay rate owned by [3:1.2.2](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md); depends on [`plnt\_decomp`](../../../../introduction-1/databases/plants.plt/plnt_decomp.md) (surface residue uses `bsn_prm%decr_min` in `rsd_decomp`; see [3:1.2.2](../../chapter-3-1-nitrogen/3-1.2-mineralization-and-decomposition-immobilization/3-1.2.2-residue-decomposition-and-mineralization.md)) |
 | $\text{orgP}_{\text{frsh},ly}$ | `rsd_om%p` or `pl_mass(j)%abg_rsd(ipl)%p` | Subsurface layer residue P or surface residue P ($\text{kg P}\,\text{ha}^{-1}$) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Humified surface residue phosphorus goes to a pool that is not mineralized:** Under static carbon, [`rsd_decomp.f90#L123`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L123) adds the humified share to `hact(1)%p`, which humus phosphorus mineralization in `nut_nminrl` never reads (from source reading).
+* **Residue phosphorus output is always zero with static carbon:** `hnb_d(j)%rsd_laborg_p` is incremented in [`rsd_decomp.f90#L127`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rsd_decomp.f90#L127) and then zeroed by [`nut_nminrl.f90#L87-L88`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/nut_nminrl.f90#L87-L88), which runs next, so [`rsd\_laborg\_p`](../../../../swat+-output-files/nutrient-balance/rsd_laborg_p.md) stays zero (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

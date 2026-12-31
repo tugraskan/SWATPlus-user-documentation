@@ -30,30 +30,33 @@ where:
 - $C_i$ is the initial suspended sediment concentration ($\text{mg/L}$).
 - $d_{50}$ is the median particle diameter of sediment ($\mu\text{m}$).
 
-The sediment mass removed from suspension over the day follows from the concentration drop and the volume on which concentration was based:
+The sediment mass remaining in suspension follows from the final concentration and the same water volume.
 
 $$
-M_{\text{settled}} = \frac{(C_i - C_f)V}{10^6} \qquad \text{8:2.2.3}
+M_{\text{after}} = \frac{C_f V}{10^6} \qquad \text{8:2.2.3}
 $$
 
 where:
 
-- $M_{\text{settled}}$ is the sediment mass removed by settling during the day (metric tons).
-- $C_i$ is the initial suspended sediment concentration ($\text{mg/L}$).
-- $C_f$ is the final suspended sediment concentration after settling ($\text{mg/L}$).
+- $M_{\text{after}}$ is the suspended sediment mass after settling (metric tons).
+- $C_f$ is the final suspended sediment concentration ($\text{mg/L}$).
 - $V$ is the water volume supplied to the settling routine ($\text{m}^3$).
+
+The settled mass is the difference between the mass before and after settling.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| 8:2.2.1 Suspended sediment concentration | $C_i = 10^6 M / V$ | **Guarded in `res_sediment`** (`abs(wbody%sed) >= 1.e-30` denormal guard and `1.e-6` mg/L floor) |
-| 8:2.2.2 Post-settling concentration | $C_f = C_{\text{eq}} + (C_i - C_{\text{eq}})\exp(-0.184\,d_{50})$ ($C_i > C_{\text{eq}}$) or $C_i$ | **Exact match in `res_sediment`** using `sed_stlr_co` computed from `d50` at init; zeroes stored size fractions when `sed_ppm > nsed` |
-| 8:2.2.3 Settled sediment mass | $M_{\text{settled}} = (C_i - C_f)V / 10^6$ | **Implicit difference** (`wbody%sed` updated directly from new `sed_ppm * wbody%flo / 1000000.`) |
+| Suspended sediment concentration | 8:2.2.1 | Guarded in `res_sediment` (`abs(wbody%sed) >= 1.e-30` denormal guard and `1.e-6` mg/L floor) |
+| Post-settling concentration | 8:2.2.2 | Direct in `res_sediment` using `sed_stlr_co` computed from `d50` at init; zeroes stored size fractions when `sed_ppm > nsed` |
+| Sediment mass after settling | 8:2.2.3 | Direct in `res_sediment` (`wbody%sed = sed_ppm * wbody%flo / 1000000.`) when `sed_ppm > nsed` |
 
 Reservoir and wetland sediment records are selected via [`sed` in `reservoir.res`](../../../introduction-1/reservoirs/reservoir.res/sed.md) (`res_dat%sed`) and [`sed` in `wetland.wet`](../../../introduction-1/wetlands/wetland.wet/sed.md) (`wet_dat%sed`), pointing to [`sediment.res`](../../../introduction-1/reservoirs/sediment.res/README.md). [`res_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read.f90#L139-L149) and [`wet_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wet_initial.f90#L95-L106) compute `sed_stlr_co = exp(-0.184 * d50)` at initialization, and [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L833-L836) recomputes `sed_stlr_co` if reservoir `d50` is calibrated. Two additional `sediment.res` inputs—[`sed_stl`](../../../introduction-1/reservoirs/sediment.res/sed_stl.md) (`sed_stlr`) and [`stl_vel`](../../../introduction-1/reservoirs/sediment.res/stl_vel.md) (`velsetlr`)—are stored in [`reservoir_data_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/reservoir_data_module.f90#L104-L105) and accepted by calibration in [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L844-L849), but neither is read by `res_sediment` or any other simulation routine.
 
-When `wbody%flo >= 1.e-6` m³, [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L29-L31) evaluates total concentration and floors it at `1.e-6` mg/L (lines [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L32-L37) compute `sil_ppm` and `cla_ppm` the same way, though neither enters settling or outflow):
+When `wbody%flo >= 1.e-6` m³, `res_sediment` evaluates total concentration and floors it at `1.e-6` mg/L ([`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L32-L37) computes `sil_ppm` and `cla_ppm` the same way, though neither enters settling or outflow):
+
+[res_sediment.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L29-L31)
 
 ```fortran
         sed_ppm = 0.
@@ -61,7 +64,9 @@ When `wbody%flo >= 1.e-6` m³, [`res_sediment.f90`](https://github.com/swat-mode
         sed_ppm = Max(1.e-6, sed_ppm)
 ```
 
-When `sed_ppm > wbody_prm%sed%nsed`, [`res_sediment.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L40-L53) relaxes the concentration toward `nsed`, updates `wbody%sed`, and clears the particle-size pools (`sil`, `cla`, `san`, `sag`, `lag`, `grv`):
+When `sed_ppm > wbody_prm%sed%nsed`, concentration relaxes toward `nsed`, `wbody%sed` is updated, and the particle-size pools (`sil`, `cla`, `san`, `sag`, `lag`, `grv`) are cleared:
+
+[res_sediment.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_sediment.f90#L40-L53)
 
 ```fortran
         if (sed_ppm > wbody_prm%sed%nsed) then
@@ -80,7 +85,7 @@ When `sed_ppm > wbody_prm%sed%nsed`, [`res_sediment.f90`](https://github.com/swa
         end if
 ```
 
-Because [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161) calls `res_sediment` before release and atmospheric/seepage losses are subtracted from `res(jres)%flo`, whereas [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L100-L193) deducts seepage and release before calling `res_sediment` at [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L208), $V$ equals pre-release storage in reservoirs and post-release storage in wetlands. Reservoirs using a `ctbl_*` release table ([`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L162-L166)) skip `res_sediment`. The resulting `sed_ppm` drives [sediment outflow](sediment-outflow.md).
+Because [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L161) calls `res_sediment` before release and atmospheric/seepage losses are subtracted from `res(jres)%flo`, whereas [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L100-L193) deducts seepage and release before calling `res_sediment` at [`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L208), $V$ equals pre-release storage in reservoirs and post-release storage in wetlands. The resulting `sed_ppm` drives [sediment outflow](sediment-outflow.md).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -91,12 +96,14 @@ Because [`res_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456
 | Equilibrium concentration $C_{\text{eq}}$ | `wbody_prm%sed%nsed` | [`nsed`](../../../introduction-1/reservoirs/sediment.res/nsed.md) in [`sediment.res`](../../../introduction-1/reservoirs/sediment.res/README.md) (mg/L) |
 | Median particle diameter $d_{50}$ | `res_prm%sed%d50` / `wet_prm%sed%d50` | [`d50`](../../../introduction-1/reservoirs/sediment.res/d50.md) in `sediment.res` (µm) |
 | Exponential decay factor $\exp(-0.184\,d_{50})$ | `wbody_prm%sed_stlr_co` | `exp(-0.184 * d50)` computed in `res_read`, `wet_initial`, and `cal_parm_select` (dimensionless) |
-| Settled sediment mass $M_{\text{settled}}$ | Implicit difference in `wbody%sed` | Reduced mass remaining after updating `wbody%sed` (metric tons) |
+| Sediment mass after settling $M_{\text{after}}$ | `wbody%sed` after the update | `sed_ppm * wbody%flo / 1000000.` (metric tons) |
 
 ### Changes from SWAT 2009
 
-SWAT+ retains the SWAT 2009 concentration-decay settling formulation (formerly equations 8:2.2.4–8:2.2.6 and 8:2.2.8) using user-supplied equilibrium concentration (`nsed`) and median particle diameter (`d50`) for both reservoirs and wetlands. The older detention-time and overflow-velocity equations (formerly equations 8:2.2.1–8:2.2.3) do not enter `res_sediment`, and wetland particle diameter is no longer computed from surface soil clay, silt, and sand fractions (formerly equation 8:2.2.7).
+- SWAT+ retains the SWAT 2009 concentration-decay settling formulation (formerly Eqs. 8:2.2.4–8:2.2.6 and 8:2.2.8) using user-supplied equilibrium concentration (`nsed`) and median particle diameter (`d50`) for both reservoirs and wetlands.
+- The older detention-time and overflow-velocity equations (formerly Eqs. 8:2.2.1–8:2.2.3) are not used in `res_sediment`.
+- Wetland particle diameter is supplied directly in `sediment.res` rather than computed from surface soil clay, silt, and sand fractions (formerly Eq. 8:2.2.7).
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:2.2, Eqs. 8:2.2.4–8:2.2.6 and 8:2.2.8. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=563)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:2.2, Eqs. 8:2.2.4–8:2.2.6 and 8:2.2.8, pp. 535–536. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=564)

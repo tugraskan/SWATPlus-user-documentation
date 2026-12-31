@@ -75,7 +75,7 @@ The outgoing pesticide `hcs2%pest = solpesto + sorpesto` is routed downstream, a
 <summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
 
 * **Sorbed pesticide outflow is too low:** `solpesto` is removed from `tpest1` before `sorpesto` is computed, so the sorbed share is taken from what is left ([`res_pest.f90#L172-L188`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L172-L188)) (from source reading).
-* **The exported share is overstated:** `ht2%flo` is divided by `res(jres)%flo` after outflow, evaporation, and seepage have been removed, not by the storage before release. During a large release the share can exceed the whole mass and is then capped ([`res_control.f90#L178-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L178-L199), [`res_pest.f90#L173`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L173)) (from source reading).
+* **The exported share is overstated:** `ht2%flo` is divided by `res(jres)%flo` after outflow, evaporation, and seepage have been removed, not by the storage before release. During a large release the share can exceed the whole mass and is then capped ([`res_control.f90#L178-L199`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_control.f90#L178-L199), [`res_pest.f90#L174-L177`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_pest.f90#L174-L177)) (from source reading).
 
 </details>
 

@@ -1,29 +1,41 @@
 # Irrigation
 
-Irrigation supplements precipitation on a hydrologic response unit (HRU) when natural water supply does not meet crop or ponding requirements. SWAT+ supports fixed scheduled applications, conditional applications triggered by plant water stress or soil water deficit, continuous paddy ponding refills, and irrigation delivered through object-based water allocation.
+Irrigation adds water to a field when rain does not supply enough. It supports plant growth, can wash salts out of the soil, and keeps water standing in rice fields. It also changes the water balance of the watershed, because the water may be taken from a stream, reservoir, or aquifer.
 
-Irrigation water can be supplied from a channel, a reservoir, an aquifer, or an unlimited external source, depending on the irrigation pathway selected. On an unponded HRU, applied water enters soil water routing directly; on a wetland or paddy HRU, applied water first enters aboveground ponded storage and replenishes the soil profile through seepage.
+Not all of the water reaches the soil. Some is lost, for example by evaporation, and some can run off the field. The irrigation efficiency and the runoff ratio describe these two parts. The rest enters the soil or, on a flooded field, the standing water.
 
-This subsection covers:
+This section covers:
 
-* [Manual Application of Irrigation](manual-application-of-irrigation.md) — fixed-depth scheduled irrigation, efficiency, surface runoff partitioning, and ponded-field nitrate loading.
-* [Auto-Application of Irrigation](auto-application-of-irrigation.md) — decision-table irrigation triggered by plant water stress, soil water deficit, or ponding depth.
+* [Manual Application of Irrigation](manual-application-of-irrigation.md): applications set by date or heat units, and how the water is divided.
+* [Auto-Application of Irrigation](auto-application-of-irrigation.md): applications triggered by conditions such as plant stress, dry soil, or shallow standing water.
 
-Continuous paddy ponding refills (triggered below 90% of target ponding depth after deducting daily precipitation) are covered under [Paddy Irrigation, Puddling and Weirs](../../general-management/paddy-operations.md), and diversion/delivery accounting is covered under [Water Allocation Balance and Conveyance Losses](../water-allocation-balance.md).
+Two related topics are covered elsewhere:
+
+* [Paddy Irrigation, Puddling and Weirs](../../general-management/paddy-operations.md) describes how rice fields are refilled to a target depth.
+* [Water Allocation Balance and Conveyance Losses](../water-allocation-balance.md) describes how water is shared among users and lost on the way.
 
 ### Model Implementation
 
-SWAT+ evaluates scheduled irrigation entries from [management.sch](../../../../introduction-1/landuse-and-management/management.sch/README.md) alongside conditional irrigation rules from [lum.dtl](../../../../introduction-1/decision-tables/lum.dtl/README.md). Direct conditional withdrawals from channels, reservoirs, or aquifers require available source storage to exceed the full event demand, with no partial delivery. When irrigation is linked to water allocation through [place_of_use.wro](../../../../introduction-1/water-allocation/place_of_use.wro/README.md), each HRU's decision table is evaluated against both the daily place-of-use rate limit and the remaining delivered volume.
+Irrigation can be started in three ways:
 
-The current source code contains suspected discrepancies affecting irrigation supply checks and continuous paddy refills (recorded in the model-issues log): water-allocation delivery runs the HRU decision table before checking the daily rate limit, so a failed limit check can skip the cleanup that clears applied irrigation; continuous paddy refill clears irrigation efficiency daily without reloading it and mixes cubic-meter demand with millimeter aquifer storage. Specific formulas and source details appear on the child and related pages linked above.
+| Started by | Set in | Source of the water |
+| --- | --- | --- |
+| Schedule, by date or heat units | [management.sch](../../../../introduction-1/landuse-and-management/management.sch/README.md) | Not taken from a source in the watershed, except when rice fields are refilled to a target depth |
+| Decision table, when its conditions are met | [lum.dtl](../../../../introduction-1/decision-tables/lum.dtl/README.md) | A channel, reservoir, or aquifer, or an unlimited source |
+| Water allocation, for a group of fields | [place_of_use.wro](../../../../introduction-1/water-allocation/place_of_use.wro/README.md) and [water_hru_irr.wal](../../../../introduction-1/water-allocation/water_hru_irr.wal/README.md) | The points of diversion linked to the fields |
+
+* The efficiency and runoff ratio come from [irr.ops](../../../../introduction-1/management-practices/irr.ops/README.md). A schedule also takes the amount from this file. For a decision table, the action decides whether the amount comes from the table or from this file.
+* A decision table that takes water from a channel, reservoir, or aquifer applies it only if the source holds more than the full amount. Otherwise, no water is applied.
+* With water allocation, each field has a decision table that sets its demand. A field is irrigated only if enough of the delivered water is left to meet that demand.
 
 ### Changes from SWAT 2009
 
-* Replaces fixed management-file source codes and legacy stream-diversion controls with watershed object references, decision-table rules, and object-based water allocation.
-* Uses full-event storage tests in direct conditional and water-allocation irrigation branches instead of applying whatever smaller volume remains in a source.
-* Adds continuous paddy ponding refills alongside manual and automatic upland irrigation.
+* Scheduled irrigation is not limited by the water in a source. SWAT 2009 took it from a reach, reservoir, aquifer, or a source outside the watershed.
+* If a source holds too little water, a decision table applies none. SWAT 2009 applied the water that was available.
+* Decision tables replace the automatic irrigation operation.
+* The minimum streamflow, maximum daily removal, and fraction of streamflow that limited withdrawals from a reach are replaced by the limits in water allocation.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:2.1, Table 6:2-1, pp. 375–376. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=402)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:2.1, Table 6:2-1, pp. 375–376. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=402)
 * Sánchez-Gómez, A., J. G. Arnold, K. Bieger, N. Čerkasova, N. B. Sammons, S. Martínez-Pérez, and E. Molina-Navarro. (2025). Modelling water management using SWAT+: Application of reservoirs release tables and the new water allocation module in a highly managed river basin. *Water Resources Management*, 39, 2357–2399. [DOI](https://doi.org/10.1007/s11269-024-04071-9)

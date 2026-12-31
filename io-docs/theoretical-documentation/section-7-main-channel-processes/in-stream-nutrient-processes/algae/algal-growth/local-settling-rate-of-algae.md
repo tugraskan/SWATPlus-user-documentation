@@ -3,7 +3,7 @@
 The local settling rate of algae represents the net removal of algae due to settling. The user defines the local settling rate of algae at $20\,^\circ\text{C}$. The settling rate is adjusted to the local water temperature using the relationship:
 
 $$
-\sigma_1 = \sigma_{1,20} \cdot 1.024^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.18}
+\sigma_1 = \sigma_{1,20} \cdot 1.024^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.16}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Settling rate | 7:3.1.18 | Direct, divided by water depth; see known implementation issues below. |
+| Settling rate | 7:3.1.16 | Direct, divided by water depth; see known implementation issues below. |
 
 [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L223-L224)
 

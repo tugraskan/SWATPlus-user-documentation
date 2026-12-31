@@ -2,7 +2,7 @@
 
 Pesticide stored in the active sediment layer can return to the stream water when sediment is resuspended. The amount depends on the sediment pesticide, the resuspension velocity, the water depth, and the time the water spends in the channel:
 
-$$pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT \qquad \text{7:4.2.10}$$
+$$pst_{\text{rsp,wtr}} = \frac{v_r}{depth}\,pst_{\text{rchsed}}\,TT \qquad \text{7:4.2.2}$$
 
 where:
 
@@ -16,7 +16,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Resuspension | 7:4.2.10 | Direct, limited to the pesticide in the sediment. |
+| Resuspension | 7:4.2.2 | Direct, limited to the pesticide in the sediment. |
 
 After settling, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L163-L170) moves the resuspended amount back to the water:
 

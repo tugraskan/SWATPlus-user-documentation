@@ -30,7 +30,7 @@ SWAT 2009 defined the concentration of solids in the layer as the mass of solids
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Porosity | Unnumbered | Calculated from bulk density. |
-| Dissolved share in the sediment | Unnumbered | Replaces 7:4.2.6, with porosity in the numerator. |
+| Dissolved share in the sediment | Unnumbered | Replaces SWAT 2009 equation 7:4.2.6, with porosity in the numerator. |
 
 For each pesticide, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L111) calculates the porosity:
 

@@ -12,7 +12,7 @@ where:
 
 The decay rate constant is related to the half-life of the pesticide in the sediment:
 
-$$k_{p,\text{sed}} = \frac{0.693}{t_{1/2,\text{sed}}} \qquad \text{7:4.2.9}$$
+$$k_{p,\text{sed}} = \frac{0.693}{t_{1/2,\text{sed}}} \qquad \text{7:4.2.1}$$
 
 where:
 
@@ -37,8 +37,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Degradation in the sediment | Unnumbered | Exponential decay over one day; replaces 7:4.2.8. |
-| Decay rate constant | 7:4.2.9 | Direct. |
+| Degradation in the sediment | Unnumbered | Exponential decay over one day; replaces SWAT 2009 equation 7:4.2.8. |
+| Decay rate constant | 7:4.2.1 | Direct. |
 | Daughter formation | Unnumbered | Added in SWAT+. |
 
 [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L216-L236) applies the decay and forms the daughter compounds:

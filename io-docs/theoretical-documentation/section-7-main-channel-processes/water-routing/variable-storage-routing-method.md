@@ -17,7 +17,7 @@ where:
 Travel time is the ratio of stored water to discharge. SWAT+ takes it from the reach [rating curve](flow-rate-and-velocity.md). Treating travel time as constant within the interval, the classical derivation writes the ending outflow rate as a weighted mix of the mean inflow rate and the beginning outflow rate. The weight on mean inflow is the storage coefficient, which depends on the interval length relative to travel time.
 
 $$
-SC = \frac{2 \Delta t}{2 TT + \Delta t} \qquad \text{7:1.3.8}
+SC = \frac{2 \Delta t}{2 TT + \Delta t} \qquad \text{7:1.3.2}
 $$
 
 where:
@@ -31,7 +31,7 @@ The coefficient reaches one when the travel time is half the interval or less, s
 In the volume-routing rule, the same coefficient form determines the fraction released from beginning storage plus the interval's inflow. The release fraction is capped at one so the reach can release at most the available water.
 
 $$
-V_{\text{out},2} = SC \left(V_{\text{in}} + V_{\text{stored},1}\right) \qquad \text{7:1.3.11}
+V_{\text{out},2} = SC \left(V_{\text{in}} + V_{\text{stored},1}\right) \qquad \text{7:1.3.3}
 $$
 
 where:
@@ -48,8 +48,8 @@ This rule is a simplification of the derivation above. Keeping the storage term 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Continuity | 7:1.3.1 | Direct. Each routing step removes the released volume from the combined channel and floodplain storage. |
-| Storage coefficient | 7:1.3.8 | Transformed. The code uses the travel time of the previous outflow, multiplies by a basin factor, and caps the result at one. |
-| Release volume | 7:1.3.11 | Direct, applied to the combined storage after the step's inflow is added. |
+| Storage coefficient | 7:1.3.2 | Transformed. The code uses the travel time of the previous outflow, multiplies by a basin factor, and caps the result at one. |
+| Release volume | 7:1.3.3 | Direct, applied to the combined storage after the step's inflow is added. |
 
 [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L169-L170) calls the shared router for every channel. In [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L139-L156), `bsn_cc%rte == 1` selects Muskingum, and every other value runs the variable-storage branch; the documented choice is `rte_cha = 0`. The older [ch_rtday.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtday.f90#L197-L211) also contains a variable-storage calculation, but nothing calls it in this version.
 
@@ -127,7 +127,7 @@ The [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) setting in `
 
 ### Changes from SWAT 2009
 
-- The release rule (equation 7:1.3.11) is retained.
+- The release rule (SWAT 2009 equation 7:1.3.11) is retained.
 - Travel time comes from the rating curve at the previous outflow, not from the storage and outflow of the current interval.
 - A basin multiplier scales the storage coefficient.
 

@@ -74,7 +74,7 @@ where:
 Integrating these two relations over the depth of flow and averaging over the diurnal cycle gives the daily light factor:
 
 $$
-FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.10}
+FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.8}
 $$
 
 where:
@@ -89,7 +89,7 @@ where:
 The fraction of daylight hours is:
 
 $$
-fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.11}
+fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.9}
 $$
 
 where:
@@ -100,7 +100,7 @@ where:
 The daylight average light intensity is:
 
 $$
-\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.12}
+\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.10}
 $$
 
 where:
@@ -113,7 +113,7 @@ where:
 Calculations of solar radiation and daylength are reviewed in Chapter 1:1. The light extinction coefficient is a function of the algal density:
 
 $$
-k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.13}
+k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.11}
 $$
 
 where:
@@ -132,7 +132,7 @@ When both self-shading coefficients are zero, no algal self-shading is simulated
 The algal growth limiting factor for nitrogen is a Monod expression, assuming algae use both ammonium and nitrate as inorganic nitrogen:
 
 $$
-FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.14}
+FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.12}
 $$
 
 where:
@@ -145,7 +145,7 @@ where:
 The algal growth limiting factor for phosphorus is also a Monod expression:
 
 $$
-FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.15}
+FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.13}
 $$
 
 where:
@@ -157,7 +157,7 @@ where:
 Typical values range from 0.01 to 0.30 mg N/L for $K_N$ and from 0.001 to 0.05 mg P/L for $K_P$. Once the growth rate at 20 °C is calculated, it is adjusted for water temperature:
 
 $$
-\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.16}
+\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.14}
 $$
 
 where:
@@ -172,11 +172,11 @@ where:
 | --- | --- | --- |
 | Growth options | 7:3.1.3–7:3.1.5 | Direct. |
 | Light limitation at depth | 7:3.1.6, 7:3.1.7 | Basis of the daily factor; not evaluated separately. |
-| Daily light factor | 7:3.1.10–7:3.1.12 | Transformed; see known implementation issues below. |
-| Light extinction | 7:3.1.13 | Transformed; see known implementation issues below. |
-| Nitrogen limitation | 7:3.1.14 | Transformed; see known implementation issues below. |
-| Phosphorus limitation | 7:3.1.15 | Direct. |
-| Temperature adjustment | 7:3.1.16 | Direct, applied where the rate is used. |
+| Daily light factor | 7:3.1.8–7:3.1.10 | Transformed; see known implementation issues below. |
+| Light extinction | 7:3.1.11 | Transformed; see known implementation issues below. |
+| Nitrogen limitation | 7:3.1.12 | Transformed; see known implementation issues below. |
+| Phosphorus limitation | 7:3.1.13 | Direct. |
+| Temperature adjustment | 7:3.1.14 | Direct, applied where the rate is used. |
 
 First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3`:
 
@@ -186,7 +186,7 @@ First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613
         cinn = ch_stor(jrch)%nh3 + ch_stor(jrch)%no3
 ```
 
-Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates light extinction `lambda` (Equation 7:3.1.13), nutrient Monod factors `fnn` and `fpp` (Equations 7:3.1.14–7:3.1.15), daily light intensity `algi` and light attenuation `fll` (Equations 7:3.1.10–7:3.1.12, with `algi = 0.00001` when `daylth <= 0.`), and `gra` via `select case (ch_nut(jnut)%igropt)` (Equations 7:3.1.3–7:3.1.5) whenever `algcon < 5000.`:
+Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates light extinction `lambda` (Equation 7:3.1.11), nutrient Monod factors `fnn` and `fpp` (Equations 7:3.1.12–7:3.1.13), daily light intensity `algi` and light attenuation `fll` (Equations 7:3.1.8–7:3.1.10, with `algi = 0.00001` when `daylth <= 0.`), and `gra` via `select case (ch_nut(jnut)%igropt)` (Equations 7:3.1.3–7:3.1.5) whenever `algcon < 5000.`:
 
 [ch_watqual4.f90#L162-L208](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L162-L208)
 

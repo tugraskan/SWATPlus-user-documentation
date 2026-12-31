@@ -13,7 +13,7 @@ where:
 
 The decay rate constant is related to the half-life of the pesticide in water:
 
-$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{7:4.1.7}$$
+$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{7:4.1.3}$$
 
 where:
 
@@ -38,8 +38,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Degradation in water | Unnumbered | Exponential decay over travel time; replaces 7:4.1.6. |
-| Decay rate constant | 7:4.1.7 | Direct. |
+| Degradation in water | Unnumbered | Exponential decay over travel time; replaces SWAT 2009 equation 7:4.1.6. |
+| Decay rate constant | 7:4.1.3 | Direct. |
 | Daughter formation | Unnumbered | Added in SWAT+. |
 
 [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L121-L141) applies the decay and forms the daughter compounds:

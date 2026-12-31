@@ -3,7 +3,7 @@
 The local respiration or death rate of algae represents the net effect of three processes: the endogenous respiration of algae, the conversion of algal phosphorus to organic phosphorus, and the conversion of algal nitrogen to organic nitrogen. The user defines the local respiration rate of algae at $20\,^\circ\text{C}$. The respiration rate is adjusted to the local water temperature using the relationship:
 
 $$
-\rho_a = \rho_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.17}
+\rho_a = \rho_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.15}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Respiration rate | 7:3.1.17 | Direct; see known implementation issues below. |
+| Respiration rate | 7:3.1.15 | Direct; see known implementation issues below. |
 
 [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L211)
 

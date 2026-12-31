@@ -2,7 +2,7 @@
 
 Pesticide left in the water layer is carried downstream with the outflow. The dissolved and particulate amounts leaving the channel are:
 
-$$pst_{\text{sol,o}} = Q\,\frac{F_d\,pst_{\text{rchwtr}}}{V} \qquad \text{7:4.1.6}$$
+$$pst_{\text{sol,o}} = Q\,\frac{F_d\,pst_{\text{rchwtr}}}{V} \qquad \text{7:4.1.9}$$
 
 where:
 
@@ -12,7 +12,7 @@ where:
 - $pst_{\text{rchwtr}}$ is the pesticide in the water before outflow (mg).
 - $V$ is the volume of water in the channel, counting the outflow and the water that remains (m³).
 
-$$pst_{\text{sorb,o}} = Q\,\frac{F_p\,pst_{\text{rchwtr}}}{V} \qquad \text{7:4.1.7}$$
+$$pst_{\text{sorb,o}} = Q\,\frac{F_p\,pst_{\text{rchwtr}}}{V} \qquad \text{7:4.1.10}$$
 
 where:
 
@@ -26,8 +26,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Dissolved outflow | 7:4.1.6 | Transformed. The total outflow is calculated first and then split for output. |
-| Particulate outflow | 7:4.1.7 | Transformed. The total outflow is calculated first and then split for output. |
+| Dissolved outflow | 7:4.1.9 | Transformed. The total outflow is calculated first and then split for output. |
+| Particulate outflow | 7:4.1.10 | Transformed. The total outflow is calculated first and then split for output. |
 
 [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L247-L250) divides the water pesticide between the outflow and channel storage:
 

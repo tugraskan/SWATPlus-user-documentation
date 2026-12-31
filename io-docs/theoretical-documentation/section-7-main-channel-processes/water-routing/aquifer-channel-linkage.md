@@ -9,7 +9,7 @@ Daily baseflow depth $B$ (mm) from a lumped aquifer is governed by aquifer stora
 One linkage method allows more of the channel network to receive baseflow on wetter days. It estimates the length of network that can receive discharge from the ratio of daily baseflow to a reference baseflow.
 
 $$
-L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}}
+L_{\text{target}}=L_{\text{net}}\frac{B}{B_{\text{ref}}} \qquad \text{7:1.7.1}
 $$
 
 where:
@@ -26,7 +26,7 @@ The procedure ranks reaches by drainage area. It starts with the smallest draina
 A stream gains water where groundwater head exceeds the stream surface elevation. It loses water where groundwater head is lower. The bed limits exchange, so a thicker or less permeable bed passes less water for the same difference in head. Where the water table is below the bed, the water depth drives stream leakage. SWAT+ takes this depth as the bankfull depth, or as a zone depth supplied by the user, not the depth of the water routed that day.
 
 $$
-Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}}
+Q_{\text{bed}}=K_{\text{bed}} A_{\text{bed}}\frac{\Delta H}{b_{\text{bed}}} \qquad \text{7:1.7.2}
 $$
 
 where:
@@ -43,8 +43,8 @@ The contact area is reach width times the length of stream in the cell. The dail
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Contributing length and reach allocation | Unnumbered | Direct, for reaches listed in `aqu_cha.lin`. |
-| Streambed exchange | Unnumbered | Direct, when gridded groundwater is on; see known implementation issues below. |
+| Contributing length and reach allocation | 7:1.7.1 | Direct, for reaches listed in `aqu_cha.lin`. |
+| Streambed exchange | 7:1.7.2 | Direct, when gridded groundwater is on; see known implementation issues below. |
 
 **Lumped-aquifer dispatch and object connections — direct.** [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L300-L303) dispatches 1D aquifers to [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L110-L120), which computes daily baseflow depth $B$ and converts it to cubic meters over the aquifer area (see [Groundwater Baseflow](../../section-2-hydrology/chapter-2-4-groundwater/2-4.2-shallow-aquifer/2-4.2.3-groundwater-base-flow.md)). Ordinary object connections transfer the specified fraction of a donor hydrograph to the receiver in [`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L184-L211).
 

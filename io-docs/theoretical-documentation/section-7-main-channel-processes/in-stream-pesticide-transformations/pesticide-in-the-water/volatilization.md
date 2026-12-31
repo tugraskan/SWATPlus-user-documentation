@@ -2,7 +2,7 @@
 
 Dissolved pesticide can leave stream water as a gas across the water surface. The loss depends on the dissolved amount, the volatilization mass-transfer velocity, the water depth, and the time the water spends in the channel:
 
-$$pst_{\text{vol,wtr}} = \frac{v_v}{depth}\,F_d\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.4}$$
+$$pst_{\text{vol,wtr}} = \frac{v_v}{depth}\,F_d\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.7}$$
 
 where:
 
@@ -19,7 +19,7 @@ The user supplies the mass-transfer velocity for each pesticide. SWAT 2009 descr
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Volatilization loss | 7:4.1.4 | Direct, limited to the dissolved amount. |
+| Volatilization loss | 7:4.1.7 | Direct, limited to the dissolved amount. |
 
 After degradation, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L144-L150) removes the volatilized amount:
 

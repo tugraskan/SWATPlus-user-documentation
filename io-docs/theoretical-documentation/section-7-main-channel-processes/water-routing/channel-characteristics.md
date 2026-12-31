@@ -117,7 +117,7 @@ where:
 The flow area above bankfull adds a trapezoid whose base is the bankfull top width:
 
 $$
-A = A_{\text{bf}} + W_{\text{bf}}d_{\text{fp}} + z_{\text{fp}}d_{\text{fp}}^2
+A = A_{\text{bf}} + W_{\text{bf}}d_{\text{fp}} + z_{\text{fp}}d_{\text{fp}}^2 \qquad \text{7:1.1.9}
 $$
 
 where:
@@ -131,7 +131,7 @@ where:
 The wetted perimeter adds the two submerged floodplain sides:
 
 $$
-P = P_{\text{bf}} + 2d_{\text{fp}}\sqrt{1 + z_{\text{fp}}^2}
+P = P_{\text{bf}} + 2d_{\text{fp}}\sqrt{1 + z_{\text{fp}}^2} \qquad \text{7:1.1.10}
 $$
 
 where:
@@ -144,7 +144,7 @@ where:
 The water surface widens on both sides as the water rises:
 
 $$
-W = W_{\text{bf}} + 2z_{\text{fp}}d_{\text{fp}}
+W = W_{\text{bf}} + 2z_{\text{fp}}d_{\text{fp}} \qquad \text{7:1.1.11}
 $$
 
 where:
@@ -169,8 +169,8 @@ SWAT+ does not evaluate these equations at every time step. During initializatio
 | Hydraulic radius | 7:1.1.6 | Direct, using the implemented area and perimeter. |
 | In-bank storage | 7:1.1.7 | Direct, using the implemented area. |
 | Total depth | 7:1.1.8 | Direct at the two overbank points, with depth above the banks of 0.2 and 1.0 times bankfull depth. |
-| Overbank area | Unnumbered | Transformed; see known implementation issues below. |
-| Overbank perimeter and top width | Unnumbered | Direct, with the side slope read as rise per run. |
+| Overbank area | 7:1.1.9 | Transformed; see known implementation issues below. |
+| Overbank perimeter and top width | 7:1.1.10, 7:1.1.11 | Direct, with the side slope read as rise per run. |
 
 **Bottom width — direct.** [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L33) applies equations 7:1.1.1 and 7:1.1.2 and saves the revised side slope in the channel record:
 

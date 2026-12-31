@@ -3,7 +3,7 @@
 Evaporation transfers water from the stream surface to the atmosphere. Daily potential evapotranspiration describes atmospheric demand as an equivalent water depth. An empirical reach coefficient scales that depth for the open-water surface. The calculation represents the exposed surface as reach length times bankfull top width, so the same area is used at shallow and bankfull stages.
 
 $$
-V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}}
+V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}} \qquad \text{7:1.6.1}
 $$
 
 where:
@@ -24,7 +24,7 @@ Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/i
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Potential evaporation | Unnumbered | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
+| Potential evaporation | 7:1.6.1 | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L211-L224) applies evaporation after transmission loss, only when main-channel storage exceeds 1.e-6 m³. A stage-dependent surface-area branch is commented out ([lines 213–215](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L213-L215)), so the area is always the bankfull rectangle. The code stores it in `topw` as square meters.
 

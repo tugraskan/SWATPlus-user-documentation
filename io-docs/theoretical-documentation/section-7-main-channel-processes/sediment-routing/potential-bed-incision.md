@@ -5,7 +5,7 @@ SWAT+ evaluates potential channel-bed incision whenever the bed slope exceeds $1
 For positive median bed grain size, the critical velocity increases with the square root of grain diameter:
 
 $$
-v_{\text{cr,bed}} = (0.293\,\text{m/s}) \sqrt{\frac{d_{50}}{1\,\text{mm}}}
+v_{\text{cr,bed}} = (0.293\,\text{m/s}) \sqrt{\frac{d_{50}}{1\,\text{mm}}} \qquad \text{7:2.2.9}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 When channel slope exceeds $10^{-6}\,\text{m/m}$ and the peak rating-curve velocity (see [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)) exceeds $v_{\text{cr,bed}}$, potential daily incision depth and eroded bed mass are:
 
 $$
-D_{\text{bed}} = (10^{-4}\,\text{m}) \left(\frac{v}{v_{\text{cr,bed}}}\right)^{\beta}
+D_{\text{bed}} = (10^{-4}\,\text{m}) \left(\frac{v}{v_{\text{cr,bed}}}\right)^{\beta} \qquad \text{7:2.2.10}
 $$
 
 where:
@@ -29,7 +29,7 @@ where:
 When the slope or velocity condition is not met, $D_{\text{bed}} = 0$.
 
 $$
-M_{\text{bed,pot}} = D_{\text{bed}} W_{\text{bf}} L \rho_b
+M_{\text{bed,pot}} = D_{\text{bed}} W_{\text{bf}} L \rho_b \qquad \text{7:2.2.11}
 $$
 
 where:
@@ -44,8 +44,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Bed critical velocity | Unnumbered | Direct. |
-| Potential incision depth and mass | Unnumbered | Direct. The result is reported but not added to the routed load. |
+| Bed critical velocity | 7:2.2.9 | Direct. |
+| Potential incision depth and mass | 7:2.2.10, 7:2.2.11 | Direct. The result is reported but not added to the routed load. |
 
 [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L275-L289) evaluates the slope and grain-size velocity thresholds and records potential incision depth and mass, while leaving the hydrograph addition commented out at [lines 297–298](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L297-L298).
 

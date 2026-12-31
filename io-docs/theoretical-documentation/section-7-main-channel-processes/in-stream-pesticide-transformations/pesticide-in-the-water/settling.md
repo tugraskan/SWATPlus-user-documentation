@@ -2,7 +2,7 @@
 
 Pesticide sorbed to suspended sediment can settle out of the water into the active sediment layer on the streambed. The amount that settles depends on the particulate amount, the settling velocity, the water depth, and the time the water spends in the channel:
 
-$$pst_{\text{stl,wtr}} = \frac{v_s}{depth}\,F_p\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.5}$$
+$$pst_{\text{stl,wtr}} = \frac{v_s}{depth}\,F_p\,pst_{\text{rchwtr}}\,TT \qquad \text{7:4.1.8}$$
 
 where:
 
@@ -17,7 +17,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Settling loss | 7:4.1.5 | Direct, limited to the particulate amount. |
+| Settling loss | 7:4.1.8 | Direct, limited to the particulate amount. |
 
 After degradation and volatilization, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L153-L160) moves the settled amount to the sediment:
 

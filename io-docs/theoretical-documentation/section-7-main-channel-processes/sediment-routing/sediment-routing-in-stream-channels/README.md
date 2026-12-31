@@ -18,7 +18,7 @@ When overbank water fills a connected wetland, the water transferred carries the
 At each water-routing step, the incoming water and sediment mix with what is already in the reach. The downstream outflow takes the same fraction of the sediment as of the water:
 
 $$
-M_{\text{out},i} = M_{\text{mix}} \frac{V_{\text{out},i}}{V_{\text{mix}}}
+M_{\text{out},i} = M_{\text{mix}} \frac{V_{\text{out},i}}{V_{\text{mix}}} \qquad \text{7:2.2.12}
 $$
 
 where:
@@ -31,7 +31,7 @@ where:
 After each outflow, the water and suspended sediment left in the reach are divided between the channel and the floodplain at the bankfull volume. After the last routing step of the day, [transmission seepage](../../water-routing/transmission-losses.md) removes the same fraction of the **channel** sediment as of the channel water:
 
 $$
-M_{\text{seep}} = M_{\text{ch}} \frac{V_{\text{seep}}}{V_{\text{ch}}}
+M_{\text{seep}} = M_{\text{ch}} \frac{V_{\text{seep}}}{V_{\text{ch}}} \qquad \text{7:2.2.13}
 $$
 
 where:
@@ -47,8 +47,8 @@ Evaporation removes water but not sediment, so it raises the concentration of th
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Proportional outflow | Unnumbered | Direct at each routing step. Same ratio as SWAT 2009 equation 7:2.2.35. |
-| Transmission seepage | Unnumbered | Direct, once per day after routing. |
+| Proportional outflow | 7:2.2.12 | Direct at each routing step. Same ratio as SWAT 2009 equation 7:2.2.35. |
+| Transmission seepage | 7:2.2.13 | Direct, once per day after routing. |
 
 **Exchanges before routing.** After floodplain deposition, [linked wetlands are filled](../../water-routing/floodplain-exchange.md) from the overbank water, and each diversion removes the same fraction of the remaining incoming sediment as of the incoming water. This happens only on overbank days, when the overbank fraction exceeds 0.05 ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L137)). Bank erosion is then added and redeposited bank material removed ([sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L248-L271)); the calculated bed erosion is [not added](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L296-L298) to the load.
 

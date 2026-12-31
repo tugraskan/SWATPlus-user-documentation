@@ -34,7 +34,7 @@ Water is routed as a volume. For a uniform in-bank section, that volume is the w
 The travel time is how long water moving at the mean velocity takes to traverse the reach:
 
 $$
-T = \frac{L}{3.6 v}
+T = \frac{L}{3.6 v} \qquad \text{7:1.2.3}
 $$
 
 where:
@@ -49,7 +49,7 @@ SWAT+ evaluates these relationships at a few depths, two within the banks and tw
 A daily mean inflow rate smooths short peaks that matter for sediment movement and [overbank flow](floodplain-exchange.md). The daily peak inflow is estimated by scaling the mean with a ratio that depends on drainage area; the area term raises the peak more for a small drainage area than for a large one:
 
 $$
-Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t}
+Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t} \qquad \text{7:1.2.4}
 $$
 
 where:
@@ -68,8 +68,8 @@ The bracketed term is the peak-to-mean flow relation of Fuller (1914). Its origi
 | --- | --- | --- |
 | Manning discharge | 7:1.2.1 | Direct, with exponent 0.6666 and roughness offset by 0.001. |
 | Mean velocity | 7:1.2.2 | Direct, using the same function with an area of 1. |
-| Travel time | Unnumbered | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
-| Daily peak inflow | Unnumbered | Direct. |
+| Travel time | 7:1.2.3 | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
+| Daily peak inflow | 7:1.2.4 | Direct. |
 
 The hydraulic radius at each rating-curve point comes from the implemented [channel geometry](channel-characteristics.md).
 

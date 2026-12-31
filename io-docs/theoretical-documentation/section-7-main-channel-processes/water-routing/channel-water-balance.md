@@ -5,7 +5,7 @@ A reach can store water in the main channel and temporarily on its floodplain. B
 Over a day, the change in combined channel and floodplain storage follows conservation of water.
 
 $$
-V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}}
+V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}} \qquad \text{7:1.8.1}
 $$
 
 where
@@ -24,7 +24,7 @@ where
 Direct rainfall on the channel is added on days with inflow. Its volume is based on the reach length and bankfull top width.
 
 $$
-V_{\text{rain}} = P L W_{\text{bf}}
+V_{\text{rain}} = P L W_{\text{bf}} \qquad \text{7:1.8.2}
 $$
 
 where:
@@ -42,8 +42,8 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily storage balance | Unnumbered | Extends SWAT 2009 equation 7:1.8.1. Not evaluated as one expression; assembled in sequence during the day. |
-| Direct rainfall | Unnumbered | Direct, added to the incoming hydrograph before routing on days with inflow. |
+| Daily storage balance | 7:1.8.1 | Extends SWAT 2009 equation 7:1.8.1. Not evaluated as one expression; assembled in sequence during the day. |
+| Direct rainfall | 7:1.8.2 | Direct, added to the incoming hydrograph before routing on days with inflow. |
 
 **Daily storage balance — assembled sequentially.** For reaches longer than 1 m, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) initializes storage from the fill fraction and partitions it at the bankfull volume; shorter reaches start empty. On each day, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L84) adds pending managed transfers to the incoming hydrograph:
 

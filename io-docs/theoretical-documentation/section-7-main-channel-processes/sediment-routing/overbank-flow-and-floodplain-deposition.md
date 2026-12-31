@@ -9,7 +9,7 @@ The water side of this exchange is calculated elsewhere. SWAT+ first [estimates 
 Trap efficiency uses an exponential settling relation over an effective floodplain area equal to five channel widths along the full reach length ($A_{\text{fp}} = 5 W_{\text{bf}} L$):
 
 $$
-\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right)
+\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right) \qquad \text{7:2.2.1}
 $$
 
 where:
@@ -26,7 +26,7 @@ where:
 Floodplain sediment and particulate nutrient loads are proportional to the overbank fraction and trap efficiency:
 
 $$
-M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}}
+M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}} \qquad \text{7:2.2.2}
 $$
 
 where:
@@ -37,7 +37,7 @@ where:
 - $M_{\text{in}}$ is incoming suspended sediment mass (t).
 
 $$
-M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j}
+M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j} \qquad \text{7:2.2.3}
 $$
 
 where:
@@ -52,8 +52,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Floodplain trap efficiency | Unnumbered | Direct. It replaces an earlier estimate in the same block. |
-| Sediment and nutrient deposition | Unnumbered | Direct, with nitrate and soluble phosphorus set to zero. |
+| Floodplain trap efficiency | 7:2.2.1 | Direct. It replaces an earlier estimate in the same block. |
+| Sediment and nutrient deposition | 7:2.2.2, 7:2.2.3 | Direct, with nitrate and soluble phosphorus set to zero. |
 
 **Floodplain trapping — adapted exponential.** Inside the overbank branch, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L141-L145) computes and limits `0.05 * log(sd_ch(ich)%fp_inun_days) + 0.1`, computes `fp_m2 = 5. * sd_ch(ich)%chw * sd_ch(ich)%chl * 1000.`, and immediately overwrites `trap_eff` before deducting deposited loads as shown in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L151-L162):
 

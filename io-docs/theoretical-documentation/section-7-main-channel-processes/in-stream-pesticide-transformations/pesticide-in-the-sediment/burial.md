@@ -2,7 +2,7 @@
 
 Pesticide in the active sediment layer can be buried below it as more sediment accumulates, and is then no longer available to the stream. The amount buried in a day is:
 
-$$pst_{\text{bur}} = \frac{v_b}{D_{\text{sed}}}\,pst_{\text{rchsed}} \qquad \text{7:4.2.5}$$
+$$pst_{\text{bur}} = \frac{v_b}{D_{\text{sed}}}\,pst_{\text{rchsed}} \qquad \text{7:4.2.9}$$
 
 where:
 
@@ -15,7 +15,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Burial | 7:4.2.5 | Direct, limited to the pesticide in the sediment. |
+| Burial | 7:4.2.9 | Direct, limited to the pesticide in the sediment. |
 
 After diffusion, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L193-L199) removes the buried amount:
 

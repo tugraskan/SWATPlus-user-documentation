@@ -5,7 +5,7 @@ High flows can erode cohesive channel banks and add fresh sediment and nutrients
 Bank clay content increases cohesion and raises the critical velocity at which the velocity response reaches half its maximum:
 
 $$
-v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C)
+v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C) \qquad \text{7:2.2.4}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 Daily lateral bank retreat scales a width-based maximum retreat depth by two smooth logistic responses—one to a bend-adjusted velocity measure (evaluated from channel sinuosity and the peak rating-curve velocity described in [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)), and one to peak discharge relative to $60\%$ of unadjusted rating-curve bankfull discharge:
 
 $$
-D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}}
+D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}} \qquad \text{7:2.2.5}
 $$
 
 where:
@@ -25,7 +25,7 @@ where:
 - $W_{\text{bf}}$ is bankfull channel width (m).
 
 $$
-D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]}
+D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]} \qquad \text{7:2.2.6}
 $$
 
 where:
@@ -38,7 +38,7 @@ where:
 Applying the daily retreat depth across bankfull depth and the full reach length gives the eroded bank sediment mass:
 
 $$
-M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b
+M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b \qquad \text{7:2.2.7}
 $$
 
 where:
@@ -52,7 +52,7 @@ where:
 A fixed fraction of the fresh bank sediment redeposits in the reach before water routing; organic nitrogen and sediment-bound phosphorus redeposit using the same constituent enrichment ratios applied on the floodplain:
 
 $$
-M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}}
+M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}} \qquad \text{7:2.2.8}
 $$
 
 where:
@@ -65,9 +65,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Bank critical velocity | Unnumbered | Direct; see known implementation issues below. |
-| Lateral retreat and eroded mass | Unnumbered | Direct, with the annual width rate fixed at `0.02` and the full reach length used. |
-| Fresh bank redeposition | Unnumbered | Direct. |
+| Bank critical velocity | 7:2.2.4 | Direct; see known implementation issues below. |
+| Lateral retreat and eroded mass | 7:2.2.5–7:2.2.7 | Direct, with the annual width rate fixed at `0.02` and the full reach length used. |
+| Fresh bank redeposition | 7:2.2.8 | Direct. |
 
 **Bank retreat and erosion mass.** After [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L86-L87) floors sinuosity at `1.05`, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L213-L238) forms the velocity ratio $R_v$ and discharge ratio $R_Q$ as:
 

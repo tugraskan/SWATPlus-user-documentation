@@ -27,7 +27,7 @@ An [air-temperature regression](../../section-1-climate/chapter-1-1-energy/1-1.3
 Equilibrium temperature is the temperature at which net surface heat exchange would be zero under the day's weather. Absorbed shortwave radiation warms the reach, while shade reduces that input. Atmospheric longwave radiation and exchange with the air also affect the balance. The bulk heat-exchange coefficient summarizes how quickly net heat flux changes with the difference between actual and equilibrium temperature. It increases with water temperature and wind speed:
 
 $$
-K = 4.48 + 0.05\,T_{\text{mix}} + (\beta + 0.47)\,f(U)
+K = 4.48 + 0.05\,T_{\text{mix}} + (\beta + 0.47)\,f(U) \qquad \text{7:1.10.2}
 $$
 
 where:
@@ -38,7 +38,7 @@ where:
 - $f(U)$ is a wind function defined below.
 
 $$
-\beta = 0.35 + 0.015\,T_{\text{m}} + 0.0012\,T_{\text{m}}^2, \qquad f(U) = 9.2 + 0.46\,U^2
+\beta = 0.35 + 0.015\,T_{\text{m}} + 0.0012\,T_{\text{m}}^2, \qquad f(U) = 9.2 + 0.46\,U^2 \qquad \text{7:1.10.3}
 $$
 
 where:
@@ -51,7 +51,7 @@ where:
 The equilibrium temperature starts from the dew point and adds the effect of radiation:
 
 $$
-T_{\text{eq}} = T_{\text{d}} + \frac{H_{\text{sw}} + H_{\text{lw}} - 305.5 - 4.48\,T_{\text{d}}}{K}
+T_{\text{eq}} = T_{\text{d}} + \frac{H_{\text{sw}} + H_{\text{lw}} - 305.5 - 4.48\,T_{\text{d}}}{K} \qquad \text{7:1.10.4}
 $$
 
 where:
@@ -65,7 +65,7 @@ where:
 The net surface heat flux is then proportional to the temperature difference.
 
 $$
-H=K\left(T_{\text{eq}}-T\right) \qquad \text{7:1.10.2}
+H=K\left(T_{\text{eq}}-T\right) \qquad \text{7:1.10.5}
 $$
 
 where:
@@ -78,7 +78,7 @@ where:
 A shallow stream has less water to heat per unit surface area, and a slower passage gives the atmosphere more time to act. The dimensionless exchange factor compares travel time with the thermal response time of the water column.
 
 $$
-r=\frac{K\,\Delta t}{\rho c_p d} \qquad \text{7:1.10.3}
+r=\frac{K\,\Delta t}{\rho c_p d} \qquad \text{7:1.10.6}
 $$
 
 where:
@@ -93,7 +93,7 @@ where:
 If depth, atmospheric conditions, and the coefficient were held constant while heat flux was evaluated continuously, the temperature difference would shrink exponentially with the exchange factor. SWAT+ instead evaluates heat flux once, at the initial temperature, and applies it over the full travel time. This forward Euler step approximates the exponential response when the exchange factor is small. When the factor exceeds one, the computed temperature can cross equilibrium.
 
 $$
-T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}}) \qquad \text{7:1.10.4}
+T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}}) \qquad \text{7:1.10.7}
 $$
 
 where:
@@ -108,10 +108,10 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Incoming mixing | 7:1.10.1 | Transformed. Pairwise tributary loop, lagged air-temperature source components with mixed flow and depth units, and a `5` °C day-to-day fallback. |
-| Bulk heat-exchange coefficient | Unnumbered | Direct. |
-| Equilibrium temperature | Unnumbered | Direct form; see known implementation issues below. |
-| Heat flux and exchange factor | 7:1.10.2, 7:1.10.3 | Combined into one expression with a triangular depth estimate. |
-| Outlet temperature | 7:1.10.4 | Direct forward-Euler step with a `0.001` °C lower bound. |
+| Bulk heat-exchange coefficient | 7:1.10.2, 7:1.10.3 | Direct. |
+| Equilibrium temperature | 7:1.10.4 | Direct form; see known implementation issues below. |
+| Heat flux and exchange factor | 7:1.10.5, 7:1.10.6 | Combined into one expression with a triangular depth estimate. |
+| Outlet temperature | 7:1.10.7 | Direct forward-Euler step with a `0.001` °C lower bound. |
 
 For how the outlet temperature is used, see known implementation issues below. The in-stream water quality calculations use their own [air-temperature estimate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L109-L113) instead.
 

@@ -15,7 +15,7 @@ Table 7:1-4 gives example hydraulic conductivities for bed materials (after Lane
 The daily reach calculation represents the infiltrating surface as a rectangle with the reach length and bankfull top width. The effective conductivity gives a depth of water lost per hour. Multiplying by a full day's duration and by this area gives the potential loss.
 
 $$
-V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t
+V_{\text{pot}} = K_{\text{ch}} L W_{\text{bf}} \Delta t \qquad \text{7:1.5.1}
 $$
 
 where:
@@ -34,7 +34,7 @@ The loss cannot exceed the water left in the main channel after outflow has been
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Potential loss | Unnumbered | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
+| Potential loss | 7:1.5.1 | Changed from SWAT 2009 equation 7:1.5.1. Uses a full day and bankfull width instead of travel time and wetted perimeter. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L194-L202) applies the loss after the routing loop and only when main-channel storage exceeds 1.e-6 m³. A preceding line based on the wetted perimeter is immediately overwritten by the bankfull-width line, so the perimeter never enters the result. The loss is capped at available storage, and the whole storage hydrograph (water, sediment and dissolved constituents) is scaled by the remaining fraction. With daily steps, a reach whose travel time is 12 hours or less can [release all its water](variable-storage-routing-method.md) under Variable Storage routing with the default multiplier, leaving nothing to lose.
 

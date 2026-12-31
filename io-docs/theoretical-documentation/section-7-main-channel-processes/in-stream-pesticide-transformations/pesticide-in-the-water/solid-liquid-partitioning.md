@@ -21,7 +21,7 @@ where:
 
 SWAT+ calculates the partition coefficient from the pesticide's adsorption coefficient for organic carbon and the organic carbon content of the channel sediment:
 
-$$K_d = 10^{-6} \cdot K_{oc} \cdot \frac{orgC_{\text{sed}}}{100}$$
+$$K_d = 10^{-6} \cdot K_{oc} \cdot \frac{orgC_{\text{sed}}}{100} \qquad \text{7:4.1.3}$$
 
 where:
 
@@ -37,7 +37,7 @@ SWAT 2009 instead used an entered partition coefficient, or one estimated from t
 | --- | --- | --- |
 | Dissolved fraction | 7:4.1.1 | Direct. |
 | Particulate fraction | 7:4.1.2 | Direct. |
-| Partition coefficient | Unnumbered | Calculated from organic carbon; replaces the SWAT 2009 estimates. |
+| Partition coefficient | 7:4.1.3 | Calculated from organic carbon; replaces the SWAT 2009 estimates. |
 
 When the channel holds enough water, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L94-L106) calculates the fractions for each pesticide:
 

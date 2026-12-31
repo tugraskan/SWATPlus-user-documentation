@@ -1,6 +1,6 @@
 # USLE
 
-For comparative purposes, SWAT+ prints out soil loss calculated with the Universal Soil Loss Equation (USLE) (Williams, 1995; Wischmeier and Smith, 1978). **These values are not routed or used by the model; they are calculated for comparison only.**
+For comparative purposes, SWAT+ prints out soil loss calculated with the Universal Soil Loss Equation (USLE) (Wischmeier and Smith, 1978). **These values are not used by the model; they are for comparison only.** The equation (Williams, 1995) is:
 
 $$sed = 1.292\,EI_{\text{USLE}}\,K_{\text{USLE}}\,C_{\text{USLE}}\,P_{\text{USLE}}\,LS_{\text{USLE}}\,CFRG \qquad \text{4:1.2.1}$$
 
@@ -14,15 +14,15 @@ where:
 * $LS_{\text{USLE}}$ is the USLE topographic factor (dimensionless), and
 * $CFRG$ is the coarse fragment factor (dimensionless).
 
-Factors other than $EI_{\text{USLE}}$ are documented under [MUSLE](../musle/README.md); calculation of $EI_{\text{USLE}}$ is described in [Rainfall Erodibility Index](rainfall-erodibility-index.md).
+The rainfall erosion index is described on the [Rainfall Erodibility Index](rainfall-erodibility-index.md) page. The other factors are the same as in [MUSLE](../musle/README.md).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily USLE diagnostic soil loss | 4:1.2.1 | Direct (diagnostic only). Evaluates `1.292 * usle_ei * cklsp(j) / 11.8` in [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L80-L81) whenever `surfq(j) > 1.e-6` and `qp_cms > 1.e-6`. |
+| Daily USLE soil loss | 4:1.2.1 | Direct. Calculated for comparison only; see known implementation issues below. |
 
-SWAT+ evaluates Equation 4:1.2.1 at the end of daily sediment calculation whenever surface runoff and peak runoff occur (`surfq(j) > 1.e-6` and `qp_cms > 1.e-6`). Because `cklsp(j)` already embeds the factor `11.8` inside `hru(j)%lumv%usle_mult`, the code divides `cklsp(j)` by `11.8` before multiplying by `1.292 * usle_ei`.
+SWAT+ calculates the soil loss just after the [MUSLE](../musle/README.md) sediment yield. The combined factor `cklsp(j)` already includes the MUSLE constant of 11.8, so the code divides by 11.8 to remove it:
 
 [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L80-L81)
 
@@ -31,23 +31,30 @@ SWAT+ evaluates Equation 4:1.2.1 at the end of daily sediment calculation whenev
       usle = 1.292 * usle_ei * cklsp(j) / 11.8
 ```
 
-Notice that `ero_ysed` is called only when `surfq(j) > 1.e-6` and `qp_cms > 1.e-6` ([`surface.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L76-L79)), so days with rainfall but zero runoff do not trigger Equation 4:1.2.1 (even though `usle_ei` is only updated when `qday > 1.e-6` and `qp_cms > 1.e-6`). The module variable `usle` (declared in metric tons/ha in [`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/output_landscape_module.f90#L158)) is copied into `hls_d(j)%usle` in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L883); note that the landscape output units header prints `"tons"` ([`output_landscape_module.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/output_landscape_module.f90#L462)) even though the calculated quantity is in metric tons/ha (whereas the alternate units header on line 751 prints `"tha"`).
+Like MUSLE, this runs only on days with [surface runoff](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/surface.f90#L76-L79). A rainy day without runoff has a USLE soil loss of zero, so long-term totals are lower than the USLE would give for all rainfall.
+
+The result is copied to the landscape loss output as [usle](../../../../swat+-output-files/losses/usle.md). The MUSLE sediment yield in the same output is reported after surface runoff lag, lateral and tile sediment, and conservation practices are applied. The USLE value includes none of these.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $sed$ (metric tons/ha) | `usle` | Diagnostic module variable updated in [`ero_ysed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_ysed.f90#L81) |
-| $EI_{\text{USLE}}$ | `usle_ei` | Computed daily in `ero_eiusle`; see [Rainfall Erodibility Index](rainfall-erodibility-index.md) |
-| $K_{\text{USLE}}$ | `soil(j)%ly(1)%usle_k` | Folded into `cklsp(j) / 11.8` via `usle_mult`; see [Soil Erodibility Factor](../musle/soil-erodibility-factor.md) |
-| $C_{\text{USLE}}$ | `usle_cfac(j)` | Folded into `cklsp(j)`; see [Cover and Management Factor](../musle/cover-and-management-factor.md) |
-| $P_{\text{USLE}}$ | `hru(j)%lumv%usle_p` | Folded into `cklsp(j) / 11.8` via `usle_mult`; see [Support Practice Factor](../musle/support-practice-factor.md) |
-| $LS_{\text{USLE}}$ | `hru(j)%lumv%usle_ls` | Folded into `cklsp(j) / 11.8` via `usle_mult`; see [Topographic Factor](../musle/topographic-factor.md) |
-| $CFRG$ | `Exp(-.053 * soil(j)%phys(1)%rock)` | Folded into `cklsp(j) / 11.8` via `usle_mult`; see [Coarse Fragment Factor](../musle/coarse-fragment-factor.md) |
+| $sed$ (metric tons/ha) | `usle` | Calculated from the equation above |
+| $EI_{\text{USLE}}$ | `usle_ei` | Calculated from daily rainfall; see [Rainfall Erodibility Index](rainfall-erodibility-index.md) |
+| $K_{\text{USLE}}$ | `soil(j)%ly(1)%usle_k` | Input; see [Soil Erodibility Factor](../musle/soil-erodibility-factor.md) |
+| $C_{\text{USLE}}$ | `usle_cfac(j)` | Calculated from residue and biomass; see [Cover and Management Factor](../musle/cover-and-management-factor.md) |
+| $P_{\text{USLE}}$ | `hru(j)%lumv%usle_p` | Input; see [Support Practice Factor](../musle/support-practice-factor.md) |
+| $LS_{\text{USLE}}$ | `hru(j)%lumv%usle_ls` | Calculated from slope and slope length; see [Topographic Factor](../musle/topographic-factor.md) |
+| $CFRG$ | `Exp(-.053 * soil(j)%phys(1)%rock)` | Calculated from top-layer rock; see [Coarse Fragment Factor](../musle/coarse-fragment-factor.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **The output files label the wrong unit:** the units row prints [tons](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/output_landscape_module.f90#L462) for USLE soil loss, but the values are in metric tons per hectare (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Equation 4:1.2.1 is unchanged in mathematical form.
-* Divides the combined cover and soil-factor product by 11.8 to cancel the constant 11.8 pre-multiplied into the composite HRU MUSLE multiplier.
-* Stores the diagnostic daily soil loss in the landscape output structure for reporting comparison only.
+* The equation is the same. The cover and management factor in it is calculated differently; see [Cover and Management Factor](../musle/cover-and-management-factor.md).
 
 ### Related literature
 

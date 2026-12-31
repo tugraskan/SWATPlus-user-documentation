@@ -5,13 +5,14 @@ An aquifer object tracks groundwater storage as an equivalent water depth over i
 $$S_t = S_{t-1} + R_t - W_t - Q_t - L_t - E_t \qquad \text{2:4.2.1}$$
 
 where:
-- $S_t$ is water stored in the aquifer at the end of day $t$ (mm H2O),
-- $S_{t-1}$ is water stored in the aquifer at the end of day $t - 1$ (mm H2O),
-- $R_t$ is daily recharge entering the aquifer on day $t$ (mm H2O),
-- $W_t$ is groundwater removed by pumping or water allocation on day $t$ (mm H2O),
-- $Q_t$ is groundwater baseflow discharged on day $t$ (mm H2O),
-- $L_t$ is seepage leaving the aquifer on day $t$ (mm H2O), and
-- $E_t$ is revap loss from the aquifer on day $t$ (mm H2O).
+
+* $S_t$ is water stored in the aquifer at the end of day $t$ (mm H2O),
+* $S_{t-1}$ is water stored in the aquifer at the end of day $t - 1$ (mm H2O),
+* $R_t$ is daily recharge entering the aquifer on day $t$ (mm H2O),
+* $W_t$ is groundwater removed by pumping or water allocation on day $t$ (mm H2O),
+* $Q_t$ is groundwater baseflow discharged on day $t$ (mm H2O),
+* $L_t$ is seepage leaving the aquifer on day $t$ (mm H2O), and
+* $E_t$ is revap loss from the aquifer on day $t$ (mm H2O).
 
 * [Recharge](2-4.2.1-recharge.md)
 * [Seepage and deeper recharge](2-4.2.2-partitioning-of-recharge-between-shallow-and-deep-aquifer.md)
@@ -24,11 +25,13 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily aquifer water balance | `2:4.2.1` ($S_t = S_{t-1} + R_t - W_t - Q_t - L_t - E_t$) | **Sequential daily update in `aqu_1d_control`** (`rchrg` directly to `stor` with vadose delay commented out, then `wallo_control`, `dep_wt`, `flo`, `seep`, and `revap`) |
+| Daily aquifer water balance | 2:4.2.1 ($S_t = S_{t-1} + R_t - W_t - Q_t - L_t - E_t$) | **Sequential daily update in `aqu_1d_control`** (`rchrg` directly to `stor` with vadose delay commented out, then `wallo_control`, `dep_wt`, `flo`, `seep`, and `revap`) |
 
 #### Daily sequence in `aqu_1d_control`
 
-In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L63-L74), each daily step begins by setting object, database, and weather-station pointers, recording initial storage `stor_init`, and clearing the outgoing baseflow (`hd(1)`) and deep-seepage (`hd(2)`) hydrographs:
+In [`aqu_1d_control.f90#L63-L74`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L63-L74), each daily step begins by setting object, database, and weather-station pointers, recording initial storage `stor_init`, and clearing the outgoing baseflow (`hd(1)`) and deep-seepage (`hd(2)`) hydrographs.
+
+[`aqu_1d_control.f90#L63-L74`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L63-L74):
 
 ```fortran
       !! set pointers to aquifer database and weather station
@@ -45,14 +48,14 @@ In [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce545661
       end if
 ```
 
-From there, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L77-L136) updates `aqu_d(iaq)%stor` sequentially across each flux component (see the linked pages for each routine's code):
+From there, [`aqu_1d_control.f90#L77-L136`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L77-L136) updates `aqu_d(iaq)%stor` sequentially across each flux component (see the linked pages for each routine's code):
 1. Converts incoming volume `ob(icmd)%hin%flo` to depth `rchrg` in mm without applying the commented-out vadose delay (`#L93`) and adds `rchrg` to `stor` ([Recharge](2-4.2.1-recharge.md)).
 2. Calls `wallo_control(aqu_prm(iaq)%wallo_pod)` when `wallo_pod > 0` to apply pumping withdrawals ([Pumping](2-4.2.5-pumping.md)).
 3. Recomputes water-table depth `dep_wt` from updated storage ([Water-table depth](2-4.2.6-groundwater-height.md)).
 4. Evaluates baseflow `flo` when `dep_wt <= flo_min`, deducts it from `stor`, and sets `ob(icmd)%hd(1)%flo` ([Baseflow](2-4.2.3-groundwater-base-flow.md)).
 5. Computes deep seepage `seep` from `rchrg` capped by remaining `stor`, exports it to `ob(icmd)%hd(2)%flo`, and deducts it from `stor` ([Seepage and deeper recharge](2-4.2.2-partitioning-of-recharge-between-shallow-and-deep-aquifer.md)).
 6. Evaluates `revap` when `dep_wt < revap_min` capped by remaining `stor` and deducts it from `stor` ([Revap](2-4.2.4-revap.md)).
-7. Accumulates daily total inflows and outflows (`hin_tot` and `hout_tot = hd(1) + hd(2)`) at [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L403-L404).
+7. Accumulates daily total inflows and outflows (`hin_tot` and `hout_tot = hd(1) + hd(2)`) at [`aqu_1d_control.f90#L403-L404`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L403-L404).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -65,8 +68,9 @@ From there, [`aqu_1d_control.f90`](https://github.com/swat-model/swatplus/blob/4
 
 ### Changes from SWAT 2009
 
-SWAT 2009 formulated `2:4.2.1` specifically for a fixed subbasin shallow aquifer after subtracting deep-aquifer percolation from recharge upfront (`w_rchrg,sh = w_rchrg - w_deep`). SWAT+ applies `2:4.2.1` uniformly to every modular `aqu` object, adding total recharge `rchrg` to storage first and deducting deeper seepage `seep` sequentially after pumping and baseflow.
+* TR-406 formulated equation 2:4.2.1 for a fixed subbasin shallow aquifer without a separate seepage deduction term because SWAT 2009 subtracted deep-aquifer percolation from recharge upfront.
+* SWAT+ applies equation 2:4.2.1 uniformly to every modular `aqu` object, adding total incoming recharge `rchrg` to `stor` first and deducting deeper seepage `seep` sequentially after pumping and baseflow in [`aqu_1d_control.f90#L123-L127`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/aqu_1d_control.f90#L123-L127).
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:4.2, Eq. 2:4.2.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:4.2, Eq. 2:4.2.1, p. 171. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=194)

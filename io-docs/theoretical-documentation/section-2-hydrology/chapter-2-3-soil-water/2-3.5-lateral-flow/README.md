@@ -4,9 +4,9 @@ Lateral subsurface flow is downslope drainage within saturated soil layers above
 
 SWAT+ simulates lateral flow using the kinematic storage model developed by Sloan et al. (1983) and summarized by Sloan and Moore (1984). The model applies mass continuity to a two-dimensional hillslope segment of permeable depth $D_{\text{perm}}$, slope length $L_{\text{hill}}$, and hillslope angle $\alpha_{\text{hill}}$ (Figure 2:3-3). Under the kinematic wave approximation, flow lines in the saturated zone are assumed parallel to the impermeable boundary and the hydraulic gradient equals the bed slope (Figure 2:3-4).
 
-<figure><img src="../../../../.gitbook/assets/Figure2.3.3.png" alt=""><figcaption><p>Figure 2:3-3: Conceptual representation of the hillslope segment.</p></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/Figure2.3.3.png" alt="Cross-section schematic of a hillslope segment of permeable soil with length L_hill and thickness D_perm inclined at angle alpha_hill above a thick black impermeable soil layer"><figcaption><p>Figure 2:3-3: Conceptual representation of the hillslope segment.</p></figcaption></figure>
 
-<figure><img src="../../../../.gitbook/assets/Figure2.3.4.png" alt=""><figcaption><p>Figure 2:3-4: Behavior of the water table as assumed in the kinematic storage model.</p></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/Figure2.3.4.png" alt="Cross-section of the kinematic storage hillslope segment showing a solid steady-state water table line and a dashed transient water table line sloping down to outlet saturated thickness H_o normal to the impermeable boundary"><figcaption><p>Figure 2:3-4: Behavior of the water table as assumed in the kinematic storage model.</p></figcaption></figure>
 
 From Figure 2:3-4, the drainable volume of water stored in the saturated zone per unit area, $SW_{\text{ly,excess}}$, is related to the saturated thickness normal to the hillslope at the outlet, $H_o$ (expressed as a fraction of total thickness, $\text{mm mm}^{-1}$):
 
@@ -67,22 +67,22 @@ where:
 * $\phi_d$ is drainable porosity ($\text{mm mm}^{-1}$), and
 * $L_{\text{hill}}$ is lateral flow hillslope length ($\text{m}$).
 
-In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the surface 10 mm layer and cannot exceed $SW_{\text{ly,excess}}$ (nor leave total percolation plus lateral flow larger than $SW_{\text{ly,excess}}$).
-
-* [Lateral flow lag](2-3.5.1-lateral-flow-lag.md)
+In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the surface 10 mm layer and cannot exceed $SW_{\text{ly,excess}}$ (nor leave total percolation plus lateral flow larger than $SW_{\text{ly,excess}}$). In larger HRUs or tile-drained fields, generated lateral flow may be delayed before entering the channel (see [lateral flow lag](2-3.5.1-lateral-flow-lag.md)).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Drainable layer volume | `2:3.5.1`, `2:3.5.4` & `2:3.5.5` ($SW_{\text{ly,excess}}$) | **Exact match in `swr_percmain` / `swr_percmicro`** (`sw_excess = st - fc`; routine runs when `sw_excess > 1.e-5`) |
-| Saturated thickness at outlet | `2:3.5.2` ($H_o$) | **Rearranged in `swr_percmicro`** (`ho = 2. * sw_excess / ((ul - fc) / thick)`, representing $1000\,L_{\text{hill}}H_o$ in mm) |
-| Drainable porosity | `2:3.5.3` ($\phi_d$) | **Exact match** (`(ul - fc) / thick`, equivalent to $\phi_{\text{soil}} - \phi_{\text{fc}}$) |
-| Daily subsurface lateral discharge | `2:3.5.6` ($Q_{\text{lat}}$) | **Exact match in `swr_percmicro`** for unfrozen layers `ly1 >= 2` (`0` for `ly1 == 1`), bounded to `[0, sw_excess]` and proportionally balanced with `sepday` |
+| Drainable layer volume | 2:3.5.1, 2:3.5.4 & 2:3.5.5 ($SW_{\text{ly,excess}}$) | **Exact match in `swr_percmain` / `swr_percmicro`** (`sw_excess = st - fc`; routine runs when `sw_excess > 1.e-5`) |
+| Saturated thickness at outlet | 2:3.5.2 ($H_o$) | **Rearranged in `swr_percmicro`** (`ho = 2. * sw_excess / ((ul - fc) / thick)`, representing $1000\,L_{\text{hill}}H_o$ in mm) |
+| Drainable porosity | 2:3.5.3 ($\phi_d$) | **Exact match** (`(ul - fc) / thick`, equivalent to $\phi_{\text{soil}} - \phi_{\text{fc}}$) |
+| Daily subsurface lateral discharge | 2:3.5.6 ($Q_{\text{lat}}$) | **Exact match in `swr_percmicro`** for unfrozen layers `ly1 >= 2` (`0` for `ly1 == 1`), bounded to `[0, sw_excess]` and proportionally balanced with `sepday` |
 
 #### Layer calculation and bounds
 
-[`topohyd_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58) skips frozen layers (`tmp <= 0.`), and [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L74) sets `latlyr = 0.` for `ly1 == 1` and evaluates equation `2:3.5.6` for deeper layers using `ho`:
+[`topohyd_init.f90#L37-L38`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) enforces a `50.` m fallback if `lat_len < 1.e-6`. During daily soil routing, [`swr_percmicro.f90#L55-L58`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L55-L58) skips frozen layers (`tmp <= 0.`), and [`swr_percmicro.f90#L60-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L73) sets `latlyr = 0.` for `ly1 == 1` and evaluates equation 2:3.5.6 for deeper layers using `ho`.
+
+[`swr_percmicro.f90#L60-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L60-L73):
 
 ```fortran
         !! COMPUTE LATERAL FLOW USING HILLSLOPE STORAGE METHOD
@@ -101,7 +101,7 @@ In SWAT+, lateral flow is computed only for unfrozen subsurface layers below the
       if (latlyr > sw_excess) latlyr = sw_excess
 ```
 
-If combined percolation and lateral flow exceed `sw_excess`, [`swr_percmicro.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L110-L114) scales both proportionally (`ratio = sepday / (latlyr + sepday)`).
+If combined percolation and lateral flow exceed `sw_excess`, [`swr_percmicro.f90#L110-L114`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L110-L114) scales both proportionally (`ratio = sepday / (latlyr + sepday)`).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -115,10 +115,13 @@ If combined percolation and lateral flow exceed `sw_excess`, [`swr_percmicro.f90
 
 ### Changes from SWAT 2009
 
-SWAT+ introduces the `latq_co` calibration multiplier (`hyd_db%latq_co`) directly in the lateral flow equation, sets lateral flow from the surface layer (`ly1 == 1`) to zero, and folds SWAT 2009's intermediate outlet-velocity relations (`2:3.5.6`–`2:3.5.8`) directly into equation `2:3.5.6` (labeled `2:3.5.9` in SWAT 2009).
+* SWAT+ introduces the `latq_co` calibration multiplier (`hyd_db%latq_co`) directly in equation 2:3.5.6.
+* Lateral flow from the surface layer (`ly1 == 1`) is explicitly set to zero in [`swr_percmicro.f90#L66-L67`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_percmicro.f90#L66-L67).
+* SWAT 2009's intermediate outlet-velocity relations (TR-406 Eqs. 2:3.5.6–2:3.5.8) are folded directly into equation 2:3.5.6 (TR-406 Eq. 2:3.5.9).
+* [`topohyd_init.f90#L37-L38`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/topohyd_init.f90#L37-L38) substitutes a `50.` m hillslope length fallback whenever `lat_len < 1.e-6`.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:3.5, Eqs. 2:3.5.1–2:3.5.9. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §2:3.5, Eqs. 2:3.5.1–2:3.5.9, pp. 160–162. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=183)
 * Sloan, P. G., and Moore, I. D. (1984). Modeling subsurface stormflow on steeply sloping forested watersheds. *Water Resources Research* 20(12):1815–1822. [DOI](https://doi.org/10.1029/WR020i012p01815)
 * Sloan, P. G., Moore, I. D., Coltharp, G. B., and Eigel, J. D. (1983). *Modeling surface and subsurface stormflow on steeply-sloping forested watersheds*. Water Resources Institute Report 142, University of Kentucky, Lexington, KY.

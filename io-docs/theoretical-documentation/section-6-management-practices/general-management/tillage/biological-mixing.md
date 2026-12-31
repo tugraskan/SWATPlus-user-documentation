@@ -1,20 +1,10 @@
 # Biological Mixing
 
-Biological mixing is the redistribution of soil constituents and organic matter caused by soil biota such as earthworms. It can become significant in systems where soil is tilled infrequently, typically increasing as management shifts from conventional tillage to conservation tillage to no-till. In daily biological mixing, the active zone is bounded by the configured mixing depth, the total soil profile depth, and the first frozen soil layer encountered from the surface. Soil moisture governs recovery after mechanical tillage disturbance, and soil temperature scales daily mixing activity.
+Biological mixing is the redistribution of soil constituents by organisms in the soil, such as earthworms. Studies have shown that it can be significant where the soil is only infrequently disturbed. In general, biological mixing increases as management shifts from conventional tillage to conservation tillage to no-till.
 
-The initial depth limit is the lesser of the configured biological mixing depth and the soil profile depth:
+Biological mixing redistributes material in the same way as [tillage](README.md), with a mixing efficiency and a mixing depth set by the user. The mixing does not go deeper than the bottom of the soil profile.
 
-$$
-D_0 = \min(D_{\text{set}},\,D_{\text{soil}})
-$$
-
-where:
-
-* $D_0$ is the initial biological mixing depth limit (mm),
-* $D_{\text{set}}$ is the configured maximum biological mixing depth (mm), and
-* $D_{\text{soil}}$ is the total depth of the soil profile (mm).
-
-The effective mixing depth $D$ is the portion of $D_0$ above the first frozen layer. When $D$ is positive, layer mixing efficiencies adjusted for post-tillage recovery and soil temperature are averaged by thickness across the contributing layers:
+When biological mixing is calculated daily, its efficiency also depends on soil temperature and on how recently the soil was tilled. Mixing stops at the first frozen layer. The efficiency used for the day is the average over the layers above that point:
 
 $$
 \overline{E} = \frac{1}{D}\sum_i h_i\,E_i\,F(T_i)
@@ -22,38 +12,62 @@ $$
 
 where:
 
-* $\overline{E}$ is the effective depth-weighted biological mixing efficiency (dimensionless),
-* $D$ is the effective biological mixing depth above the first frozen layer (mm),
-* $h_i$ is the thickness of soil layer $i$ within the effective mixing depth (mm),
-* $E_i$ is the mixing efficiency of layer $i$ after accounting for post-tillage disturbance recovery (dimensionless), and
-* $F(T_i)$ is the biological temperature response factor evaluated at soil layer temperature $T_i$ (dimensionless; $T_i$ in $^{\circ}\text{C}$).
+* $\overline{E}$ is the biological mixing efficiency for the day (dimensionless),
+* $D$ is the mixing depth (mm),
+* $h_i$ is the thickness of soil layer $i$ within the mixing depth (mm),
+* $E_i$ is the biological mixing efficiency of layer $i$ before the temperature adjustment (dimensionless),
+* $F$ is the temperature factor (dimensionless), and
+* $T_i$ is the temperature of soil layer $i$ ($^{\circ}\text{C}$).
 
-The resulting efficiency $\overline{E}$ plays the same role as implement mixing efficiency in the [tillage redistribution equations](README.md): each participating layer retains its unmixed portion and receives a depth-weighted share of the pooled material.
+The temperature factor uses the same curves as organic matter decay; see [Environmental and Tillage Factors](../../../section-3-nutrients-pesticides/carbon/environmental-and-tillage-factors.md).
+
+Tillage disrupts soil organisms. The biological mixing efficiency is zero on the day of a tillage operation and then recovers each day until it is back at the value set by the user:
+
+$$
+E_{i,d} = E_{i,d-1} + k\,w_i\,E_{i,0}
+$$
+
+where:
+
+* $E_{i,d}$ is the biological mixing efficiency of layer $i$ on day $d$ (dimensionless),
+* $E_{i,d-1}$ is the efficiency on the previous day (dimensionless),
+* $k$ is the recovery rate (1/day),
+* $w_i$ is the soil water content of layer $i$ divided by its field capacity, with a maximum of 1 (dimensionless), and
+* $E_{i,0}$ is the undisturbed efficiency of layer $i$ (dimensionless).
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Initial depth limit $D_0$ | Unnumbered | Direct in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L114-L116) (daily mode, `bmix_depth`); annual mode caps at `50.` mm in [`mgt_newtillmix_cswat0.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L100-L104). |
-| Depth-weighted efficiency $\overline{E}$ | Unnumbered | Direct in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L154-L198); partial-layer branch omits updating `stemp` and reuses the prior full layer's temperature. |
+| Daily mixing efficiency | Unnumbered | Used with the five-pool carbon model, in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L154-L198); see known implementation issues below |
+| Recovery after tillage | Unnumbered | Used with the five-pool carbon model, in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L133-L144) |
 
-#### Daily (`cswat == 2`) and annual (`cswat == 0`) dispatch
+The [carbon](../../../../introduction-1/basin-1/codes.bsn/carbon.md) setting determines how biological mixing is calculated.
 
-In [`till_parm_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/till_parm_read.f90#L46-L61), SWAT+ reads a `"biomix"` row from `tillage.til` into `bmix_eff` and `bmix_depth`, falling back to `0.2` and `50.` mm only when the file exists without a `"biomix"` row (leaving both at `0.` when the file is missing or `"null"`, [`#L22-L25`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/till_parm_read.f90#L22-L25), [`tillage_data_module.f90#L7-L8`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/tillage_data_module.f90#L7-L8)).
+**Static soil carbon.** Mixing is calculated [once, at the end of each year](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L339-L342), by the tillage routine. The efficiency is [bio_mix](../../../../introduction-1/hydrology/hydrology.hyd/bio_mix.md). The depth is [fixed at 50 mm](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L100-L104), or the soil depth if that is less. Temperature, frozen layers, and recent tillage are not considered.
 
-When `bsn_cc%cswat == 2`, [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L403) invokes `mgt_biomix` daily when `bmix_eff > 1.e-6`. Like the mechanical mixers, `mgt_biomix` raises positive `dtil < 10.` mm to `11.` mm ([`#L123-L126`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L123-L126)). It zeroes `soil%ly(l)%bmix` on the day of tillage and recovers it daily toward `init_bmix` using `bio_consf` (scaled by `st / fc` below field capacity, [`#L133-L152`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L133-L152)).
+**Five-pool carbon model.** Mixing is calculated [daily](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L396-L397). The efficiency and depth come from the `biomix` record in [tillage.til](../../../../introduction-1/databases/tillage.til/README.md). If the file has no such record, the values are [0.2 and 50 mm](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/till_parm_read.f90#L57-L60). That efficiency then applies every day; the example data sets use 0.01.
 
-[`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L114-L116)
+**Recovery after tillage.** [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L133-L144):
 
 ```fortran
-      if (bmix_eff > 1.e-6) then
-        kk = soil(jj)%nly
-        dtil = Min(soil(jj)%phys(kk)%d, bmix_depth) ! bmix_depth as read from tillage.till
+            if (tillage_days(jj) > 0.) then
+              if (soil(jj)%phys(l)%st >= soil(jj)%phys(l)%fc) then
+                consf = bio_consf
+              else
+                consf = bio_consf * soil(jj)%phys(l)%st / soil(jj)%phys(l)%fc
+              endif
+              soil(jj)%ly(l)%bmix  =  soil(jj)%ly(l)%bmix + consf * soil(jj)%ly(l)%init_bmix
+
+              if (soil(jj)%ly(l)%bmix > soil(jj)%ly(l)%init_bmix) then
+                soil(jj)%ly(l)%bmix = soil(jj)%ly(l)%init_bmix
+              endif
+              bmix = soil(jj)%ly(l)%bmix
 ```
 
-For each layer warmer than `1.e-6` °C, `org_con%tmpf == 3` uses the logistic temperature response while other options call [`fcgd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/fcgd.f90#L14-L27) (returning `0.` outside `[tn, tx]`). The loop halts at the first layer at or below `1.e-6` °C (`dtil` becomes the previous layer bottom, or `0.` at layer 1). In the partial-layer branch ([`#L167-L176`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L167-L176)), `stemp` is not reassigned, so it carries the previous full layer's temperature (or `0.` if layer 1 exceeds `dtil`):
+The efficiency also returns to its full value when the [effect of the tillage ends](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L146-L158).
 
-[`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L154-L166)
+**Temperature adjustment.** [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L154-L166):
 
 ```fortran
             if (soil(jj)%phys(l)%tmp > 1.e-6) then
@@ -71,7 +85,7 @@ For each layer warmer than `1.e-6` °C, `org_con%tmpf == 3` uses the logistic te
                 emix_sum = emix_sum + emix * soil(jj)%phys(l)%thick
 ```
 
-[`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L194-L198)
+**Average efficiency.** The sum is divided by the mixing depth. [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L194-L198):
 
 ```fortran
           if (dtil > 1.e-6) then
@@ -81,39 +95,36 @@ For each layer warmer than `1.e-6` °C, `org_con%tmpf == 3` uses the logistic te
             avg_emix = emix_sum/dtil
 ```
 
-`mgt_biomix` shares the `cswat == 2` mechanical mixer's non-conservative residue withdrawal/allocation weights ([`#L275-L280`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L275-L280)), uses layer-1 bulk density `soil(jj)%phys(1)%bd` in `sol_mass(l)` ([`#L201-L205`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L201-L205)), and leaves bulk-density, pesticide, pathogen, and salt redistribution inactive ([`#L118-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L118-L121), [`#L301-L305`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L301-L305)). These defects are tracked in [Model issues](../../../../../MODEL_ISSUES.md).
-
-When `bsn_cc%cswat == 0`, [`time_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_control.f90#L339-L342) calls `mgt_newtillmix_cswat0` once at year-end if `hru(j)%hyd%biomix > 1.e-6`, capping `dtil` at `50.` mm ([`mgt_newtillmix_cswat0.f90#L100-L104`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L100-L104)) without frozen-layer or temperature scaling.
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $D_0$ | `dtil` (before freeze truncation) | Computed in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L116) (or `50.` mm cap in `cswat == 0`) |
-| $D_{\text{set}}$ | `bmix_depth` (or `50.` mm in `cswat == 0`) | `"biomix"` [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) in `tillage.til` (fallback `50.` mm) |
-| $D_{\text{soil}}$ | `soil(jj)%phys(kk)%d` | Bottom depth of deepest soil layer |
-| $\overline{E}$ | `avg_emix` (`emix_sum / dtil`) | Computed in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L198) |
-| $D$ | `dtil` (truncated at first layer $\le 10^{-6}\ ^{\circ}\text{C}$) | Effective mixing depth in [`mgt_biomix.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L181-L190) |
-| $h_i$ | `phys(l)%thick` or `dtil - phys(l-1)%d` | Intersected layer thickness (mm) |
-| $E_i$ | `bmix` (`soil(jj)%ly(l)%bmix`) | Recovered from `init_bmix` via `bio_consf` ([`mgt_biomix.f90#L133-L152`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L133-L152)) |
-| $F(T_i)$ | `fcgd(stemp)` or logistic (`tmpf == 3`) | Evaluated using `org_con%tmpf`, `tn`, `top`, `tx` |
-| $T_i$ | `stemp` (`soil(jj)%phys(l)%tmp`) | Soil layer temperature ($^{\circ}\text{C}$) |
+| $\overline{E}$ | `avg_emix` | Calculated |
+| $D$ | `dtil` | [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) of the `biomix` record, limited by the soil depth and by frozen layers |
+| $h_i$ | `soil(jj)%phys(l)%thick`, or `dtil - soil(jj)%phys(l-1)%d` for a partly mixed layer | Soil layer depths and mixing depth |
+| $E_i$, $E_{i,d}$, $E_{i,d-1}$ | `soil(jj)%ly(l)%bmix` | Calculated |
+| $E_{i,0}$ | `soil(jj)%ly(l)%init_bmix` | [mix_eff](../../../../introduction-1/databases/tillage.til/mix_eff.md) of the `biomix` record |
+| $F$ | `fcgd(stemp)`, or the option 3 curve | Selected by [tmpf](../../../../introduction-1/carbon/carbon.bsn/tmpf.md) |
+| $T_i$ | `soil(jj)%phys(l)%tmp` | Current soil temperature |
+| $k$ | `bio_consf` | [bio_consf](../../../../introduction-1/carbon/carbon.bsn/bio_consf.md) |
+| $w_i$ | `soil(jj)%phys(l)%st / soil(jj)%phys(l)%fc` | Current soil water and field capacity |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (6)</summary>
+
+* **Residue created each year, static soil carbon:** The yearly mixing uses the tillage routine that [adds surface residue to the soil twice](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_newtillmix_cswat0.f90#L164-L167); see [Tillage](README.md). With an efficiency of 0.2 and layers ending at 10 and 100 mm, 4000 kg/ha of surface residue becomes about 5160 kg/ha (from source reading and a calculation).
+* **Residue balance, five-pool carbon model:** Residue is [pooled](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L252-L259) and [removed](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L272-L280) with different fractions, so a small amount is gained or lost each day (from source reading).
+* **Partly mixed layer counted twice:** The undisturbed efficiency of a layer that is only partly within the mixing depth is [already reduced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/soil_nutcarb_init.f90#L251-L259) for that part, and the average [reduces it again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L176). With a mixing depth of 50 mm and layers ending at 10 and 150 mm, the average is 43 percent of the efficiency entered (from source reading and a calculation).
+* **Temperature of a partly mixed layer:** The adjustment uses the temperature of the [layer above](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L167-L176) (from source reading).
+* **Frozen layer below the mixing depth:** The check for frozen soil comes [before the check of depth](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L181-L190). If the next layer below the mixing depth is frozen, mixing is spread down to the top of that layer, deeper than the depth entered (from source reading).
+* **Pesticides, bacteria, and salts:** They are not mixed. The pesticide step is [switched off](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/mgt_biomix.f90#L303-L305) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Reduces the annual static-carbon biological mixing depth cap from 300 mm to 50 mm (without temperature or frozen-layer gating), using the HRU [bio_mix](../../../../introduction-1/hydrology/hydrology.hyd/bio_mix.md) efficiency.
-* Adds daily temperature-weighted, freeze-limited, and disturbance-recovery-adjusted biological mixing under the coupled carbon–nitrogen option.
-
-Table 6:1-6: SWAT 2009 tillage and biological mixing variables mapped to SWAT+ equivalents (replaces legacy Table 6:1-6 image).
-
-| SWAT 2009 variable | SWAT+ field | Origin |
-| --- | --- | --- |
-| `MONTH/DAY` or `HUSC` (`.mgt`) | `mon`/`day` or `hu_sch` | `management.sch` (`mgt_operatn`) |
-| `MGT_OP = 6` (`.mgt`) | `op_typ = till` (or `till` / `tillage` action) | `management.sch` or `lum.dtl` |
-| `TILLAGE_ID` (`.mgt`) | `op_data1` (or `option`) | Implement name matching `tillage.til` |
-| `CNOP` (`.mgt`) | Separate `cnup` / `cn_update` operation | `management.sch` or `lum.dtl` |
-| `BIOMIX` (`.mgt`) | `hyd_db%biomix` (`cswat == 0`) or `"biomix"` row (`cswat == 2`) | [bio_mix](../../../../introduction-1/hydrology/hydrology.hyd/bio_mix.md) or `tillage.til` |
-| `EFFMIX` (`till.dat`) | `tilldb%effmix` | [mix_eff](../../../../introduction-1/databases/tillage.til/mix_eff.md) in `tillage.til` |
-| `DEPTIL` (`till.dat`) | `tilldb%deptil` | [mix_dp](../../../../introduction-1/databases/tillage.til/mix_dp.md) in `tillage.til` |
+* With static soil carbon, the mixing depth is 50 mm. SWAT 2009 mixed to 300 mm.
+* With the five-pool carbon model, mixing is calculated daily. It depends on soil temperature and stops at frozen soil, and it recovers gradually after tillage.
+* The biological mixing efficiency of SWAT 2009 (BIOMIX) corresponds to [bio_mix](../../../../introduction-1/hydrology/hydrology.hyd/bio_mix.md) with static soil carbon, and to the `biomix` record in [tillage.til](../../../../introduction-1/databases/tillage.til/README.md) with the five-pool carbon model. The other inputs of Table 6:1-6 are listed under [Tillage](README.md).
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.6 and §6:1.6.1, Table 6:1-6, pp. 360–362. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=388)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:1.6.1, Table 6:1-6, pp. 361–362. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=388)

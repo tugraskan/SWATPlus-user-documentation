@@ -4,16 +4,21 @@ Heavy metals are pollutants that can harm aquatic life and drinking water. Many 
 
 ### Model Implementation
 
-SWAT+ does not currently carry heavy metals through channels. A routed channel passes no metal mass downstream, so loads that enter it stop there. Only a channel 1 meter long or shorter passes its inflow on.
-
-Metals to be simulated are listed in [constituents.cs](../../introduction-1/constituents/constituents.cs.md). Loads can be defined with export coefficients in [exco_hmet.exc](../../introduction-1/point-sources-and-inlets/exco_hmet.exc/hmet_ihmet.md) and delivery ratios in [dr_hmet.del](../../introduction-1/routing-units/dr_hmet.del/hmet_ihmet.md). Point source time series do not add metals.
+Metals to be simulated are listed in [constituents.cs](../../introduction-1/constituents/constituents.cs.md). Loads can be defined with export coefficients in [exco_hmet.exc](../../introduction-1/point-sources-and-inlets/exco_hmet.exc/hmet_ihmet.md) and delivery ratios in [dr_hmet.del](../../introduction-1/routing-units/dr_hmet.del/hmet_ihmet.md).
 
 No in-stream heavy metal processes are calculated.
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Routed channels pass no metals on:** A routed channel sends no metal mass downstream, so loads that enter it stop there. Only a channel 1 meter long or shorter passes its inflow on (from source reading).
+* **Point sources add no metals:** Point source time series do not add metal loads (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-* SWAT 2009 routed heavy metals through the channel network; SWAT+ does not.
-* SWAT 2009 added heavy metal loads through point source inputs; SWAT+ point source time series do not add them.
+* No in-stream processes are calculated in either version.
 
 ### Related literature
 

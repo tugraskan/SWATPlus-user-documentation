@@ -6,14 +6,19 @@ The die-off rate depends on water temperature. Each rate is entered at 20 °C an
 
 ### Model Implementation
 
-SWAT+ does not currently calculate bacteria die-off in channels. A calculation is written for it, but its condition is never met, so it does not run.
+The inputs intended for channel die-off are the stream die-off rate [do_stream](../../../introduction-1/databases/pathogens.pth/do_stream.md) and the temperature factor [t_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) in pathogens.pth.
 
-The inputs intended for it are the stream die-off rate [do_stream](../../../introduction-1/databases/pathogens.pth/do_stream.md) and the temperature factor [t_adj](../../../introduction-1/databases/pathogens.pth/t_adj.md) in pathogens.pth. Changing them has no effect on channel results.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Die-off never runs:** A die-off calculation over the travel time through the channel is written, but its condition is never met, so the stream die-off rate and temperature factor have no effect (from source reading).
+* **Bacteria are not carried through channels:** Loads leaving land areas are set to zero before they reach the stream, and channel outflow carries no bacteria (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
 * The inputs are set for each pathogen in pathogens.pth instead of for one persistent and one less persistent group.
-* The written calculation applies die-off over the travel time through the channel, up to one day.
 
 ### Related literature
 

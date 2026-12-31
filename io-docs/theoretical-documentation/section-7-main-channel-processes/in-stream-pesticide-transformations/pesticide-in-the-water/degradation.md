@@ -2,7 +2,7 @@
 
 Dissolved and particulate pesticide in the water both break down by chemical and biological processes. SWAT+ applies first-order decay over the travel time through the channel, so the amount removed is:
 
-$$pst_{\text{deg,wtr}} = pst_{\text{rchwtr}} \left(1 - e^{-k_{p,\text{aq}}\,TT}\right)$$
+$$pst_{\text{deg,wtr}} = pst_{\text{rchwtr}} \left(1 - e^{-k_{p,\text{aq}}\,TT}\right) \qquad \text{7:4.1.4}$$
 
 where:
 
@@ -13,7 +13,7 @@ where:
 
 The decay rate constant is related to the half-life of the pesticide in water:
 
-$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{7:4.1.7}$$
+$$k_{p,\text{aq}} = \frac{0.693}{t_{1/2,\text{aq}}} \qquad \text{7:4.1.5}$$
 
 where:
 
@@ -24,7 +24,7 @@ The half-life can optionally be adjusted for water temperature, using the relati
 
 Some of the degraded pesticide can become a daughter compound. The amount formed is:
 
-$$pst_{\text{daughter}} = pst_{\text{deg,wtr}} \cdot fr_{\text{aq}} \cdot \frac{MW_{\text{daughter}}}{MW_{\text{parent}}}$$
+$$pst_{\text{daughter}} = pst_{\text{deg,wtr}} \cdot fr_{\text{aq}} \cdot \frac{MW_{\text{daughter}}}{MW_{\text{parent}}} \qquad \text{7:4.1.6}$$
 
 where:
 
@@ -38,9 +38,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Degradation in water | Unnumbered | Exponential decay over travel time; replaces 7:4.1.6. |
-| Decay rate constant | 7:4.1.7 | Direct. |
-| Daughter formation | Unnumbered | Added in SWAT+. |
+| Degradation in water | 7:4.1.4 | Exponential decay over travel time; replaces SWAT 2009 equation 7:4.1.6. |
+| Decay rate constant | 7:4.1.5 | Direct. |
+| Daughter formation | 7:4.1.6 | Added in SWAT+. |
 
 [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L121-L141) applies the decay and forms the daughter compounds:
 
@@ -70,11 +70,7 @@ where:
           end if
 ```
 
-The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117). Three points affect the results:
-
-- A half-life of zero or less removes all of the pesticide in the water.
-- Calibrating the half-life in water changes channel degradation only when the temperature adjustment is on, because the fixed survival factor is [computed before calibration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73).
-- A daughter compound formed in the water is passed downstream only if it is listed after its parent in the constituent list.
+The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L116-L117).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -88,9 +84,18 @@ The travel time is [at most one day](https://github.com/swat-model/swatplus/blob
 
 The temperature adjustment is turned on with [exp_sed](../../../../introduction-1/basin-1/parameters.bsn/exp_sed.md) in parameters.bsn.
 
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Nonpositive half-life removes everything:** A half-life of zero or less removes all of the pesticide in the water ([`pest_parm_read.f90#L69-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73)) (from source reading).
+* **Calibrated half-life is ignored:** The fixed survival factor is computed before calibration ([`pest_parm_read.f90#L69-L73`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pest_parm_read.f90#L69-L73)), so calibrating the half-life changes channel degradation only with the temperature adjustment on (from source reading).
+* **Daughter mass depends on list order:** Daughter mass formed in the water is passed downstream only if the daughter is listed after its parent ([`ch_rtpest.f90#L137-L139`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L137-L139)) (from source reading).
+
+</details>
+
 ### Changes from SWAT 2009
 
-- Degradation is exponential over the travel time, instead of the linear form of equation 7:4.1.6.
+- Degradation is exponential over the travel time, instead of the linear form of SWAT 2009 equation 7:4.1.6.
 - The half-life can be adjusted for water temperature.
 - Degradation can form daughter compounds.
 - The half-life is set for each pesticide in pesticide.pes instead of the channel rate constant CHPST_REA (.swq).

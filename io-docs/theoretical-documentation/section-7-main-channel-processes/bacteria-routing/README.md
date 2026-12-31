@@ -9,9 +9,7 @@ This section covers:
 
 ### Model Implementation
 
-SWAT+ does not currently carry bacteria through channels. The loads that leave land areas are set to zero before they reach the stream, and channel outflow carries no bacteria. The channel die-off calculation is called, but its condition is never met, so it does not run.
-
-Exchange of bacteria between the water and streambed sediment is not included.
+Channel die-off is described under [Bacteria Decay](bacteria-decay.md), and exchange with the streambed under [Bacteria Sediment](bacteria-sediment.md).
 
 ### Changes from SWAT 2009
 

@@ -34,7 +34,7 @@ Water is routed as a volume. For a uniform in-bank section, that volume is the w
 The travel time is how long water moving at the mean velocity takes to traverse the reach:
 
 $$
-T = \frac{L}{3.6 v}
+T = \frac{L}{3.6 v} \qquad \text{7:1.2.3}
 $$
 
 where:
@@ -49,7 +49,7 @@ SWAT+ evaluates these relationships at a few depths, two within the banks and tw
 A daily mean inflow rate smooths short peaks that matter for sediment movement and [overbank flow](floodplain-exchange.md). The daily peak inflow is estimated by scaling the mean with a ratio that depends on drainage area; the area term raises the peak more for a small drainage area than for a large one:
 
 $$
-Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t}
+Q_{\text{peak}} = r_{\text{peak}} \left[1 + 2.66 \left(\frac{A_{\text{drain}}}{1\,\text{km}^2}\right)^{-0.3}\right] \frac{V_{\text{in}}}{\Delta t} \qquad \text{7:1.2.4}
 $$
 
 where:
@@ -68,8 +68,8 @@ The bracketed term is the peak-to-mean flow relation of Fuller (1914). Its origi
 | --- | --- | --- |
 | Manning discharge | 7:1.2.1 | Direct, with exponent 0.6666 and roughness offset by 0.001. |
 | Mean velocity | 7:1.2.2 | Direct, using the same function with an area of 1. |
-| Travel time | Unnumbered | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
-| Daily peak inflow | Unnumbered | Direct. |
+| Travel time | 7:1.2.3 | Direct at each rating-curve point, and recalculated from the interpolated velocity at the daily peak. |
+| Daily peak inflow | 7:1.2.4 | Direct. |
 
 The hydraulic radius at each rating-curve point comes from the implemented [channel geometry](channel-characteristics.md).
 
@@ -99,7 +99,7 @@ where:
         ch_rcurv(i)%elev(i_dep)%ttime = sd_ch(i)%chl / (3.6 * ch_rcurv(i)%elev(i_dep)%vel)
 ```
 
-The two overbank points use the [same expressions](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L85-L87) with the floodplain roughness applied to the whole cross section. All four points use the channel's longitudinal slope. The code does not solve for flow area from stored volume; it calculates storage from area at each point ([Channel Characteristics](channel-characteristics.md)). The curve is built once, so calibrating dimensions or roughness [does not rebuild it](channel-characteristics.md).
+The two overbank points use the [same expressions](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L85-L87) with the floodplain roughness applied to the whole cross section. All four points use the channel's longitudinal slope. The code does not solve for flow area from stored volume; it calculates storage from area at each point ([Channel Characteristics](channel-characteristics.md)).
 
 **Interpolation — linear by discharge.** [rcurv_interp_flo.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/rcurv_interp_flo.f90#L16-L39) finds the first point with a larger discharge and interpolates every property between it and the point below:
 
@@ -169,6 +169,13 @@ The recalculated travel time can differ from the travel time interpolated from t
 | $A_{\text{drain}}$ | `ob(icmd)%area_ha / 100.` | [area](../../../introduction-1/connectivity/hru.con/area.md) of the channel object in its connectivity file (ha), converted to km² |
 | $V_{\text{in}}$ | `ht1%flo` | Incoming daily volume, including transfers and linked aquifer flow, before direct rainfall ([source](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L62-L128)) |
 | $\Delta t$ | `86400.` | Built-in (s) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Calibration does not rebuild the rating curve:** The curve is built once, before calibration changes are applied ([`main.f90.in#L72-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121)), so calibrated dimensions or roughness do not change it (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -14,7 +14,7 @@ This section covers:
 
 SWAT+ routes every pesticide listed in [constituents.cs](../../../introduction-1/constituents/constituents.cs.md), using properties from [pesticide.pes](../../../introduction-1/databases/pesticide.pes/README.md). In the water, a pesticide can degrade, volatilize, settle, and diffuse into or out of the sediment. In the sediment, it can degrade, be resuspended, diffuse, and be buried.
 
-Degradation can produce daughter compounds, as set in [pest_metabolite.pes](../../../introduction-1/databases/pest_metabolite.pes/README.md). Daughter mass formed in the water is passed downstream only if the daughter is listed after its parent.
+Degradation can produce daughter compounds, as set in [pest_metabolite.pes](../../../introduction-1/databases/pest_metabolite.pes/README.md).
 
 These calculations run only on days when the channel has inflow.
 

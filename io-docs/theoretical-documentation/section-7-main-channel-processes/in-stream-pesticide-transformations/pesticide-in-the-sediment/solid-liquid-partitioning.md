@@ -2,7 +2,7 @@
 
 Pesticide in the active sediment layer is split between a part dissolved in the pore water and a part sorbed to the solids. The split depends on the partition coefficient, the porosity of the sediment, and the mass of solids in the layer. SWAT+ obtains the porosity from the dry bulk density of the bed:
 
-$$\phi = 1 - \frac{\rho_b}{\rho_s}$$
+$$\phi = 1 - \frac{\rho_b}{\rho_s} \qquad \text{7:4.2.1}$$
 
 where:
 
@@ -12,7 +12,7 @@ where:
 
 The share of the sediment pesticide that is dissolved is:
 
-$$F_{d,\text{sed}} = \frac{\phi}{\phi + \rho_b\,K_d}$$
+$$F_{d,\text{sed}} = \frac{\phi}{\phi + \rho_b\,K_d} \qquad \text{7:4.2.2}$$
 
 where:
 
@@ -29,8 +29,8 @@ SWAT 2009 defined the concentration of solids in the layer as the mass of solids
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Porosity | Unnumbered | Calculated from bulk density. |
-| Dissolved share in the sediment | Unnumbered | Replaces 7:4.2.6, with porosity in the numerator. |
+| Porosity | 7:4.2.1 | Calculated from bulk density. |
+| Dissolved share in the sediment | 7:4.2.2 | Replaces SWAT 2009 equation 7:4.2.6, with porosity in the numerator. |
 
 For each pesticide, [ch_rtpest.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L111) calculates the porosity:
 
@@ -61,7 +61,7 @@ The dissolved share is used only in the [diffusion](https://github.com/swat-mode
 ### Changes from SWAT 2009
 
 - Porosity is calculated from bulk density instead of assumed to be 0.5.
-- The dissolved share is the porosity divided by the sum of porosity and sorption, where equation 7:4.2.6 has 1 in the numerator.
+- The dissolved share is the porosity divided by the sum of porosity and sorption, where SWAT 2009 equation 7:4.2.6 has 1 in the numerator.
 
 ### Related literature
 

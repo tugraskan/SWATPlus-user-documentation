@@ -18,7 +18,7 @@ SWAT+ routes each reach daily, or at shorter steps in sub-daily runs. Channel di
 
 * The [rte\_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) setting selects Variable Storage (the default) or Muskingum routing.
 * [scoef](../../../introduction-1/basin-1/parameters.bsn/scoef.md) scales the Variable Storage coefficient. [msk\_co1](../../../introduction-1/basin-1/parameters.bsn/msk_co1.md), [msk\_co2](../../../introduction-1/basin-1/parameters.bsn/msk_co2.md), and [msk\_x](../../../introduction-1/basin-1/parameters.bsn/msk_x.md) set the Muskingum weighting.
-* Inflow comes from upstream objects, linked aquifers, and water transfers, plus rain on the channel on days with inflow. In sub-daily routing, transferred water does not reach the routed storage.
+* Inflow comes from upstream objects, linked aquifers, and water transfers, plus rain on the channel on days with inflow.
 * Some overbank water can fill linked floodplain wetlands before routing. Water left above bankfull volume is held as floodplain storage and routed again in the next step.
 * Seepage and evaporation are taken from main-channel storage after routing.
 

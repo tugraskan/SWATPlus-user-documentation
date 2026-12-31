@@ -38,9 +38,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in CBOD | 7:3.4.1 | Transformed. The time-step solver returns the incoming concentration, so neither loss is applied. |
-| Deoxygenation rate | 7:3.4.2 | Direct, with no effect on CBOD. |
-| Settling rate | 7:3.4.3 | Transformed. The adjusted value is divided by water depth, with no effect on CBOD. |
+| Change in CBOD | 7:3.4.1 | Transformed; see known implementation issues below. |
+| Deoxygenation rate | 7:3.4.2 | Direct. |
+| Settling rate | 7:3.4.3 | Transformed. The adjusted value is divided by water depth. |
 
 When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L242-L249) sets up both rates and calls the solver:
 
@@ -57,8 +57,6 @@ When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero
         ht3%cbod = wq_semianalyt (tday, rt_delt, factm, factk, ht3%cbod, ht3%cbod)
 ```
 
-The travel time passed to the solver is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L93-L95), which equals the time step. In that case [wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90#L45-L46) returns zero and [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting concentration. CBOD therefore leaves the routine with the concentration it came in with.
-
 Just before these lines, the routine takes [the smaller of CBOD and dissolved oxygen](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L240-L241) and does not use the result.
 
 | Term or result | Source-code value | Origin |
@@ -69,6 +67,13 @@ Just before these lines, the routine takes [the smaller of CBOD and dissolved ox
 | $\kappa_3$, $\kappa_{3,20}$ | `rk3_k`, `ch_nut(jnut)%rk3` | [cbn_bod_stl](../../../introduction-1/channels/nutrients.cha/cbn_bod_stl.md), no replacement value, then divided by the number of time steps per day; zero in `rk3_k` when depth is 0.001 m or less |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and CBOD leaves with the concentration it came in with; neither deoxygenation nor settling is applied (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

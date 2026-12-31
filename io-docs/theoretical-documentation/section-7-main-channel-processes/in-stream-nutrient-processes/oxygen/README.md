@@ -43,8 +43,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in dissolved oxygen | 7:3.5.1 | Transformed. The time-step solver returns the starting value, so none of the sources or losses changes the concentration. |
-| Sediment oxygen demand rate | 7:3.5.2 | Transformed. The adjusted rate is multiplied by channel width and length, and the result has no effect. |
+| Change in dissolved oxygen | 7:3.5.1 | Transformed; see known implementation issues below. |
+| Sediment oxygen demand rate | 7:3.5.2 | Transformed. The adjusted rate is multiplied by channel width and length. |
 
 When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L151-L152) first limits the incoming concentration to the range 0.001 to 30 mg/L:
 
@@ -74,15 +74,6 @@ It then assembles the oxygen terms and calls the solver:
         if (ht3%dox <0.) ht3%dox = 0.
 ```
 
-The travel time is [at most one day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L93-L95), which equals the time step. In that case [wq_k2m.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_k2m.f90#L45-L46) returns zero and [wq_semianalyt.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting concentration. The channel routine therefore changes dissolved oxygen only through the 0.001 to 30 mg/L limits, and the [outgoing load](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L341) is that concentration times the inflow volume.
-
-The assembled terms also differ from Equation 7:3.5.1:
-
-- The algal term is calculated but left out of the sum.
-- The settling rate of organic nitrogen is subtracted where sediment oxygen demand belongs.
-- The sediment oxygen demand [rate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L118) is used to lower an [adjusted oxygen value](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L131-L132) that is not used afterward.
-- The reaeration rate is passed into the [ammonia oxidation term](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L276).
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\Delta Ox_{\text{str}}$, $Ox_{\text{str}}$ | `ht3%dox` | Incoming concentration, limited to 0.001 to 30 mg/L |
@@ -99,6 +90,16 @@ The assembled terms also differ from Equation 7:3.5.1:
 | $TT$ | `tday` | Travel time in days, at most 1 |
 
 The reaeration and sediment oxygen demand rates are also divided by the number of time steps per day when they are read.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Oxygen changes only through its limits:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting concentration; only the 0.001 to 30 mg/L limits change it, and the [outgoing load](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L341) is that concentration times the inflow volume (from source reading).
+* **Algae are left out of the sum:** The algal oxygen term is calculated but not added ([`ch_watqual4.f90#L272-L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L272-L278)) (from source reading).
+* **Wrong sediment term:** [`ch_watqual4.f90#L278`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L278) subtracts the organic nitrogen settling rate where sediment oxygen demand belongs; the sediment demand only lowers an [adjusted value](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L131-L132) that is not used (from source reading).
+* **Reaeration rate passed to ammonia oxidation:** [`ch_watqual4.f90#L276`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L276) passes the reaeration rate into the ammonia oxidation term (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

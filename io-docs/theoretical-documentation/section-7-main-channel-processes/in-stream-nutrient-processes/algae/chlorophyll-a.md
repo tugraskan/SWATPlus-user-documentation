@@ -35,13 +35,20 @@ After updating `algcon_out`, [ch_watqual4.f90](https://github.com/swat-model/swa
         ht3%chla = algcon_out * ch_nut(jnut)%ai0 / 1000.
 ```
 
-Because `ai0` is in μg chla/mg alg while `ht3%chla` is in mg chla/L, the factor `1000.` aligns the units. In the current calculations, `algcon_out` equals the incoming value `algin`, because the [time-step solver returns its input](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48). The chlorophyll $a$ concentration therefore does not change, except that algal biomass above 5000 mg/L is capped and below 1.e-6 mg/L is set to zero.
+Because `ai0` is in μg chla/mg alg while `ht3%chla` is in mg chla/L, the factor `1000.` aligns the units.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\alpha_0$ | `ch_nut(jnut)%ai0` | [chla_alg](../../../../introduction-1/channels/nutrients.cha/chla_alg.md) in `nutrients.cha`; 50 if the entry is zero or less |
 | $\text{algae}$ | `algcon`, `algin` | Calculated from the incoming concentration (mg alg/L) |
 | $\text{chla}$ | `ht3%chla` | Carried in mg chla/L |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Outgoing nutrient loads ignore channel storage:** [`ch_watqual4.f90#L332-L341`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L332-L341) calculates outgoing loads from the day's inflow concentration and volume, replacing the stored load released by routing (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

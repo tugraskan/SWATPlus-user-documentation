@@ -41,11 +41,11 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in organic phosphorus | 7:3.3.1 | Transformed. The algal source is omitted and the time-step solver returns the incoming concentration. |
+| Change in organic phosphorus | 7:3.3.1 | Transformed. The algal source is omitted; see known implementation issues below. |
 | Mineralization rate | 7:3.3.2 | Direct. |
 | Settling rate | 7:3.3.3 | Transformed. The adjusted value is divided by water depth. |
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates temperature-adjusted `bc4_k` and `rs5_k` (divided by `rchdep` when `rchdep > 0.001` m), passes `factm = bc4_m` (without algal respiration organic P gain) and `factk = -rs5_k` to `wq_semianalyt`, and exits with `ht3%sedp` unchanged whenever `tday <= rt_delt` (or `ht3%sedp = 0.` if `< 1.e-6`):
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates temperature-adjusted `bc4_k` and `rs5_k` (divided by `rchdep` when `rchdep > 0.001` m), passes `factm = bc4_m` (without algal respiration organic P gain) and `factk = -rs5_k` to `wq_semianalyt`, setting a result below 10⁻⁶ to zero:
 
 [ch_watqual4.f90#L305-L314](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L305-L314)
 
@@ -62,7 +62,7 @@ where:
         if (ht3%sedp < 1.e-6) ht3%sedp = 0.
 ```
 
-The mineralized amount is still [added to dissolved phosphorus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L325-L328), although it is not removed here. When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, the outgoing organic phosphorus is [replaced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L214-L219) by the inflow load plus the share moved from dissolved phosphorus.
+When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, the outgoing organic phosphorus is [replaced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L214-L219) by the inflow load plus the share moved from dissolved phosphorus.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -73,6 +73,15 @@ The mineralized amount is still [added to dissolved phosphorus](https://github.c
 | $\sigma_5$, $\sigma_{5,20}$ | `rs5_k`, `ch_nut(jnut)%rs5` | [ptlp_stl](../../../../introduction-1/channels/nutrients.cha/ptlp_stl.md); 0.05 if not positive |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and neither mineralization nor settling changes organic phosphorus (from source reading).
+* **Mineralized phosphorus is counted twice:** The mineralized amount is [added to dissolved phosphorus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L325-L328) but not removed from organic phosphorus (from source reading).
+* **Settling rate is divided by depth:** [`ch_watqual4.f90#L308`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L308) divides a rate per day by the flow depth; this has no effect while the solver returns its input (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

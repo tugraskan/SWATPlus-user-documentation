@@ -2,7 +2,7 @@
 
 Dissolved pesticide moves between the stream water and the pore water of the active sediment layer by diffusion. The amount transferred is:
 
-$$pst_{\text{dif}} = \frac{v_d}{depth}\,\left(F_{d,\text{sed}}\,pst_{\text{rchsed}} - F_d\,pst_{\text{rchwtr}}\right)\,TT \qquad \text{7:4.2.11}$$
+$$pst_{\text{dif}} = \frac{v_d}{depth}\,\left(F_{d,\text{sed}}\,pst_{\text{rchsed}} - F_d\,pst_{\text{rchwtr}}\right)\,TT \qquad \text{7:4.2.7}$$
 
 where:
 
@@ -17,7 +17,7 @@ where:
 
 The diffusive mixing velocity is estimated from the porosity of the sediment and the molecular weight of the pesticide (Chapra, 1997):
 
-$$v_d = \frac{69.35}{365}\,\phi\,MW^{-2/3} \qquad \text{7:4.2.12}$$
+$$v_d = \frac{69.35}{365}\,\phi\,MW^{-2/3} \qquad \text{7:4.2.8}$$
 
 where:
 
@@ -29,8 +29,8 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Diffusive exchange | 7:4.2.11 | Direct, limited to the pesticide in the layer it leaves. |
-| Mixing velocity | 7:4.2.12 | Direct, with the exponent written as -0.6666. |
+| Diffusive exchange | 7:4.2.7 | Direct, limited to the pesticide in the layer it leaves. |
+| Mixing velocity | 7:4.2.8 | Direct, with the exponent written as -0.6666. |
 
 The mixing velocity is calculated once for each channel and pesticide when the channels are set up, in [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268):
 
@@ -65,7 +65,7 @@ On each day with inflow, [ch_rtpest.f90](https://github.com/swat-model/swatplus/
           end if
 ```
 
-As in equation 7:4.2.11, both pesticide masses are divided by the water depth; the thickness of the sediment layer does not enter. The molecular weight has no lower limit in the code, so a value of zero or less gives an unusable velocity. Enter a positive molecular weight for every simulated pesticide.
+As in equation 7:4.2.7, both pesticide masses are divided by the water depth; the thickness of the sediment layer does not enter.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -78,6 +78,13 @@ As in equation 7:4.2.11, both pesticide masses are divided by the water depth; t
 | $TT$ | `tday` | Travel time in days, at most 1 |
 | $\phi$ | `1. - sd_ch(ich)%ch_bd / 2.65` | [dry_bd](../../../../introduction-1/channels/hyd-sed-lte.cha/dry_bd.md) |
 | $MW$ | `pestdb(ipest_db)%mol_wt` | [mol_wt](../../../../introduction-1/databases/pesticide.pes/mol_wt.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No lower limit on molecular weight:** [`sd_hydsed_init.f90#L268`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L268) gives an unusable velocity for a value of zero or less; enter a positive molecular weight for every simulated pesticide (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

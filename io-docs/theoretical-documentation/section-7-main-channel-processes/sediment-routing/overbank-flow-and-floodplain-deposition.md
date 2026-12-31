@@ -9,7 +9,7 @@ The water side of this exchange is calculated elsewhere. SWAT+ first [estimates 
 Trap efficiency uses an exponential settling relation over an effective floodplain area equal to five channel widths along the full reach length ($A_{\text{fp}} = 5 W_{\text{bf}} L$):
 
 $$
-\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right)
+\eta_{\text{fp}} = 1 - \exp\!\left(-\frac{\ell_0 A_{\text{fp}}}{V_{\text{ob}}}\right) \qquad \text{7:2.2.1}
 $$
 
 where:
@@ -26,7 +26,7 @@ where:
 Floodplain sediment and particulate nutrient loads are proportional to the overbank fraction and trap efficiency:
 
 $$
-M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}}
+M_{\text{fp}} = \eta_{\text{fp}} f_{\text{ob}} M_{\text{in}} \qquad \text{7:2.2.2}
 $$
 
 where:
@@ -37,7 +37,7 @@ where:
 - $M_{\text{in}}$ is incoming suspended sediment mass (t).
 
 $$
-M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j}
+M_{\text{fp},j} = \eta_{\text{fp}} f_{\text{ob}} E_j M_{\text{in},j} \qquad \text{7:2.2.3}
 $$
 
 where:
@@ -52,10 +52,10 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Floodplain trap efficiency | Unnumbered | Direct. It replaces an earlier estimate in the same block. |
-| Sediment and nutrient deposition | Unnumbered | Direct, with nitrate and soluble phosphorus set to zero. |
+| Floodplain trap efficiency | 7:2.2.1 | Direct. It replaces an earlier estimate in the same block. |
+| Sediment and nutrient deposition | 7:2.2.2, 7:2.2.3 | Direct, with nitrate and soluble phosphorus set to zero. |
 
-**Floodplain trapping — adapted exponential.** Inside the overbank branch, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L141-L145) computes and limits `0.05 * log(sd_ch(ich)%fp_inun_days) + 0.1` (without guarding nonpositive `fp_inun_days`), computes `fp_m2 = 5. * sd_ch(ich)%chw * sd_ch(ich)%chl * 1000.`, and immediately overwrites `trap_eff` before deducting deposited loads as shown in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L151-L162):
+**Floodplain trapping — adapted exponential.** Inside the overbank branch, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L141-L145) computes and limits `0.05 * log(sd_ch(ich)%fp_inun_days) + 0.1`, computes `fp_m2 = 5. * sd_ch(ich)%chw * sd_ch(ich)%chl * 1000.`, and immediately overwrites `trap_eff` before deducting deposited loads as shown in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L151-L162):
 
 ```fortran
         trap_eff = 1. - exp (-fp_m2 / flovol_ob)   ! rcurv%vol_fp
@@ -72,8 +72,6 @@ where:
         ht1 = ht1 - fp_dep
 ```
 
-The overwrite means [fp_inun_days](../../../introduction-1/channels/sed_nut.cha/fp_inun_days.md) has no effect on deposition. The product of trap efficiency, overbank fraction, and enrichment ratio has no upper limit, so an enrichment ratio large enough to make it exceed 1 would remove more organic nitrogen or phosphorus than arrived.
-
 Connected wetlands can receive part of the remaining load before downstream routing; see [Sediment Routing in Stream Channels](sediment-routing-in-stream-channels/README.md). Morphology reporting also records `fp_t` and `fp_mm` (assuming a bulk density of 1 t/m³) at [lines 302–304](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L302-L304).
 
 | Term or result | Source-code value | Origin |
@@ -86,6 +84,14 @@ Connected wetlands can receive part of the remaining load before downstream rout
 | $M_{\text{in}}$, $M_{\text{in},j}$ | `ht1%sed`, `ht1%orgn`, `ht1%sedp` | Incoming sediment (t) and organic nitrogen or sediment-bound phosphorus (kg) |
 | $E_j$ | `n_dep_enr`, `p_dep_enr` | [n_dep_enr](../../../introduction-1/channels/sed_nut.cha/n_dep_enr.md) and [p_dep_enr](../../../introduction-1/channels/sed_nut.cha/p_dep_enr.md) in `sed_nut.cha` |
 | $M_{\text{fp}}$, $M_{\text{fp},j}$ | `fp_dep%sed`, `fp_dep%orgn`, `fp_dep%sedp` | Removed from `ht1` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Inundation days have no effect:** [`sd_channel_sediment3.f90#L141-L162`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L141-L162) overwrites the trap efficiency calculated from [fp_inun_days](../../../introduction-1/channels/sed_nut.cha/fp_inun_days.md), after taking its logarithm without checking for a value of zero or less (from source reading).
+* **Deposition has no upper limit:** The product of trap efficiency, overbank fraction, and enrichment ratio is not capped, so a large ratio can remove more organic nitrogen or phosphorus than arrived ([`sd_channel_sediment3.f90#L151-L162`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L151-L162)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

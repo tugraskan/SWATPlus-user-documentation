@@ -3,7 +3,7 @@
 Evaporation transfers water from the stream surface to the atmosphere. Daily potential evapotranspiration describes atmospheric demand as an equivalent water depth. An empirical reach coefficient scales that depth for the open-water surface. The calculation represents the exposed surface as reach length times bankfull top width, so the same area is used at shallow and bankfull stages.
 
 $$
-V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}}
+V_{\text{pot}} = \eta_{\text{ch}} E_0 L W_{\text{bf}} \qquad \text{7:1.6.1}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 
 Converting the reach length to meters and the evaporation depth to meters introduces reciprocal factors of 1,000. The coefficient is a calibration factor, conventionally between 0 and 1.
 
-The loss cannot exceed the water left in the main channel after outflow routing and [transmission loss](transmission-losses.md). A reach that releases all of its water during a step therefore loses none of it to evaporation. Water held on the floodplain inside the reach does not evaporate.
+The loss cannot exceed the water left in the main channel after outflow routing and [transmission loss](transmission-losses.md). Water held on the floodplain inside the reach does not evaporate.
 
 Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/impoundment-water-routing/reservoirs/evaporation.md), removes pure water and leaves suspended sediment and dissolved solute mass in storage during the evaporation step. If water remains, the same dissolved mass occupies a smaller volume and its concentration rises.
 
@@ -24,7 +24,7 @@ Channel evaporation, like [reservoir evaporation](../../section-8-water-bodies/i
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Potential evaporation | Unnumbered | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
+| Potential evaporation | 7:1.6.1 | Changed from SWAT 2009 equation 7:1.6.1. Uses the full day and bankfull width instead of the flowing fraction and water-level width. |
 
 [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L211-L224) applies evaporation after transmission loss, only when main-channel storage exceeds 1.e-6 m³. A stage-dependent surface-area branch is commented out ([lines 213–215](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L213-L215)), so the area is always the bankfull rectangle. The code stores it in `topw` as square meters.
 
@@ -59,6 +59,13 @@ The coefficient is `evrch` in `parameters.bsn`. A value below 1.e-6 is [reset to
 | $L$ | `sd_ch(jrch)%chl` | [len](../../../introduction-1/channels/hyd-sed-lte.cha/len.md) in `hyd-sed-lte.cha` (km) |
 | $W_{\text{bf}}$ | `sd_ch(jrch)%chw` | [wd](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md) (m) |
 | $V_{\text{pot}}$ | `evap` before the cap | Calculated (m³); the capped value is reported as `ch_wat_d(ich)%evap` |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **No loss after a full release:** [`ch_rtmusk.f90#L211-L224`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L211-L224) applies evaporation only to water left in the channel after routing, so a reach that releases all its water in the step loses none (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

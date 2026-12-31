@@ -27,7 +27,7 @@ An [air-temperature regression](../../section-1-climate/chapter-1-1-energy/1-1.3
 Equilibrium temperature is the temperature at which net surface heat exchange would be zero under the day's weather. Absorbed shortwave radiation warms the reach, while shade reduces that input. Atmospheric longwave radiation and exchange with the air also affect the balance. The bulk heat-exchange coefficient summarizes how quickly net heat flux changes with the difference between actual and equilibrium temperature. It increases with water temperature and wind speed:
 
 $$
-K = 4.48 + 0.05\,T_{\text{mix}} + (\beta + 0.47)\,f(U)
+K = 4.48 + 0.05\,T_{\text{mix}} + (\beta + 0.47)\,f(U) \qquad \text{7:1.10.2}
 $$
 
 where:
@@ -38,7 +38,7 @@ where:
 - $f(U)$ is a wind function defined below.
 
 $$
-\beta = 0.35 + 0.015\,T_{\text{m}} + 0.0012\,T_{\text{m}}^2, \qquad f(U) = 9.2 + 0.46\,U^2
+\beta = 0.35 + 0.015\,T_{\text{m}} + 0.0012\,T_{\text{m}}^2, \qquad f(U) = 9.2 + 0.46\,U^2 \qquad \text{7:1.10.3}
 $$
 
 where:
@@ -51,7 +51,7 @@ where:
 The equilibrium temperature starts from the dew point and adds the effect of radiation:
 
 $$
-T_{\text{eq}} = T_{\text{d}} + \frac{H_{\text{sw}} + H_{\text{lw}} - 305.5 - 4.48\,T_{\text{d}}}{K}
+T_{\text{eq}} = T_{\text{d}} + \frac{H_{\text{sw}} + H_{\text{lw}} - 305.5 - 4.48\,T_{\text{d}}}{K} \qquad \text{7:1.10.4}
 $$
 
 where:
@@ -65,7 +65,7 @@ where:
 The net surface heat flux is then proportional to the temperature difference.
 
 $$
-H=K\left(T_{\text{eq}}-T\right) \qquad \text{7:1.10.2}
+H=K\left(T_{\text{eq}}-T\right) \qquad \text{7:1.10.5}
 $$
 
 where:
@@ -78,7 +78,7 @@ where:
 A shallow stream has less water to heat per unit surface area, and a slower passage gives the atmosphere more time to act. The dimensionless exchange factor compares travel time with the thermal response time of the water column.
 
 $$
-r=\frac{K\,\Delta t}{\rho c_p d} \qquad \text{7:1.10.3}
+r=\frac{K\,\Delta t}{\rho c_p d} \qquad \text{7:1.10.6}
 $$
 
 where:
@@ -93,7 +93,7 @@ where:
 If depth, atmospheric conditions, and the coefficient were held constant while heat flux was evaluated continuously, the temperature difference would shrink exponentially with the exchange factor. SWAT+ instead evaluates heat flux once, at the initial temperature, and applies it over the full travel time. This forward Euler step approximates the exponential response when the exchange factor is small. When the factor exceeds one, the computed temperature can cross equilibrium.
 
 $$
-T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}}) \qquad \text{7:1.10.4}
+T_{\text{out}} = T_{\text{mix}} + r(T_{\text{eq}} - T_{\text{mix}}) \qquad \text{7:1.10.7}
 $$
 
 where:
@@ -108,14 +108,14 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Incoming mixing | 7:1.10.1 | Transformed. Pairwise tributary loop, lagged air-temperature source components with mixed flow and depth units, and a `5` °C day-to-day fallback. |
-| Bulk heat-exchange coefficient | Unnumbered | Direct. |
-| Equilibrium temperature | Unnumbered | Direct form. The dew point and longwave inputs differ, as described below. |
-| Heat flux and exchange factor | 7:1.10.2, 7:1.10.3 | Combined into one expression with a triangular depth estimate. |
-| Outlet temperature | 7:1.10.4 | Direct forward-Euler step with a `0.001` °C lower bound. |
+| Bulk heat-exchange coefficient | 7:1.10.2, 7:1.10.3 | Direct. |
+| Equilibrium temperature | 7:1.10.4 | Direct form; see known implementation issues below. |
+| Heat flux and exchange factor | 7:1.10.5, 7:1.10.6 | Combined into one expression with a triangular depth estimate. |
+| Outlet temperature | 7:1.10.7 | Direct forward-Euler step with a `0.001` °C lower bound. |
 
-The calculated outlet temperature is stored for the reach but is not passed to downstream reaches, as described at the end of this section. The in-stream water quality calculations use their own [air-temperature estimate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L109-L113) instead.
+For how the outlet temperature is used, see known implementation issues below. The in-stream water quality calculations use their own [air-temperature estimate](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L109-L113) instead.
 
-**Weather and tributary mixing — transformed.** [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L106-L115) sets initial `ht1%temp` and shared `wtemp` from the air-temperature regression, calls [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L17-L35) when `lapse == 1`, and writes back the unlapsed weather record before [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L126-L146) reloads station weather. In [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L154-L176), tributary mixing pairs each `"chandeg"` inflow with the immediately preceding inflow of any type, so input order and non-channel inflows can overwrite tributary estimates:
+**Weather and tributary mixing — transformed.** [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L106-L115) sets initial `ht1%temp` and shared `wtemp` from the air-temperature regression, calls [`cli_lapse.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_lapse.f90#L17-L35) when `lapse == 1`, and writes back the unlapsed weather record before [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L126-L146) reloads station weather. In [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L154-L176), tributary mixing pairs each `"chandeg"` inflow with the immediately preceding inflow of any type:
 
 ```fortran
       ht1 = ob(iob)%hd(1)
@@ -175,8 +175,6 @@ The calculated outlet temperature is stored for the reach but is not passed to d
       end if
 ```
 
-Note that `q_ru_wyld` and `q_ru_*` are summed in depth units while `q_gw` and `ht1%flo/86400` are in cubic meters per second. The `5` °C test compares `tw_local` with `ch_out_d(ich)%temp`, the temperature held for channel output, rather than with a stored previous local estimate.
-
 The local mixing differs from Ficklin et al. (2012), who apply the air-temperature lag coefficient to surface runoff and lateral flow and treat snowmelt and groundwater temperatures separately. The code applies a coefficient to a lagged air temperature for all four pathways, as in Peters et al. (2025). It does not apply the lower limit of 0.01 °C that Peters et al. place on the local temperature before upstream mixing.
 
 **Surface heat exchange and outlet temperature — direct forward-Euler step with `0.001` °C floor.** [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L361-L366) computes the bulk heat-exchange coefficient `k_e`:
@@ -190,9 +188,9 @@ The local mixing differs from Ficklin et al. (2012), who apply the air-temperatu
       k_e = 4.48 + 0.05 * tw_init + (ke_beta + 0.47) * f_wind
 ```
 
-The dew point is multiplied by `hex_coef1` (`0.75`) and capped at air temperature. The weather routine computes it from [fractional relative humidity](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L137-L138), so before that factor it stays within 0.2 °C of air temperature.
+The dew point is multiplied by `hex_coef1` (`0.75`) and capped at air temperature. The weather routine computes it from [fractional relative humidity](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/climate_control.f90#L137-L138).
 
-The longwave term uses a [cloud factor](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L393-L401) equal to 1 on a clear day, in an emissivity expression where a larger value means more cloud. Clear days are therefore treated like overcast days:
+The longwave term uses a [cloud factor](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L393-L401):
 
 ```fortran
       ! cloud cover factor equation 2.2.19 SWAT manual
@@ -214,7 +212,7 @@ Because `w_temp(0)%sf_on == 0`, [`ch_temp.f90`](https://github.com/swat-model/sw
       t_equil = tdx + h_sr / k_e + numerator / k_e                          !E: Reduced T-equilibrium approach
 ```
 
-[`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L409-L429) estimates flow depth `dep_flow` (bounded to `[0.1, 2 * chd]`) from a triangular section using velocity floored at `0.01` m/s and `sd_chd(ich)` indexed by channel object `ich` rather than `sd_ch(ich)` (as resolved in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L83) from [`sd_hydsed_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_read.f90#L29-L55)), checking `wid_chan < 0.1` after dividing by `wid_chan`. Finally, [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L431-L452) evaluates the forward-Euler heat exchange, enforces the `0.001` °C lower bound, stores `tw_final`, and overwrites shared `wtemp` with the air-temperature regression:
+[`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L409-L429) estimates flow depth `dep_flow` (bounded to `[0.1, 2 * chd]`) from a triangular section using velocity floored at `0.01` m/s (as resolved in [`sd_hydsed_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L68-L83) from [`sd_hydsed_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_read.f90#L29-L55)). Finally, [`ch_temp.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L431-L452) evaluates the forward-Euler heat exchange, enforces the `0.001` °C lower bound, stores `tw_final`, and overwrites shared `wtemp` with the air-temperature regression:
 
 ```fortran
       rttime = sd_ch_vel(ich)%rttime / 24   !routing time in days
@@ -241,8 +239,6 @@ Because `w_temp(0)%sf_on == 0`, [`ch_temp.f90`](https://github.com/swat-model/sw
       wtemp = 5.0 + 0.75 * wst(iwst)%weat%tave     ! this writes the last column in channel_sd_day
 ```
 
-Because [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L338) assigns `ob(icmd)%hd(1) = ht2` before calling `ch_temp` at [`line 357`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L357) and then overwrites `ch_out_d` from `ob(icmd)%hd(1)` at [`lines 371–372`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L371-L372), downstream reaches and `ch_out_d` receive the pre-call temperature while `ht2%temp` and `ch_stor(ich)%temp` hold `tw_final`; meanwhile [`sd_channel_output.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_output.f90#L30-L40) writes the shared scalar `wtemp` inside a separate output loop ([`command.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/command.f90#L574-L583)).
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $T_{\text{mix}}$ | `tw_init` | Calculated from `tw_up` (`ht1%temp`) and `tw_local` (°C) |
@@ -263,6 +259,17 @@ Because [`sd_channel_control3.f90`](https://github.com/swat-model/swatplus/blob/
 | $T_{\text{out}}$ | `tw_final` | Bounded below by `0.001` °C |
 
 The files [temperature.cha](../../../introduction-1/channels/temperature.cha/README.md) and [shade\_factor.shf](../../../introduction-1/channels/shade_factor.shf/README.md) are read, but the temperature routine uses built-in defaults (`sf_on = 0`, `ssff = 0.5`).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (5)</summary>
+
+* **Outlet temperature is not passed downstream:** [`sd_channel_control3.f90#L338`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L338) copies the outflow before [`sd_channel_control3.f90#L357`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L357) calls the temperature routine, so downstream reaches and channel output get the earlier temperature, and the routine then overwrites the shared water temperature with the air-temperature estimate ([`ch_temp.f90#L449-L452`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L449-L452)) (confirmed by run).
+* **Tributary mixing depends on input order:** [`ch_temp.f90#L155-L176`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L155-L176) pairs each channel inflow with the inflow before it, so non-channel inflows can overwrite tributary estimates (from source reading).
+* **Mixed units in the source mix:** [`ch_temp.f90#L203-L324`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L203-L324) adds routing-unit water as depths and groundwater and channel flow in m³/s; the 5 °C jump test compares with the temperature held for output rather than a previous local estimate (from source reading).
+* **Clear days are treated like overcast days:** The cloud factor in [`ch_temp.f90#L393-L401`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L393-L401) equals 1 on a clear day in an expression where a larger value means more cloud (from source reading).
+* **Wrong channel record for depth:** [`ch_temp.f90#L412-L424`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_temp.f90#L412-L424) reads the hydraulic table with the channel object number and checks the minimum width after dividing by it (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

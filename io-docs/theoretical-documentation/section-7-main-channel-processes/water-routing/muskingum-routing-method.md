@@ -23,7 +23,7 @@ At $X=0$, outflow alone determines storage, as in a linear reservoir. Increasing
 Applying the storage relationship at both ends of an interval, and using the mean of the endpoint rates in the continuity balance, gives outflow as a weighted sum of the current inflow, the previous inflow, and the previous outflow. Written as volumes over a common interval, this is the form used for routing:
 
 $$
-V_{\text{out},2} = C_1 V_{\text{in},2} + C_2 V_{\text{in},1} + C_3 V_{\text{out},1} \qquad \text{7:1.4.7}
+V_{\text{out},2} = C_1 V_{\text{in},2} + C_2 V_{\text{in},1} + C_3 V_{\text{out},1} \qquad \text{7:1.4.2}
 $$
 
 where
@@ -35,7 +35,7 @@ where
 - $C_1$, $C_2$, and $C_3$ are dimensionless routing weights.
 
 $$
-C_1 = \frac{\Delta t - 2 K X}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.4}
+C_1 = \frac{\Delta t - 2 K X}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.3}
 $$
 
 where:
@@ -46,7 +46,7 @@ where:
 - $X$ is the dimensionless wedge weighting factor.
 
 $$
-C_2 = \frac{\Delta t + 2 K X}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.5}
+C_2 = \frac{\Delta t + 2 K X}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.4}
 $$
 
 where:
@@ -57,7 +57,7 @@ where:
 - $X$ is the dimensionless wedge weighting factor.
 
 $$
-C_3 = \frac{2 K (1-X) - \Delta t}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.6}
+C_3 = \frac{2 K (1-X) - \Delta t}{2 K (1-X) + \Delta t} \qquad \text{7:1.4.5}
 $$
 
 where:
@@ -70,7 +70,7 @@ where:
 The weights sum to one, so steady inflow with outflow already equal to it is reproduced. The strict interval condition makes all three weights positive for the usual positive storage time and wedge weight. At the lower limit the weight on current inflow becomes zero. At the upper limit the weight on previous outflow becomes zero.
 
 $$
-2 K X < \Delta t < 2 K (1-X) \qquad \text{7:1.4.8}
+2 K X < \Delta t < 2 K (1-X) \qquad \text{7:1.4.6}
 $$
 
 where:
@@ -82,7 +82,7 @@ where:
 The reach storage time constant uses estimates at two depths so both shallow and bankfull flow can influence the routing.
 
 $$
-K = w_{\text{bf}} K_{\text{bf}} + w_{\text{shallow}} K_{\text{shallow}} \qquad \text{7:1.4.9}
+K = w_{\text{bf}} K_{\text{bf}} + w_{\text{shallow}} K_{\text{shallow}} \qquad \text{7:1.4.7}
 $$
 
 where
@@ -96,7 +96,7 @@ where
 At either reference depth, the travel time is the time a disturbance needs to move the length of the reach.
 
 $$
-K_d = \frac{1000 L}{c_k} \qquad \text{7:1.4.10}
+K_d = \frac{1000 L}{c_k} \qquad \text{7:1.4.8}
 $$
 
 where:
@@ -108,7 +108,7 @@ where:
 Celerity is the change in discharge per unit change in flow cross section. It describes the speed of a flow disturbance. The routing approximation takes celerity to be five-thirds of the mean water velocity. This factor follows from Manning flow in a wide rectangular channel with constant slope and roughness, for which hydraulic radius is approximately proportional to flow area.
 
 $$
-c_k \approx \frac{5}{3} v \qquad \text{7:1.4.12}
+c_k \approx \frac{5}{3} v \qquad \text{7:1.4.9}
 $$
 
 where:
@@ -121,14 +121,14 @@ where:
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Prism and wedge storage | 7:1.4.1 | Used only to derive the coefficients; storage is not calculated from it. |
-| Volume recurrence | 7:1.4.7 | Direct, then bounded between zero and the available storage. |
-| Routing weights | 7:1.4.4–7:1.4.6 | Direct, with a clamp of the current-inflow weight at zero and renormalization to a sum of one. |
-| Interval condition | 7:1.4.8 | Upper limit used to subdivide the interval at initialization, which daily runs then undo. Lower limit handled by the clamp. |
-| Storage time constant | 7:1.4.9, 7:1.4.10, 7:1.4.12 | Direct, at one-tenth and full bankfull depth. |
+| Volume recurrence | 7:1.4.2 | Direct, then bounded between zero and the available storage. |
+| Routing weights | 7:1.4.3–7:1.4.5 | Direct, with a clamp of the current-inflow weight at zero and renormalization to a sum of one. |
+| Interval condition | 7:1.4.6 | Upper limit used to subdivide the interval at initialization. Lower limit handled by the clamp. |
+| Storage time constant | 7:1.4.7, 7:1.4.8, 7:1.4.9 | Direct, at one-tenth and full bankfull depth. |
 
 #### Initialization
 
-**Storage time constants — direct, with geometry caveats.** [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L150-L166) estimates velocity at 0.1 and 1.0 times bankfull depth and converts it to hours with reach length in kilometers. Dividing seconds by 3,600 in equation 7:1.4.10 gives the same conversion.
+**Storage time constants — direct.** [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L150-L166) estimates velocity at 0.1 and 1.0 times bankfull depth and converts it to hours with reach length in kilometers. Dividing seconds by 3,600 in equation 7:1.4.8 gives the same conversion.
 
 ```fortran
       do i_dep = 1, 2
@@ -150,7 +150,7 @@ where:
       end do
 ```
 
-[qman.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L14-L21) uses the rounded exponent 0.6666 and divides by n + 0.001. In the area expression, `a = b * dep + dep / sd_ch(i)%chss` omits a factor of depth in the side-triangle term, and the perimeter uses both the side-slope ratio and its reciprocal, so the hydraulic radius, and therefore the travel times, are affected.
+[qman.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/qman.f90#L14-L21) uses the rounded exponent 0.6666 and divides by n + 0.001. See known implementation issues below for the channel geometry used here.
 
 **Weights and substeps — direct.** [basin_prm_default.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/basin_prm_default.f90#L25-L29) replaces values below 1.e-6 with 0.75, 0.25 and 0.20 for `msk_co1`, `msk_co2` and `msk_x`. [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L169-L171) normalizes the two weights and forms the weighted time constant `xkm`:
 
@@ -173,7 +173,7 @@ If the base interval exceeds the stability limit 2 K (1 − X), [sd_hydsed_init.
       end if
 ```
 
-**Coefficients — direct, with clamp and renormalization.** Equations 7:1.4.4–7:1.4.6 are evaluated for the subdivided interval, the current-inflow weight is clamped to zero and all three weights are rescaled to sum to one ([sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L194-L204)):
+**Coefficients — direct, with clamp and renormalization.** Equations 7:1.4.3–7:1.4.5 are evaluated for the subdivided interval, the current-inflow weight is clamped to zero and all three weights are rescaled to sum to one ([sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L194-L204)):
 
 ```fortran
         det = det / sd_ch(i)%msk%substeps
@@ -189,9 +189,9 @@ If the base interval exceeds the stability limit 2 K (1 − X), [sd_hydsed_init.
         sd_ch(i)%msk%c3 = sd_ch(i)%msk%c3 / sumc
 ```
 
-For valid storage times and wedge weights, subdivision meets the upper interval limit and the clamp handles the lower limit. In daily runs the subdivision is undone at routing time, as described below.
+For valid storage times and wedge weights, subdivision meets the upper interval limit and the clamp handles the lower limit.
 
-The seed values for the previous inflow and outflow volumes are set at [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L187-L191). The expression divides a rate by seconds per step, which does not give a volume, and it uses the shared `rcurv` before the channel's initial-depth rating is set in the later loop ([sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L228)).
+The seed values for the previous inflow and outflow volumes are set at [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L187-L191).
 
 #### Routing
 
@@ -208,11 +208,9 @@ The seed values for the previous inflow and outflow volumes are set at [sd_hydse
             sd_ch(jrch)%out1_vol = outflo
 ```
 
-**Calibration.** The time constant and the three weights are calculated once, [before calibration changes are applied](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121). Calibrating `msk_co1`, `msk_co2`, or `msk_x` therefore does not change routing.
+**Inflow and daily execution.** [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L169-L170) calls the shared router, and [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124) loops over `nsteps`, advancing the base inflow index after each group of `substeps`. Line 119 overwrites the earlier inflow assignment, including the fallback to the daily hydrograph, and the value is assigned only when the incoming hydrograph exceeds 1.e-6 m³.
 
-**Inflow and daily execution.** [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L169-L170) calls the shared router, and [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124) loops over `nsteps`, advancing the base inflow index after each group of `substeps`. Line 119 overwrites the earlier inflow assignment, including the fallback to the daily hydrograph, and the value is assigned only when the incoming hydrograph exceeds 1.e-6 m³. With water in storage and no new inflow, the recurrence can reuse a stale `inflo`, because the local variable is initialized at declaration and not reset on that path.
-
-For a daily time step the router forces both counts to one ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L91-L94)). If initialization had subdivided the daily interval, every daily step therefore uses coefficients computed for a shorter interval. The controller assigns the daily inflow to the first inflow slot only when the stored count is already one ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115)). This check precedes the reset, so it affects the first routed day of a subdivided reach.
+For a daily time step the router forces both counts to one ([ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L91-L94)).
 
 **Channel inputs.** [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L73-L101) copies channel geometry and applies slope and roughness fallbacks. If the calculated bottom width is nonpositive, [sd_rating_curve.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_rating_curve.f90#L27-L41) sets it to half the bankfull top width and updates the side-slope ratio before travel times are computed.
 
@@ -233,6 +231,17 @@ For a daily time step the router forces both counts to one ([ch_rtmusk.f90](http
 | $c_k$, $v$ | `celerity`, `vel` | Calculated results (m/s) |
 
 The [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) setting in `codes.bsn` selects this method when it is `1`. Velocity comes from the reach [slope](../../../introduction-1/channels/hyd-sed-lte.cha/slp.md), [roughness](../../../introduction-1/channels/hyd-sed-lte.cha/mann.md), [width](../../../introduction-1/channels/hyd-sed-lte.cha/wd.md), [depth](../../../introduction-1/channels/hyd-sed-lte.cha/dp.md), and [side slope](../../../introduction-1/channels/hyd-sed-lte.cha/side_slp.md) in `hyd-sed-lte.cha`.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (5)</summary>
+
+* **Channel geometry:** [`sd_hydsed_init.f90#L154-L162`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L154-L162) omits a factor of depth in the side term of the area and uses both the side-slope ratio and its reciprocal, which affects the hydraulic radius and travel times (from source reading).
+* **Initial inflow and outflow volumes:** [`sd_hydsed_init.f90#L187-L191`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L187-L191) divides a rate by seconds per step, which does not give a volume, and uses the rating before the channel's initial depth is set (from source reading).
+* **Daily runs undo the subdivision:** [`ch_rtmusk.f90#L91-L94`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L91-L94) forces one step for daily runs without recalculating the coefficients, so they belong to the shorter interval; the daily inflow is also assigned to the step array only when the stored count is already one ([`sd_channel_control3.f90#L113-L115`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115)) (from source reading).
+* **Stale inflow:** [`ch_rtmusk.f90#L90-L124`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L90-L124) can reuse the previous inflow when the channel holds water and there is no new inflow (from source reading).
+* **Calibrating the weights has no effect:** The time constant and weights are calculated before calibration changes are applied ([`main.f90.in#L72-L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72-L121)), so calibrating `msk_co1`, `msk_co2`, or `msk_x` does not change routing (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

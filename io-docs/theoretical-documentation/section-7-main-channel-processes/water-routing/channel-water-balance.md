@@ -5,7 +5,7 @@ A reach can store water in the main channel and temporarily on its floodplain. B
 Over a day, the change in combined channel and floodplain storage follows conservation of water.
 
 $$
-V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}}
+V_{\text{end}} = V_{\text{start}} + V_{\text{in}} + V_{\text{rain}} + V_{\text{gw}} + V_{\text{div}} - V_{\text{wet}} - V_{\text{out}} - V_{\text{seep}} - V_{\text{evap}} \qquad \text{7:1.8.1}
 $$
 
 where
@@ -24,7 +24,7 @@ where
 Direct rainfall on the channel is added on days with inflow. Its volume is based on the reach length and bankfull top width.
 
 $$
-V_{\text{rain}} = P L W_{\text{bf}}
+V_{\text{rain}} = P L W_{\text{bf}} \qquad \text{7:1.8.2}
 $$
 
 where:
@@ -42,8 +42,8 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Daily storage balance | Unnumbered | Extends SWAT 2009 equation 7:1.8.1. Not evaluated as one expression; assembled in sequence during the day. |
-| Direct rainfall | Unnumbered | Direct, added to the incoming hydrograph before routing on days with inflow. |
+| Daily storage balance | 7:1.8.1 | Extends SWAT 2009 equation 7:1.8.1. Not evaluated as one expression; assembled in sequence during the day. |
+| Direct rainfall | 7:1.8.2 | Direct, added to the incoming hydrograph before routing on days with inflow. |
 
 **Daily storage balance — assembled sequentially.** For reaches longer than 1 m, [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L208-L251) initializes storage from the fill fraction and partitions it at the bankfull volume; shorter reaches start empty. On each day, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L81-L84) adds pending managed transfers to the incoming hydrograph:
 
@@ -54,11 +54,11 @@ The rainfall and wetland exchanges associated with incoming flow are evaluated b
         ob(icmd)%trans = hz
 ```
 
-This addition does not update the subdaily inflow array. When the channel has one routing step, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115) then copies the combined volume into that step, so the transfer is routed. With more than one step, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L123) adds only the volumes held in the array to storage, so the transferred volume does not reach reach storage (from source reading).
+This addition does not update the subdaily inflow array. When the channel has one routing step, [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L113-L115) then copies the combined volume into that step, so the transfer is routed. With more than one step, [ch_rtmusk.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L123) adds only the volumes held in the array to storage.
 
-A linked aquifer adds its baseflow share to the incoming water, and gridded groundwater changes the stored water. Both are described under [Aquifer-Channel Linkage](aquifer-channel-linkage.md). Routing then [rebuilds channel storage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L176-L186) from the combined storage, which overwrites the gridded groundwater changes while the reach holds water.
+A linked aquifer adds its baseflow share to the incoming water, and gridded groundwater changes the stored water. Both are described under [Aquifer-Channel Linkage](aquifer-channel-linkage.md). Routing then [rebuilds channel storage](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L176-L186) from the combined storage.
 
-[sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) then calls the channel sediment/overbank routine and the shared router, which execute wetland diversion ([Floodplain Exchange](floodplain-exchange.md)), downstream release ([Variable Storage Routing Method](variable-storage-routing-method.md) or [Muskingum Routing Method](muskingum-routing-method.md)), bankfull storage split, [transmission loss](transmission-losses.md), and [evaporation](evaporation-losses.md) in sequence. Any configured water-allocation withdrawal acts on routed outflow afterward ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L331-L338), [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85)). It reduces the water volume of the outflow but leaves the sediment and nutrient loads unchanged.
+[sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L166-L170) then calls the channel sediment/overbank routine and the shared router, which execute wetland diversion ([Floodplain Exchange](floodplain-exchange.md)), downstream release ([Variable Storage Routing Method](variable-storage-routing-method.md) or [Muskingum Routing Method](muskingum-routing-method.md)), bankfull storage split, [transmission loss](transmission-losses.md), and [evaporation](evaporation-losses.md) in sequence. Any configured water-allocation withdrawal acts on routed outflow afterward ([sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L331-L338), [wallo_withdraw.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85)).
 
 **Direct rainfall $V_{\text{rain}}$ — direct.** When incoming flow exceeds `1.e-6` m³, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L99-L106) adds precipitation over reach length times bankfull width after peak flow is estimated:
 
@@ -87,6 +87,15 @@ A linked aquifer adds its baseflow share to the incoming water, and gridded grou
 | $V_{\text{out}}$ | `outflo`, `ht2%flo` | [Variable Storage](variable-storage-routing-method.md) or [Muskingum](muskingum-routing-method.md) via [rte_cha](../../../introduction-1/basin-1/codes.bsn/rte_cha.md) |
 | $V_{\text{seep}}$ | `trans_loss` | [Transmission Losses](transmission-losses.md) |
 | $V_{\text{evap}}$ | `evap` | [Evaporation Losses](evaporation-losses.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Transfers are not routed in sub-daily runs:** When a channel has more than one routing step, [`ch_rtmusk.f90#L109-L123`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L109-L123) adds only the volumes held in the sub-daily inflow array, so managed transfers do not reach channel storage (from source reading).
+* **Gridded groundwater change is overwritten:** [`ch_rtmusk.f90#L176-L186`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtmusk.f90#L176-L186) rebuilds channel storage from the combined storage, discarding the gridded groundwater change while the reach holds water (from source reading).
+* **Withdrawals keep the loads:** A water-allocation withdrawal in [`wallo_withdraw.f90#L72-L85`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wallo_withdraw.f90#L72-L85) reduces the outflow volume but leaves its sediment and nutrient loads unchanged (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

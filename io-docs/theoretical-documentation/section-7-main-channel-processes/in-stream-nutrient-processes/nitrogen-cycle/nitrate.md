@@ -21,9 +21,9 @@ The nitrite oxidation rate is described under [Nitrite](nitrite.md), the uptake 
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in nitrate | 7:3.2.10 | Transformed. Algal uptake is calculated but not applied, and the time-step solver returns the incoming concentration. |
+| Change in nitrate | 7:3.2.10 | Transformed; see known implementation issues below. |
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates algal nitrate uptake `alg_no3_m`, which is never added to `factm` (`-bc2_m`) in [ch_watqual4](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90):
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates algal nitrate uptake `alg_no3_m` and sets `factm` to `-bc2_m` in [ch_watqual4](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90):
 
 [ch_watqual4.f90#L220](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L220)
 
@@ -51,6 +51,15 @@ When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, th
 | $\alpha_1$ | `ch_nut(jnut)%ai1` | [alg_n](../../../../introduction-1/channels/nutrients.cha/alg_n.md) in `nutrients.cha` |
 | $\mu_a$, $\text{algae}$ | `alg_no3_m` | Used only in the unapplied uptake |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and nitrate does not change through oxidation of nitrite (from source reading).
+* **Algal uptake is not applied:** The uptake is calculated in [`ch_watqual4.f90#L218-L221`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L218-L221) but left out of the update (from source reading).
+* **Optional transfer follows the organic load:** With `qual2e = 1`, [`sd_channel_control3.f90#L207-L212`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L207-L212) works out the nitrate moved from the incoming organic nitrogen, so nothing moves when no organic nitrogen arrives (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

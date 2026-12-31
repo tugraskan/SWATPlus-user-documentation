@@ -64,8 +64,6 @@ If the two together are below 10⁻¹², both are set to zero and the pesticide 
           end if
 ```
 
-This compares the solubility times the water volume, which is in grams, with a pesticide mass in kilograms, so the limit is 1,000 times higher than the solubility entered.
-
 After sediment degradation, the two amounts are stored before the [outflow split](pesticide-in-the-water/outflow.md):
 
 [ch_rtpest.f90#L239-L244](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L239-L244)
@@ -79,7 +77,7 @@ After sediment degradation, the two amounts are stored before the [outflow split
         ch_benthic(jrch)%pest(ipest) = sedpstmass
 ```
 
-The routine runs only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193), so the stored amounts do not change on other days. A daughter compound formed in the water is lost from the balance if it is listed before its parent.
+The routine runs only on [days with channel inflow](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L193), so the stored amounts do not change on other days.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -93,6 +91,14 @@ The routine runs only on [days with channel inflow](https://github.com/swat-mode
 | $pst_{\text{rsp,wtr}}$ | `resus` | [Resuspension](pesticide-in-the-sediment/resuspension.md) |
 | $pst_{\text{dif}}$ | `difus` | [Diffusion](pesticide-in-the-sediment/diffusion.md) |
 | $pst_{\text{bur}}$ | `bury` | [Burial](pesticide-in-the-sediment/burial.md) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Solubility limit is 1000 times too high:** [`ch_rtpest.f90#L202-L206`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_rtpest.f90#L202-L206) compares the solubility times the water volume, in grams, with a pesticide mass in kilograms (from source reading).
+* **Starting sediment stores use the wrong record:** [`sd_hydsed_init.f90#L265`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L265) takes the active depth for every pesticide from the record numbered like the starting record (confirmed by run).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -12,7 +12,15 @@ The equations are given in the theory report cited below.
 
 SWAT+ does not simulate the exchange of bacteria between stream water and streambed sediment. No bacteria are released from the bed when sediment is eroded, and none settle when it deposits.
 
-Starting bacteria values for channel water and streambed can be entered in [path_water.ini](../../../introduction-1/initialization/path_water.ini/README.md), but they have no effect on channel results.
+Starting bacteria values for channel water and streambed can be entered in [path_water.ini](../../../introduction-1/initialization/path_water.ini/README.md).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (2)</summary>
+
+* **Starting values have no effect:** The starting values for channel water and streambed are not used by any channel calculation that runs (from source reading).
+* **Starting values are read from the wrong record:** The values are taken from the record numbered like the pesticide starting record. With no matching pesticide record this reads outside the list, which can stop or corrupt a run (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

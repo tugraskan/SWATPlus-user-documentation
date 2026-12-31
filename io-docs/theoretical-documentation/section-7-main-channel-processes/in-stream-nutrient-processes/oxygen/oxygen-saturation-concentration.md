@@ -8,7 +8,7 @@ The American Public Health Association (1985) relationship gives the saturation 
 
 SWAT+ applies this relationship to each channel with flow, using a [water temperature](../../../section-1-climate/chapter-1-1-energy/1-1.3-temperature/1-1.3.4-water-temperature.md) estimated from the day's average air temperature. A result below 0.000001 mg/L is set to zero.
 
-The saturation value is used only in the reaeration part of the channel [oxygen](README.md) balance. In the current calculations, that balance does not change the dissolved oxygen concentration, so the saturation value has no effect on it.
+The saturation value is used only in the reaeration part of the channel [oxygen](README.md) balance.
 
 ### Changes from SWAT 2009
 

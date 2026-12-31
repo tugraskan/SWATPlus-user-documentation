@@ -74,7 +74,7 @@ where:
 Integrating these two relations over the depth of flow and averaging over the diurnal cycle gives the daily light factor:
 
 $$
-FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.10}
+FL = 0.92 \cdot fr_{\text{DL}} \cdot \left(\frac{1}{k_l \cdot \text{depth}}\right) \cdot \ln\left[\frac{K_L + \overline{I}_{\text{phosyn},\text{hr}}}{K_L + \overline{I}_{\text{phosyn},\text{hr}} \exp(-k_l \cdot \text{depth})}\right] \qquad \text{7:3.1.8}
 $$
 
 where:
@@ -89,7 +89,7 @@ where:
 The fraction of daylight hours is:
 
 $$
-fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.11}
+fr_{\text{DL}} = \frac{T_{\text{DL}}}{24} \qquad \text{7:3.1.9}
 $$
 
 where:
@@ -100,7 +100,7 @@ where:
 The daylight average light intensity is:
 
 $$
-\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.12}
+\overline{I}_{\text{phosyn},\text{hr}} = \frac{fr_{\text{phosyn}} \cdot H_{\text{day}}}{T_{\text{DL}}} \qquad \text{7:3.1.10}
 $$
 
 where:
@@ -113,7 +113,7 @@ where:
 Calculations of solar radiation and daylength are reviewed in Chapter 1:1. The light extinction coefficient is a function of the algal density:
 
 $$
-k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.13}
+k_l = k_{l,0} + k_{l,1} \cdot \alpha_0 \cdot \text{algae} + k_{l,2} \cdot (\alpha_0 \cdot \text{algae})^{2/3} \qquad \text{7:3.1.11}
 $$
 
 where:
@@ -132,7 +132,7 @@ When both self-shading coefficients are zero, no algal self-shading is simulated
 The algal growth limiting factor for nitrogen is a Monod expression, assuming algae use both ammonium and nitrate as inorganic nitrogen:
 
 $$
-FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.14}
+FN = \frac{(C_{\text{NO3}} + C_{\text{NH4}})}{(C_{\text{NO3}} + C_{\text{NH4}}) + K_N} \qquad \text{7:3.1.12}
 $$
 
 where:
@@ -145,7 +145,7 @@ where:
 The algal growth limiting factor for phosphorus is also a Monod expression:
 
 $$
-FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.15}
+FP = \frac{C_{\text{solP}}}{C_{\text{solP}} + K_P} \qquad \text{7:3.1.13}
 $$
 
 where:
@@ -157,7 +157,7 @@ where:
 Typical values range from 0.01 to 0.30 mg N/L for $K_N$ and from 0.001 to 0.05 mg P/L for $K_P$. Once the growth rate at 20 °C is calculated, it is adjusted for water temperature:
 
 $$
-\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.16}
+\mu_a = \mu_{a,20} \cdot 1.047^{(T_{\text{water}} - 20)} \qquad \text{7:3.1.14}
 $$
 
 where:
@@ -172,15 +172,13 @@ where:
 | --- | --- | --- |
 | Growth options | 7:3.1.3–7:3.1.5 | Direct. |
 | Light limitation at depth | 7:3.1.6, 7:3.1.7 | Basis of the daily factor; not evaluated separately. |
-| Daily light factor | 7:3.1.10–7:3.1.12 | Transformed. A dormancy day-length threshold is used in place of the daylength. |
-| Light extinction | 7:3.1.13 | Transformed. The result is limited to the non-algal value, so self-shading has no effect. |
-| Nitrogen limitation | 7:3.1.14 | Transformed. Uses stored masses instead of concentrations. |
-| Phosphorus limitation | 7:3.1.15 | Direct. |
-| Temperature adjustment | 7:3.1.16 | Direct, applied where the rate is used. |
+| Daily light factor | 7:3.1.8–7:3.1.10 | Transformed; see known implementation issues below. |
+| Light extinction | 7:3.1.11 | Transformed; see known implementation issues below. |
+| Nitrogen limitation | 7:3.1.12 | Transformed; see known implementation issues below. |
+| Phosphorus limitation | 7:3.1.13 | Direct. |
+| Temperature adjustment | 7:3.1.14 | Direct, applied where the rate is used. |
 
-The [daylength value used](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L135-L148) is the dormancy day-length threshold, not the day's daylength. With the default dormancy setting it is between -1 and 1 hour depending on latitude, so the light factor is far too small, and at latitudes of 20 degrees or less it can be negative.
-
-First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3` (`kg`) rather than `ht3` inflow concentrations (`mg N/L`):
+First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) computes available inorganic nitrogen `cinn` by summing channel storage `ch_stor(jrch)%nh3 + ch_stor(jrch)%no3`:
 
 [ch_watqual4.f90#L137](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L137)
 
@@ -188,7 +186,7 @@ First, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613
         cinn = ch_stor(jrch)%nh3 + ch_stor(jrch)%no3
 ```
 
-Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates light extinction `lambda` (Equation 7:3.1.13), nutrient Monod factors `fnn` and `fpp` (Equations 7:3.1.14–7:3.1.15), daily light intensity `algi` and light attenuation `fll` (Equations 7:3.1.10–7:3.1.12, with `algi = 0.00001` when `daylth <= 0.`), and `gra` via `select case (ch_nut(jnut)%igropt)` (Equations 7:3.1.3–7:3.1.5) whenever `algcon < 5000.`:
+Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates light extinction `lambda` (Equation 7:3.1.11), nutrient Monod factors `fnn` and `fpp` (Equations 7:3.1.12–7:3.1.13), daily light intensity `algi` and light attenuation `fll` (Equations 7:3.1.8–7:3.1.10, with `algi = 0.00001` when `daylth <= 0.`), and `gra` via `select case (ch_nut(jnut)%igropt)` (Equations 7:3.1.3–7:3.1.5) whenever `algcon < 5000.`:
 
 [ch_watqual4.f90#L162-L208](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L162-L208)
 
@@ -242,7 +240,7 @@ Next, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613d
         end if
 ```
 
-By source reading, note that the `lambda > ch_nut(jnut)%lambda0` cap immediately clamps away the positive linear and nonlinear self-shading terms (`lambda1`, `lambda2`). In addition, [ch_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90) converts `k_l` from input units `kJ/(m^2*min)` to `MJ/(m^2*hr)` (`* 1.e-3 * 60.`) and divides `mumax` and `rhoq` unconditionally by `real(time%step)`:
+[ch_read_nut.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90) converts `k_l` from input units `kJ/(m^2*min)` to `MJ/(m^2*hr)` (`* 1.e-3 * 60.`) and divides `mumax` and `rhoq` unconditionally by `real(time%step)`:
 
 [ch_read_nut.f90#L82-L88](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L82-L88)
 
@@ -275,6 +273,15 @@ By source reading, note that the `lambda > ch_nut(jnut)%lambda0` cap immediately
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 
 The growth option is set by [q2e_alg](../../../../../introduction-1/channels/nutrients.cha/q2e_alg.md).
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Daylength:** [`cli_initwgn.f90#L135-L148`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cli_initwgn.f90#L135-L148) supplies the dormancy day-length threshold where the day's daylength is needed. With the default dormancy setting it is between -1 and 1 hour, so the light factor is far too small, and at latitudes of 20 degrees or less it can be negative (from source reading).
+* **Self-shading has no effect:** The extinction coefficient is limited to the non-algal value in [`ch_watqual4.f90#L165-L171`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L165-L171), which removes the linear and nonlinear shading terms (from source reading).
+* **Nitrogen limitation uses masses:** [`ch_watqual4.f90#L137`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L137) adds stored ammonium and nitrate masses in kilograms instead of concentrations (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -2,7 +2,7 @@
 
 The user defines the reaeration rate at $20\,^\circ\text{C}$. The reaeration rate is adjusted to the local water temperature using the relationship:
 
-$$\kappa_2 = \kappa_{2,20} \cdot 1.024^{(T_{\text{water}} - 20)} \qquad \text{7:3.5.4}$$
+$$\kappa_2 = \kappa_{2,20} \cdot 1.024^{(T_{\text{water}} - 20)} \qquad \text{7:3.5.3}$$
 
 where:
 
@@ -12,7 +12,7 @@ where:
 
 SWAT+ does not calculate the rate at 20 °C, so the user estimates it and enters it as an input. Several published methods can be used (Brown and Barnwell, 1987). Using field measurements, Churchill, Elmore and Buckingham (1962) derived the relationship:
 
-$$\kappa_{2,20} = 5.03 \cdot v_c^{0.969} \cdot \text{depth}^{-1.673} \qquad \text{7:3.5.5}$$
+$$\kappa_{2,20} = 5.03 \cdot v_c^{0.969} \cdot \text{depth}^{-1.673} \qquad \text{7:3.5.4}$$
 
 where:
 
@@ -22,7 +22,7 @@ where:
 
 O'Connor and Dobbins (1958) accounted for stream turbulence. For streams with low velocities and isotropic conditions:
 
-$$\kappa_{2,20} = 294 \cdot \frac{(D_m \cdot v_c)^{0.5}}{\text{depth}^{1.5}} \qquad \text{7:3.5.6}$$
+$$\kappa_{2,20} = 294 \cdot \frac{(D_m \cdot v_c)^{0.5}}{\text{depth}^{1.5}} \qquad \text{7:3.5.5}$$
 
 where:
 
@@ -33,7 +33,7 @@ where:
 
 For streams with high velocities and nonisotropic conditions:
 
-$$\kappa_{2,20} = 2703 \cdot \frac{D_m^{0.5} \cdot slp^{0.25}}{\text{depth}^{1.25}} \qquad \text{7:3.5.7}$$
+$$\kappa_{2,20} = 2703 \cdot \frac{D_m^{0.5} \cdot slp^{0.25}}{\text{depth}^{1.25}} \qquad \text{7:3.5.6}$$
 
 where:
 
@@ -44,7 +44,7 @@ where:
 
 The molecular diffusion coefficient is calculated:
 
-$$D_m = 177 \cdot 1.037^{(\overline{T}_{\text{water}} - 20)} \qquad \text{7:3.5.8}$$
+$$D_m = 177 \cdot 1.037^{(\overline{T}_{\text{water}} - 20)} \qquad \text{7:3.5.7}$$
 
 where:
 
@@ -53,7 +53,7 @@ where:
 
 Owens et al. (1964) developed a relationship for shallow, fast-moving streams with depths of 0.1 to 3.4 meters and velocities of 0.03 to 1.5 meters per second:
 
-$$\kappa_{2,20} = 5.34 \cdot \frac{v_c^{0.67}}{\text{depth}^{1.85}} \qquad \text{7:3.5.9}$$
+$$\kappa_{2,20} = 5.34 \cdot \frac{v_c^{0.67}}{\text{depth}^{1.85}} \qquad \text{7:3.5.8}$$
 
 where:
 
@@ -65,9 +65,9 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Temperature adjustment of the reaeration rate | 7:3.5.4 | Direct. The adjusted rate does not change dissolved oxygen. |
-| Estimates of the rate at 20 °C | 7:3.5.5–7:3.5.7, 7:3.5.9 | Not computed. The user supplies the rate. |
-| Molecular diffusion coefficient | 7:3.5.8 | Not computed. |
+| Temperature adjustment of the reaeration rate | 7:3.5.3 | Direct; see known implementation issues below. |
+| Estimates of the rate at 20 °C | 7:3.5.4–7:3.5.6, 7:3.5.8 | Not computed. The user supplies the rate. |
+| Molecular diffusion coefficient | 7:3.5.7 | Not computed. |
 
 When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L269-L270) adjusts the rate with a coefficient of 1.024:
 
@@ -80,14 +80,19 @@ When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero
 
 The rate at 20 °C is entered as [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md). When the file is read, a value of zero or less is [replaced with 1.0](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L100), and the rate is [divided by the number of time steps per day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L117).
 
-The dissolved oxygen solver returns the starting concentration, so reaeration has no effect on it (see [Oxygen](../README.md)).
-
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
 | $\kappa_2$ | `rk2_k` | Calculated from the equation above |
 | $\kappa_{2,20}$ | `ch_nut(jnut)%rk2` | [air_rt](../../../../../introduction-1/channels/nutrients.cha/air_rt.md); 1.0 if not positive |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $v_c$, $\text{depth}$, $slp$, $D_m$, $\overline{T}_{\text{water}}$ | No code value | Used only to estimate the input rate outside the model |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and reaeration has no effect on dissolved oxygen (see [Oxygen](../README.md)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

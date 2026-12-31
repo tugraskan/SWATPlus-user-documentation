@@ -32,7 +32,7 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in dissolved phosphorus | 7:3.3.4 | Transformed. The sediment term uses bankfull depth and has no division by 1000. The mineralized amount is not removed from organic phosphorus. |
+| Change in dissolved phosphorus | 7:3.3.4 | Transformed; see known implementation issues below. |
 | Sediment source rate | 7:3.3.5 | Direct. |
 
 When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero, [ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L321-L329) updates dissolved phosphorus. A result below 10⁻⁶ mg/L is set to zero.
@@ -51,11 +51,6 @@ When inflow is greater than 10⁻⁶ m³/day and flow depth is greater than zero
         if (ht3%solp < 1.e-6) ht3%solp = 0.
 ```
 
-The sediment term differs from Equation 7:3.3.4 in two ways:
-
-- It has no division by 1000. A rate in mg P/m²·day divided by a depth in meters gives mg P/m³, so the gain in mg P/L is 1000 times too large for that depth.
-- The depth is bankfull depth, not flow depth. It is read from the [channel hydraulic data](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L327) using the channel number as the record number, so it can belong to another record than the one assigned to the channel.
-
 The dissolved phosphorus update is the one rate equation in this routine that changes a concentration over the travel time. The [organic phosphorus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L305-L314) value used for mineralization is the incoming one.
 
 When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, the outgoing dissolved phosphorus is [replaced](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L214-L219) by the inflow load minus the share moved to organic phosphorus.
@@ -72,6 +67,15 @@ When [qual2e](../../../../introduction-1/basin-1/codes.bsn/qual2e.md) is `1`, th
 | $\text{algae}$ | `algin` | From incoming chlorophyll a |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $TT$ | `tday` | Travel time in days, at most 1 |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Sediment release is 1000 times too large for the depth:** [`ch_watqual4.f90#L326`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L326) divides a rate in mg P/m²·day by a depth in meters without the division by 1000 (from source reading).
+* **Depth can come from another channel:** The same line uses bankfull depth from the channel data record numbered like the channel, which can differ from the record assigned to it (from source reading).
+* **Mineralized phosphorus is not removed:** The amount added here is not subtracted from organic phosphorus ([`ch_watqual4.f90#L305-L329`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L305-L329)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

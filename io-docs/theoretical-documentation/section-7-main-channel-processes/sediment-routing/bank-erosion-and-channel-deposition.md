@@ -5,7 +5,7 @@ High flows can erode cohesive channel banks and add fresh sediment and nutrients
 Bank clay content increases cohesion and raises the critical velocity at which the velocity response reaches half its maximum:
 
 $$
-v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C)
+v_{\text{cr,bank}} = (0.696\,\text{m/s}) \exp(0.0202\,C) \qquad \text{7:2.2.4}
 $$
 
 where:
@@ -16,7 +16,7 @@ where:
 Daily lateral bank retreat scales a width-based maximum retreat depth by two smooth logistic responses—one to a bend-adjusted velocity measure (evaluated from channel sinuosity and the peak rating-curve velocity described in [Flow Rate and Velocity](../water-routing/flow-rate-and-velocity.md)), and one to peak discharge relative to $60\%$ of unadjusted rating-curve bankfull discharge:
 
 $$
-D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}}
+D_{\max} = \frac{0.02}{3.65}\,W_{\text{bf}} \qquad \text{7:2.2.5}
 $$
 
 where:
@@ -25,7 +25,7 @@ where:
 - $W_{\text{bf}}$ is bankfull channel width (m).
 
 $$
-D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]}
+D_{\text{bank}} = \frac{D_{\max}}{\left[1 + \exp\!\bigl(-2(R_v - 1)\bigr)\right]\left[1 + \exp\!\bigl(-20(R_Q - 1)\bigr)\right]} \qquad \text{7:2.2.6}
 $$
 
 where:
@@ -38,7 +38,7 @@ where:
 Applying the daily retreat depth across bankfull depth and the full reach length gives the eroded bank sediment mass:
 
 $$
-M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b
+M_{\text{bank}} = D_{\text{bank}} H_{\text{bf}} L \rho_b \qquad \text{7:2.2.7}
 $$
 
 where:
@@ -52,7 +52,7 @@ where:
 A fixed fraction of the fresh bank sediment redeposits in the reach before water routing; organic nitrogen and sediment-bound phosphorus redeposit using the same constituent enrichment ratios applied on the floodplain:
 
 $$
-M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}}
+M_{\text{dep}} = f_{\text{dep}} M_{\text{bank}} \qquad \text{7:2.2.8}
 $$
 
 where:
@@ -65,11 +65,11 @@ where:
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Bank critical velocity | Unnumbered | Direct. The cover factor is fixed at `1.0` and the critical velocity input is unused. |
-| Lateral retreat and eroded mass | Unnumbered | Direct, with the annual width rate fixed at `0.02` and the full reach length used. |
-| Fresh bank redeposition | Unnumbered | Direct. |
+| Bank critical velocity | 7:2.2.4 | Direct; see known implementation issues below. |
+| Lateral retreat and eroded mass | 7:2.2.5–7:2.2.7 | Direct, with the annual width rate fixed at `0.02` and the full reach length used. |
+| Fresh bank redeposition | 7:2.2.8 | Direct. |
 
-**Bank retreat and erosion mass — hardcoded overrides and mixed-unit velocity.** After [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L86-L87) floors sinuosity at `1.05`, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L213-L238) forms the velocity ratio $R_v$ and discharge ratio $R_Q$ as:
+**Bank retreat and erosion mass.** After [sd_hydsed_init.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_hydsed_init.f90#L86-L87) floors sinuosity at `1.05`, [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L213-L238) forms the velocity ratio $R_v$ and discharge ratio $R_Q$ as:
 
 $$
 b = \begin{cases} s^{0.38}, & s \le 2.0, \\ 1.3, & s > 2.0, \end{cases}
@@ -118,7 +118,7 @@ where:
       bank_ero%sed = ebank_t
 ```
 
-Associated organic N, sediment-bound P, and soluble P are computed from bank nutrient concentrations (`n_conc`, `p_conc`, `p_bio`, dividing by `1000.` to convert t·mg/kg to kg) and added to `ht1` in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L241-L248). While `ebank_m` and `ebank_t` are recorded in `ch_morph` and `ch_morph_ord`, and `ebank_t` alone is added to `bsn_sedbud` after the skip years ([lines 307–322](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L307-L322)), [sd_channel_control3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L34) leaves its local `ebank_m` at `0.`, so `chsd_d%deg_bank_m` reports zero ([line 428](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L428)).
+Associated organic N, sediment-bound P, and soluble P are computed from bank nutrient concentrations (`n_conc`, `p_conc`, `p_bio`, dividing by `1000.` to convert t·mg/kg to kg) and added to `ht1` in [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L241-L248).
 
 **Fresh bank redeposition — direct.** [sd_channel_sediment3.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L268-L271) removes the redeposited share of fresh bank sediment and enriched particulate N/P from `ht1`:
 
@@ -146,6 +146,16 @@ Associated organic N, sediment-bound P, and soluble P are computed from bank nut
 | $M_{\text{dep}}$ | `ch_dep%sed` | Calculated (t) |
 
 Bank nutrients use [n\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_erod.md), [p\_conc](../../../introduction-1/channels/hyd-sed-lte.cha/hc_ht.md), and [p\_bio](../../../introduction-1/channels/hyd-sed-lte.cha/hc_len.md). Redeposited nitrogen and phosphorus use [n\_dep\_enr](../../../introduction-1/channels/sed_nut.cha/n_dep_enr.md) and [p\_dep\_enr](../../../introduction-1/channels/sed_nut.cha/p_dep_enr.md). The inputs [cov\_fact](../../../introduction-1/channels/hyd-sed-lte.cha/cov_fact.md), [erod\_fact](../../../introduction-1/channels/hyd-sed-lte.cha/erod_fact.md), [eq\_slp](../../../introduction-1/channels/hyd-sed-lte.cha/eq_slp.md), and [arc\_len\_fr](../../../introduction-1/channels/sed_nut.cha/arc_len_fr.md) do not affect the result.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Bank inputs have no effect:** [`sd_channel_sediment3.f90#L213-L227`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L213-L227) sets the cover factor to 1 and the annual width rate to 0.02 before using them, and no longer applies the equilibrium slope, so `cov_fact`, `erod_fact`, and `eq_slp` do not change bank erosion (from source reading).
+* **Mixed units in the velocity:** [`sd_channel_sediment3.f90#L217-L222`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L217-L222) adds the dimensionless bend factor to the flow velocity (from source reading).
+* **Width rate divided by the wrong number of days:** [`sd_channel_sediment3.f90#L224-L227`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_sediment3.f90#L224-L227) divides the annual width rate by 3.65 instead of 365 in the daily limit (from source reading).
+* **Retreat depth is reported as zero:** [`sd_channel_control3.f90#L428`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/sd_channel_control3.f90#L428) reports a local variable that stays zero instead of the calculated bank retreat (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

@@ -32,10 +32,10 @@ The factor $(1 - \exp[-0.6 \cdot Ox_{\text{str}}])$ inhibits nitrification at lo
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Change in nitrite | 7:3.2.8 | Transformed. The time-step solver returns the incoming concentration. |
-| Nitrite oxidation rate | 7:3.2.9 | Transformed. The low-oxygen factor is left out. |
+| Change in nitrite | 7:3.2.8 | Transformed; see known implementation issues below. |
+| Nitrite oxidation rate | 7:3.2.9 | Transformed; see known implementation issues below. |
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates `bc2_k` without the low-oxygen inhibition factor `cordo` and computes `bc1_m` using the preceding `factk = -rk2_k` instead of `-bc1_k`:
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) evaluates `bc2_k` and computes `bc1_m` using the preceding `factk = -rk2_k`:
 
 [ch_watqual4.f90#L275-L277](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L275-L277)
 
@@ -45,7 +45,7 @@ The factor $(1 - \exp[-0.6 \cdot Ox_{\text{str}}])$ inhibits nitrification at lo
         bc2_m = wq_k2m (tday, rt_delt, bc2_k, ht3%no2, ht3%no2)
 ```
 
-[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) then sets `factm = -bc1_m + bc2_m` and updates `ht3%no2` with `wq_semianalyt` (`prock = 0.`), which returns `ht3%no2` unchanged whenever `tday <= rt_delt`:
+[ch_watqual4.f90](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90) then sets `factm = -bc1_m + bc2_m` and updates `ht3%no2` with `wq_semianalyt` (`prock = 0.`):
 
 [ch_watqual4.f90#L291-L293](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L291-L293)
 
@@ -59,13 +59,22 @@ The factor $(1 - \exp[-0.6 \cdot Ox_{\text{str}}])$ inhibits nitrification at lo
 | --- | --- | --- |
 | $\Delta \text{NO2}_{\text{str}}$, $\text{NO2}_{\text{str}}$ | `ht3%no2` | Incoming concentration (mg N/L) |
 | $\beta_{N,1}$, $\text{NH4}_{\text{str}}$ | `bc1_m` | Zero in the current calculations |
-| $\beta_{N,2}$ | `bc2_k` | Calculated, then has no effect |
+| $\beta_{N,2}$ | `bc2_k` | See known implementation issues below |
 | $\beta_{N,2,20}$ | `ch_nut(jnut)%bc2` | [no2n_no3n](../../../../introduction-1/channels/nutrients.cha/no2n_no3n.md) in `nutrients.cha`; 1.1 if not positive |
 | $Ox_{\text{str}}$ | `ht3%dox` | Incoming concentration; not used for this rate |
 | $T_{\text{water}}$ | `wtmp` | Estimate from air temperature |
 | $TT$ | `tday` | Travel time in days, at most 1 |
 
 The rate is [divided by the number of time steps in a day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_read_nut.f90#L121) when read.
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Reaction step returns its input:** The travel time never exceeds the time step, so [`wq_semianalyt.f90#L47-L48`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wq_semianalyt.f90#L47-L48) returns the starting value and nitrite does not change (from source reading).
+* **Low-oxygen factor is left out:** The nitrite oxidation rate does not use it ([`ch_watqual4.f90#L153`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L153)) (from source reading).
+* **Wrong rate passed for ammonia oxidation:** [`ch_watqual4.f90#L276`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ch_watqual4.f90#L276) passes the reaeration rate where the ammonia oxidation rate belongs (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

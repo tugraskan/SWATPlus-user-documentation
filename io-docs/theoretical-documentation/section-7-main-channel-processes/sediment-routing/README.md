@@ -20,7 +20,6 @@ On days with inflow to a reach longer than 1 m, SWAT+ estimates the peak flow an
 * Bed incision is calculated and reported, but it is not added to the sediment load.
 * The reach exchanges act on total suspended sediment. They do not adjust the particle size fractions carried with it.
 * Channel geometry, sinuosity, and bed and bank properties come from [hyd-sed-lte.cha](../../../introduction-1/channels/hyd-sed-lte.cha/README.md). Peak-flow scaling, nutrient enrichment, and deposition settings come from [sed_nut.cha](../../../introduction-1/channels/sed_nut.cha/README.md), using the record with the same name as the hydraulic record.
-* The bank cover, erodibility, and equilibrium slope entries ([cov_fact](../../../introduction-1/channels/hyd-sed-lte.cha/cov_fact.md), [erod_fact](../../../introduction-1/channels/hyd-sed-lte.cha/erod_fact.md), [eq_slp](../../../introduction-1/channels/hyd-sed-lte.cha/eq_slp.md)) do not affect bank erosion.
 
 ### Changes from SWAT 2009
 

@@ -25,7 +25,7 @@ Each day, SWAT+ calculates its [spatial objects](../../introduction/basin/spatia
 ### Changes from SWAT 2009
 
 * Connected spatial objects replace the fixed hierarchy of subbasins and HRUs.
-* Groundwater is no longer stored within each HRU. Return flow, which was a term in the SWAT 2009 land-phase water balance, now leaves from separate aquifers or groundwater cells.
+* Standard HRUs no longer store groundwater. Return flow, which was a term in the SWAT 2009 land-phase water balance, now leaves from separate aquifers or groundwater cells. Simplified HRUs still keep their own groundwater storage.
 * An HRU can receive surface runoff and lateral flow from other land areas, and its wetland can receive overbank flow from a channel.
 * Simplified HRUs and gridded groundwater are available as options. With gridded groundwater, a high water table can add water to the soil profile.
 

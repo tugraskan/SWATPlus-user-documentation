@@ -10,47 +10,58 @@ where:
 * $t_{\text{ov}}$ is the overland flow time of concentration (hr), and
 * $t_{\text{ch}}$ is the channel flow time of concentration (hr).
 
-The two components are documented separately:
+The two parts are described on separate pages:
 
 * [2:1.3.1.1 Overland Flow Time of Concentration](2-1.3.1.1-overland-flow-time-of-concentration.md)
 * [2:1.3.1.2 Channel Flow Time of Concentration](2-1.3.1.2-channel-flow-time-of-concentration.md)
-
-See **Source Code Implementation** below for subroutine calls, code outputs, and implementation notes.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Total time of concentration | 2:1.3.1 | Direct in [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L51-L68), computed once during setup (`proc_cha`) for HRUs (`tconc(ihru)`) and Routing Units (`ru_tc(iru)`). |
+| Total time of concentration | 2:1.3.1 (SWAT 2009: 2:1.3.2) | Direct, calculated once during setup. |
 
-In SWAT+, [`proc_cha.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/proc_cha.f90#L47) calls [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L44-L68) once during initialization to compute time of concentration for **both** [HRUs](../../../../../introduction/basin/spatial-objects.md#hydrologic-response-unit-hru-and-hru-lte) (`tconc(ihru)`) and [Routing Units](../../../../../introduction/basin/spatial-objects.md#routing-unit-ru) (`ru_tc(iru)`):
+SWAT+ calculates a time of concentration for each standard hydrologic response unit (HRU) and for each routing unit.
 
-* `tconc(ihru)` is used in HRU peak runoff rate ([`ero_pkq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ero_pkq.f90#L45-L52)), wetland flushing peak rate ([`wetland_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/wetland_control.f90#L230)), surface runoff lag factor `brt(ihru)` ([`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L70-L75)), Routing Unit delivery ratios ([`dr_ru.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dr_ru.f90#L23)), daily urban runoff duration ([`hru_urban.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L136)), sub-daily unit hydrograph generation ([`unit_hyd_ru_hru.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/unit_hyd_ru_hru.f90#L23)), and Green & Ampt sub-daily hydrograph translation ([`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L201-L202)). Soft sediment calibration can also rescale `tconc(iihru)` directly ([`calsoft_sed.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/calsoft_sed.f90#L76-L78)).
-* `ru_tc(iru)` is used at startup for Routing Unit delivery ratios ([`dr_ru.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dr_ru.f90#L23)) and unit hydrograph generation (`ob(iob)%uh` in [`unit_hyd_ru_hru.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/unit_hyd_ru_hru.f90#L27)). However, when `time%step > 1` and `bsn_cc%gampt == 1`, [`ru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ru_control.f90#L253) hardcodes `ru_tc(iru) = 2.` inside the element loop during sub-daily hydrograph translation (from source reading, a suspected model issue that overrides the initialized Routing Unit travel time).
-* **Calibration startup-order disconnect (`ovn`, `slope`, `slope_len`):** Startup runs `proc_cha` ([`main.f90.in#L72`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72)) before `proc_cal` ([`main.f90.in#L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)), and [`cal_parm_select.f90#L96-L110`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L96-L110) updates `hru(ielem)%luse%ovn`, `%topo%slope`, and `%topo%slope_len` without re-calling `time_conc_init`. Consequently, calibrating `ovn`, `slope`, or `slope_len` does not update `t_ov`, `tconc`, `ru_tc`, or `brt`.
+The HRU value is used to calculate the [peak runoff rate](../2-1.3.4-peak-rate-options.md), the [surface runoff lag](../../2-1.4-surface-runoff-lag.md), [sub-daily hydrographs](../../2-1.5-unit-hydrograph.md), and [pollutant wash-off](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_urban.f90#L132-L137) in urban areas. If a routing unit element uses a calculated delivery ratio, the HRU and routing unit values together set the [share of sediment and nutrients](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/dr_ru.f90#L20-L35) that reaches the routing unit outlet. [Soft calibration of sediment](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/calsoft_sed.f90#L76-L78) can change the HRU value.
 
-For Routing Units, [`time_conc_init.f90#L51`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L51) sums the overland and channel times into `ru_tc(iru)`:
+For HRUs:
 
-```fortran
-          ru_tc(iru) = tov + t_ch
-```
-
-For HRUs, [`time_conc_init.f90#L68`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L68) sums the overland and channel times into `tconc(ihru)`:
+[`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L68)
 
 ```fortran
         tconc(ihru) = t_ov(ihru) + t_ch
 ```
 
+For routing units:
+
+[`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L51)
+
+```fortran
+          ru_tc(iru) = tov + t_ch
+```
+
+For simplified HRUs, the time of concentration is entered directly, in minutes, as [t\_conc](../../../../../introduction-1/hydrologic-response-units/hru-lte.hru/t_conc.md) in hru-lte.hru.
+
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $t_{\text{conc}}$ | `tconc(ihru)` (HRU), `ru_tc(iru)` (Routing Unit) | Summed in [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L51-L68) |
-| $t_{\text{ov}}$ | `t_ov(ihru)` (HRU), `tov` (Routing Unit) | Computed in [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L45-L60) ([2:1.3.1.1](2-1.3.1.1-overland-flow-time-of-concentration.md)) |
-| $t_{\text{ch}}$ | `t_ch` | Computed in [`time_conc_init.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/time_conc_init.f90#L47-L67) ([2:1.3.1.2](2-1.3.1.2-channel-flow-time-of-concentration.md)) |
+| $t_{\text{conc}}$ | `tconc(ihru)` (HRU), `ru_tc(iru)` (routing unit) | Calculated |
+| $t_{\text{ov}}$ | `t_ov(ihru)` (HRU), `tov` (routing unit) | Calculated ([2:1.3.1.1](2-1.3.1.1-overland-flow-time-of-concentration.md)) |
+| $t_{\text{ch}}$ | `t_ch` | Calculated ([2:1.3.1.2](2-1.3.1.2-channel-flow-time-of-concentration.md)) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (4)</summary>
+
+* **Calibration does not update the time of concentration:** [`cal_parm_select.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L96-L110) can change Manning's roughness, slope, and slope length, but [setup calculates the time of concentration](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L72) before [calibration changes are applied](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121). Peak runoff, runoff lag, and hydrographs keep the original value (from source reading).
+* **Land-use change does not update it either:** a land-use change in [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L1009-L1023) gives the HRU a new roughness, but the time of concentration keeps the value for the first land use (from source reading).
+* **Fixed value for routing units:** with the Green & Ampt method, [`ru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/ru_control.f90#L251-L255) delays sub-daily runoff by 2 hours in every routing unit instead of the calculated time (from source reading).
+* **Shared records for simplified HRUs:** [`hru_lte_read.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_lte_read.f90#L272) converts the entered time from minutes to seconds once for each simplified HRU. If several use the same record in hru-lte.hru, the shared value is multiplied by 60 each time (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Computes time of concentration separately for HRUs and Routing Units rather than at the legacy subbasin scale.
-* Estimates HRU tributary channel length directly from HRU area rather than scaling a subbasin channel length by HRU area fraction.
+* The time of concentration is also calculated for routing units, which SWAT 2009 did not have.
 
 ### Related literature
 

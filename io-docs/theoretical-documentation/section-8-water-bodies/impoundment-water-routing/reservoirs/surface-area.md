@@ -47,7 +47,7 @@ The area is held fixed while daily precipitation, evaporation, and conductivity-
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
 | Surface-area power curve | 8:1.1.2 | Direct in `res_initial` and updated daily after the water balance in `res_control` (`0.` when storage $\le 0$) |
-| Log–log spillway fit | 8:1.1.3, 8:1.1.4 | Direct in `res_initial` when area and volume both increase, with a `0.001` denominator fallback (`lnvol <= 1.e-4`), a `0.9` cap on `br2` (re-anchoring to principal spillway), and a non-increasing fallback (`0.9` exponent) |
+| Log–log spillway fit | 8:1.1.3, 8:1.1.4 | Direct in `res_initial` when area and volume both increase, with a `0.001` denominator fallback (`lnvol <= 1.e-4`), a `0.9` cap on `br2` (re-anchoring to principal spillway), and a non-increasing fallback (`0.9` exponent); see known implementation issues below |
 | Shape-input columns | — | Repurposed: `res_hyd%br1` and `%br2` are copied into `lag_up` and `lag_down` before `br1` and `br2` are computed from spillway geometry |
 
 [`res_read_hyd.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_read_hyd.f90#L52-L59) substitutes defaults for nonpositive spillway values: if `pvol + evol > 0`, a nonpositive `pvol` becomes `0.9 * evol` (otherwise `60000.`), and nonpositive `evol`, `psa`, and `esa` become `1.11 * pvol`, `0.08 * pvol`, and `1.5 * psa`, respectively. [`res_initial.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L30-L33) converts spillway volumes from ha·m to cubic meters, and [`res_initial.f90#L57-L59`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L57-L59) copies the input [`shp_co1`](../../../../introduction-1/reservoirs/hydrology.res/shp_co1.md) (`br1`) and [`shp_co2`](../../../../introduction-1/reservoirs/hydrology.res/sho_co2.md) (`br2`) columns into `lag_up` and `lag_down`. When emergency area and volume both exceed principal values ([`res_initial.f90#L62-L65`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L62-L65)), `br2` and `br1` are computed as:
@@ -93,6 +93,13 @@ Otherwise, [`res_initial.f90#L78-L85`](https://github.com/swat-model/swatplus/bl
 | Principal volume $V_{\text{pr}}$ | `res_ob(ires)%pvol` | [vol_ps](../../../../introduction-1/reservoirs/hydrology.res/vol_ps.md) ($\text{ha}\cdot\text{m} \times 10^4 \to \text{m}^3$; fallback `0.9 * evol` or `60000.`) |
 | Emergency area $SA_{\text{em}}$ | `res_ob(ires)%esa` | [area_es](../../../../introduction-1/reservoirs/hydrology.res/area_es.md) (ha; fallback `1.5 * psa`) |
 | Emergency volume $V_{\text{em}}$ | `res_ob(ires)%evol` | [vol_es](../../../../introduction-1/reservoirs/hydrology.res/vol_es-1.md) ($\text{ha}\cdot\text{m} \times 10^4 \to \text{m}^3$; fallback `1.11 * pvol`) |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (1)</summary>
+
+* **Calibrating spillway values does not update the area curve:** `br1` and `br2` are calculated only at startup ([`res_initial.f90#L61-L86`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/res_initial.f90#L61-L86), [`main.f90.in#L96`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L96)). Calibration runs later ([`main.f90.in#L121`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/main.f90.in#L121)) and changes `psa`, `pvol`, `esa`, and `evol` without recalculating them ([`cal_parm_select.f90#L813-L828`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/cal_parm_select.f90#L813-L828)) (from source reading).
+
+</details>
 
 ### Changes from SWAT 2009
 

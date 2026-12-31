@@ -12,11 +12,16 @@ In systems where phosphorus is the primary, controllable limiting nutrient of wa
 
 - [Phosphorus/Chlorophyll a Correlations](phosphorus-chlorophyll-a-correlations.md) describes how SWAT+ handles chlorophyll-a relative to the legacy phosphorus–chlorophyll-a correlation.
 
+### Model Implementation
+
+SWAT+ does not compute the 2009 phosphorus–chlorophyll-a or Secchi-disk depth correlations. The two columns in [nutrients.res](../../../../introduction-1/reservoirs/nutrients.res/README.md) historically named for chlorophyll-a and Secchi depth instead supply soluble nitrogen and phosphorus loss rates, and Secchi-disk depth is not computed.
+
 ### Changes from SWAT 2009
 
-SWAT 2009 estimated water-body trophic state using empirical phosphorus–chlorophyll-a and chlorophyll-a–Secchi-depth correlations with reservoir-specific calibration multipliers. SWAT+ repurposes those nutrient input slots as soluble nitrogen and phosphorus loss rates, leaves the empirical chlorophyll-a correlation inactive in favor of a volume-scaled placeholder, and omits Secchi-disk depth calculations.
+- SWAT 2009 estimated water-body trophic state using empirical phosphorus–chlorophyll-a and chlorophyll-a–Secchi-depth correlations with reservoir-specific calibration multipliers.
+- SWAT+ repurposes those nutrient multiplier slots as soluble nitrogen and phosphorus loss rates and omits Secchi-disk depth calculations.
 
 ### Related literature
 
-- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.3. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=573)
+- Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §8:3.3, pp. 544–545. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=573)
 - Merriam-Webster, Inc. (1996). *Merriam-Webster's Collegiate Dictionary*, 10th ed. Merriam-Webster, Inc., Springfield, MA.

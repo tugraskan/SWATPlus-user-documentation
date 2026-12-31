@@ -29,7 +29,7 @@ where:
 | Legacy linear DO depletion | 4:5.3.1 | Replaced (`swr_subwq`). Overland travel-time subtraction (`t_ov`) is absent in SWAT+. |
 | Exponential DO depletion | $Ox_{\text{surf}}$ (unnumbered) | Active (`swr_subwq`, `hru_hyds`). Evaluates `soxy * exp(-0.1 * cbodu(j))`, clamped to `[0.0, soxy]`, and scales by `cnv_ppm` in `hru_hyds`. |
 
-After evaluating `cbodu(j)` and saturation concentration `soxy` (owned in [Oxygen Saturation Concentration](oxygen-saturation-concentration.md)), [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L102-L105) computes surface dissolved oxygen `doxq(j)` and bounds it between `0.0` and `soxy`:
+After evaluating `cbodu(j)` and saturation concentration `soxy` (owned in [Oxygen Saturation Concentration](oxygen-saturation-concentration.md)), [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L102-L105) (called daily from [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L662) whenever `qdr(j) > 1.e-4` mm at [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L72), and setting `doxq(j) = 0.` otherwise at [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L106-L109)) computes surface dissolved oxygen `doxq(j)` and bounds it between `0.0` and `soxy`:
 
 [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L102-L105)
 
@@ -40,7 +40,10 @@ After evaluating `cbodu(j)` and saturation concentration `soxy` (owned in [Oxyge
           if (doxq(j) > soxy) doxq(j) = soxy
 ```
 
-During hydrograph transfer in [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L76-L82), `ob(icmd)%hd(3)%dox` multiplies `doxq(j)` by `cnv_ppm = 1. / (1000. * ob(icmd)%hd(3)%flo)` rather than `flo / 1000.` (identical to `cbod`).
+By source reading, two upstream scaling issues affect `doxq(j)` and its routed hydrograph load:
+
+* Because [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L91) divides `cbodu(j)` by an extra `10000.` (see [Carbonaceous Biological Oxygen Demand](../carbonaceous-biological-oxygen-demand/README.md)), `exp(-0.1 * cbodu(j))` stays close to `1.0`, leaving `doxq(j)` nearly equal to `soxy`.
+* During hydrograph transfer in [`hru_hyds.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_hyds.f90#L76-L82), `ob(icmd)%hd(3)%dox` multiplies `doxq(j)` by `cnv_ppm = 1. / (1000. * ob(icmd)%hd(3)%flo)` rather than `flo / 1000.` (identical to `cbod`).
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
@@ -51,8 +54,9 @@ During hydrograph transfer in [`hru_hyds.f90`](https://github.com/swat-model/swa
 
 ### Changes from SWAT 2009
 
-SWAT+ replaces Equation 4:5.3.1's overland travel-time subtraction ($Ox_{\text{sat}} - \kappa_1\,cbod_{\text{surq}}\,t_{\text{ov}}/24$) with exponential attenuation $Ox_{\text{sat}}\exp(-0.1\,cbod_{\text{surq}})$ inside `swr_subwq`, without using `t_ov`, and scales `hd(3)%dox` by `cnv_ppm` in `hru_hyds`.
+* In `swr_subwq`, SWAT+ replaces Equation 4:5.3.1's overland travel-time subtraction ($Ox_{\text{sat}} - \kappa_1\,cbod_{\text{surq}}\,t_{\text{ov}}/24$) with exponential attenuation $Ox_{\text{sat}}\exp(-0.1\,cbod_{\text{surq}})$, evaluated when daily water yield exceeds $10^{-4}\,\text{mm}$ (and zeroed otherwise) without using `t_ov`.
+* In `hru_hyds`, SWAT+ writes the HRU dissolved oxygen hydrograph load via `cnv_ppm`; the upstream `cbodu(j)` divisor and `cnv_ppm` conversion issues are detailed under Source Code Implementation above.
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.3, Eq. 4:5.3.1. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5.3, Eq. 4:5.3.1, p. 301. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=326)

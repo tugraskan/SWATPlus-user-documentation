@@ -1,51 +1,30 @@
 # Water Quality Parameters
 
-In addition to sediment, nutrients, pesticides, and pathogens, SWAT+ calculates daily HRU loadings of chlorophyll a (as a proxy for algal biomass), carbonaceous biological oxygen demand (CBOD), and dissolved oxygen delivered to the stream network. These constituents affect primary production, biochemical oxygen consumption, and aquatic habitat conditions in receiving channels.
+In addition to sediment, nutrients, pesticides, and pathogens, SWAT+ calculates the amount of algae (represented by chlorophyll a), dissolved oxygen, and carbonaceous biological oxygen demand (CBOD) entering the main channel from land areas. Loadings of these three parameters affect primary production, biochemical oxygen consumption, and aquatic habitat conditions in receiving streams. In earlier versions of SWAT, calculation of these loadings was optional because the algorithms were based on limited field data.
 
-This chapter reviews the governing equations for surface-runoff chlorophyll a, organic-carbon-based CBOD, and dissolved oxygen relative to saturation concentration. Unlike earlier SWAT versions in which landscape water quality estimation was optional, SWAT+ evaluates all three constituents unconditionally on every HRU and day.
+The pages in this chapter cover:
 
-### Source Code Implementation
+* [Algae](algae.md) — chlorophyll a proxy for algal biomass in surface outflow.
+* [Carbonaceous Biological Oxygen Demand](carbonaceous-biological-oxygen-demand/README.md) — organic-carbon-based CBOD in surface outflow and its [Enrichment Ratio](carbonaceous-biological-oxygen-demand/enrichment-ratio.md).
+* [Dissolved Oxygen](dissolved-oxygen/README.md) — dissolved oxygen concentration in surface outflow and [Oxygen Saturation Concentration](dissolved-oxygen/oxygen-saturation-concentration.md).
 
-| Process | Equation | Relationship to current SWAT+ code |
-| --- | --- | --- |
-| Chlorophyll a (algae proxy) | 4:5.1.1–4:5.1.4 | Divergent (`swr_subwq`, `hru_hyds`). Replaces 4:5.1.1–4:5.1.4 with a linear nitrogen-based proxy (`0.1 * 100 * (sedorgn + surqno3) / qdr`) and scales by `cnv_kg`; see [Algae](algae.md). |
-| Carbonaceous BOD | 4:5.2.1–4:5.2.2 | Modified (`swr_subwq`, `hru_hyds`). Adds `cswat == 2` carbon flux, normalizes by `qdr(j)`, divides `cbodu` by an extra `10000.`, and applies `cnv_ppm` in `hru_hyds`; see [Carbonaceous Biological Oxygen Demand](carbonaceous-biological-oxygen-demand/README.md). |
-| Carbon enrichment ratio | 4:5.2.3–4:5.2.4 | Direct (`pest_enrsb`). Uses shared CREAMS `enratio` (capped at `3.0`) in static soil carbon mode (`cswat /= 2`); see [Enrichment Ratio](carbonaceous-biological-oxygen-demand/enrichment-ratio.md). |
-| Surface runoff dissolved oxygen | 4:5.3.1 | Modified (`swr_subwq`, `hru_hyds`). Replaces overland travel-time subtraction with `soxy * exp(-0.1 * cbodu(j))` and applies `cnv_ppm` in `hru_hyds`; see [Dissolved Oxygen](dissolved-oxygen/README.md). |
-| Oxygen saturation concentration | 4:5.3.2 | Direct (`swr_subwq`). Evaluates APHA / QUAL2E saturation polynomial from `wtmp`; see [Oxygen Saturation Concentration](dissolved-oxygen/oxygen-saturation-concentration.md). |
+### Model Implementation
 
-This chapter overview owns the daily HRU landscape water quality dispatch in [`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L661-L662), which calls `swr_subwq` unconditionally at the end of daily HRU runoff and lag updates:
+At the end of each daily hydrologic response unit (HRU) step, after runoff and lag routing complete, SWAT+ unconditionally calculates landscape chlorophyll a, carbonaceous biological oxygen demand, and dissolved oxygen whenever daily HRU water yield exceeds a small threshold (0.0001 mm), and resets all three values to zero otherwise. It then writes them into the HRU surface outflow hydrograph slot.
 
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L661-L662)
-
-```fortran
-        !! compute chl-a, CBOD and dissolved oxygen loadings
-        call swr_subwq
-```
-
-Inside [`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L106-L110), chlorophyll a (`chl_a(j)`), CBOD (`cbodu(j)`), and dissolved oxygen (`doxq(j)`) are computed whenever daily HRU water yield `qdr(j)` exceeds `1.e-4` mm and reset to zero otherwise:
-
-[`swr_subwq.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/swr_subwq.f90#L106-L110)
-
-```fortran
-        else
-          chl_a(j) = 0.
-          cbodu(j) = 0.
-          doxq(j) = 0.
-        end if
-```
-
-Process equations and detailed source-code blocks are given in [Algae](algae.md), [Carbonaceous Biological Oxygen Demand](carbonaceous-biological-oxygen-demand/README.md), and [Dissolved Oxygen](dissolved-oxygen/README.md).
+In the current source code, several scaling and proxy discrepancies affect these outputs: chlorophyll a uses surface nitrogen rather than phosphorus and a factor of 0.1 rather than 0.01 (and is multiplied by HRU area rather than flow volume when packed into the outflow hydrograph); CBOD divides by an extra factor of 10,000 and normalizes by total water yield rather than surface runoff; and both CBOD and dissolved oxygen undergo an additional concentration-scaling factor when packed into the surface hydrograph. Details are documented on the individual process pages linked above.
 
 ### Changes from SWAT 2009
 
-SWAT+ evaluates `swr_subwq` unconditionally on all HRUs whenever `qdr(j) > 1.e-4` mm, substitutes simplified runtime expressions for chlorophyll a (`chl_a`) and dissolved oxygen (`doxq`), adds a coupled soil carbon option (`hsc_d(j)%sed_c` under `cswat == 2`) for CBOD, and exports loadings to `ob(icmd)%hd(3)` in `hru_hyds`.
+* Runs the landscape chlorophyll a, CBOD, and dissolved oxygen calculations unconditionally on every HRU and simulation day whenever total water yield exceeds 0.0001 mm, rather than treating them as optional.
+* Adds a coupled soil-carbon option supplying eroded organic carbon to the CBOD calculation under dynamic carbon cycling.
+* Replaces the exponential runoff-rate chlorophyll a proxy and overland travel-time oxygen subtraction with simplified daily expressions, while retaining the equilibrium dissolved oxygen saturation polynomial.
 
 ### Related literature
 
 * American Public Health Association. (1985). *Standard methods for the examination of water and wastewater* (16th ed.). American Public Health Association, Inc.
 * Cluis, D., P. Couture, R. Bégin, and S. A. Visser. (1988). Potential eutrophication assessment in rivers; relationship between produced and exported loads. *Schweizerische Zeitschrift für Hydrologie*, 50, 166–181.
 * Menzel, R. G. (1980). Enrichment ratios for water quality modeling. In W. G. Knisel (Ed.), *CREAMS: A field scale model for chemicals, runoff, and erosion from agricultural management systems* (pp. 486–492). USDA Conservation Research Report No. 26.
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §4:5, p. 298. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=323)
 * Stefan, H. G., and E. B. Preud'homme. (1993). Stream temperature estimation from air temperature. *Water Resources Bulletin*, 29(1), 27–45.
 * Thomann, R. V., and J. A. Mueller. (1987). *Principles of surface water quality modeling and control*. Harper & Row Publishers, New York.

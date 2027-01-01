@@ -1,29 +1,46 @@
 # Harvest & Kill Operation
 
-The harvest-and-kill operation collects crop yield and terminates active growth for the targeted plant or plants in a single event. Harvest type determines which pool supplies the yield: grain, picker, and stripper harvests come from accumulated seed; forage comes from standing shoots; and stover comes from existing surface residue. Tuber and peanut harvests remove yield from the root pool and perform their own residue transfers before the plant is reset.
+The harvest and kill operation removes the yield of a crop and ends its growth. It is commonly used for annual crops, such as corn or wheat, that are finished once they have been harvested.
 
-After the harvest step completes, any remaining live aboveground biomass is transferred to surface residue and remaining live root biomass is distributed into belowground soil residue pools by layer root fraction, carrying dry mass together with organic carbon, nitrogen, and phosphorus. See [Harvest Operation](harvest-operation.md) for the yield equations and [Kill/End of Growing Season](kill-end-of-growing-season.md) for the residue-transfer equations and plant reset.
+The harvest comes first. The harvest type determines which part of the plant is taken as yield, as described under [Harvest Operation](harvest-operation.md). The plant is then killed. Its remaining leaves, stems, and seed become residue on the soil surface, and its roots become residue in the soil layers they occupied. The residue keeps its carbon, nitrogen, and phosphorus. [Kill/End of Growing Season](kill-end-of-growing-season.md) gives the equations for this step.
 
 ### Model Implementation
 
-Scheduled harvest-and-kill operations in [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md) require the target plant to be actively growing, whereas decision-table harvest-and-kill actions in [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md) match the plant name (or all plants) without testing growth status. Both paths look up parameters in [harv.ops](../../../introduction-1/management-practices/harv.ops/README.md), gate the harvest step on total plant dry mass strictly exceeding the operation minimum biomass threshold, and then execute the kill reset even when the minimum-biomass check skipped harvesting. Curve number updates are performed by separate operations rather than inside harvest-and-kill.
+* The operation is scheduled in [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md) or triggered by a decision table in [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md). It names one plant or all plants in the community.
+* The harvest type, harvest index, efficiency, and minimum biomass come from [harv.ops](../../../introduction-1/management-practices/harv.ops/README.md).
+* If the plant's biomass is not above the minimum, nothing is harvested, but the plant is still killed.
+* A residue harvest collects only residue that was already on the surface. Residue from the plant being killed is added afterward.
 
-The current source code contains several suspected discrepancies in both callers (recorded in the model-issues log): the tree harvest branch is empty in harvest-and-kill (terminating the stand with no yield removed), stripper harvest dispatches to grain harvest here rather than biomass harvest as in harvest-only, accumulated yield can re-add an earlier same-day harvest yield whenever the harvest step is skipped or removes only residue, scheduled non-growing residue harvest-and-kill omits the crop-name check, scheduled growing-branch cleanup resets stress and heat-unit progress outside the crop-name match, and management log output reads cumulative stress counters after the kill step has already zeroed them.
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (8)</summary>
+
+* **Tree harvest:** A tree harvest and kill removes no yield. All the biomass becomes residue (from source reading).
+* **Stripper harvest:** The yield is taken from the seed only, and the harvest index entered for the operation is not used. In a harvest without a kill, stripper harvest cuts the whole aboveground plant (from source reading).
+* **Other plants in the community:** A scheduled operation also resets the heat units and stress totals of every other growing plant (from source reading).
+* **Later heat unit operations:** A scheduled operation restarts the yearly heat unit total used when nothing is growing. A later operation set at a high fraction, such as fall tillage, may not be reached that year and holds back the rest of the schedule (from source reading).
+* **Residue of other plants:** A scheduled residue harvest also takes residue from other plants in the community that are not growing (from source reading).
+* **Yield recorded without a harvest:** When a cutting harvest would leave less than the minimum biomass, nothing is cut, but the yield is still added to the crop totals. When the harvest step is skipped, a yield from earlier the same day can be counted again (from source reading).
+* **Plants that are not growing:** A decision table that names all plants also counts a harvest, with zero yield, for each plant that is not growing. This lowers average yields (from source reading).
+* **Management output:** The heat unit fraction and stress totals printed for the operation are always zero, because they are written after the plant has been reset (from source reading).
+
+The issues listed for each harvest type under [Harvest Operation](harvest-operation.md) also apply here.
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Dispatches harvest-and-kill by harvest operation type rather than removing a single fraction based on the plant database harvest index.
-* Distributes remaining live root biomass across soil layers by root fraction rather than placing all leftover biomass only in surface residue.
-* Moves moisture-condition-II curve number updates into separate operations.
+* The yield depends on the harvest type. SWAT 2009 removed the fraction given by the plant's harvest index.
+* Dead roots stay in the soil layers. SWAT 2009 placed all remaining biomass on the soil surface.
+* The curve number is changed by a separate operation.
 
-Table 6:1-4: SWAT 2009 harvest-and-kill variables mapped to SWAT+ equivalents (replaces legacy Table 6:1-4 image).
+The harvest and kill inputs of SWAT 2009 (Table 6:1-4) correspond to these SWAT+ inputs:
 
-| SWAT 2009 variable | SWAT+ equivalent |
+| SWAT 2009 input | SWAT+ input |
 | --- | --- |
-| Month/day or heat-unit fraction | Calendar month/day or heat-unit threshold in management schedule |
-| Operation code 5 | Harvest-and-kill scheduled operation or decision-table action |
-| Optional curve number | Separate curve-number update operation |
+| MONTH/DAY or HUSC | Month and day, or heat unit fraction, in the management schedule |
+| MGT_OP = 5 | Harvest and kill operation in the management schedule, or harvest and kill action in a decision table |
+| CNOP | Separate curve number operation |
 
 ### Related literature
 
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.4, Table 6:1-4, p. 359. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=386)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:1.4, Table 6:1-4, p. 359. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=386)

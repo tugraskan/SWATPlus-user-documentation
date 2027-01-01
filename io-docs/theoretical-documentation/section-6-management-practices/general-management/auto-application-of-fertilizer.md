@@ -1,36 +1,32 @@
 # Auto-Application of Fertilizer
 
-SWAT+ uses conditional decision tables rather than a fixed nitrogen-deficit formula to trigger automatic fertilizer and manure applications in a hydrologic response unit (HRU). Each alternative in a decision table can combine nutrient-stress thresholds with crop growth stage, calendar date, or other conditions; when all conditions in an alternative are satisfied, the assigned action applies a configured product rate or schedules a later fertilizer application.
+Fertilizer can be applied on a schedule, or automatically when conditions in the field call for it. Automatic application is useful when the exact dates are not known, or when fertilizer should be applied only if the crop needs it.
 
-Nitrogen- and phosphorus-stress conditions compare the equal-weighted mean nutrient growth factor of actively growing plants in the HRU against a threshold. A lower factor indicates stronger nutrient limitation. When no plants are currently growing, the mean defaults to zero:
+SWAT+ makes automatic applications with decision tables. A table lists conditions, such as nutrient stress, growth stage, soil water, or date, and the application to make when they are met. The user sets the product, the amount, and how often it can be applied in a year.
+
+Nutrient stress is measured by how far growth is reduced. The stress factor is the fraction of potential growth that a plant can reach with the nitrogen or phosphorus available: 1 means no stress, and lower values mean stronger stress. See [Nitrogen Stress](../../section-5-land-cover-plant/actual-growth/growth-constraints/nitrogen-stress.md) and [Phosphorus Stress](../../section-5-land-cover-plant/actual-growth/growth-constraints/phosphorus-stress.md) for how it is calculated. When several plants are growing, the average is used:
 
 $$
-\overline{S}_{x} =
-\begin{cases}
-\dfrac{1}{n}\displaystyle\sum_{i=1}^{n} S_{x,i}, & n > 0,\\
-0, & n = 0.
-\end{cases}
+\overline{S} = \frac{1}{n}\sum_{i=1}^{n} S_{i}
 $$
 
 where:
 
-* $\overline{S}_{x}$ is the HRU mean nutrient growth factor for nutrient $x$ (nitrogen or phosphorus; dimensionless),
-* $S_{x,i}$ is the nutrient growth factor for actively growing plant $i$ (dimensionless), and
-* $n$ is the number of actively growing plants in the HRU plant community.
+* $\overline{S}$ is the average nitrogen or phosphorus stress factor (dimensionless),
+* $S_{i}$ is the stress factor of growing plant $i$ (dimensionless), and
+* $n$ is the number of plants growing in the hydrologic response unit (HRU).
 
-Because the mean evaluates to zero when no plants are growing, a rule checking for a low stress factor can match on bare ground unless gated by an additional condition such as active growth or calendar timing. Once triggered, product mass is converted to soil nutrient additions as described in [Fertilizer Application](fertilizer-application.md).
+Fertilizer is applied when the average falls below the threshold set in the table. [Fertilizer Application](fertilizer-application.md) describes how the nutrients are added to the soil.
 
 ### Source Code Implementation
 
 | Process | Equation | Relationship to current SWAT+ code |
 | --- | --- | --- |
-| Mean nutrient growth factor $\overline{S}_{x}$ | Unnumbered | Direct for `n_stress` and `p_stress` in [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L88-L119). |
+| Average stress factor | Unnumbered | Direct for [nitrogen](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L87-L102) and [phosphorus](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L104-L119); see known implementation issues below |
 
-#### Decision-table evaluation and actions
+**Decision tables.** A schedule in [management.sch](../../../introduction-1/landuse-and-management/management.sch/README.md) lists the tables from [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md) that apply to an HRU. They are [checked daily](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L190), before the day's plant growth, so the stress factor is that of the day before.
 
-[`hru_control.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L183-L209) evaluates every automatic table attached to a schedule ([lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md)), and [`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L99-L109) runs each action enabled by at least one satisfied alternative.
-
-[`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L92-L102)
+**Stress conditions.** The `n_stress` condition averages the nitrogen stress factor, and `p_stress` does the same for phosphorus. [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L92-L102):
 
 ```fortran
           pl_sum = 0
@@ -46,43 +42,46 @@ Because the mean evaluates to zero when no plants are growing, a rule checking f
           call cond_real (ic, strs_sum, d_tbl%cond(ic)%lim_const, idtbl)
 ```
 
-The `p_stress` branch ([`#L105-L119`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L105-L119)) follows the identical pattern using `plstr(ipl)%strsp`.
+**Applications.** The `fertilize` and `manure` actions [apply a product](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L365-L421) on the same day. The table gives the product in [option](../../../introduction-1/decision-tables/lum.dtl/option.md), the amount in kg/ha in [const](../../../introduction-1/decision-tables/lum.dtl/const.md), the method in [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), and the number of applications allowed per year in [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md).
 
-Immediate `fertilize` and `manure` actions ([`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L366-L421)) apply the product mass specified in `const` using `option` (product), `fp` (application method), and a per-action annual count limit in `const2` (`num_actions` initialized to `1` in [`hru_dtbl_actions_init.f90#L50-L53`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L50-L53) and reset at year-end in [`hru_control.f90#L204-L208`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L204-L208)). Deferred `fert_future` actions store the integer day of year from `const2` in slot `ob_num`, which `hru_control` executes and clears at [`#L192-L201`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L192-L201):
-
-[`actions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L424-L427)
-
-```fortran
-          case ("fert_future")
-            j = ob_cur
-            ifrt = d_tbl%act(iac)%ob_num
-            pcom(j)%fert_fut(ifrt)%day_fert = Int (d_tbl%act(iac)%const2)
-```
-
-Suspected defects logged in [Model issues](../../../../MODEL_ISSUES.md): for explicit target HRUs other than `ihru`, `actions` uses `j` for the counter and wetland check while `pl_fert` ([`#L44`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert.f90#L44)), `pl_fert_wet` ([`#L47`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/pl_fert_wet.f90#L47)), and `pl_manure` read `ihru` (while `salt_fert`/`cs_fert` receive `j` explicitly); `fert_future` has no bounds check on `ifrt`; and [`hru_dtbl_actions_init.f90#L55-L91`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L55-L91) can allocate `pcom(ihru)%fert_fut` more than once if multiple attached tables contain `fert_future` rows.
+**Later applications.** The `fert_future` action [sets a day of the year](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L423-L427) on which fertilizer is applied. The application is [made on that day](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_control.f90#L192-L201). If the day has already passed, it is made on that day in the next year. It is always added to the soil, even in a flooded paddy, and is not written to the management output file.
 
 | Term or result | Source-code value | Origin |
 | --- | --- | --- |
-| $\overline{S}_{x}$ | `strs_sum` | Equal-weighted mean in [`conditions.f90`](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L92-L119) |
-| $S_{x,i}$ | `pcom(ob_num)%plstr(ipl)%strsn` or `%strsp` | Daily plant N or P stress factor (`0`–`1`) |
-| $n$ | `pl_sum` | Count of community plants with `gro == "y"` |
+| $\overline{S}$ | `strs_sum` | Calculated |
+| $S_{i}$ | `pcom(ob_num)%plstr(ipl)%strsn` or `%strsp` | Stress factor of the day before |
+| $n$ | `pl_sum` | Number of plants growing |
+
+<details>
+<summary>Known implementation issues in the reviewed SWAT+ build (3)</summary>
+
+* **Fields without growing plants:** With no plant growing, the nitrogen and phosphorus stress factors are [zero](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L92-L102), which means full stress. A rule that tests only for stress then fertilizes bare ground. Water stress is [set to 1](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/conditions.f90#L79-L83), or no stress, in the same case. Adding the condition that a plant is growing, as the example tables do, avoids this (from source reading).
+* **Later applications in two tables:** If two tables attached to the same HRU both use `fert_future`, the run stops with an error, because the list is [allocated again](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/hru_dtbl_actions_init.f90#L55-L63) (from source reading).
+* **Later application number:** The number in [obj_num](../../../introduction-1/decision-tables/lum.dtl/obj_num-1.md) selects the later application by its position among the `fert_future` rows of the table. It is [not checked](https://github.com/swat-model/swatplus/blob/43ce5456613df2a4e6910464865557d657c34ff5/src/actions.f90#L424-L427), so zero or a number that is too high writes outside the list (from source reading).
+
+The issues listed under [Fertilizer Application](fertilizer-application.md) also apply here.
+
+</details>
 
 ### Changes from SWAT 2009
 
-* Replaces SWAT 2009's yield-forecast and nitrogen-deficit formulas (Equations 6:1.8.1–6:1.8.6), per-event and annual nitrogen mass limits, and the $1/7$ phosphorus-stress override with flexible decision-table rules specifying explicit product rates and per-action annual count limits.
-* Adds explicit phosphorus-stress conditions and deferred future-date fertilizer actions.
+* The user sets the amount applied. SWAT 2009 calculated it from the estimated nitrogen in the yield, the nitrogen in the soil and plants, and an application efficiency (SWAT 2009 equations 6:1.8.1 to 6:1.8.6).
+* The number of applications per year is limited, instead of the mass of nitrogen per application and per year.
+* Phosphorus stress can trigger an application. SWAT 2009 used only nitrogen stress. Under strong phosphorus stress, it set the mineral phosphorus applied to one seventh of the mineral nitrogen.
+* Conditions other than stress can be used, and an application can be set for a later day.
 
-Table 6:1-8: SWAT 2009 auto-fertilization variables mapped to SWAT+ equivalents (replaces legacy Table 6:1-8 image).
+The auto-fertilization inputs of SWAT 2009 (Table 6:1-8) correspond to these SWAT+ inputs in [lum.dtl](../../../introduction-1/decision-tables/lum.dtl/README.md):
 
-| SWAT 2009 variable | SWAT+ equivalent | Origin |
-| --- | --- | --- |
-| `MONTH/DAY` or `HUSC`, `MGT_OP = 11` (`.mgt`) | Decision-table condition and `fertilize` / `manure` / `fert_future` action | `lum.dtl` attached via `management.sch` |
-| `AFERT_ID`, `AFRT_SURFACE` (`.mgt`) | `option` (product), `fp` (application method) | `lum.dtl`, [chem_app.ops](../../../introduction-1/management-practices/chem_app.ops/surf_frac.md) |
-| `AUTO_NSTRS` (`.mgt`) | `var = n_stress` (and `p_stress`), `lim_const` | `lum.dtl` (`conditions`) |
-| `AUTO_EFF`, `AUTO_NAPP`, `AUTO_NYR` (`.mgt`) | Explicit product rate `const` and annual action count `const2` | `lum.dtl` (`actions`) |
-| `CNYLD`, `BIO_E`, `HVSTI` (`crop.dat`), `FMINN` (`fert.dat`) | Not used in automatic-rate sizing | Legacy deficit calculation removed |
+| SWAT 2009 input | SWAT+ input |
+| --- | --- |
+| MONTH/DAY or HUSC, and MGT_OP = 11 | Conditions and actions of the table |
+| AUTO_NSTRS | [var](../../../introduction-1/decision-tables/lum.dtl/var.md) `n_stress`, with the threshold in [lim_const](../../../introduction-1/decision-tables/lum.dtl/lim_const.md) |
+| AFERT_ID | [option](../../../introduction-1/decision-tables/lum.dtl/option.md) |
+| AFRT_SURFACE | [fp](../../../introduction-1/decision-tables/lum.dtl/fp.md), naming a method in [chem_app.ops](../../../introduction-1/management-practices/chem_app.ops/README.md) |
+| AUTO_NAPP, AUTO_NYR | [const](../../../introduction-1/decision-tables/lum.dtl/const.md) and [const2](../../../introduction-1/decision-tables/lum.dtl/const2.md) |
+| AUTO_EFF, CNYLD, BIO_E, HVSTI, and FMINN | Not used to set the amount |
 
 ### Related literature
 
 * Arnold, J. G., K. Bieger, M. J. White, R. Srinivasan, J. D. Dunbar, and P. M. Allen. (2018). Use of decision tables to simulate management in SWAT+. *Water*, 10(6), 713. [DOI](https://doi.org/10.3390/w10060713)
-* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, §6:1.8, Eqs. 6:1.8.1–6:1.8.6, Table 6:1-8, pp. 365–368. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=392)
+* Neitsch, S. L., J. G. Arnold, J. R. Kiniry, and J. R. Williams. (2011). *Soil and Water Assessment Tool Theoretical Documentation, Version 2009*. Texas Water Resources Institute, Technical Report No. 406, Section 6:1.8, Equations 6:1.8.1–6:1.8.6, Table 6:1-8, pp. 365–368. [Report](https://swat.tamu.edu/media/99192/swat2009-theory.pdf#page=392)

@@ -1,6 +1,6 @@
 # 2:1.1.1 SCS Curve Number
 
-The SCS curve number is a function of the soil's permeability, land use, and antecedent soil water conditions. Typical curve numbers for moisture condition II are listed in Tables 2:1-1, 2:1-2, and 2:1-3 for various land covers and soil types (Soil Conservation Service [SCS] Engineering Division, 1986). These values are appropriate for a 5% slope.
+The SCS curve number is a function of the soil's permeability, land use, and antecedent soil water conditions. Typical curve numbers for moisture condition II are listed in Tables 2:1-1, 2:1-2, and 2:1-3 for various land covers and soil types (Soil Conservation Service [SCS] Engineering Division, 1986). These values are appropriate for a 5% slope. The columns A to D in the tables are the hydrologic soil groups.
 
 The following pages describe each part of the curve number calculation:
 
@@ -69,7 +69,9 @@ The following pages describe each part of the curve number calculation:
 | Farmsteads—buildings, lanes, driveways, and surrounding lots | — | 59 | 74 | 82 | 86 |
 
 *¹ Poor: < 50% ground cover or heavily grazed with no mulch; Fair: 50 to 75% ground cover and not heavily grazed; Good: > 75% ground cover and lightly or only occasionally grazed.*
+
 *² Poor: < 50% ground cover; Fair: 50 to 75% ground cover; Good: > 75% ground cover.*
+
 *³ Poor: Forest litter, small trees, and brush are destroyed by heavy grazing or regular burning; Fair: Woods are grazed but not burned, and some forest litter covers the soil; Good: Woods are protected from grazing, and litter and brush adequately cover the soil.*
 
 **Table 2:1-3: Runoff curve numbers for urban areas§ (from SCS Engineering Division, 1986)**
@@ -85,25 +87,28 @@ The following pages describe each part of the curve number calculation:
 | Impervious areas: Dirt streets and roads (including right-of-way) | — | — | 72 | 82 | 87 | 89 |
 | Urban districts: Commercial and business | — | 85% | 89 | 92 | 94 | 95 |
 | Urban districts: Industrial | — | 72% | 81 | 88 | 91 | 93 |
-| Residential districts: 1/8 acre (0.05 ha) or less (town houses) | — | 65% | 77 | 85 | 90 | 92 |
-| Residential districts: 1/4 acre (0.10 ha) | — | 38% | 61 | 75 | 83 | 87 |
-| Residential districts: 1/3 acre (0.13 ha) | — | 30% | 57 | 72 | 81 | 86 |
-| Residential districts: 1/2 acre (0.20 ha) | — | 25% | 54 | 70 | 80 | 85 |
-| Residential districts: 1 acre (0.40 ha) | — | 20% | 51 | 68 | 79 | 84 |
-| Residential districts: 2 acres (0.81 ha) | — | 12% | 46 | 65 | 77 | 82 |
+| Residential districts, average lot size: 1/8 acre (0.05 ha) or less (town houses) | — | 65% | 77 | 85 | 90 | 92 |
+| Residential districts, average lot size: 1/4 acre (0.10 ha) | — | 38% | 61 | 75 | 83 | 87 |
+| Residential districts, average lot size: 1/3 acre (0.13 ha) | — | 30% | 57 | 72 | 81 | 86 |
+| Residential districts, average lot size: 1/2 acre (0.20 ha) | — | 25% | 54 | 70 | 80 | 85 |
+| Residential districts, average lot size: 1 acre (0.40 ha) | — | 20% | 51 | 68 | 79 | 84 |
+| Residential districts, average lot size: 2 acres (0.81 ha) | — | 12% | 46 | 65 | 77 | 82 |
 | Developing urban areas: Newly graded areas (pervious areas only, no vegetation) | — | — | 77 | 86 | 91 | 94 |
 
-*§ When an urban land use is linked in SWAT+, the model computes pervious and directly connected impervious runoff separately; composite urban curve numbers from Table 2:1-3 should not be used in that case.*
+*§ Urban district and residential values already include impervious area. For an HRU with an urban land use, enter a curve number for the pervious land instead, because SWAT+ calculates runoff from directly connected impervious area separately (see [Surface Runoff from Urban Areas](../../../../section-6-management-practices/urban-areas/surface-runoff-from-urban-areas.md)).*
+
 *† Poor: grass cover < 50%; Fair: grass cover 50 to 75%; Good: grass cover > 75%.*
 
 ### Model Implementation
 
-SWAT+ reads moisture condition II curve numbers ($CN_2$) for hydrologic soil groups A through D from [cntable.lum](../../../../../introduction-1/landuse-and-management/cntable.lum/README.md). Each standard HRU selects its starting $CN_2$ from the row named in [cn2](../../../../../introduction-1/landuse-and-management/landuse.lum/cn2.md) of landuse.lum using the soil's hydrologic group in [hyd\_grp](../../../../../introduction-1/soils/soils.sol/hyd_grp.md) of soils.sol. Only single uppercase letters (A, B, C, or D) are matched; dual classes (such as A/D) or lowercase values do not match and leave the starting curve number at zero, causing a division-by-zero defect during initialization. Curve numbers can also be updated during a simulation by land-use change or management decision tables and by calibration. When an HRU links an urban land use in [urban](../../../../../introduction-1/landuse-and-management/landuse.lum/urb_ro.md) of landuse.lum (unmatched names are silently ignored), SWAT+ weights pervious runoff and impervious runoff using [frac\_dc\_imp](../../../../../introduction-1/databases/urban.urb/frac_dc_imp.md) in urban.urb with a fixed impervious curve number of 98; [urb\_cn](../../../../../introduction-1/databases/urban.urb/urb_cn.md) in urban.urb currently has no effect.
+* SWAT+ reads curve numbers for moisture condition II from [cntable.lum](../../../../../introduction-1/landuse-and-management/cntable.lum/README.md), with one value for each hydrologic soil group.
+* Each standard hydrologic response unit (HRU) takes its starting value from the row named in [cn2](../../../../../introduction-1/landuse-and-management/landuse.lum/cn2.md) of landuse.lum and the soil group in [hyd\_grp](../../../../../introduction-1/soils/soils.sol/hyd_grp.md) of soils.sol. The group must be a single uppercase letter: A, B, C, or D.
+* Scheduled management, decision tables, burning, land-use change, and calibration can change the value during a run.
+* Simplified HRUs take their curve number directly from [cn2](../../../../../introduction-1/hydrologic-response-units/hru-lte.hru/cn2.md) in hru-lte.hru.
 
 ### Changes from SWAT 2009
 
-* Moisture condition II curve numbers for hydrologic groups A through D are stored in a shared curve-number lookup table rather than per-HRU files.
-* Legacy HRU urban flags are replaced by land-use links to the urban database.
+* Curve numbers come from a shared table, selected by land use and hydrologic soil group. SWAT 2009 entered them separately for each HRU.
 
 ### Related literature
 

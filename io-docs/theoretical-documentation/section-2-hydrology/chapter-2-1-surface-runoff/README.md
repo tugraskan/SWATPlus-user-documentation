@@ -2,7 +2,7 @@
 
 Surface runoff occurs whenever the rate of water application to the ground surface exceeds the rate of infiltration. When water is initially applied to a dry soil, the infiltration rate is usually very high. However, it will decrease as the soil becomes wetter. When the application rate is higher than the infiltration rate, surface depressions begin to fill. If the application rate continues to be higher than the infiltration rate once all surface depressions have filled, surface runoff will commence.
 
-SWAT+ provides two methods for estimating surface runoff volume: the SCS curve number procedure (Soil Conservation Service [SCS], 1972) and the Green & Ampt infiltration method (Green and Ampt, 1911). This chapter covers runoff volume, peak discharge, routing lag, sub-daily hydrographs, and overland run-on across landscape units:
+SWAT+ provides two methods for estimating surface runoff volume: the SCS curve number procedure (Soil Conservation Service [SCS], 1972) and the Green & Ampt infiltration method (Green and Ampt, 1911). The sections of this chapter cover:
 
 * [2:1.1 Runoff Volume: SCS Curve Number Procedure](2-1.1-runoff-volume-scs-curve-number-procedure/README.md)
 * [2:1.2 Runoff Volume: Green & Ampt Infiltration Method](2-1.2-runoff-volume-green-and-ampt-infiltration-method.md)
@@ -13,14 +13,21 @@ SWAT+ provides two methods for estimating surface runoff volume: the SCS curve n
 
 ### Model Implementation
 
-For standard hydrologic response units (HRUs) without a wetland assigned in [surf\_stor](../../../introduction-1/hydrologic-response-units/hru-data.hru/surf_stor.md) of hru-data.hru, SWAT+ chooses between the SCS curve number method (default) and the Green & Ampt infiltration method using [gampt](../../../introduction-1/basin-1/codes.bsn/gampt.md) in codes.bsn. Canopy interception is currently evaluated only under the Green & Ampt option rather than with the curve number method. After snowmelt and incoming landscape run-on are added, SWAT+ calculates runoff volume whenever daily effective precipitation exceeds 0.1 mm, deducts losses into soil cracks if [crack](../../../introduction-1/basin-1/codes.bsn/crack.md) in codes.bsn is enabled, and adds irrigation runoff. Peak runoff rate is calculated from unlagged daily runoff before HRU surface runoff lag is applied later in the daily step. When a sub-daily time step is set in [step](../../../introduction-1/simulation-settings/time.sim/step.md) of time.sim, SWAT+ disaggregates HRU surface runoff using either time-shifted Green & Ampt step runoff or a triangular or gamma unit hydrograph selected by [uhyd](../../../introduction-1/basin-1/codes.bsn/uhyd.md) in codes.bsn. Ponded HRUs bypass the standard surface runoff routine and discharge through wetland routing, while simplified HRUs ([hru-lte.hru](../../../introduction-1/hydrologic-response-units/hru-lte.hru/README.md)) run a separate lumped curve-number water balance.
+SWAT+ calculates surface runoff each day for every standard hydrologic response unit (HRU), from rain, snowmelt, and any surface run-on.
+
+* The [gampt](../../../introduction-1/basin-1/codes.bsn/gampt.md) setting in [codes.bsn](../../../introduction-1/basin-1/codes.bsn/README.md) selects the curve number method (the default) or the Green & Ampt method. Green & Ampt needs sub-daily precipitation, with a matching time step set by [step](../../../introduction-1/simulation-settings/time.sim/step.md) in time.sim.
+* If the [crack](../../../introduction-1/basin-1/codes.bsn/crack.md) setting is on, part of the runoff can be lost into soil cracks. Runoff from irrigation is then added.
+* The [sed\_det](../../../introduction-1/basin-1/codes.bsn/sed_det.md) setting selects how the peak runoff rate is calculated.
+* With a sub-daily time step, Green & Ampt runoff is calculated for each step and delayed by the time of concentration. Curve number runoff is a daily total, so a unit hydrograph spreads it over time. The [uhyd](../../../introduction-1/basin-1/codes.bsn/uhyd.md) setting selects the shape of that hydrograph.
+* An HRU with a wetland or paddy, assigned in [surf\_stor](../../../introduction-1/hydrologic-response-units/hru-data.hru/surf_stor.md), does not use these runoff methods. Its runoff is the water released from surface storage.
+* Simplified HRUs, described in [hru-lte.hru](../../../introduction-1/hydrologic-response-units/hru-lte.hru/README.md), always use a curve number calculation.
 
 ### Changes from SWAT 2009
 
-* The HRU/subbasin tributary-channel transmission loss procedure (SWAT 2009 Section 2:1.5) is not included; channel seepage is simulated only during main-channel routing (see [Transmission Losses](../../section-7-main-channel-processes/water-routing/transmission-losses.md)).
-* Overland run-on routing between landscape units was added (see [2:1.6 Run-on and Landscape Routing](2-1.6-landscape-run-on.md)).
-* Surface runoff lag runs later in the daily HRU sequence, so peak runoff rate is calculated from unlagged daily runoff.
-* Simplified HRUs run an independent lumped curve-number water balance rather than sharing the standard HRU surface runoff routine.
+* Runoff from one land area can run onto another before it reaches a channel.
+* Peak runoff rate is calculated by default with the NRCS dimensionless hydrograph. The SWAT 2009 modified rational method is an option.
+* Unit hydrographs spread curve number runoff over sub-daily time steps.
+* Transmission losses from tributary channels are not simulated. Seepage from the main channels is described in [Transmission Losses](../../section-7-main-channel-processes/water-routing/transmission-losses.md).
 
 ### Related literature
 

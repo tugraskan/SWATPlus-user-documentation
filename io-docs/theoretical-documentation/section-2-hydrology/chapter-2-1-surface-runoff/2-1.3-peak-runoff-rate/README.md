@@ -1,24 +1,26 @@
 # 2:1.3 Peak Runoff Rate
 
-The peak runoff rate is the maximum runoff flow rate that occurs with a given rainfall event. It serves as an indicator of the erosive power of a storm and is used to predict sediment loss. Conceptually, the SWAT peak-rate framework originated from the rational method, which assumes that under steady rainfall the runoff rate increases until the time of concentration, when the entire contributing area is draining to the outlet.
+The peak runoff rate is the maximum runoff flow rate that occurs with a given rainfall event. It indicates the erosive power of a storm and is used to predict sediment loss.
 
-This section covers:
+One common way to estimate it is the rational method, which is widely used in the design of ditches, channels, and storm water control systems. If rain of a steady intensity continues long enough, the runoff rate increases until the time of concentration, when the entire area is contributing flow at the outlet. Another way is to use a unit hydrograph, which describes how a given depth of runoff is spread over time.
 
-* **[2:1.3.1 Time of Concentration](2-1.3.1-time-of-concentration/README.md)** — overland and tributary-channel travel times summed to the total time of concentration.
-* **[2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md)** — the NRCS dimensionless unit hydrograph (default) and the half-hour rainfall intensity / modified rational method.
+The sections of this topic cover:
+
+* [2:1.3.1 Time of Concentration](2-1.3.1-time-of-concentration/README.md): travel time over land and through tributary channels.
+* [2:1.3.4 Peak Rate Options](2-1.3.4-peak-rate-options.md): the two methods available for calculating the peak runoff rate.
 
 ### Model Implementation
 
-SWAT+ computes peak runoff rate for each hydrologic response unit (HRU) using HRU [area](../../../../introduction-1/connectivity/hru.con/area.md) from the HRU connectivity file, estimating each unit's tributary channel length directly from its area rather than scaling a subbasin channel. Peak runoff is evaluated on daily surface runoff before surface runoff lag is applied.
+SWAT+ calculates a peak runoff rate for each hydrologic response unit (HRU) on days with surface runoff. The result is used to estimate soil erosion.
 
-The calculation method is chosen with [sed\_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) in the basin codes file. By default, SWAT+ applies the NRCS dimensionless unit hydrograph using the peak rate factor from [adj\_pkrt\_sed](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt_sed.md) in the basin parameters file (note that the default factor of 1.0 yields peak rates roughly 484 times smaller than the standard SCS factor of 484, which appears to be a model defect). Selecting the alternative option applies the half-hour rainfall intensity / modified rational method. Ponded wetland flushing always evaluates the NRCS expression regardless of the watershed peak-rate option.
+* The [sed\_det](../../../../introduction-1/basin-1/codes.bsn/sed_det.md) setting in [codes.bsn](../../../../introduction-1/basin-1/codes.bsn/README.md) selects the method. The default is the NRCS dimensionless hydrograph, with a peak rate factor entered as [adj\_pkrt\_sed](../../../../introduction-1/basin-1/parameters.bsn/adj_pkrt_sed.md) in [parameters.bsn](../../../../introduction-1/basin-1/parameters.bsn/README.md). The other option is the modified rational method, based on the share of the day's rain that falls in the wettest half hour.
+* The time of concentration is calculated once, during setup.
+* Simplified HRUs, described in [hru-lte.hru](../../../../introduction-1/hydrologic-response-units/hru-lte.hru/README.md), use a triangular hydrograph and add lateral flow and base flow to the peak.
 
 ### Changes from SWAT 2009
 
-* Moves peak runoff estimation from the subbasin scale to individual HRUs and estimates tributary channel length directly from HRU area.
-* Introduces the NRCS dimensionless unit hydrograph as the default peak-rate method alongside the modified rational method.
-* Retires the standalone runoff coefficient (§2:1.3.2, Eq. 2:1.3.15) and rainfall intensity (§2:1.3.3, Eqs. 2:1.3.16–2:1.3.19) equations, and omits the lower-bound constraint on the rainfall fraction during the time of concentration under the modified rational option.
-* Evaluates peak runoff rate on unlagged daily surface runoff before surface runoff lag is applied.
+* The NRCS dimensionless hydrograph is the default method. SWAT 2009 used only the modified rational method.
+* The length of the tributary channel is estimated from the area of the HRU. SWAT 2009 used the channel length of the subbasin, scaled by the share of the subbasin in the HRU.
 
 ### Related literature
 
